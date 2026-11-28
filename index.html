@@ -1812,18 +1812,35 @@ async function lgQRebuild(q){if(!odAcct){msg('OneDriveにサインインして�
 function tripPts(t){const R=t.rec&&t.rec.length>1?t.rec.map(x=>[Math.round(t.start/1000+x[0]),x[5],x[6],x[1]||0,0,x[2]==null?null:x[2],null,1]):null;if(R)return R;
  const P=t.pts||[];if(P.length<2)return[];let tot=0;const cum=[0];for(let i=1;i<P.length;i++){tot+=map.distance(P[i-1],P[i]);cum.push(tot)}const dur=Math.max(1,(t.end-t.start)/1000),v=Math.round(tot/dur*3.6);
  return P.map((p,i)=>[Math.round(t.start/1000+(tot?cum[i]/tot:i/(P.length-1))*dur),p[0],p[1],v,0,null,null,2])}
-async function lgImport(day){if(!odAcct){msg('OneDriveにサインインしてね（設定 → OneDrive）');return}const el=$('lg-impst');let tk;try{tk=await odToken()}catch(e){return}
+async function lgImport(day){if(!odAcct){msg('OneDriveにサインインしてね（設定 → OneDrive）');return}const el=$('lg-impst');
+ if(lgUpBusy){el.textContent='送信中なので少し待ってからもう一度押してね';return}lgUpBusy=true; // 5分ごとの送信と同時に走らせない
+ try{await lgImport0(day,el)}finally{lgUpBusy=false}}
+const hkAdd=(k,n)=>hk(Date.parse(k.slice(0,10)+'T'+k.slice(11,13)+':00:00+09:00')+n*3600e3); // 隣の時間（日またぎも）
+async function lgImport0(day,el){let tk;try{tk=await odToken()}catch(e){return}
  const H={};for(const t of trips){if(!t||!(t.pts||[]).length)continue;for(const x of tripPts(t)){const k=hk(x[0]*1000);if(day&&k.slice(0,10)!==day)continue;(H[k]=H[k]||[]).push(x)}}
  const ks=Object.keys(H).sort();if(!ks.length){el.textContent=day?'この日の走行履歴はiPhoneにありません':'取り込める走行履歴がありません';return}
- let n=0,pts=0;const qs=new Set();
+ // その時間と前後の時間の、今ある記録を先に読む（時間の境目をまたぐ二重記録も防ぐ）
+ const EX={},need=new Set();ks.forEach(k=>{need.add(hkAdd(k,-1));need.add(k);need.add(hkAdd(k,1))});
+ for(const k of need){el.textContent=`今ある記録を確認中… ${k.replace('/',' ')}時`;const g=await fetch(GR+lgPath(k)+':/content',{headers:{Authorization:'Bearer '+tk}}).catch(()=>null);
+  if(g&&g.ok){try{EX[k]=await g.json()}catch(e){EX[k]=null}}else if(g&&g.status===404)EX[k]=null;else{el.textContent='今ある記録を読めませんでした（電波を確認してもう一度）';return}}
+ const isImp=x=>x[7]===1||x[7]===2,measOf=k=>((EX[k]&&EX[k].trk)||[]).concat(lgB[k]?lgB[k].trk:[]).filter(x=>!isImp(x)).map(x=>x[0]);
+ let n=0,pts=0,drop=0;const qs=new Set();
  for(const k of ks){el.textContent=`取り込み中… ${k.replace('/',' ')}時（${n+1}/${ks.length}）`;
-  try{let ex={trk:[],wx:[]};const g=await fetch(GR+lgPath(k)+':/content',{headers:{Authorization:'Bearer '+tk}});if(g.ok)ex=await g.json();else if(g.status!==404)throw g.status;
-   const L2=lgB[k];if(L2){ex.trk=(ex.trk||[]).concat(L2.trk);ex.wx=(ex.wx||[]).concat(L2.wx)}
-   const m=new Map();(ex.trk||[]).forEach(x=>m.set(x[0],x));H[k].forEach(x=>{if(!m.has(x[0]))m.set(x[0],x)});const all=[...m.values()].sort((a,b)=>a[0]-b[0]),meas=all.filter(x=>x[7]!==1&&x[7]!==2).map(x=>x[0]),near=t=>{let lo=0,hi=meas.length;while(lo<hi){const mid=(lo+hi)>>1;if(meas[mid]<t)lo=mid+1;else hi=mid}return(lo<meas.length&&meas[lo]-t<=60)||(lo>0&&t-meas[lo-1]<=60)};const trk=all.filter(x=>!((x[7]===1||x[7]===2)&&near(x[0]))); // その場で測った点の前後60秒にある取り込みの点は入れない（二重の記録を防ぐ）
-   const wm=new Map();(ex.wx||[]).forEach(w=>wm.set(w.t,w));const wx=[...wm.values()].sort((a,b)=>a.t-b.t);
-   const r=await fetch(GR+lgPath(k)+':/content',{method:'PUT',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({app:'cockpit-nav-log',ver:2,dev:pref.devId,hour:k,tz:'Asia/Tokyo',trk:trk.map(lgRow),wx})});if(!r.ok)throw r.status;
-   if(L2){L2.trk=trk;L2.wx=wx;L2.dirty=false}n++;pts+=H[k].length;qs.add(qOf(k.slice(0,10)))}catch(e){el.textContent='途中で失敗しました（電波を確認してもう一度）';lgSave();return}}
- lgSave();el.textContent=`${n}時間分（${pts}点）を取り込みました。3か月のまとめを更新中…`;for(const q of qs)await lgQRebuild(q);el.textContent=`${n}時間分（${pts}点）を取り込みました`;
+  try{const ex=EX[k]||{trk:[],wx:[]},L2=lgB[k],g0=L2?(L2.gen||0):0;
+   // 整理する前のファイルを一度だけ保全（log/_orig/…）
+   if(EX[k]&&!EX[k].orig){const b=await fetch(GR+'/Apps/CockpitNav/log/_orig/'+lgPath(k).split('/log/')[1].replace('.json','')+'-'+Date.now()+'.json:/content',{method:'PUT',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify(EX[k])});if(!b.ok)throw b.status}
+   const base=(ex.trk||[]).concat(L2?L2.trk:[]),m=new Map();base.forEach(x=>m.set(x[0],x));H[k].forEach(x=>{if(!m.has(x[0]))m.set(x[0],x)});
+   const all=[...m.values()].sort((a,b)=>a[0]-b[0]),meas=[...new Set(measOf(hkAdd(k,-1)).concat(measOf(k),measOf(hkAdd(k,1))))].sort((a,b)=>a-b);
+   const near=t=>{let lo=0,hi=meas.length;while(lo<hi){const mid=(lo+hi)>>1;if(meas[mid]<t)lo=mid+1;else hi=mid}return(lo<meas.length&&meas[lo]-t<=60)||(lo>0&&t-meas[lo-1]<=60)};
+   const trk=all.filter(x=>!(isImp(x)&&near(x[0]))),rm=all.length-trk.length;drop+=rm; // その場で測った点（出どころ1・2以外＝0か不明）の前後60秒にある取り込みの点は入れない
+   const wm=new Map();(ex.wx||[]).concat(L2?L2.wx:[]).forEach(w=>wm.set(w.t,w));const wx=[...wm.values()].sort((a,b)=>a.t-b.t);
+   const dd={rule:'imported-near-measured-60s',removed:rm,at:Math.round(Date.now()/1000)};
+   const r=await fetch(GR+lgPath(k)+':/content',{method:'PUT',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({app:'cockpit-nav-log',ver:2,dev:pref.devId,hour:k,tz:'Asia/Tokyo',trk:trk.map(lgRow),wx,orig:true,dedup:dd})});if(!r.ok)throw r.status;
+   EX[k]={trk,wx,orig:true};
+   if(L2){ // 送信中に足された点は消さずに残し、未送信のままにする（世代番号）
+    if((L2.gen||0)===g0){L2.trk=trk;L2.wx=wx;L2.dirty=false}else{const mm=new Map();trk.forEach(x=>mm.set(x[0],x));L2.trk.forEach(x=>mm.set(x[0],x));L2.trk=[...mm.values()].sort((a,b)=>a[0]-b[0]);L2.dirty=true}}
+   n++;pts+=H[k].length;qs.add(qOf(k.slice(0,10)))}catch(e){el.textContent='途中で失敗しました（電波を確認してもう一度）';lgSave();return}}
+ lgSave();el.textContent=`${n}時間分を取り込みました（二重のため除いた点 ${drop}）。3か月のまとめを更新中…`;for(const q of qs)await lgQRebuild(q);el.textContent=`${n}時間分を取り込みました（追加した候補 ${pts}点・二重のため除いた点 ${drop}点）`;
  lgCal();if(lgDay)lgList()}
 $('lg-imp').addEventListener('click',()=>lgImport($('lg-d').value));
 $('lg-impall').addEventListener('click',()=>{const b=$('lg-impall');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='もう一度押すと全部取り込みます';setTimeout(()=>{delete b.dataset.arm;b.textContent='走行履歴を全部取り込む'},4000);return}delete b.dataset.arm;b.textContent='走行履歴を全部取り込む';lgImport(null)});
@@ -2338,7 +2355,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611290420';
+const BUILD='202611290440';
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
