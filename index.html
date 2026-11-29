@@ -1318,13 +1318,23 @@ let acTime=0,acBusy=false,acList=[],acErr='',acFail=0,acFailMsg=0;
 async function fetchAc(){
  const nm=25,la=st.lat.toFixed(3),lo=st.lon.toFixed(3);
  const px=(pref.acProxy==null?'https://cockpit-ac.suzumushi03.workers.dev':pref.acProxy||'').replace(/\/+$/,'');
- const srcs=[...(px?[async()=>{let r;try{r=await fetch(`${px}/?lat=${la}&lon=${lo}&nm=${nm}`)}catch(e){acErr='接続できません（'+location.host+' からの読み込みが拒否された可能性）';throw e}if(!r.ok){acErr='中継サーバーの応答 '+r.status;throw 0}acErr='';const j=await r.json();return(j.ac||[]).map(a=>({id:a.hex,cs:(a.flight||a.r||'').trim(),lat:+a.lat,lon:+a.lon,alt:a.alt_baro==='ground'?0:+a.alt_baro*0.3048,trk:+a.track,gs:+a.gs*1.852}))}]:[]),async()=>{const j=await(await fetch(`https://api.adsb.lol/v2/point/${la}/${lo}/${nm}`)).json();return(j.ac||[]).map(a=>({id:a.hex,cs:(a.flight||a.r||'').trim(),lat:+a.lat,lon:+a.lon,alt:a.alt_baro==='ground'?0:+a.alt_baro*0.3048,trk:+a.track,gs:+a.gs*1.852}))},
-  async()=>{const j=await(await fetch(`https://api.airplanes.live/v2/point/${la}/${lo}/${nm}`)).json();return(j.ac||[]).map(a=>({id:a.hex,cs:(a.flight||a.r||'').trim(),lat:+a.lat,lon:+a.lon,alt:a.alt_baro==='ground'?0:+a.alt_baro*0.3048,trk:+a.track,gs:+a.gs*1.852}))},
+ const srcs=[...(px?[async()=>{let r;try{r=await fetch(`${px}/?lat=${la}&lon=${lo}&nm=${nm}`)}catch(e){acErr='接続できません（'+location.host+' からの読み込みが拒否された可能性）';throw e}if(!r.ok){acErr='中継サーバーの応答 '+r.status;throw 0}acErr='';const j=await r.json();return(j.ac||[]).map(a=>({id:a.hex,cs:(a.flight||a.r||'').trim(),ty:(a.t||'').trim(),reg:(a.r||'').trim(),lat:+a.lat,lon:+a.lon,alt:a.alt_baro==='ground'?0:+a.alt_baro*0.3048,trk:+a.track,gs:+a.gs*1.852}))}]:[]),async()=>{const j=await(await fetch(`https://api.adsb.lol/v2/point/${la}/${lo}/${nm}`)).json();return(j.ac||[]).map(a=>({id:a.hex,cs:(a.flight||a.r||'').trim(),ty:(a.t||'').trim(),reg:(a.r||'').trim(),lat:+a.lat,lon:+a.lon,alt:a.alt_baro==='ground'?0:+a.alt_baro*0.3048,trk:+a.track,gs:+a.gs*1.852}))},
+  async()=>{const j=await(await fetch(`https://api.airplanes.live/v2/point/${la}/${lo}/${nm}`)).json();return(j.ac||[]).map(a=>({id:a.hex,cs:(a.flight||a.r||'').trim(),ty:(a.t||'').trim(),reg:(a.r||'').trim(),lat:+a.lat,lon:+a.lon,alt:a.alt_baro==='ground'?0:+a.alt_baro*0.3048,trk:+a.track,gs:+a.gs*1.852}))},
   async()=>{const d=0.45,j=await(await fetch(`https://opensky-network.org/api/states/all?lamin=${st.lat-d}&lomin=${st.lon-d*1.2}&lamax=${st.lat+d}&lomax=${st.lon+d*1.2}`)).json();return(j.states||[]).map(a=>({id:a[0],cs:(a[1]||'').trim(),lat:+a[6],lon:+a[5],alt:a[8]?0:+a[7],trk:+a[10],gs:+a[9]*3.6}))}];
  for(const f of srcs){try{acList=(await f()).filter(a=>isFinite(a.lat)&&isFinite(a.lon));acFail=0;drawAc();return true}catch(e){}}
  acFail++;if(acFail>=3&&Date.now()-acFailMsg>180000){acFailMsg=Date.now();msg(px?'航空機データが一時的に取れません（前回の表示を続けます）':'飛行機を出すには「気象」画面で中継サーバーを設定してね')}
  if(acFail<3)acTime=Date.now()-10000; // 5秒後にもう一度
  return false}
+/* 航空会社の名前（便名の頭のICAOコード）と機種名 */
+const ACNM={ANA:'全日空',AJX:'エアージャパン',AKX:'ANAウイングス',JAL:'日本航空',JTA:'日本トランスオーシャン',JAC:'日本エアコミューター',JLJ:'J-AIR',RAC:'琉球エアーコミューター',SKY:'スカイマーク',ADO:'エア・ドゥ',SNJ:'ソラシドエア',SFJ:'スターフライヤー',APJ:'ピーチ',JJP:'ジェットスター',SJO:'スプリング・ジャパン',FDA:'フジドリーム',IBX:'アイベックス',ORC:'オリエンタルエアブリッジ',TZP:'ジップエア',NCA:'日本貨物航空',HAC:'北海道エアシステム',AMX:'天草エアライン',TOK:'トキエア',
+ KAL:'大韓航空',AAR:'アシアナ',JNA:'ジンエアー',TWB:'ティーウェイ',JJA:'チェジュ航空',ABL:'エアプサン',ASV:'エアソウル',ESR:'イースター航空',APZ:'エアプレミア',EVA:'エバー航空',CAL:'チャイナエアライン',TTW:'タイガーエア台湾',SJX:'スターラックス',CPA:'キャセイ',HKE:'香港エクスプレス',CRK:'香港航空',CCA:'中国国際航空',CES:'中国東方航空',CSN:'中国南方航空',CHH:'海南航空',CQH:'春秋航空',CSZ:'深圳航空',CXA:'厦門航空',CSH:'上海航空',
+ SIA:'シンガポール航空',TGW:'スクート',THA:'タイ国際航空',TAX:'タイ・エアアジアX',VJC:'ベトジェット',HVN:'ベトナム航空',PAL:'フィリピン航空',CEB:'セブパシフィック',MAS:'マレーシア航空',XAX:'エアアジアX',GIA:'ガルーダ',MGL:'MIATモンゴル',AMU:'マカオ航空',
+ UAL:'ユナイテッド',DAL:'デルタ',AAL:'アメリカン',HAL:'ハワイアン',ACA:'エア・カナダ',AFR:'エールフランス',DLH:'ルフトハンザ',BAW:'ブリティッシュ',KLM:'KLM',FIN:'フィンエアー',SWR:'スイス',AUA:'オーストリア',ITY:'ITA',QTR:'カタール',UAE:'エミレーツ',ETD:'エティハド',THY:'ターキッシュ',QFA:'カンタス',JST:'ジェットスター',ANZ:'ニュージーランド航空',AIC:'エア・インディア',
+ FDX:'フェデックス',UPS:'UPS',CKS:'カリッタ',GTI:'アトラス',PAC:'ポーラー',CLX:'カーゴルクス',ABW:'エアブリッジカーゴ',CAO:'中国国際貨運'};
+const ACTY={B738:'737-800',B737:'737-700',B38M:'737MAX8',B39M:'737MAX9',B752:'757',B763:'767-300',B764:'767-400',B772:'777-200',B77L:'777-200LR',B773:'777-300',B77W:'777-300ER',B778:'777-8',B779:'777-9',B788:'787-8',B789:'787-9',B78X:'787-10',B744:'747-400',B748:'747-8',
+ A319:'A319',A320:'A320',A20N:'A320neo',A321:'A321',A21N:'A321neo',A332:'A330-200',A333:'A330-300',A339:'A330neo',A359:'A350-900',A35K:'A350-1000',A388:'A380',BCS3:'A220-300',E170:'E170',E75L:'E175',E190:'E190',E195:'E195',E290:'E190-E2',DH8D:'Q400',DH8C:'Q300',AT76:'ATR72',AT75:'ATR72',AT45:'ATR42',SF34:'SAAB340',CRJ7:'CRJ700',CRJ9:'CRJ900',MD11:'MD-11'};
+function acLabel(a,jl){const cs=(a.cs||'').toUpperCase(),pre=/^[A-Z]{3}\d/.test(cs)?cs.slice(0,3):'',ty=a.ty?(ACTY[a.ty.toUpperCase()]||a.ty):'';
+ const nm=!jl&&pre&&ACNM[pre]?ACNM[pre]+' ':'';return(nm+(cs||a.reg||'')+(ty?'・'+ty:'')).trim()||'不明'}
 /* 航空会社の色：ANAグループは濃い青、JALグループは赤、そのほかは黒 */
 function acLine(cs){const c=(cs||'').toUpperCase();if(/^(ANA|AKX|AJX)/.test(c))return{f:'#0a3ca8',t:'#4f86ff'};if(/^(JAL|JTA|JAC|JLJ|RAC)/.test(c))return{f:'#d41c1c',t:'#ff5a5a'};return{f:'#111418',t:'#eef3f6'}}
 function acSvg(f,nr){const st=nr?'#ffb02e':'#ffffff';
@@ -1332,7 +1342,7 @@ function acSvg(f,nr){const st=nr?'#ffb02e':'#ffffff';
   +`<rect x="4.6" y="-1.2" width="2.2" height="4.2" rx="1" fill="${f}"/><rect x="-6.8" y="-1.2" width="2.2" height="4.2" rx="1" fill="${f}"/></g><path d="M-0.9-12.6H0.9" stroke="#9fd8ff" stroke-width="1.4" stroke-linecap="round"/>`}
 function drawAc(){VS.forEach(v=>v.acL.clearLayers());let near=0;const myAlt=st.alt||0;
  for(const a of acList){const d=map.distance([st.lat,st.lon],[a.lat,a.lon]),rel=Math.round(((a.alt||0)-myAlt)/30.48),nr=d<5000&&(a.alt||0)<1500&&a.alt>0;if(nr)near++;
-  const al=acLine(a.cs),html=`<svg viewBox="-17 -17 34 34" style="transform:rotate(${isFinite(a.trk)?a.trk:0}deg)">${a.alt>0?acSvg(al.f,nr):'<rect x="-5" y="-5" width="10" height="10" fill="none" stroke="#9aa6b2" stroke-width="2" transform="rotate(45)"/>'}</svg><span style="color:${nr?'#ffb02e':al.t}">${esc(a.cs||'')} ${a.alt>0?(rel>=0?'+':'')+String(rel).padStart(2,'0'):'GND'}</span>`;
+  const al=acLine(a.cs),html=`<svg viewBox="-17 -17 34 34" style="transform:rotate(${isFinite(a.trk)?a.trk:0}deg)">${a.alt>0?acSvg(al.f,nr):'<rect x="-5" y="-5" width="10" height="10" fill="none" stroke="#9aa6b2" stroke-width="2" transform="rotate(45)"/>'}</svg><span style="color:${nr?'#ffb02e':al.t}">${esc(acLabel(a,al.f!=='#111418'))} ${a.alt>0?(rel>=0?'+':'')+String(rel).padStart(2,'0'):'GND'}</span>`;
   for(const v of VS)if(v.cfg.wx.ac){const sm=v.m.getZoom()<10;v.acL.addLayer(L.marker([a.lat,a.lon],{interactive:false,icon:L.divIcon({className:'acm'+(nr?' near':'')+(sm?' sm':''),iconSize:sm?[18,18]:[34,34],iconAnchor:sm?[9,9]:[17,17],html})}))}}
  $('a-tfc').className='an'+(near?' warn':acList.length&&anyWx('ac')?' on':'');
  if(near&&!drawAc.said){drawAc.said=1;sayAuto('低空を飛ぶ航空機が近くにいます','tfc')}else if(!near)drawAc.said=0}
@@ -2603,7 +2613,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611291300';
+const BUILD='202611291315';
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
