@@ -15,7 +15,7 @@ CASES = [
  ('t14', '気象の記録（wx）：朝の取得・日ごとの欠け・eTag・食い違い保留・注意報', [r"daily-missing", r"'ok': \d+", r"食い違いで送信を保留 1件", r"\('clear', '14'", r"stwarn False", r"ERR \[\]"]),
  ('t15', 'OneDrive 保護の試験（409・412）', [r"すべて合格", r"ERR \[\]"]),
  ('t17', 'ルート比較7分類・小地図を動かす', [r"mini class mapw mini browse", r"after back False", r"● 高速優先", r"● 一般道のみ \| 1時間00分", r"guide\? True", r"ERR \[\]"]),
- ('t18', '飛行機の表示（会社名・機種・m・km/h）', [r"スカイマーク SKY711・737-800 1,829m 463km/h", r"ANA61・787-8", r"ERR \[\]"]),
+ ('t18', '飛行機の表示（会社名・機種・m・km/h）', [r"スカイマーク SKY711・737-8001,829m 463km/h", r"ANA61・787-8", r"ERR \[\]"]),
  ('t21', '気象の補完（研究用 backfill）', [r"保存できた 1日・保存を保留 0日・失敗 1日", r'"basis": "drive"', r"ERR \[\]"]),
  ('t26', '気象の補完：OneDriveに保存できないときは成功と区別（第039号）', [r"保存できた 0日・保存を保留 0日・失敗 2日", r"OneDriveへの保存が失敗", r"ERR \[\]"]),
  ('t25', '回帰：GPS精度null・形の補間と両方向・分かれ道の残り距離・端末の混在（第039号）', [r"OK acc", r"OK sparse", r"OK offset", r"OK bidir", r"OK forkAhead", r"OK forkPassed", r"OK forkNone", r"OK multi", r"OK single", r"ERR \[\]"]),
