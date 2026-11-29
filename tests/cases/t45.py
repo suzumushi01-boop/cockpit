@@ -14,4 +14,7 @@ print('OK noChain' if not bad else 'NG chain '+str(bad))
 def blocks(s):return re.findall(r'run: \|\n((?:[ ]{10}.*\n?)+)',s)
 miss=[b.split('\n')[0] for b in blocks(Q)+blocks(P) if 'install' in b and 'set -euo pipefail' not in b]
 print('OK stopOnFail' if not miss else 'NG stopOnFail '+str(miss))
+# 起動試験は開始ボタンを画面の中で直接押す（第050号：本番では開始画面がはみ出してマウスで押せず止まった）
+S=open(root+'/scripts/smoke_site.py',encoding='utf-8').read()
+print('OK smokeClick' if "pg.click('#go')" not in S and "getElementById('go').click()" in S else 'NG smokeClick')
 print('ERR []')
