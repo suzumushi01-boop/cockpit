@@ -15,6 +15,9 @@ OneDrive（Microsoft Graph `me/drive/root`）のパスです。
 ```
 /Apps/CockpitNav/
 ├─ cockpit-nav.json                  … 裏道・お気に入りなどの同期データ（この仕様の対象外）
+├─ qa/                               … 自動検査の証跡（QA-001。下の「自動検査の証跡」）
+│   ├─ boot/2026/11/29-231530-ab12.json   … 起動時の自動検査（端末 ab12・日本時間 23:15:30）
+│   └─ manual/2026/11/29-231700-ab12.json … 設定の「今すぐ検査」
 └─ log/
    ├─ _orig/                        … 取り込みで整理する前のファイルの控え（読み取り専用の扱いで）
    ├─ 2026/11/29/
@@ -381,3 +384,43 @@ OneDrive（Microsoft Graph `me/drive/root`）のパスです。
   ]
 }
 ```
+
+
+---
+
+## 自動検査の証跡（qa/、`app: "cockpit-nav-qa"`, `ver: 1`）
+
+GitHub Actions の `qa-result.json` と同じ共通形式です。History Reader などは**読むだけ**にしてください。
+
+- 書くのは `Apps/CockpitNav/qa/` だけ（観測の原本 `log/` には書きません）。1回の検査で1ファイル、同じ名前があれば書きません（上書きしない）
+- **位置・APIキー（一部分も）・トークン・アカウント名は入れません**。保存の直前に検出し、見つかったら伏せ字にし、伏せきれなければ保存しません
+- OneDrive に送れないときは端末に30件までためて、次の検査のときに送ります
+
+| 項目 | 内容 |
+|---|---|
+| app / ver | `cockpit-nav-qa` / `1` |
+| states | `["PASS","FAIL","BLOCKED","SKIP","HUMAN_REQUIRED"]` |
+| id | `boot-<端末>-<時刻36進>` など |
+| kind | `boot`（起動の約45秒後）・`manual`（今すぐ検査）・`ci`（Actions） |
+| mode | `live`（端末での実行）。各項目の mode は `live`（通信した）・`local`（端末の状態を読んだだけ） |
+| build / deployed / commit | 実行中の BUILD・配備版の BUILD（読めたとき）・コミット（Actions 配備のとき） |
+| at / dev / open | 検査時刻（UTC ISO）・端末ID・開き方（app / home / browser） |
+| apiCalls.live | 実通信した項目の数 |
+| summary | 状態ごとの件数 |
+| items[] | `key`・`name`・`result`・`why`・`mode`・`notify`（利用者に知らせたか）・`data`（任意の数値） |
+
+items の key（この順）：
+
+| key | 名前 | FAIL になる例（notify＝知らせる） |
+|---|---|---|
+| build | BUILDと配備版の一致 | 新しい版が配備済み（notify） |
+| gps | GPSの取得状態・精度 | 許可されていない（notify）／精度 50m 超（知らせない）。精度不明は BLOCKED |
+| od | OneDriveの認証状態 | サインインしていない・更新が必要（notify）／直近10分の同期失敗 |
+| unsent | 未送信件数 | いちばん古い未送信の走行記録が24時間より前（notify） |
+| wx | 気象データの取得状況 | 9時を過ぎても今朝の固定駐車場の気象がない（notify） |
+| gap | 欠損期間の検出 | 昨日の固定駐車場の気象が0件・24時間以上途切れ（notify） |
+| dew | 結露予測記録の保存状況 | 今日の計算がすべて失敗・端末に保存できない（notify） |
+| tomtom | TomTomの通信状態 | 429・3回続けて失敗・渋滞の層が読めない（notify） |
+| limit | API利用上限 | 1日・1か月の上限の9割（notify） |
+| orig | 原本保護状態 | OneDrive の記録と食い違って保存を保留中（notify） |
+| keys | APIキーの保護 | 共有のオン・オフとキーの有無だけ（文字は記録しない） |

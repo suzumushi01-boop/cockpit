@@ -23,7 +23,7 @@ async def main():
       if 'graph.microsoft.com' in u:return await r.fulfill(status=404,body='{}')
       return await r.abort()
     await pg.route('**/*',route)
-    await pg.goto('https://app/');await pg.wait_for_timeout(1500)
+    await pg.goto("https://app/?qa=1");await pg.wait_for_timeout(1500)
     await pg.evaluate("window.__odTest({tk:async()=>'TK',acct:{username:'x'}})")
     await pg.evaluate("document.getElementById('wx-guard').click();document.getElementById('wx-guard').click()");await pg.wait_for_timeout(1500)
     print(await pg.evaluate("document.getElementById('wx-gst').textContent"));print(LOG);print('ERR',errs[:3]);await b.close()

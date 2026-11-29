@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""本番用の成果物（または公開ページ）を実際に開いて、SYSTEM START まで起動できるか確かめる。
+使い方：python3 scripts/smoke_site.py <URL>
+環境変数 SMOKE_LEAFLET（leaflet.js の場所）と SMOKE_CHROME があれば、外へ通信せずに試す（自動検査 t44 用）"""
+import asyncio, os, sys
+from playwright.async_api import async_playwright
+async def main(u):
+    async with async_playwright() as p:
+        kw = {'args': ['--no-sandbox']}
+        if os.environ.get('SMOKE_CHROME'): kw['executable_path'] = os.environ['SMOKE_CHROME']
+        b = await p.chromium.launch(**kw); pg = await b.new_page(viewport={'width': 874, 'height': 402}); E = []
+        pg.on('pageerror', lambda e: E.append(str(e)))
+        lf = os.environ.get('SMOKE_LEAFLET')
+        if lf:
+            async def route(r):
+                x = r.request.url
+                if x.startswith(u): return await r.continue_()
+                if 'leaflet.js' in x: return await r.fulfill(path=lf, content_type='application/javascript')
+                return await r.abort()
+            await pg.route('**/*', route)
+        await pg.goto(u, wait_until='domcontentloaded'); await pg.wait_for_timeout(3000)
+        await pg.click('#go'); await pg.wait_for_timeout(4000)
+        r = await pg.evaluate("({ok:!!document.getElementById('ck')&&document.getElementById('start').hidden,qa:typeof window.__qa!=='undefined'||typeof window.__odTest!=='undefined',build:(document.documentElement.innerHTML.match(/const BUILD='(\\d+)'/)||[])[1]})")
+        await pg.goto(u + ('&' if '?' in u else '?') + 'qa=1', wait_until='domcontentloaded'); await pg.wait_for_timeout(2000)
+        qa1 = await pg.evaluate("typeof window.__qa!=='undefined'||typeof window.__odTest!=='undefined'")
+        await b.close()
+        bad = [e for e in E if any(k in e for k in ('SyntaxError', 'ReferenceError', 'is not defined', 'is not a function'))]
+        print('起動', r['ok'], '・BUILD', r['build'], '・検査用の窓口', r['qa'] or qa1, '・エラー', E[:3])
+        if bad or not r['ok'] or r['qa'] or qa1: sys.exit('起動試験：失敗')
+        print('起動試験：合格')
+asyncio.run(main(sys.argv[1]))

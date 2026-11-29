@@ -371,7 +371,7 @@ body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:va
  <div class="rrow"><input id="tt-key" placeholder="TomTom の API キー" autocomplete="off" style="flex:1;min-width:220px;min-height:44px;font:14px 'B612 Mono',monospace;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="TomTom APIキー"><button id="tt-save">保存</button></div>
  <label class="chk"><input type="checkbox" id="tt-mon">案内中に渋滞を監視して、早い道があれば声で迂回を提案する（4分ごと。通行止めは自動で迂回）</label><p class="note" id="tt-cnt"></p><div class="rrow"><span class="note" style="margin:0">上限 1日</span><input id="tt-capd" type="number" min="50" max="2500" step="50" style="width:90px;min-height:40px;font:15px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><span class="note" style="margin:0">回・1か月</span><input id="tt-capm" type="number" min="500" max="100000" step="500" style="width:100px;min-height:40px;font:15px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><span class="note" style="margin:0">回</span></div>
  <label class="chk"><input type="checkbox" id="tt-unp">TomTom のルートでは未舗装路を避ける</label>
- <label class="chk"><input type="checkbox" id="key-share">渋滞のキーを、自分の OneDrive を通してほかの端末に渡す（同じ Microsoft アカウントでサインインした端末だけ）</label><div class="rrow"><button id="key-send" class="on">この端末のキーをほかの端末へ送る</button><button id="tr-diag">渋滞の診断</button></div><pre id="tr-out" class="note" style="white-space:pre-wrap;margin:4px 0"></pre>
+ <label class="chk"><input type="checkbox" id="key-share">渋滞のキーを、自分の OneDrive を通してほかの端末と共有することを承認する（初期はオフ。同じ Microsoft アカウントでサインインした端末だけ）</label><p class="note" id="key-share-st"></p><div class="rrow"><button id="key-send" class="on">この端末のキーをほかの端末へ送る</button><button id="key-del">OneDrive上のキーを削除（この端末のキーは残す）</button><button id="tr-diag">渋滞の診断</button></div><pre id="tr-out" class="note" style="white-space:pre-wrap;margin:4px 0"></pre>
  <p class="note" id="tt-st">キーを入れると、大地図に道路の混雑を色で表示し、目的地ナビの到着時間と裏道の判断に渋滞を反映します（無料枠あり）。</p>
  <label class="chk"><input type="checkbox" id="tr-tf">TomTom 渋滞の流れ（速さを色で）</label>
  <label class="chk"><input type="checkbox" id="tr-ti">TomTom 事故・工事・通行止め（同じキーで使えます）</label>
@@ -379,6 +379,7 @@ body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:va
  <label class="chk"><input type="checkbox" id="tr-hf">HERE 渋滞の流れ（2社目。TomTomと重ねて表示）</label>
  <div class="rrow"><span class="note" style="margin:0">渋滞の表示 大地図</span><select id="tr-lv" style="min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><option value="0">全部（緑・黄・赤）</option><option value="1">混雑だけ（黄・赤）</option><option value="2">渋滞だけ（赤）</option></select></div><div class="rrow"><span class="note" style="margin:0">渋滞の表示 小地図</span><select id="tr-lv-m" style="min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><option value="0">全部（緑・黄・赤）</option><option value="1">混雑だけ（黄・赤）</option><option value="2">渋滞だけ（赤）</option></select></div><div class="note">下の「渋滞」ボタンは「設定中」の地図だけを切り替えます</div>
  <p class="note">複数の情報を重ねると、片方にしかない渋滞も見落としにくくなります。重ねる順番は下から HERE → TomTom の流れ → 事故・工事。</p>
+ <h3>自動検査（起動時）</h3><p class="note">アプリを開いて約45秒後に、版・GPS・OneDrive・未送信・気象・結露・渋滞・上限・原本の保護を自動で確かめます。正常なら何も言わず、異常のときだけ上に知らせます。結果は OneDrive の Apps/CockpitNav/qa/ に保存します（位置・キーは入れません）。</p><div class="rrow"><button id="qa-go">今すぐ検査</button></div><pre id="qa-st" class="note" style="white-space:pre-wrap;margin:4px 0"></pre>
  <h3>画面</h3><div class="rrow"><button id="scr-diag">画面の診断</button></div><pre id="scr-out" class="note" style="white-space:pre-wrap;margin:4px 0"></pre><label class="chk"><input type="checkbox" id="set-edge">画面のふちの黒い余白をなくして、地図を画面いっぱいに広げる（横向きでは切り欠きの側だけ少し空けます）</label>
  <h3>メニュー</h3><label class="chk"><input type="checkbox" id="set-menu">下の操作メニューを表示する（上の MENU ボタンでも切り替え）</label>
 </div></div>
@@ -1697,15 +1698,17 @@ $('se-make').addEventListener('click',()=>{const S=seP.s,E=seP.e;if(!S||!E){$('s
  $('se-st').textContent=`${fmtD(f.t.start)}の走行から ${(lenOf(f.seg)/1000).toFixed(2)}km を切り出しました。名前を付けて保存してね`});
 
 /* ---------- 渋滞（TomTom） ---------- */
+/* APIキー：TomTom と HERE はそれぞれ別の更新日時で管理する（旧：keyAt ひとつ）。キーを空にしても、それは この端末だけ のこと（OneDrive上のキーは消さない） */
+if(pref.keyAt&&pref.ttKeyAt==null)pref.ttKeyAt=pref.ttKey?+pref.keyAt:0;if(pref.keyAt&&pref.hereKeyAt==null)pref.hereKeyAt=pref.hereKey?+pref.keyAt:0;
 $('tt-key').value=pref.ttKey||'';
-$('tt-save').addEventListener('click',()=>{pref.ttKey=$('tt-key').value.trim();pref.keyAt=Date.now();delete pref.ttOrbisFix;save();setTimeout(()=>{try{odSync(true)}catch(e){}},500);VS.forEach(applyView);$('tt-st').textContent=pref.ttKey?'保存しました。大地図にいつも渋滞を表示します':'キーを消しました';delete pref.ttOrbis;pref.trMuteUntil=0;save();trOk={};VS.forEach(applyView);trChip()});
+$('tt-save').addEventListener('click',()=>{const nk=$('tt-key').value.trim();if(nk!==(pref.ttKey||'')){pref.ttKey=nk;pref.ttKeyAt=Date.now()}delete pref.ttOrbisFix;save();setTimeout(()=>{try{odSync(true)}catch(e){}},500);VS.forEach(applyView);$('tt-st').textContent=pref.ttKey?'保存しました。大地図にいつも渋滞を表示します':'キーを消しました';delete pref.ttOrbis;pref.trMuteUntil=0;save();trOk={};VS.forEach(applyView);trChip()});
 function trLvUi(){$('tr-lv').value=lvOf(V.big);$('tr-lv-m').value=lvOf(V.mini);$('b-trlv').textContent='渋滞 '+TRLV[lvOf(SV())]}
 function setTrLv(n,id){const v=V[id||sel];v.cfg.trLv=n;save();applyView(v);trLvUi()}
 trLvUi();$('tr-lv').addEventListener('change',e=>setTrLv(+e.target.value,'big'));$('tr-lv-m').addEventListener('change',e=>setTrLv(+e.target.value,'mini'));
 $('b-trlv').addEventListener('click',()=>{const n=(lvOf(SV())+1)%3;setTrLv(n);msg((sel==='big'?'大地図':'小地図')+'の渋滞：'+['全部（緑・黄・赤）','混雑だけ（黄・赤）','渋滞だけ（赤）'][n])});
 $('wf-on').checked=pref.windFlow!==false;$('wf-on').addEventListener('change',e=>{pref.windFlow=e.target.checked;save();VS.forEach(applyView);if(!e.target.checked)drawAm()});
 VS.forEach(v=>{const l=$('wf-l-'+v.id);l.value=wfLA(v);l.addEventListener('input',e=>{pref['windLA_'+v.id]=+e.target.value;save()})});
-$('here-key').value=pref.hereKey||'';$('here-save').addEventListener('click',async()=>{pref.keyAt=Date.now();setTimeout(()=>{try{odSync(true)}catch(e){}},500);pref.hereKey=$('here-key').value.trim().replace(/^.*apiKey=/i,'').replace(/[\s"'&].*$/,'');$('here-key').value=pref.hereKey;save();
+$('here-key').value=pref.hereKey||'';$('here-save').addEventListener('click',async()=>{const nk=$('here-key').value.trim().replace(/^.*apiKey=/i,'').replace(/[\s"'&].*$/,'');if(nk!==(pref.hereKey||'')){pref.hereKey=nk;pref.hereKeyAt=Date.now()}$('here-key').value=pref.hereKey;save();setTimeout(()=>{try{odSync(true)}catch(e){}},500);
  const el=$('here-st');if(!pref.hereKey){el.textContent='キーを消しました';trOk={};VS.forEach(applyView);return}
  pref.trSrc.hf=1;$('tr-hf').checked=true;save();trOk={};VS.forEach(applyView);el.textContent='HEREのキーを確かめています…';
  try{const r=await fetch(`https://traffic.maps.hereapi.com/v3/flow/mc/12/3638/1612/png?apiKey=${encodeURIComponent(pref.hereKey)}`);   // 東京あたりの1枚で試す
@@ -1727,9 +1730,18 @@ async function odInit(){if(!pref.odClient)return null;if(msalApp)return msalApp;
   odSt(odAcct?'サインイン中：'+odAcct.username:'サインインしていません');return msalApp}catch(e){odSt('ログイン部品を読み込めません');return null}}
 async function odToken(){const a=await odInit();if(!a||!odAcct)throw 0;try{return(await a.acquireTokenSilent({scopes:OD_SCOPES,account:odAcct})).accessToken}catch(e){if((st.spd||0)>5||guide){odSt('サインインの更新が必要です（止まったら自動で行います）');odNeed=true;throw 0}await a.acquireTokenRedirect({scopes:OD_SCOPES,account:odAcct});throw 0}}
 let odNeed=false;
-function buildData(){return{app:'cockpit-nav',ver:2,exported:new Date().toISOString(),device:navigator.platform||'',routes,trips:trips.filter(t=>t.keep),favs,cats:pref.cats,dests:pref.dests,wash,mnt,ck:pref.ck,...(pref.keyShare!==false?{keys:{tt:pref.ttKey||'',here:pref.hereKey||'',at:pref.keyAt||0}}:{})}}   // 渋滞のキーを自分の OneDrive 経由でほかの端末に渡す（設定で止められる）
-function keysIn(d){const K=d&&d.keys;if(pref.keyShare===false||!K||!(+K.at>(pref.keyAt||0)))return;   // ほかの端末で新しく保存したキーを受け取る
- pref.ttKey=String(K.tt||'').trim();pref.hereKey=String(K.here||'').trim();pref.keyAt=+K.at;delete pref.ttOrbis;delete pref.ttOrbisFix;save();try{$('tt-key').value=pref.ttKey;$('here-key').value=pref.hereKey;trOk={};VS.forEach(applyView);trChip();msg('ほかの端末から渋滞のキーを受け取りました')}catch(e){}}
+function buildData(){return{app:'cockpit-nav',ver:2,exported:new Date().toISOString(),device:navigator.platform||'',routes,trips:trips.filter(t=>t.keep),favs,cats:pref.cats,dests:pref.dests,wash,mnt,ck:pref.ck,...(keysOut()?{keys2:keysOut()}:{})}}   // 渋滞のキーは、利用者が共有を承認したときだけ自分の OneDrive 経由でほかの端末に渡す
+/* APIキーの共有（初期はオフ）：keys2 = {v:2, tt:{k,at}, here:{k,at}}。キーごとに新しいほうを使う。del は「OneDrive上のキーを削除した」印（ほかの端末のキーは消さない） */
+const keyShareOn=()=>pref.keyShare===true,KEYN=['tt','here'],kk=n=>n+'Key',ka=n=>n+'KeyAt';
+function keysOut(){if(!keyShareOn())return null;const o={v:2};for(const n of KEYN)if(pref[kk(n)])o[n]={k:pref[kk(n)],at:+pref[ka(n)]||1};return o.tt||o.here?o:null}
+function keysNorm(d){const o={},K2=d&&d.keys2,K=d&&d.keys;
+ if(K2&&typeof K2==='object')for(const n of KEYN){const e=K2[n];if(e&&typeof e==='object'&&isFinite(+e.at))o[n]=e.del?{k:'',at:+e.at,del:1}:{k:typeof e.k==='string'?e.k.trim():'',at:+e.at}}
+ if(K&&typeof K==='object'&&isFinite(+K.at))for(const n of KEYN){const k=typeof K[n]==='string'?K[n].trim():'';if(k&&(!o[n]||o[n].at<+K.at))o[n]={k,at:+K.at}}   // 旧形式（keys：更新日時ひとつ）も読む
+ return o}
+function keysIn(d){if(!keyShareOn())return;const K=keysNorm(d);let got=[];   // ほかの端末で新しく保存したキーを受け取る（キーごと）
+ for(const n of KEYN){const e=K[n];if(!e||e.del||!e.k||(pref[kk(n)]&&!(e.at>(+pref[ka(n)]||0))))continue;   // キーのない端末は受け取る。ある端末は新しいときだけ
+ pref[kk(n)]=e.k;pref[ka(n)]=e.at;got.push(n==='tt'?'TomTom':'HERE');if(n==='tt'){delete pref.ttOrbis;delete pref.ttOrbisFix}}
+ if(!got.length)return;save();try{$('tt-key').value=pref.ttKey||'';$('here-key').value=pref.hereKey||'';trOk={};VS.forEach(applyView);trChip();msg('ほかの端末から渋滞のキー（'+got.join('・')+'）を受け取りました')}catch(e){}}
 function replaceData(d){if(!d||d.app!=='cockpit-nav')return false;const ok=p=>Array.isArray(p)&&p.length>=2&&p.every(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1]));
  if(Array.isArray(d.routes))routes=d.routes.filter(r=>r&&ok(r.pts)).map(r=>({id:+r.id,name:String(r.name||'裏道').slice(0,30),pts:r.pts.map(q=>[+q[0],+q[1]]),dist:+r.dist||lenOf(r.pts),created:+r.created||Date.now(),memo:String(r.memo||'').slice(0,200),bands:Array.isArray(r.bands)?r.bands.filter(b=>BANDS.includes(b)):[],runs:Array.isArray(r.runs)?r.runs.filter(z=>z&&isFinite(z.dur)):[],elev:Array.isArray(r.elev)?r.elev:undefined}));
  if(Array.isArray(d.favs))favs=d.favs.filter(f=>f&&isFinite(f.lat)&&isFinite(f.lon)).map(f=>({id:+f.id,name:String(f.name||'地点').slice(0,30),lat:+f.lat,lon:+f.lon,cat:Math.max(0,Math.min(9,+f.cat||0)),addr:String(f.addr||'').slice(0,60)}));
@@ -1752,22 +1764,36 @@ function mergeData(d){const tl=pref.tomb||{},tr=d.tomb||{},T={},cut=Date.now()-1
  for(const k of['routes','favs','wash','trips']){const M=new Map();const A=(rNew?[loc[k],d[k]]:[d[k],loc[k]]);for(const arr of A)for(const it of arr||[])if(it&&it.id!=null)M.set(String(it.id),it);
   out[k]=[...M.values()].filter(it=>!T[k][String(it.id)])}
  for(const k of['cats','dests','mnt','ck'])out[k]=rNew&&d[k]!=null?d[k]:loc[k];
- const kr=d.keys,kl=loc.keys;if(kr||kl)out.keys=kr&&(!kl||+kr.at>+kl.at)?kr:kl;return out}
-const sig=d=>JSON.stringify(['routes','favs','wash','trips','cats','dests','mnt','ck','keys'].map(k=>k==='trips'?(d[k]||[]).map(t=>t.id).sort():d[k]));
-let odBusy=false,odAgain=false,odLast=0;
-async function odSync(push){if(!odAcct)return;if(odBusy){odAgain=true;return}odBusy=true;odSt('同期中…');
- try{const tk=await odToken();let remote=null;const g=await fetch(OD_PATH+'?t='+Date.now(),{headers:{Authorization:'Bearer '+tk},cache:'no-store'});
-  if(g.ok)remote=await g.json();else if(g.status!==404)throw g.status;
+ const KR=keysNorm(d),KL=keysNorm({keys2:loc.keys2}),KO={};   // キーごとに新しいほう（共有オフの端末は自分のキーを出さず、OneDrive上のキーはそのまま残す）
+ for(const n of KEYN){const r=KR[n],l=KL[n],w=!r?l:!l?r:(l.at>r.at?l:r);if(w)KO[n]=w}
+ if(pref.keyDelAt){for(const n of KEYN)if(!KO[n]||KO[n].at<=pref.keyDelAt)KO[n]={k:'',at:pref.keyDelAt,del:1}}   // 「OneDrive上のキーを削除」：削除の印を新しくする
+ else if(d.keys)out.keys=d.keys;   // 旧形式は利用者が削除するまで そのまま残す（古い版の端末のため）
+ if(KO.tt||KO.here)out.keys2={v:2,...KO};return out}
+const sig=d=>JSON.stringify(['routes','favs','wash','trips','cats','dests','mnt','ck','keys','keys2'].map(k=>k==='trips'?(d[k]||[]).map(t=>t.id).sort():d[k]));
+/* 同期の結果を呼び出し元に返す：{ok:true,put} / {ok:false,why}。処理中に呼ばれたら、次の同期が終わるのを待ってその結果を返す（送れていないのに「送りました」と出さない） */
+let odBusy=false,odAgain=null,odLast=0,odRes=null;const OD_META=OD_PATH.replace(/:\/content$/,'');
+async function odSync(push){if(!odAcct)return(odRes={ok:false,why:'OneDriveにサインインしていない',at:Date.now()});
+ if(odBusy){if(!odAgain){let res;odAgain={p:new Promise(r=>res=r)};odAgain.res=res}return odAgain.p}
+ odBusy=true;let R;try{R=await odSync1(push)}finally{odBusy=false}
+ if(odAgain){const a=odAgain;odAgain=null;setTimeout(async()=>{let r2;try{r2=await odSync(true)}catch(e){r2={ok:false,why:String(e)}}a.res(r2)},1500)}
+ return R}
+async function odSync1(push){odSt('同期中…');
+ try{for(let tries=0;;tries++){const tk=await odToken();let remote=null,etag=null;
+  const mr=await fetch(OD_META+'?$select=eTag,id',{headers:{Authorization:'Bearer '+tk},cache:'no-store'});   // 版（eTag）を先に読む
+  if(mr.ok){try{etag=(await mr.json()).eTag||null}catch(e){etag=null}const g=await fetch(OD_PATH+'?t='+Date.now(),{headers:{Authorization:'Bearer '+tk},cache:'no-store'});if(!g.ok)throw g.status;remote=await g.json()}
+  else if(mr.status!==404)throw mr.status;
   let data=buildData();data.tomb=pref.tomb||{};
   if(remote&&remote.app==='cockpit-nav'){const before=sig(buildData());data=mergeData(remote);replaceData(data);trips=trips.filter(t=>!(data.tomb.trips||{})[String(t.id)]);hSave();drawPast();
    if(sig(buildData())!==before)msg('ほかの端末の変更を取り込みました')}
   pref.tomb=data.tomb;const needPut=!remote||sig(data)!==sig(remote)||JSON.stringify(data.tomb)!==JSON.stringify(remote.tomb||{});
-  if(needPut){data.exported=new Date().toISOString();const r=await fetch(OD_PATH,{method:'PUT',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw r.status;pref.syncAt=data.exported}
+  if(needPut){data.exported=new Date().toISOString();const h={Authorization:'Bearer '+tk,'Content-Type':'application/json'};if(etag)h['If-Match']=etag;
+   const r=await fetch(OD_PATH+(etag?'':'?@microsoft.graph.conflictBehavior=fail'),{method:'PUT',headers:h,body:JSON.stringify(data)});   // ほかの端末が先に書いていたら 412/409 で止まる
+   if(r.status===412||r.status===409){if(tries<2)continue;throw'競合'}if(!r.ok)throw r.status;pref.syncAt=data.exported}
   else if(remote)pref.syncAt=remote.exported;
-  pref.chgAt=Math.min(pref.chgAt||0,Date.now());odLast=Date.now();save();odSt('同期済み（'+fmtT(Date.now())+'）'+(odAcct?'・'+odAcct.username:''));setSyncChip(true)}
- catch(e){odSt('同期できません'+(typeof e==='number'?'（'+e+'）':'')+'。電波のある所で自動で再試行します');setSyncChip(false)}
- finally{odBusy=false;if(odAgain){odAgain=false;setTimeout(()=>odSync(true),1500)}}}
-window.__odTest=f=>{odToken=f.tk;odAcct=f.acct;odReady=true;return odSync}; // 動作確認用
+  if(pref.keyDelAt)delete pref.keyDelAt;   // 削除の印が OneDrive に届いた
+  pref.chgAt=Math.min(pref.chgAt||0,Date.now());odLast=Date.now();save();odSt('同期済み（'+fmtT(Date.now())+'）'+(odAcct?'・'+odAcct.username:''));setSyncChip(true);return(odRes={ok:true,put:needPut,tries:tries+1,at:Date.now()})}}
+ catch(e){const why=typeof e==='number'?'応答 '+e:e==='競合'?'ほかの端末と同時に更新（3回とも競合）':e===0?'サインインの更新が必要':'通信できない';odSt('同期できません（'+why+'）。電波のある所で自動で再試行します');setSyncChip(false);return(odRes={ok:false,why,at:Date.now()})}}
+/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__odTest=f=>{odToken=f.tk;odAcct=f.acct;odReady=true;return odSync};/*QA:END*/ // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
 function setSyncChip(ok){const b=$('b-sync');if(b){b.classList.toggle('on',!!ok);b.title=ok?'同期済み '+fmtT(Date.now()):'未同期'}}
 /* ---------- 走行と天気の記録（OneDrive に 日別・時間別）と 履歴照会 ---------- */
 if(pref.odLog==null)pref.odLog=true;if(!pref.devId){pref.devId=Math.random().toString(36).slice(2,6);save()}
@@ -2667,7 +2693,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611292345';
+const BUILD='202611300130',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -3029,19 +3055,90 @@ function bfTable(x){if(x.err)return`<p class="note">${x.d}：失敗（${esc(x.er
  <table class="lgt"><tr><th>時</th><th>位置</th><th>当時℃</th><th>予報(後)℃</th><th>再解析℃</th><th>アメダス℃</th><th>露点 当時/予報</th><th>結露</th></tr>${rows}</table>`}
 $('bf-go').addEventListener('click',()=>{const a=$('bf-a').value,b=$('bf-b').value||a;if(!a){$('bf-st').textContent='期間を選んでね';return}bfRun(a,b)});
 
-if(/[?&]qa=1/.test(location.search))window.__qa={gpsOk,getSt:()=>({trk:st.trk,spd:st.spd}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide};   // 自動検査用（?qa=1 のときだけ）
+/* ---------- APIキーを表示・記録に出さない（診断・検査証跡・ログ共通） ---------- */
+function keyRedact(s){s=String(s==null?'':s);for(const k of[pref.ttKey,pref.hereKey])if(k&&k.length>=4){s=s.split(k).join('（キー）');try{s=s.split(encodeURIComponent(k)).join('（キー）')}catch(e){}}
+ return s.replace(/([?&](?:key|apiKey|access_token|code)=)[^&\s"'<]+/gi,'$1（キー）').replace(/(Bearer\s+)[A-Za-z0-9._~+\/=-]{8,}/g,'$1（トークン）')}
+function keyLeak(s){s=String(s==null?'':s);for(const k of[pref.ttKey,pref.hereKey]){if(!k||k.length<8)continue;for(let i=0;i+8<=k.length;i++){const w=k.slice(i,i+8);if(s.includes(w))return true}}   // キーの一部分（8文字）でも入っていたら漏れとみなす
+ return /[?&](?:key|apiKey)=(?!（キー）)[^&\s"'<]{6,}/i.test(s)||/Bearer\s+(?!（)[A-Za-z0-9._~+\/=-]{16,}/.test(s)}
+/* ---------- 起動時の自動検査（QA-001 第二段階）：正常なら何も言わず、異常のときだけ知らせる。証跡は OneDrive の qa/ に共通JSON（ver 1）で保存 ---------- */
+/* 書くのは Apps/CockpitNav/qa/ だけ（観測の原本には書かない）。位置・APIキー・トークンは証跡に入れない */
+const QA_STATES=['PASS','FAIL','BLOCKED','SKIP','HUMAN_REQUIRED'],QA_DIR='/Apps/CockpitNav/qa/',QAQK='qaQueue',QAKEYS=['build','gps','od','unsent','wx','gap','dew','tomtom','limit','orig','keys'];
+let qaBusy=false,qaLast=null;
+async function qaBuildChk(){const c=new AbortController(),tm=setTimeout(()=>c.abort(),12000);
+ try{const r=await fetch(location.origin+location.pathname+'?qa-build='+Date.now(),{cache:'no-store',signal:c.signal});if(!r.ok)return['BLOCKED','配備版を読めない（応答 '+r.status+'）'];
+  const m=(await r.text()).match(/const BUILD='(\d+)'/);if(!m)return['BLOCKED','配備版に BUILD が見つからない'];const d=m[1];
+  return d===BUILD?['PASS','実行中 '+BUILD+' ＝ 配備版',0,{deployed:d}]:+d>+BUILD?['FAIL','新しい版 '+d+' が配備済み（実行中 '+BUILD+'）。アプリを開き直してね',1,{deployed:d}]:['BLOCKED','配備版 '+d+' がまだ古い（反映待ち）',0,{deployed:d}]}
+ catch(e){return['BLOCKED','配備版を確かめられない（通信）']}finally{clearTimeout(tm)}}
+function qaAge(k){return(Date.now()-Date.parse(k.slice(0,10)+'T'+k.slice(11,13)+':00:00+09:00'))/3600e3}   // 走行記録のキー（YYYY-MM-DD/HH 日本時間）が何時間前か
+async function qaCheck(){const I={},now=wxNow(),hr=+jst(Date.now()).slice(11,13),today=jst(Date.now()).slice(0,10),yday=prevDay(today.replace(/-/g,'/')).replace(/\//g,'-');
+ const put=(k,name,r,mode)=>{I[k]={key:k,name,result:r[0],why:r[1]||'',mode:mode||'local',notify:r[0]==='FAIL'&&!!r[2],...(r[3]?{data:r[3]}:{})}};
+ put('build','BUILDと配備版の一致',await qaBuildChk(),'live');
+ put('gps','GPSの取得状態・精度',st.demo&&gpsErr&&gpsErr.code===1?['FAIL','位置情報が許可されていない（デモ表示中）',1]:st.demo?['SKIP','デモ表示中']:!st.gps?['BLOCKED','まだ位置を受け取っていない'+(gpsErr?'（エラー '+gpsErr.code+'）':'')]:
+  accOk(st.acc)?['PASS','取得中・精度 約'+Math.round(st.acc)+'m',0,{acc:Math.round(st.acc)}]:st.acc==null||!isFinite(st.acc)?['BLOCKED','取得中・精度が不明（停車中とはみなさない）']:['FAIL','取得中・精度が低い 約'+Math.round(st.acc)+'m（屋内・地下なら正常）',0,{acc:Math.round(st.acc)}]);   // 位置そのものは記録しない
+ put('od','OneDriveの認証状態',!pref.odClient?['SKIP','OneDrive 未設定']:odNeed?['FAIL','サインインの更新が必要（止まったら自動で行います）',1]:!odAcct?['FAIL','サインインしていない（記録がOneDriveに送られません）',1]:
+  odRes&&!odRes.ok&&Date.now()-odRes.at<600e3?['FAIL','サインイン中・直近の同期に失敗（'+keyRedact(odRes.why)+'）',0]:['PASS','サインイン中'+(odRes&&odRes.ok?'・同期 '+fmtT(odRes.at):'')]);   // アカウント名は記録しない
+ {const lg=Object.keys(lgB).filter(k=>lgB[k].dirty),wx=Object.values(wxL.f).filter(F=>F.dirty).length,dw=Object.values(dwL).filter(D=>D.dirty).length,pk=Object.values(pkL).filter(M=>M.dirty).length,sq=Object.values(lgQ).filter(Q=>Q.dirty).length;
+  let qq=[];try{qq=JSON.parse(localStorage.getItem(QAQK)||'[]')}catch(e){}
+  const n=lg.length+wx+dw+pk+sq,old=lg.length?Math.max(...lg.map(qaAge)):0,D={trkHours:lg.length,wx,dew:dw,park:pk,summary:sq,qa:qq.length,oldestH:Math.round(old)};
+  put('unsent','未送信件数',n===0?['PASS','未送信なし',0,D]:old>24?['FAIL',`未送信 ${n}件（いちばん古い走行記録は ${Math.round(old)}時間前）。OneDriveのサインインと通信を確かめてね`,1,D]:['PASS',`未送信 ${n}件（自動で送ります）`,0,D])}
+ const F=wxL.f[wxKey('fcst',now)],FY=wxL.f['fcst/'+yday.replace(/-/g,'/')],homeRuns=X=>X?X.runs.filter(r=>r.place==='home'&&r.ok!==false).length:0;
+ put('wx','気象データの取得状況',pref.wxLog===false?['SKIP','気象の記録はオフ']:!pref.wxHome?['SKIP','固定駐車場が未登録（移動先だけ記録）']:F&&F.am&&F.am.ok?['PASS','今朝 '+fmtT(F.am.ok*1000)+' に取得'+(wxL.st.homeOk?'・最新 '+fmtT(wxL.st.homeOk*1000):'')]:
+  hr<9?['SKIP','朝の取得の前（5時以降の最初に取得）']:['FAIL','今朝の気象を取得できていない'+(F&&F.am&&F.am.fail&&F.am.fail.length?'（失敗 '+F.am.fail.length+'回）':''),1]);
+ {const S=wxL.st,gapH=S.homeOk?Math.round((now-S.homeOk)/3600):null,D={yHome:homeRuns(FY),tHome:homeRuns(F),gapH};
+  put('gap','欠損期間の検出',pref.wxLog===false||!pref.wxHome?['SKIP','固定駐車場の記録なし']:FY&&!homeRuns(FY)?['FAIL','昨日（'+yday+'）の固定駐車場の気象が1件もない。研究用の補完で埋められます',1,D]:
+   gapH!=null&&gapH>=24?['FAIL','固定駐車場の気象が '+gapH+'時間 途切れている',1,D]:['PASS',gapH==null?'まだ記録なし':'最後の記録から '+gapH+'時間'+(FY?'':'（昨日の分は送信済みで端末にない）'),0,D])}
+ {const DD=dwL[today],ok=DD?DD.runs.filter(r=>r.ok).length:0,ng=DD?DD.runs.length-ok:0;
+  put('dew','結露予測記録の保存状況',dwWarned?['FAIL','結露予測の記録がiPhoneに保存できない（容量）',1]:!DD||!DD.runs.length?['BLOCKED','今日はまだ計算していない']:ok?['PASS',`今日 ${ok}回保存`+(ng?`・失敗 ${ng}回`:'')+(DD.dirty?'（送信待ち）':'')]:['FAIL',`今日の計算が ${ng}回とも失敗（気象の取得を確かめてね）`,1])}
+ {const bad=Object.keys(trOk).filter(k=>TRN[k]&&trOk[k]===false).map(k=>TRN[k]),good=Object.keys(trOk).filter(k=>TRN[k]&&trOk[k]===true).length;
+  put('tomtom','TomTomの通信状態',!pref.ttKey?['SKIP','キーなし']:pref.tt429&&Date.now()<pref.tt429?['FAIL','TomTom 側の上限（429）で明日まで停止中',1]:ttMon.fail>=3?['FAIL','渋滞の確認が '+ttMon.fail+'回続けて失敗',1]:bad.length?['FAIL','読み込めない：'+bad.join('・'),1]:good?['PASS','渋滞の地図を受信']:['BLOCKED','まだ通信していない'])}
+ {ttCnt(0);const d=pref.ttCnt.n/ttCapD(),m=pref.ttCntM.n/ttCapM(),D={day:pref.ttCnt.n,capD:ttCapD(),month:pref.ttCntM.n,capM:ttCapM()};
+  put('limit','API利用上限',!pref.ttKey?['SKIP','キーなし']:d>=0.9||m>=0.9?['FAIL',`上限の9割（今日 ${D.day}/${D.capD}・今月 ${D.month}/${D.capM}）`,1,D]:['PASS',`今日 ${D.day}/${D.capD}・今月 ${D.month}/${D.capM}`+(d>=0.7||m>=0.7?'（7割を超えたので監視を間引き中）':''),0,D])}
+ {const hold=Object.values(wxL.f).filter(F=>F.hold).map(F=>F.key);
+  put('orig','原本保護状態',!QA_DIR.startsWith('/Apps/CockpitNav/qa/')?['FAIL','検査の保存先が qa/ ではない',1]:hold.length?['FAIL','OneDriveの記録と食い違うので保存を保留：'+hold.slice(0,3).join('・')+(hold.length>3?' ほか':''),1,{hold:hold.length}]:['PASS','食い違いの保留なし・検査は qa/ だけに書く'])}
+ put('keys','APIキーの保護',[keyShareOn()?'PASS':'PASS',`共有 ${keyShareOn()?'オン（承認済み）':'オフ'}・TomTom ${pref.ttKey?'あり':'なし'}・HERE ${pref.hereKey?'あり':'なし'}（キーの文字は記録しない）`,0,{share:keyShareOn(),tt:!!pref.ttKey,here:!!pref.hereKey}]);
+ return QAKEYS.map(k=>I[k])}
+function qaRep(kind,items){const at=new Date().toISOString(),sum={};QA_STATES.forEach(k=>sum[k]=items.filter(i=>i.result===k).length);const b=items.find(i=>i.key==='build');
+ return{app:'cockpit-nav-qa',ver:1,states:QA_STATES,id:kind+'-'+pref.devId+'-'+Date.now().toString(36),kind,mode:'live',build:BUILD,deployed:b&&b.data&&b.data.deployed||null,commit:typeof COMMIT==='string'&&COMMIT||null,
+  at,dev:pref.devId,open:CAP?'app':isApp()?'home':'browser',apiCalls:{live:items.filter(i=>i.mode==='live').length},summary:sum,items}}
+async function qaPut(rep){let s=JSON.stringify(rep);if(keyLeak(s)){s=keyRedact(s);if(keyLeak(s))return{ok:false,why:'キーが混入したので保存を中止'}}   // 秘密情報が入っていたら伏せる。伏せきれなければ書かない
+ const t=jst(Date.parse(rep.at)),path=QA_DIR+`${rep.kind}/${t.slice(0,4)}/${t.slice(5,7)}/${t.slice(8,10)}-${t.slice(11,19).replace(/:/g,'')}-${pref.devId}.json`;
+ if(!path.startsWith(QA_DIR))return{ok:false,why:'保存先が qa/ ではない'};
+ const tk=await odToken(),r=await fetch(GR+path+':/content?@microsoft.graph.conflictBehavior=fail',{method:'PUT',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:s});
+ return r.ok?{ok:true,path}:{ok:false,why:'応答 '+r.status}}
+async function qaFlush(){let q=[];try{q=JSON.parse(localStorage.getItem(QAQK)||'[]')}catch(e){}if(!q.length||!odAcct)return 0;const left=[];let sent=0;
+ for(const rep of q){try{const r=await qaPut(rep);if(r.ok)sent++;else if(!/中止|qa\//.test(r.why))left.push(rep)}catch(e){left.push(rep)}}
+ try{localStorage.setItem(QAQK,JSON.stringify(left.slice(-30)))}catch(e){}return sent}
+function qaQueue(rep){let q=[];try{q=JSON.parse(localStorage.getItem(QAQK)||'[]')}catch(e){}q.push(rep);try{localStorage.setItem(QAQK,JSON.stringify(q.slice(-30)))}catch(e){}}   // 送れないときは端末に30件までためて、次に送る
+function qaShow(rep,save){const e=$('qa-st');if(!e)return;const ic={PASS:'◯',FAIL:'✕',BLOCKED:'？',SKIP:'－',HUMAN_REQUIRED:'👤'};
+ e.textContent=[`${fmtD(Date.parse(rep.at))} ${fmtT(Date.parse(rep.at))}・版 ${rep.build}・`+QA_STATES.map(k=>k+' '+rep.summary[k]).join('・')].concat(rep.items.map(i=>`${ic[i.result]} ${i.name}：${i.why}`)).concat([save]).join('\n')}
+async function qaRun(kind){if(qaBusy)return qaLast;qaBusy=true;try{
+ const items=await qaCheck(),rep=qaRep(kind||'boot',items);qaLast=rep;let save='';
+ if(odAcct&&!odNeed){try{await qaFlush();const r=await qaPut(rep);save=r.ok?'証跡：OneDrive の '+r.path.replace('/Apps/CockpitNav/','')+' に保存':'証跡：保存できず（'+r.why+'）'+(/中止/.test(r.why)?'':'・端末にためて次に送ります');if(!r.ok&&!/中止/.test(r.why))qaQueue(rep)}catch(e){qaQueue(rep);save='証跡：送れないので端末にためて次に送ります'}}
+ else{qaQueue(rep);save='証跡：OneDriveにサインインしていないので端末にためています'}
+ rep.saved=save;qaShow(rep,save);
+ const bad=items.filter(i=>i.notify);if(bad.length){delete stWarnOff.qa;stWarn('自動検査：'+bad.map(i=>i.name).join('・')+' に異常があります（設定 → 自動検査で詳細）','qa')}else stWarnOk('qa');   // 正常なら何も言わない
+ try{localStorage.setItem('qaLastAt',String(Date.now()))}catch(e){}return rep}finally{qaBusy=false}}
+$('qa-go').addEventListener('click',()=>{$('qa-st').textContent='検査しています…';qaRun('manual')});
+setTimeout(()=>{let la=0;try{la=+localStorage.getItem('qaLastAt')||0}catch(e){}if(Date.now()-la>10*60e3)qaRun('boot')},45000);   // 起動から約45秒後に1回（10分以内に開き直したときは省く）
+/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,getSt:()=>({trk:st.trk,spd:st.spd}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,qaRun,qaCheck,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
 function edgeApply(){const c=$('ck');if(!c)return;const on=pref.edge!==false,a=scr(),land=innerWidth>innerHeight;c.classList.toggle('edge',on);c.classList.toggle('ntL',on&&land&&(a===90));c.classList.toggle('ntR',on&&land&&(a===-90||a===270));setTimeout(()=>{try{size()}catch(e){}},60)}
-$('key-share').checked=pref.keyShare!==false;$('key-share').addEventListener('change',e=>{pref.keyShare=e.target.checked;save()});
-$('key-send').addEventListener('click',async()=>{const o=$('tr-out'),say2=t=>{o.textContent=t;msg(t)};if(!pref.ttKey&&!pref.hereKey){say2('この端末にはキーが入っていません');return}if(!odAcct){say2('OneDriveにサインインしていないので送れません（設定の OneDrive でサインインしてね）');return}
- pref.keyShare=true;$('key-share').checked=true;pref.keyAt=Date.now();save();say2('送っています…');try{await odSync(true);say2('キーを送りました（'+fmtT(Date.now())+'）。ほかの端末でアプリを開くと受け取ります')}catch(e){say2('送れませんでした（'+String(e&&e.message||e).slice(0,30)+'）')}});
+/* APIキーの共有：初期はオフ。チェックを入れた（承認した）ときだけ送受信する。共有をやめても OneDrive上のキーは消さない（消すのは「OneDrive上のキーを削除」） */
+function keyShareUi(){$('key-share').checked=keyShareOn();$('key-share-st').textContent=keyShareOn()?'共有中（承認 '+(pref.keyShareAt?fmtD(pref.keyShareAt)+' '+fmtT(pref.keyShareAt):'済み')+'）。やめても OneDrive上のキーは消えません':'共有していません。この端末のキーは送らず、ほかの端末のキーも受け取りません'}
+keyShareUi();$('key-share').addEventListener('change',e=>{pref.keyShare=!!e.target.checked;if(pref.keyShare)pref.keyShareAt=Date.now();save();keyShareUi();if(pref.keyShare&&odAcct)setTimeout(()=>odSync(true),300)});
+$('key-send').addEventListener('click',async()=>{const o=$('tr-out'),say2=t=>{o.textContent=t;msg(t)};if(!keyShareOn()){say2('先に「共有することを承認する」にチェックを入れてね（初期はオフです）');return}if(!pref.ttKey&&!pref.hereKey){say2('この端末にはキーが入っていません');return}if(!odAcct){say2('OneDriveにサインインしていないので送れません（設定の OneDrive でサインインしてね）');return}
+ save();say2('送っています…');let r;try{r=await odSync(true)}catch(e){r={ok:false,why:String(e&&e.message||e)}}
+ say2(r&&r.ok?'キーを送りました（'+fmtT(Date.now())+'）。ほかの端末でアプリを開くと受け取ります':'送れませんでした（'+keyRedact(r&&r.why||'不明').slice(0,40)+'）。電波のある所でもう一度押してね')});
+$('key-del').addEventListener('click',async()=>{const o=$('tr-out'),say2=t=>{o.textContent=t;msg(t)};if(!odAcct){say2('OneDriveにサインインしていないので削除できません');return}
+ pref.keyDelAt=Date.now();save();say2('OneDrive上のキーを削除しています…');let r;try{r=await odSync(true)}catch(e){r={ok:false,why:String(e)}}
+ say2(r&&r.ok?'OneDrive上のキーを削除しました。この端末のキーと共有の設定はそのままです（ほかの端末のキーも消していません）':'削除できませんでした（'+keyRedact(r&&r.why||'不明').slice(0,40)+'）。次の同期で自動でやり直します')});
 $('tr-diag').addEventListener('click',async()=>{const o=$('tr-out'),T=pref.trSrc||{tf:1,ti:1,hf:1},k=pref.ttKey||'',L2=[];
- L2.push(`TomTom のキー：${k?'あり（'+k.length+'文字・先頭 '+k.slice(0,4)+'・末尾 '+k.slice(-4)+'）':'なし'}${/\s/.test(k)?'・空白が入っています':''}`,`HERE のキー：${pref.hereKey?'あり':'なし'}`);
+ L2.push(`TomTom のキー：${k?'あり（キーの文字は表示しません）':'なし'}${/\s/.test(k)?'・空白が入っています':''}`,`HERE のキー：${pref.hereKey?'あり':'なし'}`);
  L2.push(`表示：TomTom 流れ ${T.tf?'オン':'オフ'}・事故工事 ${T.ti?'オン':'オフ'}・HERE ${T.hf?'オン':'オフ'}・段階 大地図 ${TRLV[lvOf(V.big)]}・小地図 ${TRLV[lvOf(V.mini)]}・新しい地図（Orbis） ${pref.ttOrbis?'オン':'オフ'}`);
  for(const v of VS){const t=v.trLs||{};L2.push(`${v.id==='big'?'大きい地図':'小さい地図'}（ズーム${v.m.getZoom()}）：`+(['tf','ti','hf'].map(x=>t[x]?`${{tf:'流れ',ti:'事故',hf:'HERE'}[x]} 読めた${t[x].ok}・失敗${t[x].ng}`:'').filter(Boolean).join('／')||'渋滞の層なし'))}
  o.textContent=L2.join('\n')+'\n…TomTom に1枚だけ問い合わせています';
  if(!k){o.textContent=L2.join('\n')+'\n→ キーがありません。キーを入れて「保存」を押してね';return}
  const c0=map.getCenter(),la=isFinite(c0.lat)?c0.lat:35.68,lo=isFinite(c0.lng)?c0.lng:139.77,z=12,n=2**z,x=Math.floor((lo+180)/360*n),y=Math.floor((1-Math.log(Math.tan(la*D2R)+1/Math.cos(la*D2R))/Math.PI)/2*n);
- const test=async(name,u)=>{try{const r=await fetch(u,{cache:'no-store'}),b=await r.blob();let er='';if(!r.ok&&/xml|json|text/.test(b.type||'')){const tx=await b.text();const m=tx.match(/(?:description|detailedError|message|errorText)\s*[=:]\s*"([^"]{1,160})"/i)||tx.match(/<(?:description|message|errorText)>([^<]{1,160})</i);er=(m?m[1]:tx.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,160)).split(k).join('（キー）')}return{name,ok:r.ok,st:r.status,sz:b.size,ty:b.type,er}}catch(e){return{name,ok:false,st:'通信不可',sz:0,ty:'',er:''}}};
+ const test=async(name,u)=>{try{const r=await fetch(u,{cache:'no-store'}),b=await r.blob();let er='';if(!r.ok&&/xml|json|text/.test(b.type||'')){const tx=await b.text();const m=tx.match(/(?:description|detailedError|message|errorText)\s*[=:]\s*"([^"]{1,160})"/i)||tx.match(/<(?:description|message|errorText)>([^<]{1,160})</i);er=keyRedact(m?m[1]:tx.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,160))}return{name,ok:r.ok,st:r.status,sz:b.size,ty:b.type,er}}catch(e){return{name,ok:false,st:'通信不可',sz:0,ty:'',er:''}}};
  const A=await test('今までの窓口',`https://api.tomtom.com/traffic/map/4/tile/flow/relative0/${z}/${x}/${y}.png?key=${encodeURIComponent(k)}&thickness=8`),B=await test('新しい窓口（Orbis）',`https://api.tomtom.com/maps/orbis/traffic/tile/flow/${z}/${x}/${y}.png?apiVersion=1&key=${encodeURIComponent(k)}&style=light`);
  for(const t of[A,B])L2.push(`→ ${t.name}：応答 ${t.st}・${t.ty||'?'}・${t.sz}バイト${t.ok?(t.sz<300?'（空の画像）':'（届いています）'):''}${t.er?'\n　理由：'+t.er:''}`);
  const good=t=>t.ok&&t.sz>=300;if(pref.ttOrbis&&good(A)){delete pref.ttOrbis;pref.ttOrbisFix=true;save();trOk={};VS.forEach(applyView);L2.push('→ 今までの窓口で届くので、そちらに戻しました。地図を見てね')}

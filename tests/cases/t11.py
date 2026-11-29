@@ -25,7 +25,7 @@ async def main():
         return await r.fulfill(status=404,body='{}')
       return await r.abort()
     await pg.route('**/*',route)
-    await pg.goto('https://app/');await pg.wait_for_timeout(1000)
+    await pg.goto("https://app/?qa=1");await pg.wait_for_timeout(1000)
     await pg.evaluate("document.getElementById('go').click()");await pg.wait_for_timeout(3000)
     await pg.evaluate("document.getElementById('b-wxg').click()");await pg.wait_for_timeout(500)   # グラフで fetchTrend
     await pg.evaluate("document.getElementById('wxg-up').click()");await pg.wait_for_timeout(800)  # 同じ入力でもう一度
