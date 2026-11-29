@@ -369,6 +369,7 @@ body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:va
  <div class="rrow"><input id="tt-key" placeholder="TomTom の API キー" autocomplete="off" style="flex:1;min-width:220px;min-height:44px;font:14px 'B612 Mono',monospace;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="TomTom APIキー"><button id="tt-save">保存</button></div>
  <label class="chk"><input type="checkbox" id="tt-mon">案内中に渋滞を監視して、早い道があれば声で迂回を提案する（4分ごと。通行止めは自動で迂回）</label><p class="note" id="tt-cnt"></p><div class="rrow"><span class="note" style="margin:0">上限 1日</span><input id="tt-capd" type="number" min="50" max="2500" step="50" style="width:90px;min-height:40px;font:15px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><span class="note" style="margin:0">回・1か月</span><input id="tt-capm" type="number" min="500" max="100000" step="500" style="width:100px;min-height:40px;font:15px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><span class="note" style="margin:0">回</span></div>
  <label class="chk"><input type="checkbox" id="tt-unp">TomTom のルートでは未舗装路を避ける</label>
+ <div class="rrow"><button id="tr-diag">渋滞の診断</button></div><pre id="tr-out" class="note" style="white-space:pre-wrap;margin:4px 0"></pre>
  <p class="note" id="tt-st">キーを入れると、大地図に道路の混雑を色で表示し、目的地ナビの到着時間と裏道の判断に渋滞を反映します（無料枠あり）。</p>
  <label class="chk"><input type="checkbox" id="tr-tf">TomTom 渋滞の流れ（速さを色で）</label>
  <label class="chk"><input type="checkbox" id="tr-ti">TomTom 事故・工事・通行止め（同じキーで使えます）</label>
@@ -527,7 +528,7 @@ function applyView(v){
     tf:on&&T.tf&&tk?(pref.ttOrbis?`https://api.tomtom.com/maps/orbis/traffic/tile/flow/{z}/{x}/{y}.png?apiVersion=1&key=${tk}&style=light`:`https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key=${tk}&thickness=8`):'',
     ti:on&&T.ti&&tk?(pref.ttOrbis?`https://api.tomtom.com/maps/orbis/traffic/incidents/raster/tile/{z}/{x}/{y}?apiVersion=2&key=${tk}&style=light`:`https://api.tomtom.com/traffic/map/4/tile/incidents/s0/{z}/{x}/{y}.png?key=${tk}`):''},ZI={hf:7,tf:8,ti:9};
   v.trLs=v.trLs||{};for(const k in want){if(want[k]&&k!=='ti')want[k]+='#'+(pref.trLv|0);const cur=v.trLs[k];if((cur&&cur.u)===want[k])continue;if(cur)m.removeLayer(cur.l);v.trLs[k]=null;
-   if(want[k]){const lv=pref.trLv|0,l=(k!=='ti'&&lv&&TrFilt?new TrFilt({url:want[k],lv,maxZoom:18,opacity:.9,zIndex:ZI[k]}):L.tileLayer(want[k],{maxZoom:18,opacity:k==='ti'?1:.85,zIndex:ZI[k]})).addTo(m);let ok=0,ng=0;l.on('tileload',()=>{ok++;trSt(k,true)});l.on('tileerror',()=>{ng++;if(ng>=4&&!ok)trSt(k,false)});v.trLs[k]={u:want[k],l}}}
+   if(want[k]){const lv=pref.trLv|0,l=(k!=='ti'&&lv&&TrFilt?new TrFilt({url:want[k],lv,maxZoom:18,opacity:.9,zIndex:ZI[k]}):L.tileLayer(want[k],{maxZoom:18,opacity:k==='ti'?1:.85,zIndex:ZI[k]})).addTo(m);const o={u:want[k],l,ok:0,ng:0};l.on('tileload',()=>{o.ok++;trSt(k,true)});l.on('tileerror',()=>{o.ng++;if(o.ng>=4&&!o.ok)trSt(k,false)});v.trLs[k]=o}}
   if(v.id==='big')trChip()}
  v.wrap.classList.toggle('mapnight',nightOf(c.cm));
  if(m.getZoom()!==c.z)m.setView(ctrOf(v.id),c.z,{animate:false});
@@ -2638,7 +2639,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611291850';
+const BUILD='202611291905';
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -2934,6 +2935,16 @@ $('bf-go').addEventListener('click',()=>{const a=$('bf-a').value,b=$('bf-b').val
 
 if(/[?&]qa=1/.test(location.search))window.__qa={gpsOk,getSt:()=>({trk:st.trk,spd:st.spd}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide};   // 自動検査用（?qa=1 のときだけ）
 function edgeApply(){const c=$('ck');if(!c)return;const on=pref.edge!==false,a=scr(),land=innerWidth>innerHeight;c.classList.toggle('edge',on);c.classList.toggle('ntL',on&&land&&(a===90));c.classList.toggle('ntR',on&&land&&(a===-90||a===270));setTimeout(()=>{try{size()}catch(e){}},60)}
+$('tr-diag').addEventListener('click',async()=>{const o=$('tr-out'),T=pref.trSrc||{tf:1,ti:1,hf:1},k=pref.ttKey||'',L2=[];
+ L2.push(`TomTom のキー：${k?'あり（'+k.length+'文字・末尾 '+k.slice(-4)+'）':'なし'}${/\s/.test(k)?'・空白が入っています':''}`,`HERE のキー：${pref.hereKey?'あり':'なし'}`);
+ L2.push(`表示：TomTom 流れ ${T.tf?'オン':'オフ'}・事故工事 ${T.ti?'オン':'オフ'}・HERE ${T.hf?'オン':'オフ'}・段階 ${['全部','渋滞と混雑','渋滞だけ'][pref.trLv|0]||pref.trLv}・新しい地図（Orbis） ${pref.ttOrbis?'オン':'オフ'}`);
+ for(const v of VS){const t=v.trLs||{};L2.push(`${v.id==='big'?'大きい地図':'小さい地図'}（ズーム${v.m.getZoom()}）：`+(['tf','ti','hf'].map(x=>t[x]?`${{tf:'流れ',ti:'事故',hf:'HERE'}[x]} 読めた${t[x].ok}・失敗${t[x].ng}`:'').filter(Boolean).join('／')||'渋滞の層なし'))}
+ o.textContent=L2.join('\n')+'\n…TomTom に1枚だけ問い合わせています';
+ if(!k){o.textContent=L2.join('\n')+'\n→ キーがありません。キーを入れて「保存」を押してね';return}
+ const z=12,n=2**z,x=Math.floor((st.lon+180)/360*n),y=Math.floor((1-Math.log(Math.tan(st.lat*D2R)+1/Math.cos(st.lat*D2R))/Math.PI)/2*n);
+ try{const r=await fetch(`https://api.tomtom.com/traffic/map/4/tile/flow/relative0/${z}/${x}/${y}.png?key=${encodeURIComponent(k)}&thickness=8`,{cache:'no-store'});const b=await r.blob();
+  L2.push(`→ 応答 ${r.status}・${b.type||'?'}・${b.size}バイト`+(r.ok?(b.size<200?'（空の画像：この場所の渋滞データがないか、キーの制限）':'（届いています）'):r.status===403?'（キーが使えない：TomTom のサイトでキーの制限を確かめてね）':r.status===429?'（回数の上限）':''))}
+ catch(e){L2.push('→ 通信できませんでした（'+String(e.message||e).slice(0,40)+'）')}o.textContent=L2.join('\n')});
 $('scr-diag').addEventListener('click',()=>{const pr=document.createElement('div');pr.style.cssText='position:fixed;top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left);visibility:hidden;pointer-events:none';document.body.appendChild(pr);const cs=getComputedStyle(pr),c=$('ck'),r=c.getBoundingClientRect(),vv=window.visualViewport;
  $('scr-out').textContent=[`版 ${BUILD}・開き方 ${CAP?'iPhoneアプリ':isApp()?'ホーム画面':'ブラウザ'}・向き ${scr()}°`,`ページの大きさ ${innerWidth}×${innerHeight}（画面 ${screen.width}×${screen.height}・倍率 ${devicePixelRatio}）`,vv?`見えている範囲 ${Math.round(vv.width)}×${Math.round(vv.height)}`:'',`安全領域 上${cs.top} 右${cs.right} 下${cs.bottom} 左${cs.left}`,`本体 ${Math.round(r.left)},${Math.round(r.top)}〜${Math.round(r.right)},${Math.round(r.bottom)}・余白 ${getComputedStyle(c).padding}・${c.className||'（なし）'}`,`ページの外側の色を灰色にして、どこまでがページか見えるようにしました（もう一度押すと戻ります）`].filter(Boolean).join('\n');pr.remove();
  const on=document.documentElement.style.background!=='rgb(80, 80, 80)';document.documentElement.style.background=on?'rgb(80,80,80)':'';document.body.style.background=on?'rgb(80,80,80)':''});
