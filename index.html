@@ -2696,7 +2696,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611300300',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202611300330',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -3236,28 +3236,30 @@ const pbCore=C=>JSON.stringify([C.algo,C.photo&&{...C.photo},C.time,C.route,C.pa
 async function pbPutCtx(tk,path,C){const r=await fetch(pbPath(path)+':/content?@microsoft.graph.conflictBehavior=fail',{method:'PUT',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify(C)});   // 同じ名前があれば書かない（上書きしない）
  if(r.ok)return'ok';if(r.status!==409)return'ng';
  try{const g=await fetch(pbPath(path)+':/content',{headers:{Authorization:'Bearer '+tk},cache:'no-store'});if(!g.ok)return'ng';return pbCore(await g.json())===pbCore(C)?'same':'differs'}catch(e){return'ng'}}   // 既にある結果と一致するか確かめる
+const pbMoving=()=>!!guide||(typeof st.spd==='number'&&isFinite(st.spd)&&st.spd>=5);   // 走行中・案内中（手動の照合もしない）
 const pbAutoOk=()=>!guide&&!!st.gps&&accOk(st.acc)&&typeof st.spd==='number'&&isFinite(st.spd)&&st.spd<3&&!st.demo;   // 自動の照合は停車中だけ（案内中・停車か分からないときは保留）
 async function pbRun(folder,opt){opt=opt||{};const out=$('pb-st'),say=t=>{if(out)out.textContent=t};const root=String(pref.pbRoot||'').replace(/^\/+|\/+$/g,'');
+ if(pbMoving()){say('走行中・案内中は照合しません。止まってからもう一度押してね');return{ok:false,why:'moving',held:true}}
  if(!odAcct){say('OneDriveにサインインしてね');return{ok:false,why:'no-account'}}if(!root||root.split('/').some(s=>s==='..'||s==='.'))return{ok:false,why:'bad-root'};let tk;try{tk=await odToken()}catch(e){say('サインインの更新が必要です');return{ok:false}}
  say(`${folder}：照合しています…`);const V=await pbVerify(tk,root,folder),mh=V.mtxt?await pbHexS(V.mtxt):null,fp=V.fp?await pbHexS(JSON.stringify([mh,V.fp])):null,acc=pbAccept(V.items);
  const cs={ok:0,same:0,differs:0,ng:0};
  if(acc.status==='合格'){const nS={};V.entries.forEach(e=>nS[e.sha256]=(nS[e.sha256]||0)+1);
-  for(const e of V.entries){say(`${folder}：撮影文脈 ${e.i+1}件目…`);try{const inst=(await pbHexS([folder,e.i,e.storedName,e.creationDate||'',e.sha256].join('|'))).slice(0,12);   // 受領記録ごとに別のもの（同じ写真・同じ秒でも消さない）
+  for(const e of V.entries){if(pbMoving()){cs.held=(cs.held||0)+1;continue}say(`${folder}：撮影文脈 ${e.i+1}件目…`);try{const inst=(await pbHexS([folder,e.i,e.storedName,e.creationDate||'',e.sha256].join('|'))).slice(0,12);   // 受領記録ごとに別のもの（同じ写真・同じ秒でも消さない）
    const C=await pbCtx(tk,e,V.mf,folder,inst,nS[e.sha256]),t=C.time&&C.time.ts?jst(C.time.ts*1000):null;
    const p=CTX_DIR+(t?`${t.slice(0,4)}/${t.slice(5,7)}/${t.slice(8,10)}/${e.sha256}-${t.slice(11,19).replace(/:/g,'')}-${inst}.${PB_ALGO}.json`:`notime/${e.sha256}-${inst}.${PB_ALGO}.json`);
    cs[await pbPutCtx(tk,p,C)]++}catch(x){cs.ng++}}}
- const ctxItem={key:'pb-ctx',name:'撮影文脈の保存と再現性',mode:'live',required:false,result:acc.status!=='合格'?'SKIP':cs.ng?'FAIL':cs.differs?'HUMAN_REQUIRED':'PASS',why:acc.status!=='合格'?'受入合格でないので作らない':`新しく ${cs.ok}件・既にあり一致 ${cs.same}件・既にあり不一致 ${cs.differs}件・失敗 ${cs.ng}件`,notify:!!(cs.ng||cs.differs)},items=V.items.concat([ctxItem]);
+ const ctxItem={key:'pb-ctx',name:'撮影文脈の保存と再現性',mode:'live',required:false,result:acc.status!=='合格'?'SKIP':cs.ng?'FAIL':cs.differs?'HUMAN_REQUIRED':cs.held?'BLOCKED':'PASS',why:acc.status!=='合格'?'受入合格でないので作らない':`新しく ${cs.ok}件・既にあり一致 ${cs.same}件・既にあり不一致 ${cs.differs}件・失敗 ${cs.ng}件`+(cs.held?`・走り出したので中断 ${cs.held}件（止まったら再開）`:''),notify:!!(cs.ng||cs.differs)},items=V.items.concat([ctxItem]);
  const sum={};QA_STATES.forEach(k=>sum[k]=items.filter(i=>i.result===k).length);
  const rep={app:'cockpit-nav-qa',ver:1,states:QA_STATES,id:'photo-'+pref.devId+'-'+Date.now().toString(36),kind:'photo',mode:'live',build:BUILD,commit:typeof COMMIT==='string'&&COMMIT||null,at:new Date().toISOString(),dev:pref.devId,
   target:{root,folder,schema:V.mf&&V.mf.schema||null,manifestSha256:mh,fingerprint:fp,entries:V.mf&&Array.isArray(V.mf.entries)?V.mf.entries.length:null},acceptance:acc,apiCalls:{live:items.length},summary:sum,items};
  let qok=false,qs='';try{const r=await qaPut(rep);qok=r.ok;qs=r.ok?'qa/'+r.path.split('/qa/')[1]:'保存できず（'+r.why+'）'}catch(e){qs='保存できず'}
  const warn=items.filter(i=>i.notify);if(warn.length||acc.status!=='合格'){delete stWarnOff.pb;stWarn('写真の照合：'+(acc.status!=='合格'?'受入'+acc.status+'。':'')+warn.map(i=>i.name).join('・')+(warn.length?' に異常があります':'')+'（設定 → 写真の照合）','pb')}
- const done=qok&&!cs.ng&&!cs.differs;try{const D=JSON.parse(localStorage.getItem(PBK)||'{}');D[folder]={fp,at:Date.now(),acc:acc.status,done};localStorage.setItem(PBK,JSON.stringify(D))}catch(e){}   // 証跡・撮影文脈の保存に失敗したら、次の機会にやり直す
+ const done=qok&&!cs.ng&&!cs.differs&&!cs.held;try{const D=JSON.parse(localStorage.getItem(PBK)||'{}');D[folder]={fp,at:Date.now(),acc:acc.status,done};localStorage.setItem(PBK,JSON.stringify(D))}catch(e){}   // 証跡・撮影文脈の保存に失敗したら、次の機会にやり直す
  say([`${folder}：受入 ${acc.status}`,...items.map(i=>`${{PASS:'◯',FAIL:'✕',BLOCKED:'？',SKIP:'－',HUMAN_REQUIRED:'👤'}[i.result]} ${i.name}：${i.why}`),`照合の結果：${qs}`].join('\n'));
  return{ok:acc.status==='合格'&&done,acceptance:acc,items,ctx:cs,qa:qs,done}}
 async function pbScan(force){if(!odAcct)return[];let tk;try{tk=await odToken()}catch(e){return[]}const root=String(pref.pbRoot||'').replace(/^\/+|\/+$/g,'');let kids;try{kids=await pbList(tk,root)}catch(e){return[]}
  const D=(()=>{try{return JSON.parse(localStorage.getItem(PBK)||'{}')}catch(e){return{}}})(),out=[];
- for(const k of(kids||[]).filter(k=>k.folder&&PB_DIR.test(k.name)).slice(-5)){const P=D[k.name];
+ for(const k of(kids||[]).filter(k=>k.folder&&PB_DIR.test(k.name)).slice(-5)){if(pbMoving())break;const P=D[k.name];
   if(!force&&P&&P.done&&P.acc==='合格'&&Date.now()-P.at<7*864e5){try{const L=await pbList(tk,root+'/'+k.name),r=await fetch(pbPath(root+'/'+k.name+'/manifest.json')+':/content',{headers:{Authorization:'Bearer '+tk},cache:'no-store'});
     if(L&&r.ok){const fp=await pbHexS(JSON.stringify([await pbHexS(await r.text()),L.filter(x=>x.file).map(x=>[x.name,x.size,x.eTag||'']).sort((a,b)=>a[0]<b[0]?-1:1)]));if(fp===P.fp)continue}}catch(e){continue}}   // manifest だけでなく実物の一覧（大きさ・eTag）も同じで、7日以内に合格・保存済みなら省く
   out.push(await pbRun(k.name))}return out}

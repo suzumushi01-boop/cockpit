@@ -41,6 +41,7 @@ async def graph(r):
     if f.startswith('/Apps/CockpitNav/research/ctx/'):
       if f in S['ctx']:return await J({},409)
       S['ctx'][f]=r.request.post_data
+      if S.get('onctx'):S['onctx']()
     if f.startswith('/Apps/CockpitNav/qa/'):S.setdefault('qa',[]).append((f,r.request.post_data))
     return await J({'eTag':'e'},201)
   S['get'].append(pth)
@@ -139,6 +140,15 @@ async def main():
     # 8. 自動の照合は停車中だけ
     a=await pg.evaluate("__qa.setSt({gps:true,acc:10,spd:40}),__qa.pbAutoOk()");b2=await pg.evaluate("__qa.setSt({gps:true,acc:10,spd:0}),__qa.pbAutoOk()");c2=await pg.evaluate("__qa.setSt({gps:true,acc:null,spd:0}),__qa.pbAutoOk()");d2=await pg.evaluate("__qa.setSt({gps:true,acc:10,spd:null}),__qa.pbAutoOk()")
     print('OK autoStopped' if not a and b2 and not c2 and not d2 else 'NG autoStopped %s'%[a,b2,c2,d2])
+    # 手動でも走行中は始めない。撮影文脈を作っている途中で走り出したら中断し、止まったら再開する（第050号）
+    await pg.evaluate("__qa.setSt({gps:true,acc:10,spd:40})");n0=len(S['put']);r=await pg.evaluate("__qa.pbRun('%s')"%F5)
+    print('OK manualBlockedMoving' if r.get('held') and len(S['put'])==n0 else 'NG manualBlockedMoving %s'%r)
+    await pg.evaluate("__qa.setSt({gps:true,acc:10,spd:0})");F6=U%'66666666';FS[F6]={nm(A):A,nm(B):B};MF[F6]=mf([ent(A,'2026-11-28T18:41:00+09:00'),ent(B,'2026-11-28T18:44:00+09:00')])
+    S['onctx']=lambda:asyncio.ensure_future(pg.evaluate("__qa.setSt({spd:30})"))
+    r=await pg.evaluate("__qa.pbRun('%s')"%F6);ci=[i for i in r['items'] if i['key']=='pb-ctx'][0];S['onctx']=None
+    print('OK interrupt' if r['ctx'].get('held',0)>=1 and ci['result']=='BLOCKED' and r['done'] is False else 'NG interrupt %s %s'%(r['ctx'],ci['result']))
+    await pg.evaluate("__qa.setSt({spd:0})");r=await pg.evaluate("__qa.pbRun('%s')"%F6)
+    print('OK resume' if r['done'] and len(ctxs(F6))==2 else 'NG resume %s'%r['ctx'])
     print('OK photosUntouched' if not any(ROOT in p_ for p_ in S['put']) else 'NG photosUntouched')
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())

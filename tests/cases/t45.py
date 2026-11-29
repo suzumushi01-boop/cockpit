@@ -1,0 +1,17 @@
+import os,re
+# 回帰（第049号）：本番配備（pages.yml）の実行環境が自動検査（qa.yml）とそろっていること。部品の取り込みに失敗したらすぐ止まること
+root=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+Q=open(root+'/.github/workflows/qa.yml',encoding='utf-8').read();P=open(root+'/.github/workflows/pages.yml',encoding='utf-8').read()
+def ver(s,k):return re.findall(k+r":\s*'?([0-9.]+)'?",s)
+def pw(s):return re.findall(r'playwright==([0-9.]+)',s)
+for k in('python-version','node-version'):
+  q,p=ver(Q,k),ver(P,k);print(k,'qa',q,'pages',p);print(('OK ' if q and p and set(q)==set(p) else 'NG ')+k)
+q,p=pw(Q),pw(P);print('playwright qa',q,'pages',p);print('OK playwright' if q and p and set(q)==set(p) else 'NG playwright')
+# 取り込みを && でつなぐと、set -e でも失敗が見過ごされる
+bad=[l.strip() for l in (Q+P).splitlines() if re.search(r'(pip install|playwright install)[^\n]*&&',l)]
+print('OK noChain' if not bad else 'NG chain '+str(bad))
+# 取り込みをする run には set -euo pipefail がある
+def blocks(s):return re.findall(r'run: \|\n((?:[ ]{10}.*\n?)+)',s)
+miss=[b.split('\n')[0] for b in blocks(Q)+blocks(P) if 'install' in b and 'set -euo pipefail' not in b]
+print('OK stopOnFail' if not miss else 'NG stopOnFail '+str(miss))
+print('ERR []')
