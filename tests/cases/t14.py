@@ -69,7 +69,7 @@ async def main():
         return await r.fulfill(status=404,body='{}')
       return await r.abort()
     await pg.route('**/*',route)
-    await pg.goto('https://app/');await pg.wait_for_timeout(1000)
+    await pg.goto("https://app/?qa=1");await pg.wait_for_timeout(1000)
     await pg.evaluate("document.getElementById('go').click()");await pg.wait_for_timeout(2500)
     await pg.evaluate("window.__odTest({tk:async()=>'TK',acct:{username:'x'}})");DEV[0]=await pg.evaluate("JSON.parse(localStorage.getItem('cockpitnav')||localStorage.getItem('pref')||'{}').devId||''")
     await pg.evaluate("document.getElementById('b-log').click()");await pg.wait_for_timeout(500)

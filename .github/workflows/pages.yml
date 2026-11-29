@@ -1,0 +1,31 @@
+name: 本番配備（検査用の窓口を除く・コミットを埋め込む）
+# 手動だけで動く。使うには、総司令が Settings → Pages → Source を「GitHub Actions」に切り替えてから実行する（第040号 第二部7）
+# 切り替えるまでは、今までどおり main の index.html がそのまま配備される（?qa=1 のときだけ検査用の窓口が有効）
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 本番用に組み立てる
+        run: |
+          mkdir -p _site
+          python3 scripts/strip_qa.py index.html _site/index.html "$GITHUB_SHA"
+          cp -r assets icon-192.png icon-512.png manifest.webmanifest soramame.json _site/ 2>/dev/null || true
+          ! grep -q "window.__qa\|window.__odTest" _site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: d
+        uses: actions/deploy-pages@v4
