@@ -29,6 +29,7 @@ CASES = [
  ('t37', '回帰：ふちまで使う設定では横の48pxの余白を重ねない（アプリ版の横向き）', [r"OK edgeWide", r"OK oldKept", r"ERR \[\]"]),
  ('t38', '回帰：線路と駅が多い場所で路線図が画面を止めない（キャンバスにまとめて描く・変わったときだけ）', [r"OK fewLayers", r"OK fast", r"OK noFreeze", r"ERR \[\]"]),
  ('t39', 'WX TREND：注意の時間帯は線を黄、警戒は赤に塗り替える・風5m/s／突風7m/sで注意', [r"OK rainColored", r"OK humColored", r"OK calmPlain", r"OK strictWind", r"ERR \[\]"]),
+ ('t40', '小地図をパネルいっぱいに（横向きは計器を重ね、現在地は計器の下の真ん中）', [r"OK landFull", r"OK portFull", r"ERR \[\]"]),
  ('t22', '風の時刻バーの出し消し', [r"shown True", r"after x False False", r"after on True", r"ERR \[\]"]),
  ('t24', 'TomTom 渋滞込み比較・迂回の提案と切替・通信復旧で失敗回数を戻す', [r"渋滞を評価できたのは\d+本", r"failAfter 0", r"ask この先で渋滞", r"after True", r"ERR \[\]"]),
 ]
