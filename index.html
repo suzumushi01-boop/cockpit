@@ -114,7 +114,7 @@ body.night .pfd,body.night .ann,body.night .bar{filter:brightness(.82)}
 .bands{display:flex;gap:6px;flex-wrap:wrap}.stat{font:12px 'B612 Mono',monospace;color:#cfd8e0}.stat b{color:var(--g)}.memo{font-size:12px;color:#ffd27a}
 .gd small{font-size:11px;color:#ffd27a;font-weight:400}
 #nd.browse #rose{opacity:.12}
-#back,#mback{position:absolute;z-index:660;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--ln);background:#0b1016cc;color:var(--c);font:700 12px 'B612',sans-serif;cursor:pointer}#back{left:8px;top:50%;transform:translateY(-50%)}#mback{right:6px;top:6px}#nd.browse #back,#mwrap.hold #mback{border:2px solid var(--c);background:#0b1016ee;box-shadow:0 0 10px #39d0ff66}
+#back,#mback{position:absolute;z-index:660;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--ln);background:#0b1016cc;color:var(--c);font:700 12px 'B612',sans-serif;cursor:pointer}#back{left:8px;top:50%;transform:translateY(-50%)}#mback{right:6px;top:6px}#mwrap.browse #mback,#nd.browse #back,#mwrap.hold #mback{border:2px solid var(--c);background:#0b1016ee;box-shadow:0 0 10px #39d0ff66}
 #pin{position:absolute;left:8px;right:8px;bottom:8px;z-index:700;background:#0b1016f2;border:1px solid var(--c);border-radius:12px;padding:10px 12px;font-size:14px}
 #pin .pt{font-weight:700;font-size:15px;margin-bottom:2px}#pin .pd{color:#9aa6b2;font-size:12px;margin-bottom:8px}
 #pin .acts{display:flex;gap:6px;flex-wrap:wrap}#pin .acts button{flex:1 1 auto;padding:10px 8px;font-size:14px}
@@ -144,6 +144,8 @@ html.fixins #wxg{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 #lg-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:4px 0 8px}#lg-cal i{font:10px 'B612',sans-serif;color:#7d8995;text-align:center;font-style:normal}#lg-cal button{min-height:38px;border-radius:8px;border:1px solid #1a222b;background:#04070a;color:#56616c;font:700 13px 'B612 Mono',monospace;padding:0}#lg-cal button.has{color:#eef3f6;border-color:#2d5f73;background:#0c2530}#lg-cal button.sel{border:2px solid var(--c);color:var(--c)}#lg-cal button.td{box-shadow:inset 0 -3px 0 #ffd23a}
 #lg-cal button.hd{background-image:radial-gradient(circle at 50% 86%,#b388ff 2.4px,transparent 2.8px)}
 #stwarn{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 6px);transform:translateX(-50%);z-index:3000;max-width:92vw;padding:8px 12px;border-radius:10px;border:2px solid #ff4d4d;background:#2a0808f2;color:#ffd0d0;font:700 13px 'B612',sans-serif;cursor:pointer;text-align:left}
+#rpchip{position:absolute;left:8px;top:calc(50% + 122px);z-index:654;padding:3px 9px;border-radius:10px;border:1.5px solid #ffd23a;background:#1a1606ee;color:#ffd23a;font:700 11px 'B612',sans-serif;cursor:pointer;max-width:80%}
+.rpc{cursor:pointer}.rpc.on{background:#0c2530}
 #hdchip{position:absolute;left:8px;top:calc(50% + 92px);z-index:654;padding:3px 9px;border-radius:10px;border:1.5px solid #b388ff;background:#120a1cee;color:#b388ff;font:700 11px 'B612',sans-serif;cursor:pointer}
 .hdbox{border:1px solid #3a2a55;border-radius:10px;padding:6px 10px;margin:6px 0;background:#0d0814}.hdbox>b{color:#b388ff}.hdl{margin:4px 0 6px;padding-left:22px;font-size:13px;line-height:1.6}.hdl small{color:#7d8995}.hdl .nl{color:#7d8995}.hdl .my{color:#b388ff}.lgsum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.lgsum div{background:#04070a;border:1px solid var(--ln);border-radius:8px;padding:6px;text-align:center}.lgsum b{display:block;font:700 17px 'B612 Mono',monospace;color:var(--c)}.lgsum small{font-size:10px;color:#9aa6b2}.lgch{width:100%;height:110px;display:block;background:#04070a;border:1px solid var(--ln);border-radius:8px}.lgleg{display:flex;gap:10px;font:11px 'B612',sans-serif;color:#9aa6b2;margin:2px 0 8px}.lgleg i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:3px}.lgh{font:700 10px 'B612 Mono',monospace;color:#fff;background:#0b1016d0;border:1px solid #39d0ff;border-radius:5px;padding:0 3px;white-space:nowrap}
 #lg-hours .bands button.on{color:var(--c);border-color:var(--c)}.lgt{width:100%;border-collapse:collapse;font:12px 'B612 Mono',monospace;margin:6px 0}.lgt th,.lgt td{border-bottom:1px solid var(--ln);padding:4px 3px;text-align:right;white-space:nowrap}.lgt th{color:#9aa6b2;font-weight:400}.lgt td:first-child,.lgt th:first-child{text-align:left}#lgchip{position:absolute;left:8px;bottom:calc(var(--gdh,60px) + 14px);z-index:662;display:flex;align-items:center;gap:6px;background:#0b1016d9;border:1px solid var(--c);border-radius:16px;padding:3px 6px;font:700 12px 'B612',sans-serif;color:var(--w)}#lgchip[hidden]{display:none}#lgchip button{min-height:28px;min-width:30px;border-radius:12px;border:1px solid var(--ln);background:#000;color:var(--c);font:700 12px 'B612',sans-serif}#lgc-t{cursor:pointer}
@@ -223,6 +225,7 @@ body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:va
   <button id="exchip" hidden></button>
   <button id="rgchip" hidden></button>
   <button id="stwarn" hidden></button>
+  <button id="rpchip" hidden></button>
   <button id="hdchip" hidden>● 立ち寄りを表示中 ✕</button>
   <div id="wkbox" hidden><div class="r"><span id="wkb-t"></span><button id="wkb-x">終了</button></div><div id="wkb-m" class="wkb-b"></div><div id="wkb-adj" class="wkb-b" hidden><button data-wa="-1">◀ 5m戻す</button><button data-wa="0">目印に着いた</button><button data-wa="1">5m進める ▶</button></div></div>
   <div id="lgchip" hidden><button id="lgc-p" aria-label="再生・停止">▶</button><span id="lgc-t"></span><button id="lgc-open" aria-label="枠を出す">▴</button></div>
@@ -238,7 +241,7 @@ body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:va
   <div class="bfix"><span class="tabs"><button data-pg="nav">ナビ</button><button data-pg="map">地図</button><button data-pg="wx">天気</button><button data-pg="run">走行</button><button data-pg="sys">設定</button></span>
   <span class="seg" id="segw"><button id="t-big">右 大地図</button><button id="t-mini">左下 小地図</button></span></div>
   <div class="bsc">
-  <div class="pg" data-p="nav"><button id="b-dest">目的地・★</button><button id="b-exit">駅の出口</button><button id="b-walk">歩き道</button><button id="b-route">裏道</button><button id="b-cal2">水平器リセット</button><button id="b-train">電車</button><button id="b-trlv">渋滞 全部</button><button id="b-stop">案内中止</button><button id="b-poi">施設</button><button id="b-park">駐車</button><button id="b-car">車へ</button><button id="b-ck">チェック</button><button id="b-zo2" aria-label="広域">縮尺 −</button><button id="b-zi2" aria-label="詳細">縮尺 ＋</button><button id="b-voice">音声 ON</button><button id="b-vol">音量 100%</button></div>
+  <div class="pg" data-p="nav"><button id="b-dest">目的地・★</button><button id="b-rp">ルート比較</button><button id="b-exit">駅の出口</button><button id="b-walk">歩き道</button><button id="b-route">裏道</button><button id="b-cal2">水平器リセット</button><button id="b-train">電車</button><button id="b-trlv">渋滞 全部</button><button id="b-stop">案内中止</button><button id="b-poi">施設</button><button id="b-park">駐車</button><button id="b-car">車へ</button><button id="b-ck">チェック</button><button id="b-zo2" aria-label="広域">縮尺 −</button><button id="b-zi2" aria-label="詳細">縮尺 ＋</button><button id="b-voice">音声 ON</button><button id="b-vol">音量 100%</button></div>
   <div class="pg" data-p="map"><button id="b-up">HDG UP</button><button id="b-zo" aria-label="広域">縮尺 −</button><button id="b-zi" aria-label="詳細">縮尺 ＋</button><button id="b-base">地図 道路</button><button id="b-day">明るさ AUTO</button><button data-wx="fav">お気に入り</button><button data-hz="flood">洪水</button><button data-hz="dosha">土砂</button><button data-hz="tsunami">津波</button><button data-hz="takashio">高潮</button><label>濃さ<input id="op" type="range" min="0.3" max="1" step="0.05" value="0.55"></label></div>
   <div class="pg" data-p="wx"><button id="b-wxp">気象</button><button id="b-wxg">グラフ</button><button data-wx="wind">風</button><button data-wx="rain">雨</button><button id="b-rt">雨雲 今</button><button data-wx="pm">PM2.5</button></div>
   <div class="pg" data-p="run"><button id="b-hist">履歴</button><button id="b-log">履歴照会</button><button id="b-rec">航跡</button><button id="b-past">過去の走行 ON</button><button id="b-log">ログ</button><button id="b-lim">制限速度 ON</button><button data-wx="gm">Gマップ</button><button data-wx="ac">飛行機</button><button id="b-spc">速度コール OFF</button></div>
@@ -299,6 +302,12 @@ body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:va
  <form class="rrow" id="ex-form"><input id="ex-q" placeholder="行きたい場所（例：丸ビル、ルミネ、阪急百貨店）" enterkeyhint="search" autocomplete="off" style="flex:1;min-width:180px;min-height:44px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="行きたい場所"><button type="submit">検索</button></form>
  <div class="rrow"><button id="ex-cur">今の目的地で探す</button><button id="ex-here">今いる場所で探す</button><button id="ex-off">出口ナビを終了</button></div>
  <div id="ex-res"></div><p class="note">データ：OpenStreetMap（出口の番号・名前は登録されている分だけ）。一度調べた駅の出口は30日間このiPhoneに保存。</p></div></div>
+<div class="sheet" id="sh-rp" hidden><div class="shin"><header><b>ルート比較（7つのルート）</b><button data-close>閉じる</button></header>
+ <form class="rrow" id="rp-af"><span class="note" style="margin:0;min-width:2.5em">出発</span><input id="rp-a" placeholder="現在地" enterkeyhint="search" autocomplete="off" style="flex:1;min-width:150px;min-height:44px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="出発地"><button type="submit">検索</button><button type="button" id="rp-ah">現在地</button></form><div id="rp-ares"></div>
+ <form class="rrow" id="rp-bf"><span class="note" style="margin:0;min-width:2.5em">到着</span><input id="rp-b" placeholder="施設名・住所・★の名前" enterkeyhint="search" autocomplete="off" style="flex:1;min-width:150px;min-height:44px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="目的地"><button type="submit">検索</button><button type="button" id="rp-swap" aria-label="出発と到着を入れ替える">⇅</button></form><div id="rp-bres"></div>
+ <p class="note">地図を長押しした地点を「ここから出発」「ここへのルート」にもできます（小さい地図の長押しも使えます）。</p>
+ <div class="rrow"><button id="rp-go" class="on">7つのルートを計算</button><button id="rp-map">全部を地図で見る</button><button id="rp-clr">地図の表示を消す</button><span class="note" id="rp-st"></span></div>
+ <div id="rp-list"></div></div></div>
 <div class="sheet" id="sh-dest" hidden><div class="shin"><header><b>目的地・お気に入り</b><button data-close>閉じる</button></header>
  <form class="rrow" id="d-form"><input id="d-q" placeholder="施設名・住所・郵便番号（例：273-0005）" enterkeyhint="search" autocomplete="off" style="flex:1;min-width:180px;min-height:44px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="目的地を検索"><button type="button" id="d-mic" aria-label="声で入力">🎤</button><button type="submit">検索</button></form>
  <div class="bands" id="poi-row"><button data-poi="コンビニ">コンビニ</button><button data-poi="トイレ">トイレ</button><button data-poi="ガソリン">ガソリン</button><button data-poi="充電">充電</button><button data-poi="駐車場">駐車場</button><button data-poi="道の駅">道の駅</button><button data-poi="洗車場">洗車場</button></div>
@@ -434,7 +443,7 @@ const RM=['今','30分後','60分後'],CMS=['AUTO','昼','夜'];let rainUrls=[nu
 pref.v=pref.v||{};
 const DEF={big:{z:pref.z||16,op:pref.op||0.55,base:pref.base||'道路',hz:pref.hz||{flood:true,dosha:true},wx:Object.assign({wind:true,rain:true,pm:false,ac:false,gm:false,fav:true},pref.wx||{}),rm:0,hup:true,cm:pref.cm||'AUTO'},
  mini:{z:12,op:0.55,base:'淡色',hz:{flood:true,dosha:true},wx:{wind:false,rain:true,pm:false,ac:false,gm:false,fav:true},rm:0,hup:false,cm:'AUTO'}};
-const brw={on:false,c:null,t:0};const ctrOf=id=>{if(id==='mini'){const f=miniFit();if(f)return f.c}return id==='big'&&brw.on&&brw.c?brw.c:[st.lat,st.lon]};
+const brw={on:false,c:null,t:0};const ctrOf=id=>{if(id==='mini'){if(window.brwM&&brwM.on&&brwM.c)return brwM.c;const f=miniFit();if(f)return f.c}return id==='big'&&brw.on&&brw.c?brw.c:[st.lat,st.lon]};
 /* 案内中は、小地図に「現在地からゴールまでの残りの道」が全部入るよう縮尺を自動で合わせる */
 var lgFitV=null;let miniHold=0,miniHT=0;function miniFit(){try{if(lgFitV)return lgFitV;if(Date.now()<miniHold)return null;if(typeof guide==='undefined'||!guide||!guide.P||!V.mini)return null;const v=V.mini,P=guide.P,i0=Math.max(0,guide.prog||0),pts=[[st.lat,st.lon]],stp=Math.max(1,Math.floor((P.length-i0)/80));
  for(let i=i0;i<P.length;i+=stp)pts.push(P[i]);pts.push(P[P.length-1]);const b=L.latLngBounds(pts),w=v.wrap.clientWidth,h=v.wrap.clientHeight,d=v.el.clientWidth||Math.hypot(w,h);
@@ -530,7 +539,7 @@ function rng(){const mpp=z=>40075016.686*Math.cos(st.lat*D2R)/(256*2**z);$('n-rn
  const mw=$('mwrap').clientWidth;$('m-rng').textContent=mw?'幅 '+fmtR(mw*mpp(V.mini.m.getZoom())):'';$('m-up').textContent=V.mini.cfg.hup?'進行方向↑':'北↑'}
 let lastPt=null;
 function setPos(lat,lon){
- st.lat=lat;st.lon=lon;for(const v of VS){v.ship.setLatLng([lat,lon]);if(v.id==='mini'){const f=miniFit();if(f){if(Math.abs(f.z-v.m.getZoom())>=1||v.m.distance(f.c,v.m.getCenter())>30)v.m.setView(f.c,f.z,{animate:false});continue}}if(!(v.id==='big'&&brw.on))v.m.setView([lat,lon],v.m.getZoom(),{animate:false})}
+ st.lat=lat;st.lon=lon;for(const v of VS){v.ship.setLatLng([lat,lon]);if(v.id==='mini'){if(window.brwM&&brwM.on)continue;const f=miniFit();if(f){if(Math.abs(f.z-v.m.getZoom())>=1||v.m.distance(f.c,v.m.getCenter())>30)v.m.setView(f.c,f.z,{animate:false});continue}}if(!(v.id==='big'&&brw.on))v.m.setView([lat,lon],v.m.getZoom(),{animate:false})}
  hAdd(lat,lon);if(typeof rAdd==='function')rAdd(lat,lon);
  if(st.rec&&(!lastPt||map.distance(lastPt,[lat,lon])>4)){lastPt=[lat,lon];
   for(const v of VS){v.track.addLatLng(lastPt);v.dots.addLatLng(lastPt);const p=v.track.getLatLngs();if(p.length>6000){v.track.setLatLngs(p.slice(-5000));v.dots.setLatLngs(p.slice(-5000))}}}
@@ -2483,9 +2492,10 @@ async function pinOpen(ll){brwOn();pinP={name:'選んだ地点',lat:ll.lat,lon:l
 function pinRender(reg){const p=pinP;if(!p){$('pin').hidden=true;return}const d=map.distance([st.lat,st.lon],[p.lat,p.lon]);
  $('pin').innerHTML=`<div class="pt">${esc(p.name)}</div><div class="pd">${esc(p.addr||'')} ・ 現在地から${fmtM(d)}</div>`+(reg?
   `<div class="acts" style="margin-bottom:6px"><select id="pin-cat">${pref.cats.map((c,i)=>`<option value="${i}">${esc(c)}</option>`).join('')}</select><input id="pin-name" value="${esc(p.name)}" maxlength="30" style="flex:1 1 120px"></div><div class="acts"><button id="pin-save" class="on">登録する</button><button id="pin-back">戻る</button></div>`:
-  `<div class="acts"><button id="pin-go" class="on">ここへ案内</button><button id="pin-fav">★お気に入り</button><button id="pin-x">閉じる</button></div>`);$('pin').hidden=false}
+  `<div class="acts"><button id="pin-go" class="on">ここへ案内</button><button id="pin-rpb">ここへのルート比較</button><button id="pin-rpa">ここから出発</button><button id="pin-fav">★お気に入り</button><button id="pin-x">閉じる</button></div>`);$('pin').hidden=false}
 $('pin').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b||!pinP)return;
  if(b.id==='pin-go'){const p=pinP;b.textContent='ルート検索中…';navTo({name:p.name,lat:p.lat,lon:p.lon}).then(ok=>{if(ok){pinClose();brwOff()}else b.textContent='ここへ案内'})}
+ else if(b.id==='pin-rpb'||b.id==='pin-rpa'){const o={name:pinP.name,lat:pinP.lat,lon:pinP.lon};if(b.id==='pin-rpa')rp.A=o;else rp.B=o;pinClose();rpShow()}
  else if(b.id==='pin-fav')pinRender(true);else if(b.id==='pin-back')pinRender();
  else if(b.id==='pin-save'){const f=addFav(pinP,+$('pin-cat').value,$('pin-name').value.trim());try{drawFav()}catch(_){}msg('★「'+f.name+'」を登録しました');say('お気に入りに登録しました');pinClose()}
  else if(b.id==='pin-x')pinClose()});
@@ -2593,7 +2603,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611291215';
+const BUILD='202611291300';
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -2623,6 +2633,106 @@ if(pref.train){$('b-train').classList.add('on');$('tr-on').checked=true;setTimeo
 
 msg('SYSTEM START を押してください');
 size();requestAnimationFrame(frame);slow();
+
+/* ---------- 小地図も指で動かす（30秒さわらなければ現在地に戻る）・長押しで地点メニュー ---------- */
+var brwM={on:false,c:null};const mwEl=$('mwrap');let mtch=null,mlpT=0,brwMT=0;
+const rotM=(x,y)=>{const a=(V.mini.cfg.hup?st.hdg:0)*D2R,c=Math.cos(a),s=Math.sin(a);return[c*x-s*y,s*x+c*y]};
+function brwMOn(){if(!brwM.on){brwM.on=true;brwM.c=V.mini.m.getCenter();mwEl.classList.add('browse')}clearTimeout(brwMT);brwMT=setTimeout(brwMOff,30000)}
+function brwMOff(){if(!brwM.on)return;brwM.on=false;brwM.c=null;mwEl.classList.remove('browse');clearTimeout(brwMT);const v=V.mini,f=miniFit();v.m.setView(f?f.c:[st.lat,st.lon],f?f.z:v.m.getZoom(),{animate:false});rng()}
+function ptLLm(cx,cy){const v=V.mini,r=mwEl.getBoundingClientRect(),[x,y]=rotM(cx-r.left-r.width/2,cy-r.top-r.height/2),d=v.el.clientWidth;return v.m.containerPointToLatLng([d/2+x,d/2+y])}
+mwEl.addEventListener('touchstart',e=>{if(skipT(e.target))return;if(e.touches.length!==1){mtch=null;clearTimeout(mlpT);return}
+ const t=e.touches[0];mtch={x:t.clientX,y:t.clientY,lx:t.clientX,ly:t.clientY,mv:false};clearTimeout(mlpT);
+ mlpT=setTimeout(()=>{if(mtch&&!mtch.mv){const ll=ptLLm(mtch.x,mtch.y);mtch=null;try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}pinOpen(ll);map.setView(ll,map.getZoom(),{animate:false});brw.c=map.getCenter()}},600)},{passive:true});
+mwEl.addEventListener('touchmove',e=>{if(!mtch||e.touches.length!==1){clearTimeout(mlpT);return}const t=e.touches[0];
+ if(!mtch.mv&&Math.hypot(t.clientX-mtch.x,t.clientY-mtch.y)>10){mtch.mv=true;clearTimeout(mlpT);brwMOn()}
+ if(mtch.mv){const[dx,dy]=rotM(t.clientX-mtch.lx,t.clientY-mtch.ly);V.mini.m.panBy([-dx,-dy],{animate:false});brwM.c=V.mini.m.getCenter();mtch.lx=t.clientX;mtch.ly=t.clientY;brwMOn();e.preventDefault()}},{passive:false});
+mwEl.addEventListener('touchend',()=>{clearTimeout(mlpT);if(mtch&&mtch.mv)rng();mtch=null},{passive:true});
+mwEl.addEventListener('contextmenu',e=>{if(skipT(e.target))return;e.preventDefault();const ll=ptLLm(e.clientX,e.clientY);pinOpen(ll);map.setView(ll,map.getZoom(),{animate:false});brw.c=map.getCenter()});
+$('mback').addEventListener('click',()=>{brwM.on=false;brwM.c=null;mwEl.classList.remove('browse');clearTimeout(brwMT)},true);
+
+/* ---------- ルート検索：任意の出発地から任意の目的地へ、7つのルートを比べる ---------- */
+const RPK=[['hw','高速優先','#ff9f2e'],['gen','一般道のみ','#3ddc84'],['short','距離が短い','#39d0ff'],['wide','道路が広い','#ffd23a'],['jam','渋滞を避ける','#ff4d4d'],['crowd','混雑を避ける','#b388ff'],['ura','抜け道を多用','#ff4fd8']];
+let rp={A:null,B:null,cands:[],pick:{},sel:null},rpLs=VS.map(v=>L.layerGroup().addTo(v.m));
+const rpSleep=ms=>new Promise(f=>setTimeout(f,ms));
+async function rpOsrm(pts,q){const u=`https://router.project-osrm.org/route/v1/driving/${pts.map(p=>(+p[1]).toFixed(5)+','+(+p[0]).toFixed(5)).join(';')}?overview=full&geometries=geojson&steps=true${q||''}`;
+ const j=await(await fetch(u)).json();if(j.code!=='Ok'||!j.routes||!j.routes.length)throw new Error(j.code||'no-route');return j.routes}
+/* 料金の目安（普通車・ETC 割引なし）：首都高は距離制（300〜1,950円）、そのほかの有料区間は NEXCO の普通区間の式 */
+const rpR10=v=>Math.round(v/10)*10;
+function rpToll(segs){let shu=0,nex=0;for(const s of segs){if(/首都高|首都高速/.test(s.name))shu+=s.d;else nex+=s.d}const ks=shu/1000,kn=nex/1000;
+ const a=ks>0?Math.min(1950,Math.max(300,rpR10(150+29.52*ks*1.1))):0,b=kn>0.5?rpR10((150+24.6*kn)*1.1):0;return{yen:a+b,shuKm:ks,nexKm:kn}}
+/* 1本のルートの特徴：高速・有料・広い道・名前のない細い道の距離、時間帯の混み具合を入れた時間の目安 */
+function rpMetrics(r,tag){const hr=+jst(Date.now()).slice(11,13),peak=(hr>=7&&hr<10)||(hr>=16&&hr<20);let mwy=0,toll=0,wide=0,small=0,tAdj=0;const tolls=[],steps=[];
+ for(const lg of r.legs||[])for(const s of lg.steps||[]){steps.push(s);const cls=new Set();for(const it of s.intersections||[])for(const c of it.classes||[])cls.add(c);const d=+s.distance||0,nm=String(s.name||''),rf=String(s.ref||'');
+  const isM=cls.has('motorway'),isT=cls.has('toll'),isW=!isM&&(!!rf||/国道|県道|バイパス|街道|大通り/.test(nm)),isS=!isM&&!rf&&!nm;
+  if(isM)mwy+=d;if(isT||isM){toll+=d;tolls.push({name:nm+' '+rf,d,t:isT})}if(isW)wide+=d;if(isS)small+=d;
+  tAdj+=(+s.duration||0)*(isM?(peak?1.35:1.05):isW?(peak?1.5:1.15):(peak?1.12:1.02))}
+ const anyT=tolls.some(x=>x.t),tl=rpToll(anyT?tolls.filter(x=>x.t):tolls),D=r.distance||1;
+ return{r,tag,dist:r.distance,dur:r.duration,mwy,toll:anyT?tolls.filter(x=>x.t).reduce((a,x)=>a+x.d,0):toll,yen:tl.yen,wideR:wide/D,smallR:small/D,tAdj,steps,
+  pts:r.geometry.coordinates.map(c=>[+c[1].toFixed(5),+c[0].toFixed(5)]),sig:Math.round(r.distance/100)+'|'+Math.round(r.duration/60)}}
+async function rpCompute(){const st2=$('rp-st'),A=rp.A||{name:'現在地',lat:st.lat,lon:st.lon,here:true},B=rp.B;if(!B){st2.textContent='目的地を選んでね';return}
+ if(!rp.A&&!st.gps){st2.textContent='現在地が分からないので、出発地を選んでね';return}
+ const a=[A.lat,A.lon],b=[B.lat,B.lon],D=map.distance(a,b);if(D<200){st2.textContent='出発地と目的地が近すぎます';return}
+ st2.textContent='ルートを計算しています…（1/5）';$('rp-list').innerHTML='';const C=[],add=(rs,tag)=>{for(const r of rs||[]){const m=rpMetrics(r,tag);if(!C.some(x=>x.sig===m.sig))C.push(m)}};
+ try{add(await rpOsrm([a,b],'&alternatives=3'),'base')}catch(e){st2.textContent='ルートを取得できませんでした（'+String(e.message||e).slice(0,30)+'）';return}
+ st2.textContent='ルートを計算しています…（2/5）';await rpSleep(350);try{add(await rpOsrm([a,b],'&alternatives=3&exclude=motorway'),'gen')}catch(e){}
+ st2.textContent='ルートを計算しています…（3/5）';const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2],kx=Math.cos(mid[0]*D2R),dy=(b[0]-a[0]),dx=(b[1]-a[1])*kx,L0=Math.hypot(dx,dy)||1,off=0.13;
+ for(const sg of[1,-1]){await rpSleep(350);const via=[mid[0]+sg*dx/L0*L0*off,mid[1]-sg*dy/L0*L0*off/kx];try{add(await rpOsrm([a,via,b],'&exclude=motorway'),'via')}catch(e){}}
+ st2.textContent='ルートを計算しています…（5/5）';
+ try{const me0=[st.lat,st.lon];st.lat=A.lat;st.lon=A.lon;const uc=uraCands({lat:B.lat,lon:B.lon});st.lat=me0[0];st.lon=me0[1];   // 登録した裏道が途中にあれば、それを通るルートも候補に
+  for(const c of uc.slice(0,1)){await rpSleep(350);try{const v=(await rpOsrm([a,c.S,c.E,b],''))[0];const m=rpMetrics(v,'ura');m.ura=c.r.name;C.push(m)}catch(e){}}}catch(e){}
+ let tt=null;if(pref.ttKey){try{const j=await(await fetch(`https://api.tomtom.com/routing/1/calculateRoute/${a[0].toFixed(5)},${a[1].toFixed(5)}:${b[0].toFixed(5)},${b[1].toFixed(5)}/json?traffic=true&travelMode=car&routeType=fastest&key=${encodeURIComponent(pref.ttKey)}`)).json();
+  const R=j.routes&&j.routes[0];if(R){const P=[];for(const lg of R.legs||[])for(const p of lg.points||[])P.push([+p.latitude.toFixed(5),+p.longitude.toFixed(5)]);
+   tt={tag:'tomtom',dist:R.summary.lengthInMeters,dur:R.summary.travelTimeInSeconds,delay:R.summary.trafficDelayInSeconds||0,pts:P,steps:[],mwy:null,yen:null,wideR:null,smallR:null,tAdj:R.summary.travelTimeInSeconds,sig:'tt'}}}catch(e){}}
+ if(!C.length){st2.textContent='ルートを取得できませんでした';return}
+ const minDur=Math.min(...C.map(x=>x.dur)),by=(arr,f)=>arr.slice().sort(f)[0],P={};
+ P.hw=by(C,(x,y)=>(y.mwy-x.mwy)||(x.dur-y.dur));if(!(P.hw.mwy>0))P.hw.noHw=true;
+ const G=C.filter(x=>x.mwy<1&&x.toll<1);P.gen=G.length?by(G,(x,y)=>x.dur-y.dur):null;
+ P.short=by(C,(x,y)=>x.dist-y.dist);
+ P.wide=by(G.length?G:C,(x,y)=>(y.wideR-x.wideR)||(x.dur-y.dur));
+ P.jam=tt||by(C,(x,y)=>x.tAdj-y.tAdj);
+ const lim=x=>x.dur<=minDur*1.4;P.crowd=by(C.filter(lim).length?C.filter(lim):C,(x,y)=>((x.wideR+x.mwy/x.dist)-(y.wideR+y.mwy/y.dist))||(x.dur-y.dur));
+ const U=C.filter(x=>x.ura&&x.dur<=minDur*1.5);P.ura=U.length?U[0]:by(C.filter(x=>x.dur<=minDur*1.5),(x,y)=>(y.smallR-x.smallR)||(x.dur-y.dur));
+ rp.cands=C.concat(tt?[tt]:[]);rp.pick=P;rp.from=A;rp.to=B;rp.sel=null;st2.textContent=`${C.length+(tt?1:0)}本の候補から選びました。タップで地図に出します`;rpList();rpDraw()}
+const rpHM=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+'分':Math.floor(m/60)+'時間'+String(m%60).padStart(2,'0')+'分'};
+function rpList(){const P=rp.pick,seen={};let h='';
+ for(const[k,nm,col]of RPK){const x=P[k];if(!x){h+=`<div class="trip rpc"><div><div class="t"><span style="color:${col}">●</span> ${nm}</div><div class="d">このルートは見つかりませんでした（高速を使わずに行く道が出ないなど）</div></div></div>`;continue}
+  const same=seen[x.sig];seen[x.sig]=seen[x.sig]||nm;const arr=Date.now()+(x.jamDur||x.dur)*1000;
+  const info=[`${rpHM(k==='jam'&&x.tag!=='tomtom'?x.tAdj:x.dur)}（${fmtT(k==='jam'&&x.tag!=='tomtom'?Date.now()+x.tAdj*1000:arr)}着）`,fmtM(x.dist),x.yen==null?'料金：不明':x.yen>0?`料金 約${x.yen.toLocaleString()}円`:'料金 0円',x.mwy!=null?`高速 ${(x.mwy/1000).toFixed(1)}km`:''].filter(Boolean).join('・');
+  const why={hw:x.noHw?'高速を使うルートは出ませんでした（一番早い道）':'高速道路をいちばん長く使う道',gen:'高速道路・有料道路を使わない中で一番早い道',short:'距離がいちばん短い道',wide:`国道・県道など広い道の割合 ${Math.round(x.wideR*100)}%`,
+   jam:x.tag==='tomtom'?`TomTom の今の渋滞を入れた時間（遅れ 約${Math.round((x.delay||0)/60)}分）`:'今の時間帯の混み具合の目安を入れて一番早い道（渋滞情報のキーを入れると実際の渋滞で計算）',
+   crowd:`幹線道路・高速を避けた道（広い道 ${Math.round(x.wideR*100)}%・一番早い道より最大4割遅いまで）`,ura:x.ura?`登録した裏道「${esc(x.ura)}」を通る道`:`名前のない細い道の割合 ${Math.round(x.smallR*100)}%（一番早い道より最大5割遅いまで）`}[k];
+  h+=`<div class="trip rpc${rp.sel===k?' on':''}" data-rpk="${k}" style="border-left:4px solid ${col}"><div><div class="t"><span style="color:${col}">●</span> ${nm}${same?` <small style="color:#9aa6b2">（${same}と同じ道）</small>`:''}</div><div class="d"><b>${info}</b></div><div class="d">${why}</div></div>
+   <div class="acts">${rp.from.here||map.distance([rp.from.lat,rp.from.lon],[st.lat,st.lon])<300?`<button data-rpgo="${k}" class="on">案内</button>`:''}</div></div>`}
+ $('rp-list').innerHTML=h+'<p class="note">時間は道路の制限速度などからの計算で、信号待ちや渋滞は入っていません（「渋滞を避ける」だけ時間帯の目安を入れています）。料金は普通車の目安で、ETC割引・深夜割引・料金所ごとの細かい差は入っていません。出発地が現在地のときは、そのまま案内できます。</p>'}
+function rpDraw(){rpLs.forEach(g=>g.clearLayers());const P=rp.pick;if(!rp.cands.length)return;const sel=rp.sel?P[rp.sel]:null,all=[];
+ rpLs.forEach((g,vi)=>{for(const[k,nm,col]of RPK.slice().reverse()){const x=P[k];if(!x||!x.pts||x.pts.length<2)continue;const on=!sel||x===sel;if(sel&&!on)continue;
+   g.addLayer(L.polyline(x.pts,{color:'#000',weight:vi?5:8,opacity:on?.55:.25,interactive:false}));g.addLayer(L.polyline(x.pts,{color:col,weight:vi?3:5,opacity:sel?.95:.75,interactive:false}));if(!vi)x.pts.forEach(p=>all.push(p))}
+  g.addLayer(L.circleMarker([rp.from.lat,rp.from.lon],{radius:vi?4:7,color:'#000',weight:2,fillColor:'#3ddc84',fillOpacity:1,interactive:false}));g.addLayer(L.circleMarker([rp.to.lat,rp.to.lon],{radius:vi?4:7,color:'#000',weight:2,fillColor:'#ff4fd8',fillOpacity:1,interactive:false}))});
+ if(!all.length)return;try{const bd=L.latLngBounds(all);brwOn();brw.c=bd.getCenter();map.setView(brw.c,Math.min(16,map.getBoundsZoom(bd,false,[40,40])),{animate:false});clearTimeout(brwT);brwT=setTimeout(()=>{if(!pinP)brwOff()},120000)}catch(e){}
+ try{const bd=L.latLngBounds(all),v=V.mini;brwMOn();clearTimeout(brwMT);brwMT=setTimeout(brwMOff,120000);v.m.setView(bd.getCenter(),Math.min(16,v.m.getBoundsZoom(bd,false,[20,20])),{animate:false});brwM.c=v.m.getCenter()}catch(e){}
+ $('rpchip').hidden=false;$('rpchip').textContent=(sel?`● ${RPK.find(z=>z[0]===rp.sel)[1]}：${rpHM(sel.dur)}・${fmtM(sel.dist)}${sel.yen?'・約'+sel.yen.toLocaleString()+'円':''}`:'● 7つのルートを表示中')+' ▸ 選び直す';rng()}
+function rpClear(){rpLs.forEach(g=>g.clearLayers());$('rpchip').hidden=true;brwOff();brwMOff()}
+function rpGo(k){const x=rp.pick[k];if(!x||!x.pts||x.pts.length<2)return;const dest={name:rp.to.name,lat:rp.to.lat,lon:rp.to.lon},P=x.pts;rpLs.forEach(g=>g.clearLayers());$('rpchip').hidden=true;brwMOff();
+ startGuide({id:'nav',name:dest.name,pts:P,memo:''},false,{turns:x.steps.length?(PP,cum)=>stepTurns(x.steps,PP,0,PP.length):undefined,nav:{dest,dist:x.dist,dur:x.dur,delay:x.delay||null}});
+ pref.dests=[dest].concat(pref.dests.filter(z=>z.name!==dest.name)).slice(0,10);save();$('sh-rp').hidden=true;brwOff();msg(`${RPK.find(z=>z[0]===k)[1]}のルートで案内します`)}
+/* 出発地・目的地を選ぶ */
+let rpRes={a:[],b:[]};
+function rpPlaceRows(w){const R=rpRes[w];return R.length?R.slice(0,8).map((p,i)=>`<div class="trip"><div><div class="t">${esc(p.name)}</div><div class="d">${esc(p.addr||'')}・現在地から${fmtM(p.d||map.distance([st.lat,st.lon],[p.lat,p.lon]))}</div></div><div class="acts"><button data-rpp="${w}:${i}" class="on">選ぶ</button></div></div>`).join(''):''}
+async function rpSearch(w){const q=$('rp-'+w).value.trim(),el=$('rp-'+w+'res');if(!q)return;el.innerHTML='<p class="note">検索中…</p>';
+ const fv=favs.filter(f=>f.name.includes(q)).map(f=>({name:f.name,lat:f.lat,lon:f.lon,addr:'★'+(pref.cats[f.cat]||'')})),rc=pref.dests.filter(f=>f.name.includes(q)).map(f=>({...f,addr:'最近'}));
+ let R=[];try{R=await searchPlace(q)}catch(e){}rpRes[w]=fv.concat(rc,R);el.innerHTML=rpPlaceRows(w)||'<p class="note">見つかりませんでした</p>'}
+function rpShow(){$('rp-a').value=rp.A?rp.A.name:'';$('rp-b').value=rp.B?rp.B.name:'';$('rp-a').placeholder='現在地';$('rp-ares').innerHTML='';$('rp-bres').innerHTML='';if(rp.cands.length)rpList();openSh('sh-rp')}
+$('rp-af').addEventListener('submit',e=>{e.preventDefault();rpSearch('a')});$('rp-bf').addEventListener('submit',e=>{e.preventDefault();rpSearch('b')});
+$('rp-ah').addEventListener('click',()=>{rp.A=null;$('rp-a').value='';$('rp-ares').innerHTML=''});
+$('rp-swap').addEventListener('click',()=>{const a=rp.A,b=rp.B;if(!b){msg('目的地がまだです');return}rp.A=b;rp.B=a||{name:'現在地',lat:st.lat,lon:st.lon};$('rp-a').value=rp.A.name;$('rp-b').value=rp.B.name});
+$('sh-rp').addEventListener('click',e=>{const b=e.target.closest('[data-rpp],[data-rpgo],[data-rpk]');if(!b)return;
+ if(b.dataset.rpp){const[w,i]=b.dataset.rpp.split(':'),p=rpRes[w][+i];if(!p)return;const o={name:String(p.name).slice(0,40),lat:+p.lat,lon:+p.lon};if(w==='a')rp.A=o;else rp.B=o;$('rp-'+w).value=o.name;$('rp-'+w+'res').innerHTML='';return}
+ if(b.dataset.rpgo){e.stopPropagation();rpGo(b.dataset.rpgo);return}
+ if(b.dataset.rpk){rp.sel=b.dataset.rpk;rpList();$('sh-rp').hidden=true;rpDraw()}});   // タップしたルートを地図に出す（左の札から選び直し）
+$('rp-go').addEventListener('click',rpCompute);
+$('rp-map').addEventListener('click',()=>{if(!rp.cands.length){msg('先にルートを計算してね');return}rp.sel=null;$('sh-rp').hidden=true;rpDraw()});
+$('rpchip').addEventListener('click',rpShow);$('rp-clr').addEventListener('click',()=>{rp.sel=null;rpClear();msg('ルートの表示を消しました')});
+$('b-rp').addEventListener('click',rpShow);
 }
 </script>
 </body>
