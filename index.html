@@ -1698,19 +1698,28 @@ function lgTick(){if(!pref.odLog||st.demo)return;const now=Date.now();let ch=fal
  if(ch){const h=lgH(now);h.dirty=true;h.gen=(h.gen||0)+1;lgSave()}}
 setInterval(lgTick,10000);
 /* 結露予測の記録（OneDrive：log/dew/年/月/日-端末ID.json）。予測のたびに、先 1・2・3・6・12・24 時間の予測を残す。入力が前回と同じなら行は増やさず、確認の記録だけ残す */
-const DEWL=[1,2,3,6,12,24];let dwL={};try{dwL=JSON.parse(localStorage.getItem('dewLog')||'{}')||{}}catch(e){dwL={}}
-const dwSave=()=>{const ks=Object.keys(dwL).sort(),keep=ks.slice(-2);for(const k of ks)if(!keep.includes(k)&&!dwL[k].dirty)delete dwL[k];for(let n=0;n<10;n++){try{localStorage.setItem('dewLog',JSON.stringify(dwL));return}catch(e){const k=Object.keys(dwL).sort()[0];if(!k)return;delete dwL[k]}}};
+const DEWL=[1,2,3,6,12,24];let dwL={},dwWarned=false;try{dwL=JSON.parse(localStorage.getItem('dewLog')||'{}')||{}}catch(e){dwL={}}
+const dwSave=()=>{const ks=Object.keys(dwL).sort(),keep=ks.slice(-2);for(const k of ks)if(!keep.includes(k)&&!dwL[k].dirty)delete dwL[k];
+ for(let n=0;n<10;n++){try{localStorage.setItem('dewLog',JSON.stringify(dwL));return}catch(e){const k=Object.keys(dwL).sort().find(x=>!dwL[x].dirty&&x!==ks.at(-1)); // 容量不足：送信済みの古い日だけ消す
+   if(!k){if(!dwWarned){dwWarned=true;msg('結露予測の記録がiPhoneにたまって保存できません。OneDriveへの送信を確かめてね')}return}delete dwL[k]}}};
 const dwDay=sec=>jst(sec*1000).slice(0,10),dwD=d=>dwL[d]||(dwL[d]={runs:[],rows:[],dirty:true,gen:0});
 function dwLast(tgt){for(const d of Object.keys(dwL).sort().reverse()){const R=dwL[d].rows;for(let i=R.length-1;i>=0;i--)if(R[i].tgt===tgt)return R[i]}return null}
-function dewRun(h,ok){if(st.demo)return;const run=Math.round(Date.now()/1000),D=dwD(dwDay(run));
- if(!ok||!h||!h.time){D.runs.push({run,ok:false,src:'open-meteo'});D.dirty=true;D.gen++;dwSave();return}
- const nowS=jst(Date.now()).slice(0,13),i0=h.time.findIndex(t=>t.slice(0,13)===nowS);if(i0<0){D.runs.push({run,ok:false,src:'open-meteo',why:'no-now'});D.dirty=true;D.gen++;dwSave();return}
- let saved=0;const r1=v=>v==null||!isFinite(+v)?null:Math.round(+v*10)/10;
- for(const L of DEWL){const i=i0+L;if(i>=h.time.length)continue;const tgt=Math.round(Date.parse(h.time[i]+':00+09:00')/1000),sw=swOf(h,i),bt=bodyT(h,i),m=dewMargin(h,i);
-  const row={run,tgt,lead:L,src:'open-meteo',la:+st.lat.toFixed(2),lo:+st.lon.toFixed(2),T:r1(h.temperature_2m[i]),Td:r1(h.dew_point_2m[i]),RH:r1(h.relative_humidity_2m[i]),W:r1(h.wind_speed_10m[i]),C:r1(h.cloud_cover[i]),SW:r1(sw.sw),swFill:sw.fill,model:DEWM,k:DEWK,bodyT:r1(bt),margin:r1(m),risk:dewRisk(h,i)};
-  const sig=JSON.stringify([row.src,row.la,row.lo,row.T,row.Td,row.RH,row.W,row.C,row.SW,row.swFill,row.model,row.k]),last=dwLast(tgt);
-  if(last&&last.sig===sig)continue;row.sig=sig;dwD(dwDay(run)).rows.push(row);saved++}
- D.runs.push({run,ok:true,src:'open-meteo',model:DEWM,saved});D.dirty=true;D.gen++;dwSave()}
+const dwNum=v=>v==null||v===''||!isFinite(+v)?null:+v;   // 欠測は null（0 にしない）
+function dewRun(h,ok,q){if(st.demo)return;const run=Math.round(Date.now()/1000),D=dwD(dwDay(run)),src='open-meteo';
+ const pos=q?{la:+q.la.toFixed(2),lo:+q.lo.toFixed(2),gla:q.gla==null?null:+(+q.gla).toFixed(2),glo:q.glo==null?null:+(+q.glo).toFixed(2)}:{}; // 問い合わせた位置（約1kmに丸め）と、APIが返した格子点
+ if(!ok||!h||!h.time){D.runs.push({run,ok:false,src,...pos});D.dirty=true;D.gen++;dwSave();return}
+ const nowS=jst(Date.now()).slice(0,13),i0=h.time.findIndex(t=>t.slice(0,13)===nowS);if(i0<0){D.runs.push({run,ok:false,src,why:'no-now',...pos});D.dirty=true;D.gen++;dwSave();return}
+ let saved=0;const same=[];
+ for(const L of DEWL){const i=i0+L;if(i>=h.time.length)continue;const tgt=Math.round(Date.parse(h.time[i]+':00+09:00')/1000);
+  const inp={T:dwNum(h.temperature_2m[i]),Td:dwNum(h.dew_point_2m[i]),RH:dwNum(h.relative_humidity_2m[i]),W:dwNum(h.wind_speed_10m[i]),C:dwNum(h.cloud_cover[i]),SWraw:dwNum(h.shortwave_radiation&&h.shortwave_radiation[i]),isDay:dwNum(h.is_day[i])};
+  const miss=['T','Td','RH','W','C'].filter(k=>inp[k]==null).concat(inp.SWraw==null&&inp.isDay==null?['isDay']:[]);
+  const sw=swOf(h,i),row={run,tgt,lead:L,leadS:tgt-run,src,...pos,...inp,SW:sw.sw,swFill:sw.fill,model:DEWM,k:DEWK,missing:miss};
+  if(miss.length){row.bodyT=null;row.margin=null;row.risk=null} // 重要な入力が欠けたら判定しない（判定不能）
+  else{row.bodyT=bodyT(h,i);row.margin=dewMargin(h,i);row.risk=dewRisk(h,i)}
+  const sig=JSON.stringify([src,pos.la,pos.lo,pos.gla,pos.glo,inp,sw.fill,DEWM,DEWK]),last=dwLast(tgt);
+  if(last&&last.sig===sig){same.push([tgt,last.run]);continue} // 入力が同じ：行は増やさず、どの行と同じかを runs に残す
+  row.sig=sig;dwD(dwDay(run)).rows.push(row);saved++}
+ D.runs.push({run,ok:true,src,model:DEWM,saved,same,...pos});D.dirty=true;D.gen++;dwSave()}
 async function dewUp(tk){for(const d of Object.keys(dwL).sort()){const D=dwL[d];if(!D.dirty)continue;const g=D.gen||0;
   try{const r=await fetch(GR+`/Apps/CockpitNav/log/dew/${d.slice(0,4)}/${d.slice(5,7)}/${d.slice(8,10)}-${pref.devId}.json:/content`,{method:'PUT',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},
    body:JSON.stringify({app:'cockpit-nav-dew',ver:1,dev:pref.devId,day:d,tz:'Asia/Tokyo',leads:DEWL,runs:D.runs,rows:D.rows.map(({sig,...x})=>x)})});if(!r.ok)throw 0;if((D.gen||0)===g)D.dirty=false}catch(e){break}}dwSave()}
@@ -2304,9 +2313,9 @@ window.addEventListener('resize',()=>{if(wxgOn)drawWxg()});
 const WLC=['#3be36a','#ffd23a','#ff4d4d'],WLN=['正常','注意','警戒'];
 /* 3日前〜2日先（1時間ごと）を取得：グラフ・アラート用 */
 let tr=null,trAt=0,trBusy=false,wxgPos=null;
-async function fetchTrend(force){if(trBusy||(!force&&tr&&Date.now()-trAt<20*60000))return;trBusy=true;
+async function fetchTrend(force){if(trBusy||(!force&&tr&&Date.now()-trAt<20*60000))return;trBusy=true;const q={la:st.lat,lo:st.lon};
  try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${st.lat.toFixed(3)}&longitude=${st.lon.toFixed(3)}&hourly=temperature_2m,dew_point_2m,relative_humidity_2m,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,cloud_cover,is_day,visibility,pressure_msl,shortwave_radiation&past_days=3&forecast_days=3&wind_speed_unit=ms&timezone=Asia%2FTokyo`;
-  const j=await(await fetch(u)).json();if(j&&j.hourly&&j.hourly.time){tr=prepTr(j.hourly);tr._raw=j.hourly;trAt=Date.now();wxAlerts();if(wxgOn)drawWxg();try{dewRun(j.hourly,true)}catch(e){}}else dewRun(null,false)}catch(e){try{dewRun(null,false)}catch(e2){}}finally{trBusy=false}}
+  const j=await(await fetch(u)).json();if(j&&j.hourly&&j.hourly.time){tr=prepTr(j.hourly);tr._raw=j.hourly;trAt=Date.now();wxAlerts();if(wxgOn)drawWxg();try{dewRun(j.hourly,true,{...q,gla:j.latitude,glo:j.longitude})}catch(e){}}else dewRun(null,false,q)}catch(e){try{dewRun(null,false,q)}catch(e2){}}finally{trBusy=false}}
 function prepTr(h){const nowS=new Date(Date.now()+9*3600e3).toISOString().slice(0,13); // 日本時間の今の時刻
  let i0=h.time.findIndex(t=>t.slice(0,13)===nowS);if(i0<0)i0=72;const a=Math.max(0,i0-72),b=Math.min(h.time.length,i0+49),S={};
  for(const k in h)S[k]=h[k].slice(a,b);const A=k=>(S[k]||[]).map(Number),n=S.time.length,o={n,now:i0-a,times:S.time,isDay:A('is_day'),T:A('temperature_2m'),D:A('dew_point_2m'),RH:A('relative_humidity_2m'),
@@ -2374,7 +2383,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611290540';
+const BUILD='202611290950';
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
