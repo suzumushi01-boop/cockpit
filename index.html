@@ -264,7 +264,8 @@ body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:va
  <details class="lgrg" id="wx-d" style="border-color:#1f3d55;background:#06101a"><summary><b style="color:#39d0ff">● 気象の記録（固定駐車場・移動先）</b></summary>
  <p class="note">固定駐車場と今いる場所の天気（1時間ごとの予報3日分・日ごとの予報16日分・当時の値・アメダスの実測・注意報警報）を、2つの予報モデル（Open-Meteo おまかせ／気象庁モデル）でOneDriveの log/wx に残します。固定駐車場は、毎朝5時以降に最初に開いたときと3時間ごとに、外出先でも取ります。固定駐車場の正確な位置はこのiPhoneの中だけに置き、外へは約1kmに丸めて送ります。OneDriveへは走行の記録と一緒に送ります。</p>
  <label class="chk"><input type="checkbox" id="wx-on">気象を記録する</label>
- <div class="rrow"><button id="wx-home" class="on">今いる場所を固定駐車場にする</button><button id="wx-hclr">固定駐車場を消す</button><button id="wx-now">今すぐ取得</button></div><p class="note" id="wx-st"></p></details>
+ <div class="rrow"><button id="wx-home" class="on">今いる場所を固定駐車場にする</button><button id="wx-hclr">固定駐車場を消す</button><button id="wx-now">今すぐ取得</button></div><p class="note" id="wx-st"></p>
+ <div class="rrow"><button id="wx-guard">OneDriveの保護の試験（試験用フォルダ）</button></div><p class="note" id="wx-gst">正式な記録には触れず、Apps/CockpitNav/_test/ に試験用ファイルを作って、上書き防止（新規作成の競合・版の競合）が働くかを確かめます。</p></details>
  <details class="lgrg hdbox" id="hd-d"><summary><b style="color:#b388ff">● Honda Total Care の記録（燃費・立ち寄り）</b></summary>
  <p class="note">Honda Total Care の「日ごとのeco情報」と「立ち寄り履歴」を転記したファイル（JSON）を取り込むと、その日の画面に車の走行距離・ガソリン・燃費と立ち寄った場所が出ます。地図には立ち寄りが紫のピンで出ます（道筋はありません）。OneDriveの log/honda/honda.json に保存します。</p>
  <div class="rrow"><button id="hd-imp" class="on">ファイルから取り込む</button><button id="hd-geo">見つからない場所を探し直す</button><input type="file" id="hd-file" accept=".json,application/json" hidden></div><p class="note" id="hd-st"></p></details>
@@ -1713,7 +1714,7 @@ setInterval(lgTick,10000);
 /* 結露予測の記録（OneDrive：log/dew/年/月/日-端末ID.json）。予測のたびに、先 1・2・3・6・12・24 時間の予測を残す。入力が前回と同じなら行は増やさず、確認の記録だけ残す */
 const DEWL=[1,2,3,6,12,24];let dwL={},dwWarned=false;try{dwL=JSON.parse(localStorage.getItem('dewLog')||'{}')||{}}catch(e){dwL={}}
 const dwSave=()=>{const ks=Object.keys(dwL).sort(),keep=ks.slice(-2);for(const k of ks)if(!keep.includes(k)&&!dwL[k].dirty)delete dwL[k];
- for(let n=0;n<10;n++){try{localStorage.setItem('dewLog',JSON.stringify(dwL));return}catch(e){const k=Object.keys(dwL).sort().find(x=>!dwL[x].dirty&&x!==ks.at(-1)); // 容量不足：送信済みの古い日だけ消す
+ for(let n=0;n<10;n++){try{localStorage.setItem('dewLog',JSON.stringify(dwL));if(dwWarned){dwWarned=false;stWarnOk('dew')}return}catch(e){const k=Object.keys(dwL).sort().find(x=>!dwL[x].dirty&&x!==ks.at(-1)); // 容量不足：送信済みの古い日だけ消す
    if(!k){if(!dwWarned){dwWarned=true;stWarn(`結露予測の記録がiPhoneに保存できません。OneDriveに未送信の${Object.values(dwL).filter(x=>x.dirty).length}日分は、アプリを閉じると消えます。OneDriveへのサインインと通信を確かめてね`,'dew')}return}delete dwL[k]}}};
 const dwDay=sec=>jst(sec*1000).slice(0,10),dwD=d=>dwL[d]||(dwL[d]={runs:[],rows:[],dirty:true,gen:0});
 function dwLast(tgt){for(const d of Object.keys(dwL).sort().reverse()){const R=dwL[d].rows;for(let i=R.length-1;i>=0;i--)if(R[i].tgt===tgt)return R[i]}return null}
@@ -1735,7 +1736,8 @@ function dewRun(h,ok,q){if(st.demo)return;const run=Math.round(Date.now()/1000),
  D.runs.push({run,ok:true,src,model:DEWM,saved,same,...pos,...(q&&q.wx?{wx:q.wx}:{})});D.dirty=true;D.gen++;dwSave()}
 function dwMerge(D,R){if(!R)return;D.runs=unionBy(D.runs,R.runs,x=>x.run+'|'+(x.ok?1:0)).sort((a,b)=>a.run-b.run);D.rows=unionBy(D.rows,R.rows,x=>x.run+'|'+x.tgt).sort((a,b)=>a.run-b.run||a.tgt-b.tgt)}
 async function dewUp(tk){for(const d of Object.keys(dwL).sort()){const D=dwL[d];if(!D.dirty)continue;   // 端末で作り直した日は、先に OneDrive の同じ日と合わせてから書く（wx と同じ保護）
-  try{await odMergePut(`/Apps/CockpitNav/log/dew/${d.slice(0,4)}/${d.slice(5,7)}/${d.slice(8,10)}-${pref.devId}.json`,D,dwMerge,D=>({app:'cockpit-nav-dew',ver:1,dev:pref.devId,day:d,tz:'Asia/Tokyo',leads:DEWL,runs:D.runs,rows:D.rows.map(({sig,...x})=>x)}),tk)}catch(e){if(String(e.message||e).startsWith('meta'))continue;break}}dwSave()}
+  if(D.hold&&wxNow()-D.hold.t<3600)continue;
+  try{await odMergePut(`/Apps/CockpitNav/log/dew/${d.slice(0,4)}/${d.slice(5,7)}/${d.slice(8,10)}-${pref.devId}.json`,D,dwMerge,D=>({app:'cockpit-nav-dew',ver:1,dev:pref.devId,day:d,tz:'Asia/Tokyo',leads:DEWL,runs:D.runs,rows:D.rows.map(({sig,...x})=>x)}),tk,(D,R)=>odCheck(D,R,'cockpit-nav-dew','day',d,[[D.rows,R&&R.rows],[D.runs,R&&R.runs]],x=>x.tgt!=null?x.run+'|'+x.tgt:x.run+'|'+(x.ok?1:0)))}catch(e){const m=String(e.message||e);if(m.startsWith('meta'))continue;if(m.startsWith('hold')){stWarn(`OneDriveの結露予測の記録（${d}）が、このiPhoneの記録と食い違っています。上書きしないように送るのを止めました（${D.hold.why}）`,'hold');continue}break}}dwSave()}
 /* ---------- 気象の記録（wx）：OneDrive log/wx/{fcst,daily,obs}/年/月/日-端末ID.json・log/wx/warn/年-月-端末ID.json（仕様書 3.8） ---------- */
 const WXM=['best_match','jma_seamless'],WXREQ={pastH:24,fcH:72,days:16};
 const WXH={temperature_2m:'T',dew_point_2m:'Td',relative_humidity_2m:'RH',precipitation_probability:'pop',precipitation:'pr',rain:'rain',showers:'shw',snowfall:'snow',cloud_cover:'cc',shortwave_radiation:'sw',wind_speed_10m:'ws',wind_direction_10m:'wd',wind_gusts_10m:'wg',visibility:'vis',pressure_msl:'P',is_day:'isDay',weather_code:'wc'};
@@ -1748,9 +1750,9 @@ const wxF=(key)=>wxL.f[key]||(wxL.f[key]={kind:key.split('/')[0],key,runs:[],dir
 const wxDirty=F=>{F.dirty=true;F.gen=(F.gen||0)+1};
 function wxSave(){const today=wxKey('fcst',wxNow()).slice(5),mon=wxKey('warn',wxNow());
  for(const k of Object.keys(wxL.f)){const F=wxL.f[k];if(F.dirty)continue;const d=k.startsWith('warn/')?k:k.slice(k.indexOf('/')+1);if(k.startsWith('warn/')?k!==mon:d<prevDay(today))delete wxL.f[k]}
- for(let n=0;n<20;n++){try{if(wxL.st.unsaved){wxL.st.unsaved=0}localStorage.setItem('wxLog',JSON.stringify(wxL));const w=$('stwarn');if(w&&w.dataset.k==='wx')w.hidden=true;return true}catch(e){
+ for(let n=0;n<20;n++){try{localStorage.setItem('wxLog',JSON.stringify(wxL));if(wxL.st.unsaved){wxL.st.unsaved=0;localStorage.setItem('wxLog',JSON.stringify(wxL))}stWarnOk('wx');return true}catch(e){
   const k=Object.keys(wxL.f).filter(x=>!wxL.f[x].dirty).sort((a,b)=>a.slice(a.indexOf('/')).localeCompare(b.slice(b.indexOf('/'))))[0]; // 容量不足：送信済みの古いものだけ消す
-  if(!k){const n2=Object.values(wxL.f).filter(F=>F.dirty).length;wxL.st.unsaved=n2;stWarn(`気象の記録がiPhoneに保存できません。OneDriveに未送信の${n2}件は、アプリを閉じると消えます。OneDriveへのサインインと通信を確かめてね`);try{setTimeout(lgUp,0)}catch(e2){}return false}delete wxL.f[k]}}return false}
+  if(!k){const n2=Object.values(wxL.f).filter(F=>F.dirty).length;if(n2>(wxL.st.unsaved||0))delete stWarnOff.wx;wxL.st.unsaved=n2;stWarn(`気象の記録がiPhoneに保存できません。OneDriveに未送信の${n2}件は、アプリを閉じると消えます。OneDriveへのサインインと通信を確かめてね`);try{setTimeout(lgUp,0)}catch(e2){}return false}delete wxL.f[k]}}return false}
 function prevDay(p){const d=new Date(Date.parse(p.replace(/\//g,'-')+'T00:00:00+09:00')-864e5);return jst(d.getTime()).slice(0,10).replace(/-/g,'/')}
 /* 1時間ごとの値を列でまとめる（欠けた値は null のまま） */
 function wxCols(h,map,i0,i1,run){const o={t:[],lead:[]};for(const k in map)if(h[k])o[map[k]]=[];
@@ -1770,16 +1772,16 @@ function wxFail(run,meta,why){const F=wxF(wxKey('fcst',run));F.runs.push({id:met
 const wxWhy=e=>!navigator.onLine?'offline':e&&e.name==='AbortError'?'timeout':String(e&&e.message||e||'error').slice(0,40);
 async function wxGet(u,ms){const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms||15000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('http '+r.status);return await r.json()}finally{clearTimeout(tm)}}
 /* ある地点の予報（2つのモデル）・実績相当・注意報警報を取る。la,lo は小数2桁に丸めてから外へ送る */
-async function wxPlace(place,laX,loX,near,models){const run=wxRun(),la=wxR2(laX),lo=wxR2(loX);let why='';const okm=[];
+async function wxPlace(place,laX,loX,near,models){const run=wxRun(),la=wxR2(laX),lo=wxR2(loX);let why='';const okm=[],okh=[],part=[];
  for(const model of models||WXM){const id=`${pref.devId}:${place}:${model}:${run}`,meta={id,place,model,src:'open-meteo',la,lo};if(near!=null)meta.near=near;
   try{const j=await wxGet(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=${Object.keys(WXH).join(',')}&daily=${Object.keys(WXD).join(',')}&past_hours=${WXREQ.pastH}&forecast_hours=${WXREQ.fcH}&forecast_days=${WXREQ.days}&models=${model}&wind_speed_unit=ms&timezone=Asia%2FTokyo`);
    if(!j||!j.hourly||!j.hourly.time)throw new Error(j&&j.reason?String(j.reason).slice(0,40):'no-data');meta.gla=wxN(j.latitude)==null?null:wxR2(j.latitude);meta.glo=wxN(j.longitude)==null?null:wxR2(j.longitude);if(meta.gla!=null)meta.gkm=+(map.distance([la,lo],[+j.latitude,+j.longitude])/1000).toFixed(1);   // 丸めた問い合わせ位置から格子点までの距離
    const H=j.hourly,h0=Math.floor(run/3600)*3600;let cut=H.time.findIndex(t=>wxSec(t)>=h0);if(cut<0)cut=H.time.length;
-   wxPut('fcst',run,meta,wxCols(H,WXH,cut,H.time.length,run));wxPut('obs',run,{...meta,type:'analysis'},wxCols(H,WXH,0,cut,run));if(j.daily&&j.daily.time)wxPut('daily',run,meta,wxDaily(j.daily));okm.push(model)}
+   wxPut('fcst',run,meta,wxCols(H,WXH,cut,H.time.length,run));wxPut('obs',run,{...meta,type:'analysis'},wxCols(H,WXH,0,cut,run));okh.push(model);const dd=j.daily&&j.daily.time?wxDaily(j.daily):null;if(dd)wxPut('daily',run,meta,dd);if(dd&&dd.got.n>0)okm.push(model);else{part.push({model,miss:['daily']});why=why||'daily-missing'}}   // 1時間ごとは取れたが日ごとが欠けた
   catch(e){why=wxWhy(e);wxFail(run,meta,why)}}
  try{await wxAmedas(place,laX,loX,run)}catch(e){}
  try{await wxWarn(place,laX,loX,run)}catch(e){}
- return{ok:okm.length>0,okm,run,why}}
+ return{ok:okm.length>0,okm,okh,part,run,why}}
 /* アメダス（観測所の実測）：その地点に一番近い気温観測所の最新値を1時間に1回 */
 async function wxAmedas(place,laX,loX,run){const S=wxL.st,hk=place+'|'+Math.floor(run/3600);if((S.amH||{})[place]===hk)return;
  if(!amTab)amTab=await wxGet(JMA+'amedas/const/amedastable.json');const lt=(await(await fetch(JMA+'amedas/data/latest_time.txt')).text()).trim();
@@ -1811,8 +1813,8 @@ async function wlTick(){if(wlBusy||st.demo||pref.wxLog===false)return;wlBusy=tru
  const now=wxNow(),S=wxL.st,H=pref.wxHome,hr=+jst(now*1000).slice(11,13);
  if(H){const F=wxF(wxKey('fcst',now));F.am=F.am||{ok:null,fail:[]};F.am.m=F.am.m||{};const need=WXM.filter(m=>!F.am.m[m]),amDue=hr>=5&&!F.am.ok,regDue=!S.homeOk||now-S.homeOk>3*3600;
   if((amDue||regDue)&&(!S.homeFail||now-S.homeFail>900)){const r=await wxPlace('home',H.lat,H.lon,null,amDue&&!regDue?need:WXM);
-   if(r.ok){S.homeOk=r.run;S.homeFail=0}if(amDue){r.okm.forEach(m=>{if(!F.am.m[m])F.am.m[m]=r.run});if(WXM.every(m=>F.am.m[m]))F.am.ok=Math.max(...WXM.map(m=>F.am.m[m]));
-     const miss=WXM.filter(m=>!F.am.m[m]);if(miss.length){F.am.fail.push({t:r.run,why:r.why||'error',models:miss});if(F.am.fail.length>100)F.am.fail.shift()}}
+   if(r.ok){S.homeOk=r.run;S.homeFail=0}if(amDue){F.am.h=F.am.h||{};r.okh.forEach(m=>{if(!F.am.h[m])F.am.h[m]=r.run});r.okm.forEach(m=>{if(!F.am.m[m])F.am.m[m]=r.run});if(WXM.every(m=>F.am.m[m]))F.am.ok=Math.max(...WXM.map(m=>F.am.m[m]));
+     const miss=WXM.filter(m=>!F.am.m[m]);if(miss.length){F.am.fail.push({t:r.run,why:r.why||'error',models:miss,...(r.part.length?{part:r.part}:{})});if(F.am.fail.length>100)F.am.fail.shift()}}
    if(!r.ok||(amDue&&!F.am.ok))S.homeFail=r.run;wxDirty(F)}}
  if(st.gps&&isFinite(st.lat)&&isFinite(st.lon)){const same=H&&wxR2(H.lat)===wxR2(st.lat)&&wxR2(H.lon)===wxR2(st.lon);
   if(!same){const moved=!S.moveAt||map.distance(S.moveAt,[st.lat,st.lon])>10000;
@@ -1821,18 +1823,25 @@ async function wlTick(){if(wlBusy||st.demo||pref.wxLog===false)return;wlBusy=tru
  }finally{wlBusy=false;wxSave();wxStat()}}
 setInterval(wlTick,60000);setTimeout(wlTick,8000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(wlTick,1500)});
 /* OneDrive へ：端末で作り直したファイルは、先に OneDrive の同じファイルを読んで合わせてから書く（版 eTag 付き） */
-async function odMergePut(path,F,merge,body,tk){const A={Authorization:'Bearer '+tk};
+async function odMergePut(path,F,merge,body,tk,check){const A={Authorization:'Bearer '+tk};
  if(!F.pulled){const r=await fetch(GR+path,{headers:A});
   if(r.status===404){F.etag=null;F.pulled=true}
-  else if(r.ok){const m=await r.json(),c=await fetch(GR+path+':/content',{headers:A});if(!c.ok)throw new Error('get '+c.status);merge(F,await c.json());F.etag=m.eTag||null;F.pulled=true}
+  else if(r.ok){const m=await r.json(),c=await fetch(GR+path+':/content',{headers:A});if(!c.ok)throw new Error('get '+c.status);const R=await c.json(),bad=check?check(F,R):null;
+   if(bad){F.hold={t:wxNow(),why:bad};throw new Error('hold '+bad)}   // OneDrive 側と食い違うときは合わせずに書くのをやめる
+   merge(F,R);delete F.hold;F.etag=m.eTag||null;F.pulled=true}
   else throw new Error('meta '+r.status)}   // 読めないときは書かない
  const g=F.gen||0,h={...A,'Content-Type':'application/json'};if(F.etag)h['If-Match']=F.etag;
  const r=await fetch(GR+path+':/content'+(F.etag?'':'?@microsoft.graph.conflictBehavior=fail'),{method:'PUT',headers:h,body:JSON.stringify(body(F))});   // 新しく作るときは、同じ名前ができていたら失敗させる
  if(r.status===412||r.status===409){F.pulled=false;throw new Error('conflict')}if(!r.ok)throw new Error('put '+r.status);
  try{const j=await r.json();F.etag=j&&j.eTag||null}catch(e){F.etag=null}if((F.gen||0)===g)F.dirty=false}
+/* OneDrive のファイルが自分のものか（app・ver・dev・日付）と、同じ id の中身が同じかを確かめる。食い違えば理由を返す */
+const wxStrip=x=>{if(!x||typeof x!=='object')return x;const{sig,...y}=x;return y};
+function odCheck(F,R,app,dateKey,dateVal,list,idOf){if(!R||typeof R!=='object')return'not-json';if(R.app!==app)return'app:'+R.app;if(R.ver!==1)return'ver:'+R.ver;if(R.dev!==pref.devId)return'dev:'+R.dev;if(R[dateKey]!==dateVal)return dateKey+':'+R[dateKey];
+ for(const[a,b]of list){const m=new Map((b||[]).map(x=>[idOf(x),x]));for(const x of a||[]){const y=m.get(idOf(x));if(y&&JSON.stringify(wxStrip(x))!==JSON.stringify(wxStrip(y)))return'same-id-differs:'+idOf(x)}}return null}
+const wxCheck=(F,R)=>{const b=wxBody(F);return odCheck(F,R,'cockpit-nav-wx',F.kind==='warn'?'month':'day',F.kind==='warn'?b.month:b.day,F.kind==='warn'?[]:[[F.runs,R&&R.runs]],x=>x.id+(x.ok===false?'|f':''))};
 const unionBy=(a,b,k)=>{const m=new Map();(b||[]).forEach(x=>m.set(k(x),x));(a||[]).forEach(x=>m.set(k(x),x));return[...m.values()]};
 function wxMerge(F,R){if(!R)return;F.runs=unionBy(F.runs,R.runs,x=>x.id+(x.ok===false?'|f':'')).sort((a,b)=>a.run-b.run);
- if(R.am&&!Array.isArray(R.am)){F.am=F.am||{ok:null,fail:[]};if(R.am.ok&&(!F.am.ok||R.am.ok<F.am.ok))F.am.ok=R.am.ok;F.am.m=F.am.m||{};for(const m in R.am.m||{})if(!F.am.m[m]||R.am.m[m]<F.am.m[m])F.am.m[m]=R.am.m[m];F.am.fail=unionBy(F.am.fail,R.am.fail,x=>x.t).sort((a,b)=>a.t-b.t)}
+ if(R.am&&!Array.isArray(R.am)){F.am=F.am||{ok:null,fail:[]};if(R.am.ok&&(!F.am.ok||R.am.ok<F.am.ok))F.am.ok=R.am.ok;F.am.m=F.am.m||{};for(const m in R.am.m||{})if(!F.am.m[m]||R.am.m[m]<F.am.m[m])F.am.m[m]=R.am.m[m];if(R.am.h){F.am.h=F.am.h||{};for(const m in R.am.h)if(!F.am.h[m]||R.am.h[m]<F.am.h[m])F.am.h[m]=R.am.h[m]}F.am.fail=unionBy(F.am.fail,R.am.fail,x=>x.t).sort((a,b)=>a.t-b.t)}
  if(Array.isArray(R.am))F.am=unionBy(F.am,R.am,x=>x.place+'|'+x.sta+'|'+x.t).sort((a,b)=>a.t-b.t);
  if(R.ev)F.ev=unionBy(F.ev,R.ev,x=>[x.t,x.place,x.code,x.ev].join('|')).sort((a,b)=>a.t-b.t);
  if(R.chk){F.chk=F.chk||{};for(const d in R.chk)for(const p in R.chk[d]){const r=R.chk[d][p],l=((F.chk[d]=F.chk[d]||{})[p]);if(!l){F.chk[d][p]=r;continue}
@@ -1840,11 +1849,22 @@ function wxMerge(F,R){if(!R)return;F.runs=unionBy(F.runs,R.runs,x=>x.id+(x.ok===
 function wxBody(F){const k=F.key,kind=F.kind,b={app:'cockpit-nav-wx',ver:1,kind,dev:pref.devId,tz:'Asia/Tokyo',time:'unix-sec'};
  if(kind==='warn'){b.month=k.slice(5);b.ev=F.ev||[];b.chk=F.chk||{}}else{b.day=k.slice(k.indexOf('/')+1).replace(/\//g,'-');b.runs=F.runs;if(F.am)b.am=F.am}return b}
 async function wxUp(tk){if(pref.wxLog===false)return;for(const k of Object.keys(wxL.f).sort()){const F=wxL.f[k];if(!F.dirty)continue;
-  try{await odMergePut(`/Apps/CockpitNav/log/wx/${k}-${pref.devId}.json`,F,wxMerge,wxBody,tk)}catch(e){if(String(e.message||e).startsWith('meta'))continue;break}}wxSave();wxStat()}
+  if(F.hold&&wxNow()-F.hold.t<3600)continue;   // 書き込み保留中：1時間に1回だけ確かめ直す
+  try{await odMergePut(`/Apps/CockpitNav/log/wx/${k}-${pref.devId}.json`,F,wxMerge,wxBody,tk,wxCheck)}catch(e){const m=String(e.message||e);if(m.startsWith('meta'))continue;if(m.startsWith('hold')){stWarn(`OneDriveの気象の記録（${k}）が、このiPhoneの記録と食い違っています。上書きしないように送るのを止めました（${F.hold.why}）`,'hold');continue}break}}wxSave();wxStat()}
+/* OneDrive の保護の試験：Apps/CockpitNav/_test/ だけを使う（正式な記録には触れない） */
+async function odGuardTest(){const out=[],T=(name,ok,got)=>out.push({name,ok,got});let tk;try{tk=await odToken()}catch(e){return[{name:'サインイン',ok:false,got:'失敗'}]}
+ const p=GR+`/Apps/CockpitNav/_test/guard-${pref.devId}-${wxNow()}.json:/content`,A={Authorization:'Bearer '+tk,'Content-Type':'application/json'},put=(q,h,b)=>fetch(p+q,{method:'PUT',headers:{...A,...h},body:JSON.stringify(b)});
+ try{let r=await put('?@microsoft.graph.conflictBehavior=fail',{},{v:1});const e1=r.ok?(await r.json()).eTag:null;T('新しく作る',r.ok&&!!e1,r.status);
+  r=await put('?@microsoft.graph.conflictBehavior=fail',{},{v:'x'});T('同じ名前で作る→失敗するはず',r.status===409,r.status);
+  r=await put('',{'If-Match':e1},{v:2});const e2=r.ok?(await r.json()).eTag:null;T('正しい版で書く',r.ok,r.status);
+  r=await put('',{'If-Match':e1},{v:'old'});T('古い版で書く→失敗するはず',r.status===412,r.status);
+  r=await fetch(p,{headers:{Authorization:'Bearer '+tk}});const j=r.ok?await r.json():null;T('中身が正しい版のまま',!!j&&j.v===2,j?JSON.stringify(j):r.status)}
+ catch(e){T('通信',false,wxWhy(e))}return out}
 /* 画面：履歴照会の「気象の記録」 */
 function wxStat(){const e=$('wx-st');if(!e)return;const S=wxL.st,F=wxL.f[wxKey('fcst',wxNow())],n=Object.values(wxL.f).filter(x=>x.dirty).length,ft=s=>s?fmtT(s*1000):'--';
- e.textContent=pref.wxLog===false?'記録していません':(pref.wxHome?`固定駐車場：登録済み（位置はこのiPhoneの中だけ）・今朝の記録 ${F&&F.am&&F.am.ok?ft(F.am.ok)+' に成功':F&&F.am&&F.am.fail.length?'失敗 '+F.am.fail.length+'回（自動でやり直します）':'まだ'}・最後に取れた時刻 ${ft(S.homeOk)}`:'固定駐車場：未登録')+`／移動先：最後 ${ft(S.moveOk)}／OneDriveに未送信 ${n}件`+(S.unsaved?'（iPhoneに保存できていません）':'')+(odAcct&&pref.odLog?'':'（走行の記録をオンにしてOneDriveにサインインすると送られます）')}
-let stWarnOff=false;function stWarn(t,k){if(stWarnOff)return;const e=$('stwarn');if(!e)return;e.textContent='⚠ '+t+'（タップで閉じる）';e.dataset.k=k||'wx';e.hidden=false}
+ e.textContent=pref.wxLog===false?'記録していません':(pref.wxHome?`固定駐車場：登録済み（位置はこのiPhoneの中だけ）・今朝の記録 ${F&&F.am&&F.am.ok?ft(F.am.ok)+' に成功':F&&F.am&&F.am.fail.length?'失敗 '+F.am.fail.length+'回（自動でやり直します）':'まだ'}・最後に取れた時刻 ${ft(S.homeOk)}`:'固定駐車場：未登録')+`／移動先：最後 ${ft(S.moveOk)}／OneDriveに未送信 ${n}件`+(S.unsaved?'（iPhoneに保存できていません）':'')+(Object.values(wxL.f).some(x=>x.hold)?`／食い違いで送信を保留 ${Object.values(wxL.f).filter(x=>x.hold).length}件`:'')+(odAcct&&pref.odLog?'':'（走行の記録をオンにしてOneDriveにサインインすると送られます）')}
+let stWarnOff={};function stWarn(t,k){k=k||'wx';if(stWarnOff[k])return;const e=$('stwarn');if(!e)return;e.textContent='⚠ '+t+'（タップで閉じる）';e.dataset.k=k;e.hidden=false}
+const stWarnOk=k=>{delete stWarnOff[k];const e=$('stwarn');if(e&&e.dataset.k===k)e.hidden=true};   // 保存できたら閉じ、次に障害が起きたらまた出す
 
 
 /* 駐車の記録（OneDrive：log/park/年-月-端末ID.json）。how: button＝駐車ボタン（確定）、auto＝記録が10分以上途切れた（候補） */
@@ -2130,7 +2150,9 @@ $('wx-home').addEventListener('click',()=>{const b=$('wx-home');if(!st.gps||st.d
  delete b.dataset.arm;b.textContent='今いる場所を固定駐車場にする';pref.wxHome={lat:st.lat,lon:st.lon,at:Date.now()};save();delete wxL.st.homeOk;delete wxL.st.homeFail;if(wxL.st.area)delete wxL.st.area.home;if(wxL.st.warn)delete wxL.st.warn.home;msg('固定駐車場を登録しました（位置はこのiPhoneの中だけ）');wxStat();wlTick()});
 $('wx-hclr').addEventListener('click',()=>{pref.wxHome=null;save();msg('固定駐車場を消しました');wxStat()});
 $('wx-now').addEventListener('click',async()=>{delete wxL.st.homeOk;delete wxL.st.homeFail;delete wxL.st.moveOk;delete wxL.st.moveFail;$('wx-st').textContent='取得しています…';await wlTick();lgUp()});
-$('stwarn').addEventListener('click',()=>{stWarnOff=true;$('stwarn').hidden=true});
+$('wx-guard').addEventListener('click',async()=>{const b=$('wx-guard'),el=$('wx-gst');if(!odAcct){el.textContent='OneDriveにサインインしてね';return}if(!b.dataset.arm){b.dataset.arm=1;b.textContent='もう一度押すと試験します';setTimeout(()=>{delete b.dataset.arm;b.textContent='OneDriveの保護の試験（試験用フォルダ）'},4000);return}
+ delete b.dataset.arm;b.textContent='OneDriveの保護の試験（試験用フォルダ）';el.textContent='試験中…';const R=await odGuardTest();el.textContent=R.map(x=>(x.ok?'◯ ':'✕ ')+x.name+'（'+x.got+'）').join('／')+(R.every(x=>x.ok)?'：すべて合格':'：不合格あり')});
+$('stwarn').addEventListener('click',()=>{const e=$('stwarn');stWarnOff[e.dataset.k||'wx']=true;e.hidden=true});
 $('lg-on').addEventListener('change',e=>{pref.odLog=e.target.checked;save();lgStat()});
 const lgShift=n=>{const d=new Date($('lg-d').value+'T12:00:00+09:00');d.setDate(d.getDate()+n);lgDate(jst(d.getTime()).slice(0,10));lgList()};
 $('lg-prev').addEventListener('click',()=>lgShift(-1));$('lg-next').addEventListener('click',()=>lgShift(1));$('lg-load').addEventListener('click',lgList);$('lg-d').addEventListener('change',lgList);
@@ -2566,7 +2588,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611291130';
+const BUILD='202611291200';
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
