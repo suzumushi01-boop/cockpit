@@ -3,11 +3,13 @@ import json,asyncio,datetime as dt,re
 from urllib.parse import urlparse,parse_qs
 from playwright.async_api import async_playwright
 H=open(os.environ['QA_INDEX'],encoding='utf-8').read()
-# 回帰：朝の取得は5時から。0〜5時台に流すと結果が変わるので、その時間帯は「朝10時」として判定させる
-JNOW=lambda:dt.datetime.utcnow()+dt.timedelta(hours=9)
-EARLY=JNOW().hour<6
+# 回帰：朝の取得は5時から。0〜5時台に流すと結果が変わるので、その時間帯はアプリと模擬の時計を同じだけ進めて10時台として判定させる（アプリ本体に検査用の窓口を足さない）
 PUTS=[];GETS=[];CNT={'om':0,'warn':0}
 J=lambda o:json.dumps(o)
+# 時刻に左右されないように：日本時間の0〜5時台に動かしたときは、アプリと模擬の両方の時計を同じだけ進めて10時台にする（朝の取得は5時以降のため）
+_h=(dt.datetime.utcnow()+dt.timedelta(hours=9)).hour;OFF=dt.timedelta(hours=(10-_h) if _h<6 else 0)
+JNOW=lambda:dt.datetime.utcnow()+dt.timedelta(hours=9)+OFF
+CLOCK="(()=>{const O=%d,D=Date;class F extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+O)}static now(){return D.now()+O}};window.Date=F})()"%int(OFF.total_seconds()*1000)
 def om(u):
   q=parse_qs(urlparse(u).query);model=q.get('models',['-'])[0]
   now=JNOW();base=now.replace(minute=0,second=0,microsecond=0)
@@ -41,7 +43,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=os.environ.get('QA_CHROME') or None,args=['--no-sandbox'])
     ctx=await b.new_context(timezone_id='Asia/Tokyo',viewport={'width':1200,'height':760},geolocation={'latitude':35.7012,'longitude':140.0034},permissions=['geolocation'])
-    pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg=await ctx.new_page();await pg.add_init_script(CLOCK);errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     today=JNOW().strftime('%Y/%m/%d')
     async def route(r):
       u=r.request.url;m=r.request.method
@@ -72,8 +74,7 @@ async def main():
         return await r.fulfill(status=404,body='{}')
       return await r.abort()
     await pg.route('**/*',route)
-    if EARLY:await pg.add_init_script('window.__qaHour=10');print('early: hour=10')
-    await pg.goto('https://app/');await pg.wait_for_timeout(1000)
+    await pg.goto("https://app/?qa=1");await pg.wait_for_timeout(1000)
     await pg.evaluate("document.getElementById('go').click()");await pg.wait_for_timeout(2500)
     await pg.evaluate("window.__odTest({tk:async()=>'TK',acct:{username:'x'}})");DEV[0]=await pg.evaluate("JSON.parse(localStorage.getItem('cockpitnav')||localStorage.getItem('pref')||'{}').devId||''")
     await pg.evaluate("document.getElementById('b-log').click()");await pg.wait_for_timeout(500)

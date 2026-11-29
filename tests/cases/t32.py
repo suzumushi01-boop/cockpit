@@ -16,7 +16,7 @@ async def run(p,init,classic_ok):
       return await r.abort()
     await pg.route('**/*',route)
     await pg.add_init_script("localStorage.setItem('cockpitnav',JSON.stringify(%s))"%json.dumps(init))
-    await pg.goto('https://app/');await pg.wait_for_timeout(800)
+    await pg.goto("https://app/?qa=1");await pg.wait_for_timeout(800)
     await pg.evaluate("document.getElementById('tr-diag').click()");await pg.wait_for_timeout(1500)
     t=await pg.evaluate("document.getElementById('tr-out').textContent")
     o=await pg.evaluate("JSON.parse(localStorage.getItem('cockpitnav')).ttOrbis||false")
@@ -26,7 +26,7 @@ async def main():
     t,o,e=await run(p,{'ttKey':KEY,'trLv':2},False)
     print('OK reason' if '理由：' in t and 'not allowed' in t else 'NG reason')
     print('OK nokey' if KEY not in t and 'secret' not in t else 'NG keyleak')
-    print('OK head' if '先頭 ABCD' in t and '末尾 m1kz' in t else 'NG head')
+    print('OK nohead' if 'ABCD' not in t and 'm1kz' not in t and '先頭' not in t and '末尾' not in t else 'NG head')   # 第040号：キーの一部分も出さない
     print('OK toOrbis' if o is True else 'NG toOrbis')
     print('OK lvnote' if '渋滞だけ' in t else 'NG lvnote')
     t2,o2,e2=await run(p,{'ttKey':KEY,'ttOrbis':True},True)

@@ -20,8 +20,8 @@ CASES = [
  ('t26', '気象の補完：OneDriveに保存できないときは成功と区別（第039号）', [r"保存できた 0日・保存を保留 0日・失敗 2日", r"OneDriveへの保存が失敗", r"ERR \[\]"]),
  ('t25', '回帰：GPS精度null・形の補間と両方向・分かれ道の残り距離・端末の混在（第039号）', [r"OK acc", r"OK sparse", r"OK offset", r"OK bidir", r"OK forkAhead", r"OK forkPassed", r"OK forkNone", r"OK multi", r"OK single", r"ERR \[\]"]),
  ('t27', '回帰：iPhoneが向き-1を返しても、動いた方向で進む（北向きで固まる不具合）', [r"OK neg", r"OK valid", r"ERR \[\]"]),
- ('t31', '渋滞のキーをOneDrive経由でほかの端末へ（共有オフなら受け取らない）', [r"OK recv", r"OK optout", r"ERR \[\]"]),
- ('t32', '渋滞の診断：断られた理由を出す（キーは伏せる）・届く窓口へ自動で切り替え', [r"OK reason", r"OK nokey", r"OK head", r"OK toOrbis", r"OK lvnote", r"OK back", r"ERR \[\]"]),
+ ('t31', '渋滞のキーをOneDrive経由でほかの端末へ（承認した端末だけ・初期はオフ）', [r"OK recv", r"OK optout", r"OK defaultOff", r"ERR \[\]"]),
+ ('t32', '渋滞の診断：断られた理由を出す（キーは一部分も出さない）・届く窓口へ自動で切り替え', [r"OK reason", r"OK nokey", r"OK nohead", r"OK toOrbis", r"OK lvnote", r"OK back", r"ERR \[\]"]),
  ('t33', '渋滞の段階を地図ごとに選ぶ（ボタンは設定中の地図だけ）', [r"OK miniOnly", r"OK bigLabel", r"OK saved", r"ERR \[\]"]),
  ('t34', '電車：路線図を地図ごとに・いまの区間と次の駅・乗り換えと近くの路線（黄＝遅延・赤＝見合わせ）', [r"OK line", r"OK between", r"OK transfer", r"OK near", r"OK perMap", r"OK bigOn", r"OK miniOff", r"ERR \[\]"]),
  ('t35', '飛行機：航路（出発→到着）の行と、飛んできた航跡', [r"OK route", r"OK lines3", r"OK unknownHidden", r"OK trail", r"ERR \[\]"]),
@@ -30,6 +30,9 @@ CASES = [
  ('t38', '回帰：線路と駅が多い場所で路線図が画面を止めない（キャンバスにまとめて描く・変わったときだけ）', [r"OK fewLayers", r"OK fast", r"OK noFreeze", r"ERR \[\]"]),
  ('t39', 'WX TREND：注意の時間帯は線を黄、警戒は赤に塗り替える・風5m/s／突風7m/sで注意', [r"OK rainColored", r"OK humColored", r"OK calmPlain", r"OK strictWind", r"ERR \[\]"]),
  ('t40', '小地図をパネルいっぱいに（横向きは計器を重ね、現在地は計器の下の真ん中）', [r"OK landFull", r"OK portFull", r"ERR \[\]"]),
+ ('t41', '回帰：同期失敗で「送りました」と出さない・同時更新は eTag で止めて合わせる・キーごとの更新日時・共有停止とOneDrive上のキー削除の区別（第040号）', [r"OK failMsg", r"OK busyResult", r"OK etag412", r"OK merged", r"OK perKey", r"OK recvNewer", r"OK stopNoRecv", r"OK stopKeepsCloud", r"OK cloudDel", r"OK localKept", r"OK noResurrect", r"ERR \[\]"]),
+ ('t42', '起動時の自動検査：10項目・qa/ に共通JSON・正常は無言／異常だけ通知・証跡にキーと位置を入れない・本番に検査用の窓口なし（第040号）', [r"OK noHookProd", r"OK warnNoSignin", r"OK queued", r"OK items", r"OK flushed", r"OK format", r"OK buildPass", r"OK quiet", r"OK noKey", r"OK noPos", r"OK leakGuard", r"OK warnOnFail", r"ERR \[\]"]),
+ ('t43', '時刻の境界値（日本時間）：23:59・0:00・4:59・5:00・5:01 で朝の記録をするか（第045号）', [r"OK boundary", r"ERR \[\]"]),
  ('t22', '風の時刻バーの出し消し', [r"shown True", r"after x False False", r"after on True", r"ERR \[\]"]),
  ('t24', 'TomTom 渋滞込み比較・迂回の提案と切替・通信復旧で失敗回数を戻す', [r"渋滞を評価できたのは\d+本", r"failAfter 0", r"ask この先で渋滞", r"after True", r"ERR \[\]"]),
 ]
@@ -47,6 +50,29 @@ def syntax():
     src = 'let B="";process.stdin.on("data",d=>B+=d).on("end",()=>{const J=JSON.parse(B),bad=[];J.forEach((x,i)=>{try{new Function(x)}catch(e){bad.push(i+": "+e.message)}});console.log(JSON.stringify(bad))})'
     r = subprocess.run(['node', '-e', src], input=json.dumps(js), capture_output=True, text=True)
     bad = json.loads(r.stdout or '["node failed"]')
+    return ('PASS' if not bad else 'FAIL'), '; '.join(bad)
+
+def registry_check():
+    # 並行開発の回帰（第040号）：検査ファイルと登録一覧が1対1か（番号の重複・登録漏れ・ファイルなし）
+    ids = [c[0] for c in CASES]
+    files = sorted(f[:-3] for f in os.listdir(os.path.join(QA, 'cases')) if f.endswith('.py'))
+    dup = sorted({i for i in ids if ids.count(i) > 1})
+    bad = (['重複: ' + ','.join(dup)] if dup else []) + (['未登録: ' + ','.join(sorted(set(files) - set(ids)))] if set(files) - set(ids) else []) + (['ファイルなし: ' + ','.join(sorted(set(ids) - set(files)))] if set(ids) - set(files) else [])
+    return ('PASS' if not bad else 'FAIL'), '; '.join(bad)
+
+def strip_check():
+    # 第040号：本番配備では自動検査専用の窓口を取り除ける（取り除いても構文が壊れない）
+    import tempfile
+    out = os.path.join(tempfile.mkdtemp(), 'index.html')
+    r = subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'strip_qa.py'), INDEX, out, '0' * 40], capture_output=True, text=True)
+    if r.returncode: return 'FAIL', (r.stdout + r.stderr).strip()
+    s = open(out, encoding='utf-8').read()
+    bad = [w for w in ('window.__qa', 'window.__odTest', 'QA:BEGIN') if w in s]
+    if "COMMIT='" + '0' * 40 + "'" not in s: bad.append('COMMIT を埋め込めない')
+    js = re.findall(r'<script>([\s\S]*?)</script>', s)
+    src = 'let B="";process.stdin.on("data",d=>B+=d).on("end",()=>{const J=JSON.parse(B),bad=[];J.forEach((x,i)=>{try{new Function(x)}catch(e){bad.push(i+": "+e.message)}});console.log(JSON.stringify(bad))})'
+    q = subprocess.run(['node', '-e', src], input=json.dumps(js), capture_output=True, text=True)
+    bad += json.loads(q.stdout or '["node failed"]')
     return ('PASS' if not bad else 'FAIL'), '; '.join(bad)
 
 def build_check(base_ref):
@@ -69,6 +95,8 @@ def main():
     items = []
     t0 = time.time(); r, why = syntax(); items.append({'name': 'JavaScript の構文', 'result': r, 'why': why, 'mode': 'static', 'required': True, 'ms': int((time.time() - t0) * 1000)})
     r, why = swallowed(); items.append({'name': '回帰：コメントにコードが飲み込まれていない', 'result': r, 'why': why, 'mode': 'static', 'ms': 0, 'required': True})
+    r, why = registry_check(); items.append({'name': '検査の登録一覧とファイルが1対1（重複なし）', 'result': r, 'why': why, 'mode': 'static', 'ms': 0, 'required': True})
+    r, why = strip_check(); items.append({'name': '本番配備で検査用の窓口を取り除ける', 'result': r, 'why': why, 'mode': 'static', 'ms': 0, 'required': True})
     build, r, why = build_check(base); items.append({'name': 'BUILD の更新', 'result': r, 'why': why, 'mode': 'static', 'ms': 0})
     only = os.environ.get('QA_ONLY', '').split(',') if os.environ.get('QA_ONLY') else None
     for f, name, pats in CASES:

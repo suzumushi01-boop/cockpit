@@ -1,0 +1,94 @@
+name: 本番配備（検査用の窓口を除く・コミットを埋め込む）
+# 使うには、総司令が Settings → Pages → Source を「GitHub Actions」に切り替えてから実行する（第040号 第二部7）
+# 切り替えるまでは、今までどおり main の index.html がそのまま配備される（?qa=1 のときだけ検査用の窓口が有効）
+# 配備の条件（第045号）
+#  1. 配備するのは main の最新コミットだけ（古いコミットが後から配備されない）
+#  2. 自動からでも手動からでも、配備する index.html と tests が、自動検査（qa.yml・main への push）に合格したコミットと同じであること
+#  3. 検査用の窓口が取り除かれていること・必要なファイルがそろっていること
+#  4. そらまめくん（soramame.yml）の更新のあとも配備する（bot のコミットでは自動検査が動かないため、2 の条件で判断）
+#  5. 配備後に、公開されたページの BUILD とコミットが一致することを確かめる
+on:
+  workflow_run:
+    workflows: ['自動検査（模擬応答）', 'soramame']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: 配備する版を決める（main の最新・自動検査に合格した中身か）
+        id: v
+        run: |
+          set -euo pipefail
+          HEAD=$(git rev-parse HEAD)
+          TRIG='${{ github.event.workflow_run.head_sha }}'
+          if [ -n "$TRIG" ] && [ "$TRIG" != "$HEAD" ] && [ '${{ github.event.workflow_run.name }}' != 'soramame' ]; then
+            echo "::notice::検査されたコミット $TRIG は main の最新 $HEAD ではないので配備しない（最新の検査を待つ）"; echo "go=0" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          OK=''
+          for s in $(gh api "repos/$R/actions/workflows/qa.yml/runs?branch=main&event=push&status=success&per_page=30" --jq '.workflow_runs[].head_sha'); do
+            git merge-base --is-ancestor "$s" "$HEAD" 2>/dev/null || continue
+            if git diff --quiet "$s" "$HEAD" -- index.html tests; then OK=$s; break; fi
+          done
+          if [ -z "$OK" ]; then echo "::error::main の最新 $HEAD の index.html・tests は、自動検査に合格したどのコミットとも一致しない。配備しない"; exit 1; fi
+          echo "自動検査に合格した中身：$OK（配備するコミット：$HEAD）"
+          { echo "go=1"; echo "sha=$HEAD"; echo "qa=$OK"; } >> "$GITHUB_OUTPUT"
+      - name: 本番用に組み立てる
+        if: steps.v.outputs.go == '1'
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          python3 scripts/strip_qa.py index.html _site/index.html "${{ steps.v.outputs.sha }}"
+          for f in manifest.webmanifest icon-192.png icon-512.png soramame.json; do
+            [ -s "$f" ] || { echo "::error::配備に必要なファイル $f がない"; exit 1; }
+            cp "$f" _site/
+          done
+          [ -d assets ] && cp -r assets _site/
+          if grep -Eq "window\.__qa|window\.__odTest|QA:BEGIN|QA:END" _site/index.html; then echo "::error::検査用の窓口が残っている"; exit 1; fi
+          grep -q "COMMIT='${{ steps.v.outputs.sha }}'" _site/index.html || { echo "::error::コミットが埋め込まれていない"; exit 1; }
+          python3 - <<'PY'
+          import re,subprocess,sys
+          s=open('_site/index.html',encoding='utf-8').read()
+          js='\n'.join(re.findall(r'<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>',s))
+          open('/tmp/app.js','w',encoding='utf-8').write(js)
+          sys.exit(subprocess.run(['node','--check','/tmp/app.js']).returncode)
+          PY
+          grep -o "const BUILD='[0-9]*'" _site/index.html | head -1 | tee /tmp/build.txt
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.v.outputs.go == '1'
+        with:
+          path: _site
+      - id: d
+        if: steps.v.outputs.go == '1'
+        uses: actions/deploy-pages@v4
+      - name: 配備されたページの BUILD とコミットを確かめる
+        if: steps.v.outputs.go == '1'
+        run: |
+          set -euo pipefail
+          U='${{ steps.d.outputs.page_url }}'; B=$(cat /tmp/build.txt); C='${{ steps.v.outputs.sha }}'
+          for i in $(seq 1 20); do
+            P=$(curl -fsSL "${U}?vc=$(date +%s)" || true)
+            if echo "$P" | grep -q "$B" && echo "$P" | grep -q "COMMIT='$C'"; then echo "公開ページ：$B・コミット $C で一致"; exit 0; fi
+            sleep 30
+          done
+          echo "::error::10分待っても公開ページの BUILD・コミットが一致しない（$B・$C）"; exit 1

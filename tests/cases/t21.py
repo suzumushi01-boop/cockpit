@@ -40,7 +40,7 @@ async def main():
         return await r.fulfill(status=404,body='{}')
       return await r.abort()
     await pg.route('**/*',route)
-    await pg.goto('https://app/');await pg.wait_for_timeout(1000)
+    await pg.goto("https://app/?qa=1");await pg.wait_for_timeout(1000)
     await pg.evaluate("window.__odTest({tk:async()=>'TK',acct:{username:'x'}})")
     await pg.evaluate("document.getElementById('b-log').click();document.getElementById('wx-d').open=true")
     await pg.evaluate("document.getElementById('bf-a').value='2026-11-27';document.getElementById('bf-b').value='2026-11-28';document.getElementById('bf-go').click()")
