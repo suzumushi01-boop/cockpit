@@ -24,6 +24,7 @@ CASES = [
  ('t32', '渋滞の診断：断られた理由を出す（キーは伏せる）・届く窓口へ自動で切り替え', [r"OK reason", r"OK nokey", r"OK head", r"OK toOrbis", r"OK lvnote", r"OK back", r"ERR \[\]"]),
  ('t33', '渋滞の段階を地図ごとに選ぶ（ボタンは設定中の地図だけ）', [r"OK miniOnly", r"OK bigLabel", r"OK saved", r"ERR \[\]"]),
  ('t34', '電車：路線図を地図ごとに・いまの区間と次の駅・乗り換えと近くの路線（黄＝遅延・赤＝見合わせ）', [r"OK line", r"OK between", r"OK transfer", r"OK near", r"OK perMap", r"OK bigOn", r"OK miniOff", r"ERR \[\]"]),
+ ('t35', '飛行機：航路（出発→到着）の行と、飛んできた航跡', [r"OK route", r"OK lines3", r"OK unknownHidden", r"OK trail", r"ERR \[\]"]),
  ('t22', '風の時刻バーの出し消し', [r"shown True", r"after x False False", r"after on True", r"ERR \[\]"]),
  ('t24', 'TomTom 渋滞込み比較・迂回の提案と切替・通信復旧で失敗回数を戻す', [r"渋滞を評価できたのは\d+本", r"failAfter 0", r"ask この先で渋滞", r"after True", r"ERR \[\]"]),
 ]
