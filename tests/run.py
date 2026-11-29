@@ -32,7 +32,7 @@ CASES = [
  ('t40', '小地図をパネルいっぱいに（横向きは計器を重ね、現在地は計器の下の真ん中）', [r"OK landFull", r"OK portFull", r"ERR \[\]"]),
  ('t41', '回帰：同期失敗で「送りました」と出さない・同時更新は eTag で止めて合わせる・キーごとの更新日時・共有停止とOneDrive上のキー削除の区別（第040号）', [r"OK failMsg", r"OK busyResult", r"OK etag412", r"OK merged", r"OK perKey", r"OK recvNewer", r"OK stopNoRecv", r"OK stopKeepsCloud", r"OK cloudDel", r"OK localKept", r"OK noResurrect", r"ERR \[\]"]),
  ('t42', '起動時の自動検査：10項目・qa/ に共通JSON・正常は無言／異常だけ通知・証跡にキーと位置を入れない・本番に検査用の窓口なし（第040号）', [r"OK noHookProd", r"OK warnNoSignin", r"OK queued", r"OK items", r"OK flushed", r"OK format", r"OK buildPass", r"OK quiet", r"OK noKey", r"OK noPos", r"OK leakGuard", r"OK warnOnFail", r"ERR \[\]"]),
- ('photo_ctx', 'Photo Bridge：搬送先での独立照合（SHA-256・バイト数・名前・欠落・余分・重複・件数）と撮影文脈（走行・GPSの進行方向・駐車・72時間の気象・未舗装路）・上書きしない（第043号）', [r"OK verifyClean", r"OK qaSaved", r"OK onlyNewAreas", r"OK noPosInQa", r"OK sameShaRecords", r"OK noTime", r"OK route", r"OK gpsHeading", r"OK park", r"OK weather", r"OK road", r"OK timeBand", r"OK noOverwrite", r"OK verifyTamper", r"OK badNameNotRead", r"OK warn", r"OK noCtxFromBad", r"OK badFolder", r"OK photosUntouched", r"ERR \[\]"]),
+ ('photo_ctx', 'Photo Bridge：搬送先での独立照合（名前・manifest・読み戻しの三者、manifest の形、受領記録、件数、大きい写真は保留）と撮影文脈（端末ごとの経路・GPSの進行方向・駐車・72時間の気象と欠測・未舗装路は承認制で枠だけ）・上書きせず一致確認・失敗はやり直す・自動は停車中だけ（第043・046号）', [r"OK verifyClean", r"OK qaSaved", r"OK onlyNewAreas", r"OK noPosInQa", r"OK instances", r"OK noTime", r"OK route", r"OK perDevice", r"OK gpsHeading", r"OK park", r"OK weather", r"OK osmOffDefault", r"OK timeBand", r"OK sameOnRerun", r"OK differs", r"OK verifyTamper", r"OK badNameNotRead", r"OK manifestShape", r"OK entryShape", r"OK bigBlocked", r"OK warn", r"OK osmBboxOnly", r"OK nearVsOn", r"OK roadUnknown", r"OK retryAfterFail", r"OK skipWhenDone", r"OK autoStopped", r"OK photosUntouched", r"ERR \[\]"]),
  ('t43', '時刻の境界値（日本時間）：23:59・0:00・4:59・5:00・5:01 で朝の記録をするか（第045号）', [r"OK boundary", r"ERR \[\]"]),
  ('t22', '風の時刻バーの出し消し', [r"shown True", r"after x False False", r"after on True", r"ERR \[\]"]),
  ('t24', 'TomTom 渋滞込み比較・迂回の提案と切替・通信復旧で失敗回数を戻す', [r"渋滞を評価できたのは\d+本", r"failAfter 0", r"ask この先で渋滞", r"after True", r"ERR \[\]"]),
@@ -131,7 +131,7 @@ def main():
     icon = {'PASS': '◯ PASS', 'FAIL': '✕ FAIL', 'BLOCKED': '？ BLOCKED', 'SKIP': '－ SKIP', 'HUMAN_REQUIRED': '👤 HUMAN_REQUIRED'}
     lines = [f"## 自動検査（模擬応答）BUILD {build}", '', '・'.join(f"{k} {rep['summary'][k]}" for k in STATES), '', '| 結果 | 項目 | 時間 |', '|---|---|---|']
     for i in items: lines.append(f"| {icon[i['result']]} | {i['name']} | {i.get('ms', 0) / 1000:.0f}秒 |")
-    bad = [i for i in items if i['result'] in ('FAIL', 'BLOCKED') or (i.get('required') and i['result'] == 'SKIP')]
+    bad = [i for i in items if i['result'] in ('FAIL', 'BLOCKED') or (i.get('required') and i['result'] in ('SKIP', 'HUMAN_REQUIRED'))]   # 必須の HUMAN_REQUIRED も合格にしない（第046号）
     if bad:
         lines += ['', '<details><summary>不合格・判定不能の詳細</summary>', '']
         for i in bad: lines += [f"**{i['name']}**", '```', i['why'][-1200:], '```']
