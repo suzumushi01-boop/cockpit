@@ -306,7 +306,7 @@ OneDrive（Microsoft Graph `me/drive/root`）のパスです。
 
 | 項目 | 意味 |
 |---|---|
-| pos | その時間の代表地点。kind：drive（その時間の走行の真ん中の点）、park（駐車記録の位置）、carry（直前、なければ直後の走行の位置）、home（固定駐車場）。la・lo は小数2桁。位置が分からない時間は null |
+| pos | その時間の代表地点。kind：drive（その時間の走行の真ん中の点）、park（駐車記録の位置）、carry（直前、なければ直後の走行の位置）。basis（根拠）：drive、park（駐車ボタンで確定）、park-cand（記録の途切れからの駐車候補）、carry-prev、carry-next。prec は外部に送った位置の精度（0.01度）。**記録のない時間を固定駐車場にいたとみなして埋めることはしません**。位置が分からない時間は null で、why:"no-position" |
 | orig | **当時の記録**：走行ファイルの天気スナップショット（10分ごと）のその時間の平均。n（件数）、T、RH、Td、ws、P。なければ null |
 | hf | **後から取得した当時の予報**（Open-Meteo Historical Forecast API、best_match）。T、Td、RH、pr、cc、sw、ws、wd、isDay、gla・glo（格子点）、missing |
 | ra | **再解析**（Open-Meteo Historical Weather API）。数日遅れで確定するため、最近の日は null が多くなります。src.ra.err に取得の失敗理由 |
@@ -314,8 +314,12 @@ OneDrive（Microsoft Graph `me/drive/root`）のパスです。
 | dew | **結露の再計算**：hf の値で dew-1 を計算し直したもの。bodyT、margin、risk、swFill、from:"hist-forecast"、model。重要な値が欠けたら null |
 | refs | その時間に当時取った記録の参照：wx（3.8 の回の id）、dew（3.6 の run） |
 | counts | 集めた原本の件数（走行の点、天気スナップショット、駐車、wx の回、dew の回） |
+| diff | 補完値（hf）− 当時の記録（orig）の差：T、Td、RH |
+| why | 欠測の理由：hf・ra（fetch-failed: 理由、no-data、era5-delay＝再解析がまだ確定していない）、obs（not-available、no-station）、dew（missing-input） |
+| ver, made, prec, src.*.at | 補完処理の版（bf-1）、補完した時刻、位置の精度、各取得元から実際に取った時刻 |
 
 - 外部に送る位置は小数2桁（約1km）です
+- hf は「各時刻の最新の予報回をつないだ連続の値」で、特定の予報回（例：前日9時の予報）の再現ではありません。予報回ごとの再現が必要になったら、Open-Meteo の Previous Runs API・Single Runs API を使う別の種類として足します
 - 原本と同じ保護（読んで合わせてから書く・eTag・食い違ったら保留）で保存します
 
 ## 4. 時刻とタイムゾーン

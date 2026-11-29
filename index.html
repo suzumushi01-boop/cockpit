@@ -367,7 +367,8 @@ body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:va
  <p class="note">裏道・お気に入り・カテゴリー名・最近の目的地・★の履歴を OneDrive の「Apps/CockpitNav/cockpit-nav.json」に保存します。サインインすると、起動時・アプリに戻ったとき・3分ごとに自動で同期し、変更すると数秒で保存します。iPhoneとパソコンで同時に変えても、両方の変更を合わせます（同じものを両方で変えたときは新しいほう）。パソコンでは同じURLをEdgeやChromeで開いてサインインしてね。</p>
  <h3>渋滞情報（TomTom）</h3>
  <div class="rrow"><input id="tt-key" placeholder="TomTom の API キー" autocomplete="off" style="flex:1;min-width:220px;min-height:44px;font:14px 'B612 Mono',monospace;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="TomTom APIキー"><button id="tt-save">保存</button></div>
- <label class="chk"><input type="checkbox" id="tt-mon">案内中に渋滞を監視して、早い道があれば声で迂回を提案する（4分ごと。通行止めは自動で迂回）</label><p class="note" id="tt-cnt"></p>
+ <label class="chk"><input type="checkbox" id="tt-mon">案内中に渋滞を監視して、早い道があれば声で迂回を提案する（4分ごと。通行止めは自動で迂回）</label><p class="note" id="tt-cnt"></p><div class="rrow"><span class="note" style="margin:0">上限 1日</span><input id="tt-capd" type="number" min="50" max="2500" step="50" style="width:90px;min-height:40px;font:15px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><span class="note" style="margin:0">回・1か月</span><input id="tt-capm" type="number" min="500" max="100000" step="500" style="width:100px;min-height:40px;font:15px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><span class="note" style="margin:0">回</span></div>
+ <label class="chk"><input type="checkbox" id="tt-unp">TomTom のルートでは未舗装路を避ける</label>
  <p class="note" id="tt-st">キーを入れると、大地図に道路の混雑を色で表示し、目的地ナビの到着時間と裏道の判断に渋滞を反映します（無料枠あり）。</p>
  <label class="chk"><input type="checkbox" id="tr-tf">TomTom 渋滞の流れ（速さを色で）</label>
  <label class="chk"><input type="checkbox" id="tr-ti">TomTom 事故・工事・通行止め（同じキーで使えます）</label>
@@ -1161,7 +1162,7 @@ function guideTick(){
  else if(nt&&dn<700)main=`${nt.w.includes('Uターン')?'↶':nt.w.includes('右')?'↱':nt.w.includes('左')?'↰':'↑'} ${fmtM(dn)}先 ${nt.w}${nt.road?' '+nt.road:''}`;
  else main='しばらく道なり';
  const gm=pref.gdMode|0;$('gd').hidden=false;$('gd').classList.toggle('off',g.off);$('gd').classList.toggle('m1',gm===1);$('gd').classList.toggle('m2',gm===2);$('nd').classList.add('guiding');
- const eta=g.nav?(()=>{const rem=g.nav.dur*left/(g.cum[P.length-1]||1);return `・約${Math.max(1,Math.round(rem/60))}分（${fmtT(Date.now()+rem*1000)}着）${g.nav.delay>60?`<small> 渋滞+${Math.round(g.nav.delay/60)}分</small>`:''}`})():'';
+ const eta=g.nav?(()=>{const rem=g.nav.dur*left/(g.cum[P.length-1]||1);return `・約${Math.max(1,Math.round(rem/60))}分（${fmtT(Date.now()+rem*1000)}着）${g.nav.ttStale?'<small> 渋滞未考慮</small>':g.nav.delay>60?`<small> 渋滞+${Math.round(g.nav.delay/60)}分</small>`:''}${g.nav.ttAt&&!g.nav.ttStale?`<small> ${fmtT(g.nav.ttAt)}時点</small>`:''}`})():'';
  $('gd').innerHTML=gm===2?`▲ 案内 ・ ${esc(main)}`:`<span class="x2">${esc(g.r.name)}${g.rev?'（逆）':''}${g.nav&&g.nav.ura?`<small> 裏道「${esc(g.nav.ura)}」経由</small>`:''}<br></span><b class="x0">${esc(main)}</b><span class="x1"><br>残り ${(left/1000).toFixed(1)}km${eta}</span>${g.r.memo?`<span class="x2"><br><small>${esc(g.r.memo.slice(0,30))}</small></span>`:''}`;
  $('nd').style.setProperty('--gdh',$('gd').offsetHeight+'px');
  $('gdp').style.display='';$('gdp').setAttribute('transform',`rotate(${b})`);
@@ -1669,7 +1670,7 @@ $('here-key').value=pref.hereKey||'';$('here-save').addEventListener('click',asy
   el.textContent=r.ok?'◯ HEREの渋滞が使えます。大地図に重ねて表示します':r.status===401?'✕ キーが正しくないようです（401）。HEREのサイトの「API keys」から、キーをそのままコピーし直してね':r.status===403?'✕ このキーでは渋滞（Traffic）が使えません（403）。HEREのプロジェクトに「Traffic」のサービスを追加してね':r.status===429?'✕ 使える回数の上限です（429）。時間をおいて試してね':`✕ HEREの応答 ${r.status}`}
  catch(e){el.textContent='✕ HEREにつながりません（通信か、キーの形を確かめてね）'}});
 {const T=pref.trSrc=pref.trSrc||{tf:1,ti:1,hf:1};[['tr-tf','tf'],['tr-ti','ti'],['tr-hf','hf']].forEach(([id,k])=>{const c=$(id);c.checked=!!T[k];c.addEventListener('change',()=>{T[k]=c.checked?1:0;save();trOk={};VS.forEach(applyView)})})}
-async function ttRoute(me,dest){if(!pref.ttKey)return null;try{if(typeof ttCnt==='function'){if(ttCnt(0)>=2200)return null;ttCnt(1)}const j=await(await fetch(`https://api.tomtom.com/routing/1/calculateRoute/${me[0].toFixed(5)},${me[1].toFixed(5)}:${dest.lat.toFixed(5)},${dest.lon.toFixed(5)}/json?traffic=true&travelMode=car&key=${encodeURIComponent(pref.ttKey)}`)).json();
+async function ttRoute(me,dest){if(!pref.ttKey)return null;try{if(typeof ttOver==='function'){if(ttOver())return null;ttCnt(1)}const j=await(await fetch(`https://api.tomtom.com/routing/1/calculateRoute/${me[0].toFixed(5)},${me[1].toFixed(5)}:${dest.lat.toFixed(5)},${dest.lon.toFixed(5)}/json?traffic=true&travelMode=car&key=${encodeURIComponent(pref.ttKey)}`)).json();
  const sm=j.routes&&j.routes[0]&&j.routes[0].summary;return sm?{t:+sm.travelTimeInSeconds,delay:+sm.trafficDelayInSeconds||0}:null}catch(e){return null}}
 
 /* ---------- OneDrive 同期（Microsoft Entra ID ログイン） ---------- */
@@ -2616,7 +2617,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611291400';
+const BUILD='202611291430';
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -2697,20 +2698,20 @@ async function rpCompute(){const st2=$('rp-st'),A=rp.A||{name:'現在地',lat:st
  if(!C.length){st2.textContent='ルートを取得できませんでした';return}
  if(pref.ttKey){st2.textContent='TomTom の渋滞で時間を計算しています…';for(const x of C){try{await ttEval(x)}catch(e){}await rpSleep(150)}}
  for(const x of TC)if(!C.some(y=>Math.abs(y.dist-x.dist)<300&&Math.abs((y.ttDur||y.dur)-x.dur)<90))C.push(x);   // 同じ交通条件（今の渋滞）で比べる
- const tm=x=>x.ttDur||x.dur,minDur=Math.min(...C.map(tm)),by=(arr,f)=>arr.slice().sort(f)[0],P={},CO=C.filter(x=>x.wideR!=null);
+ const EV=pref.ttKey&&C.some(x=>x.ttDur!=null),tm=x=>x.ttDur!=null?x.ttDur:EV?Infinity:x.dur,minDur=Math.min(...C.map(tm).filter(isFinite)),by=(arr,f)=>arr.slice().sort(f)[0],P={},CO=C.filter(x=>x.wideR!=null);
  P.hw=by(C,(x,y)=>(y.mwy-x.mwy)||(tm(x)-tm(y)));if(!(P.hw.mwy>0))P.hw.noHw=true;
  const G=C.filter(x=>x.mwy<1&&x.toll<1);P.gen=G.length?by(G,(x,y)=>tm(x)-tm(y)):null;const GO=G.filter(x=>x.wideR!=null);
  P.short=by(C,(x,y)=>x.dist-y.dist);
  P.wide=by(GO.length?GO:CO,(x,y)=>(y.wideR-x.wideR)||(tm(x)-tm(y)));
- P.jam=by(C,(x,y)=>x.tAdj-y.tAdj);   // 渋滞込みの時間（キーがなければ時間帯の目安）が一番短い道
+ P.jam=by(EV?C.filter(x=>x.ttDur!=null):C,(x,y)=>x.tAdj-y.tAdj);   // 渋滞を評価できた道どうしだけで比べる   // 渋滞込みの時間（キーがなければ時間帯の目安）が一番短い道
  const lim=x=>tm(x)<=minDur*1.4;P.crowd=CO.length?by(CO.filter(lim).length?CO.filter(lim):CO,(x,y)=>((x.wideR+x.mwy/x.dist)-(y.wideR+y.mwy/y.dist))||(tm(x)-tm(y))):null;
  const U=C.filter(x=>x.ura&&tm(x)<=minDur*1.5),CU=CO.filter(x=>tm(x)<=minDur*1.5);P.ura=U.length?U[0]:CU.length?by(CU,(x,y)=>(y.smallR-x.smallR)||(tm(x)-tm(y))):null;
- rp.cands=C;rp.pick=P;rp.from=A;rp.to=B;rp.sel=null;st2.textContent=`${C.length}本の候補（${TC.length?'TomTom '+TC.length+'本を含む・':''}${pref.ttKey?'すべて今の渋滞込みで比較':'渋滞は時間帯の目安'}）から選びました。タップで地図に出します`;rpList();rpDraw()}
+ rp.cands=C;rp.pick=P;rp.from=A;rp.to=B;rp.sel=null;const nE=C.filter(x=>x.ttDur!=null).length;rp.ttAt=EV?Date.now():null;st2.textContent=`${C.length}本の候補（${TC.length?'TomTom '+TC.length+'本を含む・':''}${EV?`渋滞を評価できたのは${nE}本・${fmtT(Date.now())}時点の渋滞`:pref.ttKey?'TomTom に届かず、渋滞を考慮していません':'渋滞は時間帯の目安'}）から選びました。タップで地図に出します`;rpList();rpDraw()}
 const rpHM=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+'分':Math.floor(m/60)+'時間'+String(m%60).padStart(2,'0')+'分'};
 function rpList(){const P=rp.pick,seen={};let h='';
  for(const[k,nm,col]of RPK){const x=P[k];if(!x){h+=`<div class="trip rpc"><div><div class="t"><span style="color:${col}">●</span> ${nm}</div><div class="d">このルートは見つかりませんでした（高速を使わずに行く道が出ないなど）</div></div></div>`;continue}
   const same=seen[x.sig];seen[x.sig]=seen[x.sig]||nm;const arr=Date.now()+(x.jamDur||x.dur)*1000;
-  const tS=x.ttDur||(k==='jam'?x.tAdj:x.dur),info=[`${rpHM(tS)}（${fmtT(Date.now()+tS*1000)}着）${x.ttDur?'・渋滞込み':''}${x.delay>60?`（遅れ 約${Math.round(x.delay/60)}分）`:''}`,x.noT!=null&&x.hisT!=null?`交通なし ${rpHM(x.noT)}・いつも ${rpHM(x.hisT)}`:'',fmtM(x.dist),x.yen==null?'料金：不明':x.yen>0?`料金 約${x.yen.toLocaleString()}円`:'料金 0円',x.mwy!=null?`高速 ${(x.mwy/1000).toFixed(1)}km`:''].filter(Boolean).join('・');
+  const tS=x.ttDur||(k==='jam'?x.tAdj:x.dur),info=[`${rpHM(tS)}（${fmtT(Date.now()+tS*1000)}着）${x.ttDur?'・渋滞込み':pref.ttKey?'・<span style="color:#ff9f2e">渋滞を考慮していない時間</span>'+(x.ttBad?'（'+esc(x.ttBad)+'）':''):''}${x.delay>60?`（遅れ 約${Math.round(x.delay/60)}分）`:''}`,x.noT!=null&&x.hisT!=null?`交通なし ${rpHM(x.noT)}・いつも ${rpHM(x.hisT)}`:'',fmtM(x.dist),x.yen==null?'料金：不明':x.yen>0?`料金 約${x.yen.toLocaleString()}円`:'料金 0円',x.mwy!=null?`高速 ${(x.mwy/1000).toFixed(1)}km`:''].filter(Boolean).join('・');
   const why={hw:x.noHw?'高速を使うルートは出ませんでした（一番早い道）':'高速道路をいちばん長く使う道',gen:'高速道路・有料道路を使わない中で一番早い道',short:'距離がいちばん短い道',wide:`国道・県道など広い道の割合 ${Math.round(x.wideR*100)}%`,
    jam:x.src==='tomtom'||x.ttDur?'TomTom の今の渋滞を入れて一番早い道':'今の時間帯の混み具合の目安を入れて一番早い道（渋滞情報のキーを入れると実際の渋滞で計算）',
    crowd:`幹線道路・高速を避けた道（広い道 ${Math.round(x.wideR*100)}%・一番早い道より最大4割遅いまで）`,ura:x.ura?`登録した裏道「${esc(x.ura)}」を通る道`:`名前のない細い道の割合 ${Math.round(x.smallR*100)}%（一番早い道より最大5割遅いまで）`}[k];
@@ -2747,12 +2748,15 @@ $('rp-map').addEventListener('click',()=>{if(!rp.cands.length){msg('先にルー
 $('rpchip').addEventListener('click',rpShow);$('rp-clr').addEventListener('click',()=>{rp.sel=null;rpClear();msg('ルートの表示を消しました')});
 $('b-rp').addEventListener('click',rpShow);
 /* ---------- TomTom：呼び出し回数の管理（無料枠は地図画像以外 1日2,500回） ---------- */
-const TTCAP=2200,TTSLOW=1500;
-function ttCnt(add){const d=jst(Date.now()).slice(0,10);if(!pref.ttCnt||pref.ttCnt.d!==d)pref.ttCnt={d,n:0};if(add){pref.ttCnt.n+=add;save();const e=$('tt-cnt');if(e)e.textContent=`今日のTomTom呼び出し：${pref.ttCnt.n}回（無料枠は1日2,500回。${TTSLOW}回を超えると監視を10分ごとに、${TTCAP}回で止めます）`}return pref.ttCnt.n}
-async function ttFetch(path,q,body){if(!pref.ttKey)throw new Error('no-key');if(ttCnt(0)>=TTCAP)throw new Error('cap');ttCnt(1);
+/* 上限は自分で決める（初期値：1日600回・1か月18,000回。TomTom の Routing API の無料枠は月20,000回の案内あり）。上限の手前で止め、自動で課金されるような使い方はしない */
+const ttCapD=()=>+pref.ttCapD||600,ttCapM=()=>+pref.ttCapM||18000;
+function ttCnt(add){const d=jst(Date.now()).slice(0,10),m=d.slice(0,7);if(!pref.ttCnt||pref.ttCnt.d!==d)pref.ttCnt={d,n:0};if(!pref.ttCntM||pref.ttCntM.m!==m)pref.ttCntM={m,n:0};
+ if(add){pref.ttCnt.n+=add;pref.ttCntM.n+=add;save()}const e=$('tt-cnt');if(e)e.textContent=`TomTom の呼び出し：今日 ${pref.ttCnt.n}／${ttCapD()}回・今月 ${pref.ttCntM.n}／${ttCapM()}回（上限の7割を超えたら監視を10分ごとに、上限で止めます）`;return pref.ttCnt.n}
+const ttOver=()=>{ttCnt(0);return pref.ttCnt.n>=ttCapD()?'今日の上限':pref.ttCntM.n>=ttCapM()?'今月の上限':''},ttSlow=()=>{ttCnt(0);return pref.ttCnt.n>=ttCapD()*0.7||pref.ttCntM.n>=ttCapM()*0.7};
+async function ttFetch(path,q,body){if(!pref.ttKey)throw new Error('no-key');if(ttOver())throw new Error('cap');ttCnt(1);
  const u=`https://api.tomtom.com/routing/1/calculateRoute/${path}/json?${q}&key=${encodeURIComponent(pref.ttKey)}`,c=new AbortController(),tm=setTimeout(()=>c.abort(),15000);
  try{const r=await fetch(u,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:c.signal}:{signal:c.signal});if(!r.ok)throw new Error('http '+r.status);return await r.json()}finally{clearTimeout(tm)}}
-const TTQ='traffic=true&travelMode=car&computeTravelTimeFor=all&sectionType=traffic&sectionType=motorway&sectionType=tollRoad&instructionsType=text&language=ja-JP';
+const TTQ0='traffic=true&travelMode=car&computeTravelTimeFor=all&sectionType=traffic&sectionType=motorway&sectionType=tollRoad&instructionsType=text&language=ja-JP',ttQ=()=>TTQ0+(pref.ttUnpaved!==false?'&avoid=unpavedRoads':'');   // 未舗装路は避ける（設定で切替）
 const TTMAN={TURN_RIGHT:'右方向',TURN_LEFT:'左方向',KEEP_RIGHT:'斜め右',KEEP_LEFT:'斜め左',BEAR_RIGHT:'斜め右',BEAR_LEFT:'斜め左',SHARP_RIGHT:'大きく右',SHARP_LEFT:'大きく左',MAKE_UTURN:'Uターン',TRY_MAKE_UTURN:'Uターン',
  ENTER_MOTORWAY:'高速の入口',ENTER_HIGHWAY:'高速の入口',ENTER_FREEWAY:'高速の入口',TAKE_EXIT:'出口',MOTORWAY_EXIT_LEFT:'左の出口',MOTORWAY_EXIT_RIGHT:'右の出口',SWITCH_MOTORWAY_LEFT:'左の分岐',SWITCH_MOTORWAY_RIGHT:'右の分岐',SWITCH_PARALLEL_ROAD:'側道へ',SWITCH_MAIN_ROAD:'本線へ',
  ROUNDABOUT_RIGHT:'ロータリー',ROUNDABOUT_LEFT:'ロータリー',ROUNDABOUT_CROSS:'ロータリー',ROUNDABOUT_BACK:'ロータリー',TAKE_FERRY:'フェリー'};
@@ -2767,32 +2771,34 @@ function ttParse(R,tag){const P=[];for(const lg of R.legs||[])for(const p of lg.
 /* ルート比較用：TomTom の代替ルート（最速5本・高速なし2本・距離優先1本） */
 async function ttAlts(a,b,el){const out=[],o=`${a[0].toFixed(5)},${a[1].toFixed(5)}:${b[0].toFixed(5)},${b[1].toFixed(5)}`;
  for(const[q,tag]of[['routeType=fastest&maxAlternatives=5','tt-fast'],['routeType=fastest&maxAlternatives=2&avoid=motorways&avoid=tollRoads','tt-gen'],['routeType=shortest','tt-short']]){
-  if(el)el.textContent='TomTom の代替ルートを取っています…';try{const j=await ttFetch(o,TTQ+'&'+q);for(const R of j.routes||[]){const x=ttParse(R,tag);if(!out.some(y=>y.sig===x.sig))out.push(x)}}catch(e){}await rpSleep(150)}
+  if(el)el.textContent='TomTom の代替ルートを取っています…';try{const j=await ttFetch(o,ttQ()+'&'+q);for(const R of j.routes||[]){const x=ttParse(R,tag);if(!out.some(y=>y.sig===x.sig))out.push(x)}}catch(e){}await rpSleep(150)}
  return out}
 /* 同じ道筋のまま、今の渋滞・過去の傾向・交通なしの時間を出す */
 const ttSP=(pts,head)=>{const n=pts.length,stp=Math.max(1,Math.ceil(n/140)),sp=[];if(head)sp.push({latitude:+head[0].toFixed(5),longitude:+head[1].toFixed(5)});for(let i=0;i<n;i+=stp)sp.push({latitude:pts[i][0],longitude:pts[i][1]});const L2=pts[n-1];if(sp[sp.length-1].latitude!==L2[0]||sp[sp.length-1].longitude!==L2[1])sp.push({latitude:L2[0],longitude:L2[1]});return sp};
 async function ttEval(x){const sp=ttSP(x.pts),j=await ttFetch(`${sp[0].latitude},${sp[0].longitude}:${sp[sp.length-1].latitude},${sp[sp.length-1].longitude}`,'traffic=true&travelMode=car&routeRepresentation=summaryOnly&computeTravelTimeFor=all',{supportingPoints:sp}),sm=j.routes&&j.routes[0]&&j.routes[0].summary;
- if(sm){x.ttDur=+sm.travelTimeInSeconds;x.delay=+sm.trafficDelayInSeconds||0;x.tAdj=x.ttDur;x.noT=sm.noTrafficTravelTimeInSeconds!=null?+sm.noTrafficTravelTimeInSeconds:null;x.hisT=sm.historicTrafficTravelTimeInSeconds!=null?+sm.historicTrafficTravelTimeInSeconds:null}}
+ if(sm&&x.dist&&Math.abs(+sm.lengthInMeters/x.dist-1)>0.05){x.ttBad=`TomTom が組み直した道筋の長さが ${Math.round(Math.abs(+sm.lengthInMeters/x.dist-1)*100)}% 違う`;return}   // 同じ道筋になっていなければ評価しない
+ if(sm){x.ttAt=Date.now();x.ttDur=+sm.travelTimeInSeconds;x.delay=+sm.trafficDelayInSeconds||0;x.tAdj=x.ttDur;x.noT=sm.noTrafficTravelTimeInSeconds!=null?+sm.noTrafficTravelTimeInSeconds:null;x.hisT=sm.historicTrafficTravelTimeInSeconds!=null?+sm.historicTrafficTravelTimeInSeconds:null}}
 
 /* ---------- 案内中の渋滞監視：4分ごと（悪化・通行止めのときは1分後）に残りの道と、より早い道を確かめる ---------- */
 let ttMon={at:0,fail:0,quick:false,last:null,cand:null,dec:0,mute:0,sw:0,ask:null,said:''};
 function ttMonState(t){const e=$('ttmon');if(!e)return;e.textContent=t||'';e.hidden=!t}
 async function ttMonTick(){if(!guide||!guide.nav||!pref.ttKey||pref.ttMon===false||st.demo||!st.gps||ttMon.busy)return;const now=Date.now(),cnt=ttCnt(0);
- if(cnt>=TTCAP){ttMonState('渋滞の確認：今日の上限');return}
- const iv=ttMon.fail>=3?600e3:ttMon.quick?60e3:cnt>TTSLOW?600e3:240e3;if(now-ttMon.at<iv)return;if(guide.off)return;   // 外れているときは、再検索（OSRM）を先に
+ {const ov=ttOver();if(ov){ttMonState('渋滞の確認を停止中（'+ov+'）・到着時刻は渋滞を考慮していません');if(guide.nav)guide.nav.ttStale=true;return}}
+ const iv=ttMon.fail>=3?600e3:ttMon.quick?60e3:ttSlow()?600e3:240e3;if(now-ttMon.at<iv)return;if(guide.off)return;if((st.acc||0)>50){ttMonState('渋滞の確認：GPSの精度が低いので待っています');return}   // 外れているときは、再検索（OSRM）を先に
  ttMon.at=now;ttMon.busy=true;ttMon.quick=false;const g=guide;
  try{const P=g.P.slice(Math.max(0,g.prog)),me=[st.lat,st.lon];if(P.length<3)return;const sp=ttSP(P,me),dest=g.nav.dest;
-  const j=await ttFetch(`${sp[0].latitude},${sp[0].longitude}:${dest.lat.toFixed(5)},${dest.lon.toFixed(5)}`,TTQ+'&maxAlternatives=1&alternativeType=betterRoute&minDeviationTime=60',{supportingPoints:sp});
-  if(guide!==g)return;const R=j.routes||[];if(!R.length)throw new Error('no-route');const ref=ttParse(R[0],'ref'),alt=R[1]?ttParse(R[1],'alt'):null;ttMon.fail=0;ttMonState('');
-  const passed=g.cum[g.prog]||0;g.nav.dur=ref.dur*(g.cum[g.P.length-1]||1)/Math.max(1,(g.cum[g.P.length-1]||1)-passed);g.nav.delay=ref.delay;   // 到着時刻を今の渋滞で更新
+  const j=await ttFetch(`${sp[0].latitude},${sp[0].longitude}:${dest.lat.toFixed(5)},${dest.lon.toFixed(5)}`,ttQ()+'&maxAlternatives=1&alternativeType=betterRoute&minDeviationTime=60&minDeviationDistance=300'+(st.spd>8&&isFinite(st.trk)?'&vehicleHeading='+Math.round(st.trk):''),{supportingPoints:sp});
+  if(guide!==g)return;if(Date.now()-now>45000||map.distance(me,[st.lat,st.lon])>1500)return;   // 古い応答・待つ間に大きく動いたときは使わない
+  const R=j.routes||[];if(!R.length)throw new Error('no-route');const ref=ttParse(R[0],'ref'),alt=R[1]?ttParse(R[1],'alt'):null;ttMon.fail=0;ttMonState('');
+  const passed=g.cum[g.prog]||0;g.nav.dur=ref.dur*(g.cum[g.P.length-1]||1)/Math.max(1,(g.cum[g.P.length-1]||1)-passed);g.nav.delay=ref.delay;g.nav.ttAt=Date.now();g.nav.ttStale=false;   // 到着時刻を今の渋滞で更新
   if(ttMon.last!=null&&ref.delay-ttMon.last>=300)ttMon.quick=true;ttMon.last=ref.delay;
   const closedAhead=ref.closed;
   if(alt){const save=ref.dur-alt.dur,big=save>=300||save>=ref.dur*0.15;
-   if(closedAhead){ttSwitch(alt,dest,`この先が通行止めのため、迂回ルートに切り替えます。${save>0?'約'+Math.round(save/60)+'分早く着く見込みです':''}`);return}   // 通行止めは抑制の例外
+   if(closedAhead&&alt.pts.length>1&&!alt.closed){ttSwitch(alt,dest,`この先が通行止めのため、迂回ルートに切り替えます。${save>0?'約'+Math.round(save/60)+'分早く着く見込みです':''}`);return}   // 通行止め：迂回路も通行止めでないと確かめられたときだけ（抑制の例外）。分かれ道は300m以上先（minDeviationDistance）
    if(big&&now-ttMon.sw>300e3&&now>ttMon.mute&&!ttMon.ask){const c=ttMon.cand;if(c&&Math.abs(c.save-save)<600&&c.n>=1){ttMon.cand=null;ttAsk(alt,dest,save)}else{ttMon.cand={save,n:1};ttMon.quick=true}}   // 2回続けて同じくらい早いときだけ提案
    else if(!big)ttMon.cand=null}
   else{ttMon.cand=null;if(closedAhead&&ttMon.said!=='closed'){ttMon.said='closed';sayAuto('この先に通行止めの情報があります。迂回できる道は見つかっていません','warn');msg('この先に通行止めの情報があります')}}}
- catch(e){ttMon.fail++;if(ttMon.fail>=3)ttMonState('渋滞の確認を休止中（今のルートで案内を続けます）')}
+ catch(e){ttMon.fail++;if(ttMon.fail>=3){ttMonState('渋滞の確認を休止中（今のルートのまま・到着時刻は渋滞を考慮していません）');if(guide&&guide.nav)guide.nav.ttStale=true}}
  finally{ttMon.busy=false}}
 function ttAsk(alt,dest,save){ttMon.ask={alt,dest,save,at:Date.now()};const m=Math.round(save/60),b=$('ttask');
  b.innerHTML=`<b>この先で渋滞。迂回すると約${m}分早く着きます</b><div class="acts"><button id="tta-y" class="on">迂回する</button><button id="tta-n">このまま</button></div><small>声で「迂回して」「そのまま」でも答えられます。15秒で、このままになります</small>`;b.hidden=false;
@@ -2808,7 +2814,7 @@ $('ttask').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 setInterval(ttMonTick,30000);
 
 /* ---------- 気象の補完（研究用）：OneDrive log/wx/backfill/年/月/日-端末ID.json。原本（走行・wx・dew・駐車）は読むだけ ---------- */
-const BFH='temperature_2m,dew_point_2m,relative_humidity_2m,precipitation,cloud_cover,shortwave_radiation,wind_speed_10m,wind_direction_10m,is_day';
+const BFV='bf-1',BFH='temperature_2m,dew_point_2m,relative_humidity_2m,precipitation,cloud_cover,shortwave_radiation,wind_speed_10m,wind_direction_10m,is_day';
 const bfMean=a=>{const v=a.filter(x=>x!=null&&isFinite(+x)).map(Number);return v.length?+(v.reduce((s,x)=>s+x,0)/v.length).toFixed(2):null};
 async function bfGetJ(tk,path){const r=await fetch(GR+path+':/content',{headers:{Authorization:'Bearer '+tk}});if(r.status===404)return null;if(!r.ok)throw new Error('get '+r.status);return r.json()}
 async function bfList(tk,path){const r=await fetch(GR+path+':/children?$select=name&$top=500',{headers:{Authorization:'Bearer '+tk}});if(r.status===404)return[];if(!r.ok)throw new Error('list '+r.status);return((await r.json()).value||[]).map(f=>f.name)}
@@ -2825,11 +2831,11 @@ async function bfGather(tk,d){const y=d.slice(0,4),mo=d.slice(5,7),dd=d.slice(8,
 /* 1時間ごとの代表地点：走行中＝その時間の真ん中の点、駐車中＝駐車位置、どちらもない＝直前（なければ直後）の位置、それもない＝固定駐車場 */
 function bfPoints(d,G){const t0=Math.round(Date.parse(d+'T00:00:00+09:00')/1000),H=[];
  for(let h=0;h<24;h++){const a=t0+h*3600,b=a+3600,mid=a+1800,inH=G.P.filter(x=>x[0]>=a&&x[0]<b);let pos=null;
-  if(inH.length){const m=inH[Math.floor(inH.length/2)];pos={kind:'drive',la:m[1],lo:m[2],n:inH.length}}
-  else{const pk=G.park.find(e=>e.start<=mid&&(e.end==null||e.end>=mid)&&e.la!=null);if(pk)pos={kind:'park',la:pk.la,lo:pk.lo}
-   else{const prev=G.P.filter(x=>x[0]<a).pop(),next=G.P.find(x=>x[0]>=b);const q=prev||next;if(q)pos={kind:'carry',la:q[1],lo:q[2]};else if(pref.wxHome)pos={kind:'home',la:pref.wxHome.lat,lo:pref.wxHome.lon}}}
+  if(inH.length){const m=inH[Math.floor(inH.length/2)];pos={kind:'drive',basis:'drive',la:m[1],lo:m[2],n:inH.length}}
+  else{const pk=G.park.find(e=>e.start<=mid&&(e.end==null||e.end>=mid)&&e.la!=null);if(pk)pos={kind:'park',basis:pk.how==='button'?'park':'park-cand',la:pk.la,lo:pk.lo}   // 駐車ボタン＝確定、記録の途切れ＝候補
+   else{const prev=G.P.filter(x=>x[0]<a).pop(),next=G.P.find(x=>x[0]>=b);const q=prev||next;if(q)pos={kind:'carry',basis:prev?'carry-prev':'carry-next',la:q[1],lo:q[2]}}}   // 記録のない時間を固定駐車場とみなして埋めることはしない
   const ws=G.W.filter(w=>w.t>=a*1000&&w.t<b*1000);
-  H.push({t:a,pos:pos?{kind:pos.kind,la:wxR2(pos.la),lo:wxR2(pos.lo),...(pos.n?{n:pos.n}:{})}:null,orig:ws.length?{n:ws.length,T:bfMean(ws.map(w=>w.T)),RH:bfMean(ws.map(w=>w.H)),Td:bfMean(ws.map(w=>w.dew)),ws:bfMean(ws.map(w=>w.ws)),P:bfMean(ws.map(w=>w.P))}:null,
+  H.push({t:a,pos:pos?{kind:pos.kind,basis:pos.basis,prec:0.01,la:wxR2(pos.la),lo:wxR2(pos.lo),...(pos.n?{n:pos.n}:{})}:null,...(pos?{}:{why:'no-position'}),orig:ws.length?{n:ws.length,T:bfMean(ws.map(w=>w.T)),RH:bfMean(ws.map(w=>w.H)),Td:bfMean(ws.map(w=>w.dew)),ws:bfMean(ws.map(w=>w.ws)),P:bfMean(ws.map(w=>w.P))}:null,
    refs:{wx:G.refs.wx.filter(r=>r.run>=a&&r.run<b).map(r=>r.id),dew:G.refs.dew.filter(r=>r.run>=a&&r.run<b).map(r=>r.run)}})}
  return H}
 /* Open-Meteo（複数地点を1回で）：hist-forecast＝当時のモデル予報を後から取ったもの、reanalysis＝再解析（数日遅れで確定） */
@@ -2847,34 +2853,42 @@ function bfDew(o){if(!o||['T','Td','RH','ws','cc'].some(k=>o[k]==null)||(o.sw==n
  return{bodyT:+bodyT(h,0).toFixed(2),margin:+dewMargin(h,0).toFixed(2),risk:dewRisk(h,0),swFill:swOf(h,0).fill}}
 async function bfDay(tk,d,el){el.textContent=`${d}：記録を集めています…`;const G=await bfGather(tk,d),H=bfPoints(d,G);if(!H.some(x=>x.pos)){el.textContent=`${d}：位置が分からないので補完できません`;return null}
  const key=[...new Set(H.filter(x=>x.pos).map(x=>x.pos.la+','+x.pos.lo))],pts=key.map(k=>k.split(',').map(Number)),idx=k=>key.indexOf(k);
- el.textContent=`${d}：当時の予報（後から取得）を取っています…`;let hf=null,ra=null,hfErr=null,raErr=null;
- try{hf=await bfMeteo('https://historical-forecast-api.open-meteo.com','/v1/forecast',d,pts)}catch(e){hfErr=wxWhy(e)}
- el.textContent=`${d}：再解析を取っています…`;try{ra=await bfMeteo('https://archive-api.open-meteo.com','/v1/archive',d,pts)}catch(e){raErr=wxWhy(e)}
+ el.textContent=`${d}：当時の予報（後から取得）を取っています…`;let hf=null,ra=null,hfErr=null,raErr=null,hfAt=null,raAt=null;
+ try{hf=await bfMeteo('https://historical-forecast-api.open-meteo.com','/v1/forecast',d,pts);hfAt=wxNow()}catch(e){hfErr=wxWhy(e)}
+ el.textContent=`${d}：再解析を取っています…`;try{ra=await bfMeteo('https://archive-api.open-meteo.com','/v1/archive',d,pts);raAt=wxNow()}catch(e){raErr=wxWhy(e)}
+ const recent=(Date.now()-Date.parse(d+'T00:00:00+09:00'))/864e5<7;
  el.textContent=`${d}：アメダスの過去値を取っています…`;const sta={},am={};
  try{if(!amTab)amTab=await wxGet(JMA+'amedas/const/amedastable.json');for(const k of key){const[la,lo]=k.split(',').map(Number);let best=null,bd=1e9;for(const id in amTab){const t=amTab[id];if(!t.elems||t.elems[0]!=='1')continue;const dd=map.distance([la,lo],[t.lat[0]+t.lat[1]/60,t.lon[0]+t.lon[1]/60]);if(dd<bd){bd=dd;best=id}}if(best)sta[k]={id:best,name:amTab[best].kjName,dkm:Math.round(bd/1000)}}
   for(const id of new Set(Object.values(sta).map(s=>s.id)))am[id]=await bfAmedas(id,d)}catch(e){}
  for(let h=0;h<24;h++){const x=H[h];if(!x.pos)continue;const k=x.pos.la+','+x.pos.lo,i=idx(k);
   x.hf=hf?bfPick(hf[i],k,h):null;x.ra=ra?bfPick(ra[i],k,h):null;const s=sta[k];x.obs=s&&am[s.id]&&am[s.id][x.t]?{sta:s.id,name:s.name,dkm:s.dkm,...am[s.id][x.t]}:null;
-  x.dew={...bfDew(x.hf),from:'hist-forecast',model:DEWM}}
- const made=wxNow();return{id:`${pref.devId}:backfill:${made}`,made,src:{hf:{api:'open-meteo historical-forecast',model:'best_match',err:hfErr},ra:{api:'open-meteo archive',model:'best_match（ERA5系）',err:raErr},obs:{api:'jma amedas point'},dew:{model:DEWM,k:DEWK}},
+  const allNull=o=>!o||o.T==null&&o.Td==null&&o.RH==null;x.why={};   // 欠測の理由
+  if(!x.hf)x.why.hf=hfErr?'fetch-failed: '+hfErr:'no-data';else if(allNull(x.hf))x.why.hf='no-data';
+  if(!x.ra)x.why.ra=raErr?'fetch-failed: '+raErr:'no-data';else if(allNull(x.ra))x.why.ra=recent?'era5-delay（再解析はまだ確定していない）':'no-data';
+  if(!x.obs)x.why.obs=s?'not-available（気象庁サイトに残っていない、または欠測）':'no-station';
+  x.dew={...bfDew(x.hf),from:'hist-forecast',model:DEWM};if(x.dew.missing)x.why.dew='missing-input';if(!Object.keys(x.why).length)delete x.why;
+  if(x.orig&&x.hf){const df=k2=>x.orig[k2]!=null&&x.hf[k2]!=null?+(x.hf[k2]-x.orig[k2]).toFixed(2):null;x.diff={T:df('T'),Td:df('Td'),RH:df('RH')}}}   // 補完値 − 当時の記録
+ const made=wxNow();return{id:`${pref.devId}:backfill:${made}`,ver:BFV,made,prec:0.01,src:{hf:{api:'open-meteo historical-forecast',series:'continuous（各時刻の最新の予報回をつないだ連続の値。特定の予報回の再現ではない）',model:'best_match',at:hfAt,err:hfErr},ra:{api:'open-meteo archive',model:'best_match（ERA5系）',at:raAt,err:raErr},obs:{api:'jma amedas point',at:wxNow()},dew:{model:DEWM,k:DEWK}},
   counts:{trk:G.P.length,wx:G.W.length,park:G.park.length,wxRuns:G.refs.wx.length,dewRuns:G.refs.dew.length},hours:H}}
 function bfMerge(F,R){if(!R)return;F.runs=unionBy(F.runs,R.runs,x=>x.id).sort((a,b)=>a.made-b.made)}
 async function bfRun(a,b){const el=$('bf-st');if(!odAcct){el.textContent='OneDriveにサインインしてね';return}if(b<a)[a,b]=[b,a];let tk;try{tk=await odToken()}catch(e){el.textContent='サインインできません';return}
  const days=[];for(let t=Date.parse(a+'T00:00:00+09:00');t<=Date.parse(b+'T00:00:00+09:00')&&days.length<14;t+=864e5)days.push(jst(t).slice(0,10));const res=[];
- for(const d of days){try{const run=await bfDay(tk,d,el);if(!run){res.push({d,err:'位置が分からないため補完していません（走行・駐車の記録がなく、固定駐車場も未登録）'});continue}const F={kind:'backfill',runs:[run],dirty:true,gen:1,pulled:false},path=`/Apps/CockpitNav/log/wx/backfill/${d.slice(0,4)}/${d.slice(5,7)}/${d.slice(8,10)}-${pref.devId}.json`;
+ for(const d of days){try{const run=await bfDay(tk,d,el);if(!run){res.push({d,err:'位置が分からないため補完していません（走行・駐車の記録がない日です）'});continue}const F={kind:'backfill',runs:[run],dirty:true,gen:1,pulled:false},path=`/Apps/CockpitNav/log/wx/backfill/${d.slice(0,4)}/${d.slice(5,7)}/${d.slice(8,10)}-${pref.devId}.json`;
    await odMergePut(path,F,bfMerge,F=>({app:'cockpit-nav-wx-backfill',ver:1,dev:pref.devId,day:d,tz:'Asia/Tokyo',time:'unix-sec',runs:F.runs}),tk,(F,R)=>odCheck(F,R,'cockpit-nav-wx-backfill','day',d,[[F.runs,R&&R.runs]],x=>x.id));res.push({d,run})}
   catch(e){res.push({d,err:String(e.message||e).slice(0,60)})}}
  el.textContent=`補完が終わりました（${res.filter(x=>x.run).length}/${days.length}日）。OneDriveの log/wx/backfill に保存しました`;$('bf-view').innerHTML=res.map(bfTable).join('')}
 /* 当時の記録と補完値の差（時間ごと） */
 function bfTable(x){if(x.err)return`<p class="note">${x.d}：失敗（${esc(x.err)}）</p>`;const R=x.run,f=v=>v==null?'--':(+v).toFixed(1),df=(a,b)=>a==null||b==null?'':`<small style="color:${Math.abs(a-b)>=2?'#ff9f2e':'#7d8995'}">(${a-b>=0?'+':''}${(a-b).toFixed(1)})</small>`;
- const kn={drive:'走行',park:'駐車',carry:'前後',home:'駐車場'},RK=['','注意','結露','びっしょり'];
- const rows=R.hours.filter(h=>h.pos).map(h=>`<tr><td>${+jst(h.t*1000).slice(11,13)}時</td><td>${kn[h.pos.kind]||''}</td><td>${f(h.orig&&h.orig.T)}</td><td>${f(h.hf&&h.hf.T)}${df(h.hf&&h.hf.T,h.orig&&h.orig.T)}</td><td>${f(h.ra&&h.ra.T)}</td><td>${f(h.obs&&h.obs.T)}</td><td>${f(h.orig&&h.orig.Td)}/${f(h.hf&&h.hf.Td)}</td><td>${h.dew.risk==null?'--':RK[h.dew.risk]||'なし'}</td></tr>`).join('');
+ const kn={drive:'走行',park:'駐車',carry:'前後'},RK=['','注意','結露','びっしょり'];
+ const rows=R.hours.filter(h=>h.pos).map(h=>`<tr><td>${+jst(h.t*1000).slice(11,13)}時</td><td>${kn[h.pos.kind]||''}${h.pos.basis==='park-cand'?'?':''}</td><td>${f(h.orig&&h.orig.T)}</td><td>${f(h.hf&&h.hf.T)}${df(h.hf&&h.hf.T,h.orig&&h.orig.T)}</td><td>${f(h.ra&&h.ra.T)}</td><td>${f(h.obs&&h.obs.T)}</td><td>${f(h.orig&&h.orig.Td)}/${f(h.hf&&h.hf.Td)}</td><td>${h.dew.risk==null?'--':RK[h.dew.risk]||'なし'}</td></tr>`).join('');
  const sum=k=>{const v=R.hours.filter(h=>h.orig&&h.orig[k]!=null&&h.hf&&h.hf[k]!=null).map(h=>h.hf[k]-h.orig[k]);return v.length?`平均の差 ${(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1)}（${v.length}時間）`:'比べられる時間なし'};
  return `<h3>${x.d}</h3><p class="note">当時の記録：走行の点 ${R.counts.trk}・天気 ${R.counts.wx}件・駐車 ${R.counts.park}件／後から取得した予報と当時の記録の気温：${sum('T')}、露点：${sum('Td')}${R.src.ra.err?'／再解析：'+esc(R.src.ra.err):''}</p>
  <table class="lgt"><tr><th>時</th><th>位置</th><th>当時℃</th><th>予報(後)℃</th><th>再解析℃</th><th>アメダス℃</th><th>露点 当時/予報</th><th>結露</th></tr>${rows}</table>`}
 $('bf-go').addEventListener('click',()=>{const a=$('bf-a').value,b=$('bf-b').value||a;if(!a){$('bf-st').textContent='期間を選んでね';return}bfRun(a,b)});
 
-$('tt-mon').checked=pref.ttMon!==false;$('tt-mon').addEventListener('change',e=>{pref.ttMon=e.target.checked;save()});ttCnt(0);{const e=$('tt-cnt');if(e)e.textContent=`今日のTomTom呼び出し：${ttCnt(0)}回（無料枠は1日2,500回）`}
+$('tt-capd').value=ttCapD();$('tt-capm').value=ttCapM();$('tt-capd').addEventListener('change',e=>{pref.ttCapD=Math.max(50,Math.min(2500,+e.target.value||600));save();ttCnt(0)});$('tt-capm').addEventListener('change',e=>{pref.ttCapM=Math.max(500,+e.target.value||18000);save();ttCnt(0)});
+$('tt-unp').checked=pref.ttUnpaved!==false;$('tt-unp').addEventListener('change',e=>{pref.ttUnpaved=e.target.checked;save()});
+$('tt-mon').checked=pref.ttMon!==false;$('tt-mon').addEventListener('change',e=>{pref.ttMon=e.target.checked;save()});ttCnt(0);
 }
 </script>
 </body>
