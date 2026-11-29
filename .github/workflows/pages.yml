@@ -52,6 +52,13 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      # 実行環境は自動検査（qa.yml）とそろえる（第049号：指定がなく Python 3.14 で Playwright の部品が入らなかった）。版の一致は試験 t45 で確かめる
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: 配信元の確認
         id: m
         run: |
@@ -113,9 +120,11 @@ jobs:
         if: steps.v.outputs.go == '1'
         run: |
           set -euo pipefail
-          pip install -q playwright==1.48.0 && python3 -m playwright install --with-deps chromium >/dev/null
-          (cd _site && python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 1
-          python3 scripts/smoke_site.py http://127.0.0.1:8765/
+          python -m pip install playwright==1.48.0
+          python -m playwright install --with-deps chromium
+          python -c "import playwright;from playwright.async_api import async_playwright;print('Playwright 準備完了')"
+          (cd _site && python -m http.server 8765 >/dev/null 2>&1 &) ; sleep 1
+          python scripts/smoke_site.py http://127.0.0.1:8765/
       - name: 配備の直前に main の最新を確かめる
         id: f
         if: steps.v.outputs.go == '1'
@@ -156,4 +165,4 @@ jobs:
           curl -fsSL "${U}soramame.json?vc=$(date +%s)" | python3 -c "import json,sys;json.load(sys.stdin);print('soramame.json 読める')"
           curl -fsSL "${U}manifest.webmanifest" | python3 -c "import json,sys;json.load(sys.stdin);print('manifest 読める')"
           curl -fsSI "${U}icon-192.png" | head -1
-          python3 scripts/smoke_site.py "$U"
+          python scripts/smoke_site.py "$U"
