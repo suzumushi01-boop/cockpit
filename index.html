@@ -376,7 +376,7 @@ body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:va
  <label class="chk"><input type="checkbox" id="tr-hf">HERE 渋滞の流れ（2社目。TomTomと重ねて表示）</label>
  <div class="rrow"><span class="note" style="margin:0">渋滞の表示</span><select id="tr-lv" style="min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><option value="0">全部（緑・黄・赤）</option><option value="1">混雑だけ（黄・赤）</option><option value="2">渋滞だけ（赤）</option></select></div>
  <p class="note">複数の情報を重ねると、片方にしかない渋滞も見落としにくくなります。重ねる順番は下から HERE → TomTom の流れ → 事故・工事。</p>
- <h3>画面</h3><label class="chk"><input type="checkbox" id="set-edge">画面のふちの黒い余白をなくして、地図を画面いっぱいに広げる（横向きでは切り欠きの側だけ少し空けます）</label>
+ <h3>画面</h3><div class="rrow"><button id="scr-diag">画面の診断</button></div><pre id="scr-out" class="note" style="white-space:pre-wrap;margin:4px 0"></pre><label class="chk"><input type="checkbox" id="set-edge">画面のふちの黒い余白をなくして、地図を画面いっぱいに広げる（横向きでは切り欠きの側だけ少し空けます）</label>
  <h3>メニュー</h3><label class="chk"><input type="checkbox" id="set-menu">下の操作メニューを表示する（上の MENU ボタンでも切り替え）</label>
 </div></div>
 <div class="sheet" id="sh-out" hidden><div class="shin"><header><b id="out-name">書き出し</b><button data-close>閉じる</button></header><p class="note">共有メニューが使えないときは、ここからコピーして他のアプリに貼り付けてね。</p><textarea id="out-text" readonly style="width:100%;height:50vh;background:#000;color:#9aa6b2;border:1px solid #26313d;border-radius:8px;font:12px monospace"></textarea><div class="rrow"><button id="out-copy" class="on">コピー</button></div></div></div>
@@ -2638,7 +2638,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611291730';
+const BUILD='202611291850';
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -2934,6 +2934,9 @@ $('bf-go').addEventListener('click',()=>{const a=$('bf-a').value,b=$('bf-b').val
 
 if(/[?&]qa=1/.test(location.search))window.__qa={gpsOk,getSt:()=>({trk:st.trk,spd:st.spd}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide};   // 自動検査用（?qa=1 のときだけ）
 function edgeApply(){const c=$('ck');if(!c)return;const on=pref.edge!==false,a=scr(),land=innerWidth>innerHeight;c.classList.toggle('edge',on);c.classList.toggle('ntL',on&&land&&(a===90));c.classList.toggle('ntR',on&&land&&(a===-90||a===270));setTimeout(()=>{try{size()}catch(e){}},60)}
+$('scr-diag').addEventListener('click',()=>{const pr=document.createElement('div');pr.style.cssText='position:fixed;top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left);visibility:hidden;pointer-events:none';document.body.appendChild(pr);const cs=getComputedStyle(pr),c=$('ck'),r=c.getBoundingClientRect(),vv=window.visualViewport;
+ $('scr-out').textContent=[`版 ${BUILD}・開き方 ${CAP?'iPhoneアプリ':isApp()?'ホーム画面':'ブラウザ'}・向き ${scr()}°`,`ページの大きさ ${innerWidth}×${innerHeight}（画面 ${screen.width}×${screen.height}・倍率 ${devicePixelRatio}）`,vv?`見えている範囲 ${Math.round(vv.width)}×${Math.round(vv.height)}`:'',`安全領域 上${cs.top} 右${cs.right} 下${cs.bottom} 左${cs.left}`,`本体 ${Math.round(r.left)},${Math.round(r.top)}〜${Math.round(r.right)},${Math.round(r.bottom)}・余白 ${getComputedStyle(c).padding}・${c.className||'（なし）'}`,`ページの外側の色を灰色にして、どこまでがページか見えるようにしました（もう一度押すと戻ります）`].filter(Boolean).join('\n');pr.remove();
+ const on=document.documentElement.style.background!=='rgb(80, 80, 80)';document.documentElement.style.background=on?'rgb(80,80,80)':'';document.body.style.background=on?'rgb(80,80,80)':''});
 $('set-edge').checked=pref.edge!==false;$('set-edge').addEventListener('change',e=>{pref.edge=e.target.checked;save();edgeApply()});addEventListener('resize',edgeApply);addEventListener('orientationchange',()=>setTimeout(edgeApply,300));edgeApply();
 $('tt-capd').value=ttCapD();$('tt-capm').value=ttCapM();$('tt-capd').addEventListener('change',e=>{pref.ttCapD=Math.max(50,Math.min(2500,+e.target.value||600));save();ttCnt(0)});$('tt-capm').addEventListener('change',e=>{pref.ttCapM=Math.max(500,+e.target.value||18000);save();ttCnt(0)});
 $('tt-unp').checked=pref.ttUnpaved!==false;$('tt-unp').addEventListener('change',e=>{pref.ttUnpaved=e.target.checked;save()});
