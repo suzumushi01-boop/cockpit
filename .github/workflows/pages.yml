@@ -6,13 +6,20 @@ name: 本番配備（検査用の窓口を除く・コミットを埋め込む�
 #  2. 自動からでも手動からでも、配備する index.html と tests が、自動検査（qa.yml・main への push）に合格したコミットと同じであること
 #  3. 検査用の窓口が取り除かれていること・必要なファイルがそろっていること
 #  4. そらまめくん（soramame.yml）の更新のあとも配備する（bot のコミットでは自動検査が動かないため、2 の条件で判断）
-#  5. 配備後に、公開されたページの BUILD とコミットが一致することを確かめる
+#  5. 配備後に、公開されたページの BUILD とコミットが一致し、ページが正しく動くことを確かめる（受入検査）
+#  6. Pages の配信元が「GitHub Actions」でないあいだは何もしない（切替前に失敗の記録を残さない）
+#  7. 旧版への復旧は、手動実行の「復旧するコミット」に合格済みのコミットを入れる（docs/DEPLOY.md）
 on:
   workflow_run:
     workflows: ['自動検査（模擬応答）', 'soramame']
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      rollback_sha:
+        description: '旧版へ戻すときだけ：戻したいコミット（自動検査に合格した中身のものに限る）。空なら main の最新'
+        required: false
+        default: ''
 permissions:
   contents: read
   pages: write
@@ -36,13 +43,30 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      - name: 配信元の確認（GitHub Actions に切り替わっているか）
+        id: m
+        run: |
+          set -euo pipefail
+          T=$(gh api "repos/$R/pages" --jq .build_type 2>/dev/null || echo none)
+          echo "配信元：$T"
+          if [ "$T" != "workflow" ]; then echo "::notice::Pages の配信元が GitHub Actions ではない（$T）ので配備しない。今までどおり main がそのまま公開される"; echo "go=0" >> "$GITHUB_OUTPUT"; else echo "go=1" >> "$GITHUB_OUTPUT"; fi
       - name: 配備する版を決める（main の最新・自動検査に合格した中身か）
         id: v
+        if: steps.m.outputs.go == '1'
+        env:
+          RB: ${{ github.event.inputs.rollback_sha }}
         run: |
           set -euo pipefail
           HEAD=$(git rev-parse HEAD)
+          if [ -n "${RB:-}" ]; then
+            [[ "$RB" =~ ^[0-9a-f]{7,40}$ ]] || { echo "::error::復旧するコミットの書き方が正しくない"; exit 1; }
+            RB=$(git rev-parse --verify "$RB^{commit}") || { echo "::error::そのコミットが見つからない"; exit 1; }
+            git merge-base --is-ancestor "$RB" "$HEAD" || { echo "::error::main の履歴にないコミットには戻さない"; exit 1; }
+            echo "::warning::旧版へ復旧：$RB（次に main が更新されると最新に戻る。戻したままにするなら main で取り消しのPRを）"
+            git checkout -q "$RB"; HEAD=$RB
+          fi
           TRIG='${{ github.event.workflow_run.head_sha }}'
-          if [ -n "$TRIG" ] && [ "$TRIG" != "$HEAD" ] && [ '${{ github.event.workflow_run.name }}' != 'soramame' ]; then
+          if [ -z "${RB:-}" ] && [ -n "$TRIG" ] && [ "$TRIG" != "$HEAD" ] && [ '${{ github.event.workflow_run.name }}' != 'soramame' ]; then
             echo "::notice::検査されたコミット $TRIG は main の最新 $HEAD ではないので配備しない（最新の検査を待つ）"; echo "go=0" >> "$GITHUB_OUTPUT"; exit 0
           fi
           OK=''
@@ -54,7 +78,7 @@ jobs:
           echo "自動検査に合格した中身：$OK（配備するコミット：$HEAD）"
           { echo "go=1"; echo "sha=$HEAD"; echo "qa=$OK"; } >> "$GITHUB_OUTPUT"
       - name: 本番用に組み立てる
-        if: steps.v.outputs.go == '1'
+        if: steps.m.outputs.go == '1' && steps.v.outputs.go == '1'
         run: |
           set -euo pipefail
           mkdir -p _site
@@ -75,14 +99,14 @@ jobs:
           PY
           grep -o "const BUILD='[0-9]*'" _site/index.html | head -1 | tee /tmp/build.txt
       - uses: actions/upload-pages-artifact@v3
-        if: steps.v.outputs.go == '1'
+        if: steps.m.outputs.go == '1' && steps.v.outputs.go == '1'
         with:
           path: _site
       - id: d
-        if: steps.v.outputs.go == '1'
+        if: steps.m.outputs.go == '1' && steps.v.outputs.go == '1'
         uses: actions/deploy-pages@v4
       - name: 配備されたページの BUILD とコミットを確かめる
-        if: steps.v.outputs.go == '1'
+        if: steps.m.outputs.go == '1' && steps.v.outputs.go == '1'
         run: |
           set -euo pipefail
           U='${{ steps.d.outputs.page_url }}'; B=$(cat /tmp/build.txt); C='${{ steps.v.outputs.sha }}'
@@ -92,3 +116,30 @@ jobs:
             sleep 30
           done
           echo "::error::10分待っても公開ページの BUILD・コミットが一致しない（$B・$C）"; exit 1
+      - name: 受入検査（公開ページを実際に開く）
+        if: steps.m.outputs.go == '1' && steps.v.outputs.go == '1'
+        run: |
+          set -euo pipefail
+          U='${{ steps.d.outputs.page_url }}'
+          curl -fsSL "${U}soramame.json?vc=$(date +%s)" | python3 -c "import json,sys;json.load(sys.stdin);print('soramame.json 読める')"
+          curl -fsSL "${U}manifest.webmanifest" | python3 -c "import json,sys;json.load(sys.stdin);print('manifest 読める')"
+          curl -fsSI "${U}icon-192.png" | head -1
+          P=$(curl -fsSL "${U}?qa=1&vc=$(date +%s)")
+          if echo "$P" | grep -Eq "window\.__qa|window\.__odTest"; then echo "::error::公開ページに検査用の窓口が残っている"; exit 1; fi
+          pip install -q playwright==1.48.0 && python3 -m playwright install --with-deps chromium >/dev/null
+          python3 - "$U" <<'PY'
+          import asyncio,sys
+          from playwright.async_api import async_playwright
+          async def main(u):
+            async with async_playwright() as p:
+              b=await p.chromium.launch();pg=await b.new_page(viewport={'width':874,'height':402});E=[]
+              pg.on('pageerror',lambda e:E.append(str(e)))
+              await pg.goto(u,wait_until='domcontentloaded');await pg.wait_for_timeout(3000)
+              await pg.click('#go');await pg.wait_for_timeout(4000)
+              ok=await pg.evaluate("!!document.getElementById('ck')&&document.getElementById('start').hidden")
+              await b.close()
+              bad=[e for e in E if any(k in e for k in ('SyntaxError','ReferenceError','is not defined','is not a function'))]
+              print('起動',ok,'エラー',E[:3])
+              if bad or not ok:sys.exit('受入検査：公開ページの起動に失敗')
+          asyncio.run(main(sys.argv[1]))
+          PY
