@@ -380,6 +380,7 @@ body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:va
  <div class="rrow"><span class="note" style="margin:0">渋滞の表示 大地図</span><select id="tr-lv" style="min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><option value="0">全部（緑・黄・赤）</option><option value="1">混雑だけ（黄・赤）</option><option value="2">渋滞だけ（赤）</option></select></div><div class="rrow"><span class="note" style="margin:0">渋滞の表示 小地図</span><select id="tr-lv-m" style="min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><option value="0">全部（緑・黄・赤）</option><option value="1">混雑だけ（黄・赤）</option><option value="2">渋滞だけ（赤）</option></select></div><div class="note">下の「渋滞」ボタンは「設定中」の地図だけを切り替えます</div>
  <p class="note">複数の情報を重ねると、片方にしかない渋滞も見落としにくくなります。重ねる順番は下から HERE → TomTom の流れ → 事故・工事。</p>
  <h3>自動検査（起動時）</h3><p class="note">アプリを開いて約45秒後に、版・GPS・OneDrive・未送信・気象・結露・渋滞・上限・原本の保護を自動で確かめます。正常なら何も言わず、異常のときだけ上に知らせます。結果は OneDrive の Apps/CockpitNav/qa/ に保存します（位置・キーは入れません）。</p><div class="rrow"><button id="qa-go">今すぐ検査</button></div><pre id="qa-st" class="note" style="white-space:pre-wrap;margin:4px 0"></pre>
+ <h3>写真の照合（Photo Bridge）</h3><p class="note">Photo Bridge が OneDrive に送った写真を読み戻して SHA-256 とバイト数を確かめ、撮影時刻を起点に、直前の走行・駐車・過去72時間の気象・路面を関連付けます（撮影文脈）。写真と manifest は読むだけ。結果は qa/photo/ と research/ctx/ に新しく書きます。起動の約90秒後に新しい搬送を自動で照合します。</p><div class="rrow"><input id="pb-root" placeholder="搬送先の親フォルダ（例：洗車ラボデータ/Test）" style="flex:1;min-width:220px;min-height:44px;font-size:15px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="Photo Bridge の搬送先"><button id="pb-go">照合と撮影文脈</button></div><pre id="pb-st" class="note" style="white-space:pre-wrap;margin:4px 0"></pre>
  <h3>画面</h3><div class="rrow"><button id="scr-diag">画面の診断</button></div><pre id="scr-out" class="note" style="white-space:pre-wrap;margin:4px 0"></pre><label class="chk"><input type="checkbox" id="set-edge">画面のふちの黒い余白をなくして、地図を画面いっぱいに広げる（横向きでは切り欠きの側だけ少し空けます）</label>
  <h3>メニュー</h3><label class="chk"><input type="checkbox" id="set-menu">下の操作メニューを表示する（上の MENU ボタンでも切り替え）</label>
 </div></div>
@@ -2693,7 +2694,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611300005',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202611300120',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -3120,7 +3121,118 @@ async function qaRun(kind){if(qaBusy)return qaLast;qaBusy=true;try{
  try{localStorage.setItem('qaLastAt',String(Date.now()))}catch(e){}return rep}finally{qaBusy=false}}
 $('qa-go').addEventListener('click',()=>{$('qa-st').textContent='検査しています…';qaRun('manual')});
 setTimeout(()=>{let la=0;try{la=+localStorage.getItem('qaLastAt')||0}catch(e){}if(Date.now()-la>10*60e3)qaRun('boot')},45000);   // 起動から約45秒後に1回（10分以内に開き直したときは省く）
-/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,getSt:()=>({trk:st.trk,spd:st.spd}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,qaRun,qaCheck,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
+/* ---------- Photo Bridge：搬送先での独立照合と撮影文脈（PhotoCtx・JRD-001） ---------- */
+/* 写真と manifest は読むだけ（複製・変更しない）。照合の結果は qa/photo/、撮影文脈は research/ctx/ に新しく書く（同じ名前があれば書かない）。SHA-256 が写真との連携キー */
+const PB_SCHEMA='VEZEL-PhotoBridge-export-v1',PB_DIR=/^VEZEL_PhotoBridge_[0-9A-Fa-f-]{36}$/,PB_NAME=/^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/,PB_SHA=/^[0-9a-f]{64}$/,CTX_DIR='/Apps/CockpitNav/research/ctx/',PBK='pbDone';
+if(pref.pbRoot==null)pref.pbRoot='洗車ラボデータ/Test';
+const pbPath=p=>GR+'/'+String(p).split('/').filter(Boolean).map(encodeURIComponent).join('/');
+const pbHex=async buf=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function pbList(tk,path){let u=pbPath(path)+':/children?$select=name,size,file,folder&$top=200',out=[];
+ while(u){const r=await fetch(u,{headers:{Authorization:'Bearer '+tk}});if(r.status===404)return null;if(!r.ok)throw new Error('list '+r.status);const j=await r.json();out.push(...(j.value||[]));u=j['@odata.nextLink']||null}return out}
+/* 1. 搬送先での独立照合：OneDrive から読み戻して SHA-256・バイト数・名前・欠落・余分・重複・manifest の矛盾を調べる */
+async function pbVerify(tk,root,folder){const I=[],put=(key,name,result,why,data)=>I.push({key,name,result,why,mode:'live',notify:result==='FAIL',...(data?{data}:{})}),dir=root+'/'+folder;
+ if(!PB_DIR.test(folder)){put('pb-folder','搬送先フォルダ','FAIL','フォルダ名が Photo Bridge の形ではない');return{items:I,entries:[]}}
+ const kids=await pbList(tk,dir);if(!kids){put('pb-folder','搬送先フォルダ','FAIL','フォルダが見つからない');return{items:I,entries:[]}}
+ const files=new Map(kids.filter(k=>k.file).map(k=>[k.name,k]));let mf=null,mtxt='';
+ try{const r=await fetch(pbPath(dir+'/manifest.json')+':/content',{headers:{Authorization:'Bearer '+tk},cache:'no-store'});if(!r.ok)throw new Error('応答 '+r.status);mtxt=await r.text();mf=JSON.parse(mtxt)}catch(e){put('pb-manifest','manifest','FAIL','読めない（'+String(e.message||e).slice(0,40)+'）');return{items:I,entries:[]}}
+ const E=Array.isArray(mf&&mf.entries)?mf.entries:null;
+ put('pb-manifest','manifest',mf&&mf.schema===PB_SCHEMA&&E?'PASS':'FAIL',mf&&mf.schema===PB_SCHEMA?(E?`${E.length}件・作成 ${mf.createdAt||'不明'}`:'entries がない'):'schema が違う（'+String(mf&&mf.schema).slice(0,40)+'）');
+ if(!E||mf.schema!==PB_SCHEMA)return{items:I,entries:[],mtxt};
+ const bad=[],ok=[],seen=new Map();
+ E.forEach((e,i)=>{const n=e&&typeof e.storedName==='string'?e.storedName:'',why=!n?'名前がない':!PB_NAME.test(n)||n.includes('..')?'不正な名前・パスの逸脱':n==='manifest.json'?'manifest と同じ名前':!PB_SHA.test(String(e.sha256||''))?'SHA-256 の形が不正':!(Number.isInteger(e.bytes)&&e.bytes>=0)?'バイト数が不正':'';
+  if(why){bad.push({i,name:n.slice(0,60),why});return}seen.set(n,(seen.get(n)||0)+1);ok.push({...e,i})});
+ put('pb-names','ファイル名・パスの逸脱',bad.length?'FAIL':'PASS',bad.length?bad.map(b=>`${b.i+1}件目 ${b.why}`).slice(0,5).join('・'):'すべて正しい',bad.length?{bad}:null);
+ const dup=[...seen].filter(([,c])=>c>1).map(([n])=>n);put('pb-dup','同じ名前の重複',dup.length?'FAIL':'PASS',dup.length?dup.slice(0,3).join('・'):'なし');
+ const miss=ok.filter(e=>!files.has(e.storedName)).map(e=>e.storedName),extra=[...files.keys()].filter(n=>n!=='manifest.json'&&!E.some(e=>e&&e.storedName===n));
+ put('pb-missing','manifest にあるのに実物がない',miss.length?'FAIL':'PASS',miss.length?miss.slice(0,3).join('・')+(miss.length>3?` ほか${miss.length-3}件`:''):'なし');
+ put('pb-extra','実物があるのに manifest にない',extra.length?'FAIL':'PASS',extra.length?extra.slice(0,3).join('・')+(extra.length>3?` ほか${extra.length-3}件`:''):'なし');
+ const uniq=new Set(ok.map(e=>e.sha256)).size,cnt=[];if(mf.uniqueOriginals!=null&&+mf.uniqueOriginals!==uniq)cnt.push(`uniqueOriginals ${mf.uniqueOriginals}・実際 ${uniq}`);
+ put('pb-count','manifest の件数の矛盾',cnt.length?'FAIL':mf.receiptCount!=null&&+mf.receiptCount!==E.length?'HUMAN_REQUIRED':'PASS',cnt.length?cnt.join('・'):mf.receiptCount!=null&&+mf.receiptCount!==E.length?`receiptCount ${mf.receiptCount} と entries ${E.length} が違う（意味の確認が必要）`:`entries ${E.length}・別々の原本 ${uniq}`);
+ const res=[];let nb=0,ns=0;const hashOf={};
+ for(const e of ok){const f=files.get(e.storedName);if(!f)continue;const R={name:e.storedName,bytes:e.bytes,size:f.size};
+  if(f.size!==e.bytes){R.bytesOk=false;nb++}else R.bytesOk=true;
+  if(f.size>60e6){R.shaOk=null;R.why='大きすぎて照合しない';res.push(R);continue}
+  try{if(!(e.storedName in hashOf)){const r=await fetch(pbPath(dir+'/'+e.storedName)+':/content',{headers:{Authorization:'Bearer '+tk},cache:'no-store'});if(!r.ok)throw new Error('応答 '+r.status);const b=await r.arrayBuffer();hashOf[e.storedName]={h:await pbHex(b),n:b.byteLength}}
+   const H=hashOf[e.storedName];R.shaOk=H.h===e.sha256;R.readBytes=H.n;if(H.n!==e.bytes&&R.bytesOk){R.bytesOk=false;nb++}if(!R.shaOk)ns++}catch(x){R.shaOk=null;R.why='読めない（'+String(x.message||x).slice(0,30)+'）';ns++}res.push(R)}
+ put('pb-bytes','バイト数',nb?'FAIL':res.length?'PASS':'SKIP',nb?`${nb}件が manifest と違う`:`${res.length}件一致`);
+ put('pb-sha','SHA-256（読み戻して計算）',ns?'FAIL':res.length?'PASS':'SKIP',ns?`${ns}件が一致しない・読めない`:`${res.length}件一致`,{files:res.map(r=>({name:r.name,bytesOk:r.bytesOk,shaOk:r.shaOk,...(r.why?{why:r.why}:{})}))});
+ const nt=ok.filter(e=>!e.creationDate||!isFinite(Date.parse(e.creationDate))).length;put('pb-time','撮影日時','PASS',nt?`${nt}件が欠測・不正（撮影文脈は「判定不能」で作る）`:'すべてあり');
+ const shaOk=new Set(res.filter(r=>r.shaOk&&r.bytesOk).map(r=>r.name));return{items:I,mf,mtxt,entries:ok.filter(e=>shaOk.has(e.storedName))}}
+/* 2. 撮影文脈：撮影時刻を起点に、直前の走行・速度と進行方向・駐車・過去72時間の気象・路面・未舗装路・工事を関連付ける（推定は推定と書く） */
+const pbBrg=(a,b)=>{const r=D2R,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return(Math.atan2(y,x)/D2R+360)%360};
+const pbAng=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d},pbBand=h=>h<4?'深夜':h<7?'早朝':h<10?'朝':h<16?'昼':h<19?'夕方':'夜';
+function pbSegDist(p,a,b){const k=Math.cos(p[0]*D2R)*111320,X=q=>[(q[1]-p[1])*k,(q[0]-p[0])*110540],A=X(a),B=X(b),dx=B[0]-A[0],dy=B[1]-A[1],L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,-(A[0]*dx+A[1]*dy)/L)):0;return Math.hypot(A[0]+t*dx,A[1]+t*dy)}
+async function pbGatherAt(tk,ts){const days=[...new Set([ts-86400*3,ts-86400*2,ts-86400,ts].map(s=>jst(s*1000).slice(0,10)))],P=new Map(),W=[],park=new Map(),miss=[];
+ for(const d of days.slice(-2)){const G=await bfGather(tk,d);G.PD.forEach(x=>P.set(x.dev+'|'+x.r[0],x));G.W.forEach(w=>W.push(w));G.park.forEach(e=>park.set((e.dev||'')+'|'+e.id,e));G.miss.forEach(m=>miss.push(m))}   // 走行は撮影日と前日、駐車は前月から
+ return{PD:[...P.values()].sort((a,b)=>a.r[0]-b.r[0]),W,park:[...park.values()],miss}}
+async function pbWeather(la,lo,ts){const d1=jst(ts*1000).slice(0,10),d0=jst((ts-72*3600)*1000).slice(0,10),u=`https://api.open-meteo.com/v1/forecast?latitude=${la.toFixed(2)}&longitude=${lo.toFixed(2)}&hourly=precipitation,temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&start_date=${d0}&end_date=${d1}&timezone=Asia%2FTokyo&wind_speed_unit=ms`;
+ const j=await wxGet(u,20000),H=j&&j.hourly;if(!H||!H.time)throw new Error('no-hourly');const rows=[];
+ H.time.forEach((t,i)=>{const s=wxSec(t);if(s<=ts&&s>ts-72*3600)rows.push({s,p:wxN(H.precipitation[i]),T:wxN(H.temperature_2m[i]),RH:wxN(H.relative_humidity_2m[i]),ws:wxN(H.wind_speed_10m[i]),wd:wxN(H.wind_direction_10m[i]),wg:wxN(H.wind_gusts_10m[i])})});
+ const win=h=>rows.filter(r=>r.s>ts-h*3600),sum=h=>{const a=win(h).map(r=>r.p);return a.some(v=>v==null)?{mm:+a.filter(v=>v!=null).reduce((x,y)=>x+y,0).toFixed(1),missingH:a.filter(v=>v==null).length}:{mm:+a.reduce((x,y)=>x+y,0).toFixed(1),missingH:0}};
+ const wet=rows.filter(r=>r.p!=null&&r.p>=0.1),last=wet.length?wet[wet.length-1].s:null,sinceH=last==null?null:Math.round((ts-last)/360)/10,w24=win(24).filter(r=>r.ws!=null&&r.wd!=null);
+ let vx=0,vy=0;w24.forEach(r=>{vx+=r.ws*Math.sin(r.wd*D2R);vy+=r.ws*Math.cos(r.wd*D2R)});const now=rows[rows.length-1]||{};
+ const s6=sum(6).mm,road=s6>=0.5||(sinceH!=null&&sinceH<3)?'濡れている可能性が高い':sinceH!=null&&sinceH<12?'湿っている可能性':'乾いている可能性';
+ return{src:'open-meteo（後から取得した予報・解析。実測ではない）',prec:0.01,hours:rows.length,missingH:rows.filter(r=>r.p==null||r.ws==null).length,rain:{h24:sum(24),h48:sum(48),h72:sum(72),lastRainH:sinceH},
+  wind:{maxH24:Math.max(...w24.map(r=>r.ws),0),gustH24:Math.max(...win(24).map(r=>r.wg||0),0),dirH24:w24.length?Math.round((Math.atan2(vx,vy)/D2R+360)%360):null,atPhoto:{ws:now.ws,wd:now.wd,wg:now.wg}},atPhoto:{T:now.T,RH:now.RH},road:{state:road,basis:'推定（降水量と雨がやんでからの時間）'}}}
+async function pbUnpaved(seg,park){const out={src:'OpenStreetMap（いまの地図。当時と違う可能性）'};try{
+ const S=seg.filter((_,i)=>i%Math.max(1,Math.ceil(seg.length/40))===0).map(x=>[x.r[1],x.r[2]]);if(S.length){
+  const L=S.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(','),q=`[out:json][timeout:25];(way(around:25,${L})[highway=track];way(around:25,${L})[highway][surface~"^(unpaved|gravel|fine_gravel|dirt|ground|compacted|sand|earth|mud|pebblestone)$"];);out tags geom;`;
+  const j=await wxGet('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q),30000),W=(j.elements||[]).filter(e=>e.geometry&&e.geometry.length>1);
+  const near=S.filter(p=>W.some(w=>w.geometry.some((g,i)=>i&&pbSegDist(p,[w.geometry[i-1].lat,w.geometry[i-1].lon],[g.lat,g.lon])<=25))).length;
+  out.route={samples:S.length,nearUnpaved:near,share:+(near/S.length).toFixed(2),surfaces:[...new Set(W.map(w=>w.tags&&(w.tags.surface||w.tags.highway)))].slice(0,6)}}
+ if(park){const q=`[out:json][timeout:20];way(around:40,${(+park.la).toFixed(5)},${(+park.lo).toFixed(5)})[amenity=parking];out tags;`,j=await wxGet('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q),20000),P=(j.elements||[])[0];out.park=P?{surface:P.tags&&P.tags.surface||'不明（地図に記載なし）'}:{surface:'駐車場の記載なし'}}}
+ catch(e){out.err=String(e.message||e).slice(0,40)}return out}
+async function pbCtx(tk,e,mf,folder,rec,nRec){const unc=[],ts=e.creationDate&&isFinite(Date.parse(e.creationDate))?Math.round(Date.parse(e.creationDate)/1000):null;
+ const C={app:'cockpit-nav-photoctx',ver:1,made:new Date().toISOString(),dev:pref.devId,build:BUILD,photo:{sha256:e.sha256,storedName:e.storedName,bytes:e.bytes,creationDate:e.creationDate||null,record:rec,sameShaRecords:nRec,manifest:{folder,schema:mf.schema,createdAt:mf.createdAt||null}}};
+ if(ts==null){C.time={status:'判定不能',why:'撮影日時が欠測・不正'};C.uncertainty=['撮影日時がないので、走行・駐車・気象は関連付けていない'];return C}
+ const J=jst(ts*1000);C.time={ts,jst:J.slice(0,19).replace('T',' '),band:pbBand(+J.slice(11,13)),src:'manifest の creationDate（EXIF または PhotoKit）'};
+ const G=await pbGatherAt(tk,ts);if(G.miss.length)unc.push(`読めなかった記録ファイル ${G.miss.length}件`);
+ const pts=G.PD.filter(x=>x.r[0]<=ts&&x.r[0]>ts-3*3600);let seg=[];for(let i=pts.length-1;i>=0;i--){if(seg.length&&seg[0].r[0]-pts[i].r[0]>600)break;seg.unshift(pts[i])}   // 撮影の直前まで続いていた走行（10分以上の途切れで区切る）
+ if(seg.length){const R=seg.map(x=>x.r),last=R[R.length-1],devs=[...new Set(seg.map(x=>x.dev))];let dist=0;for(let i=1;i<R.length;i++)dist+=map.distance([R[i-1][1],R[i-1][2]],[R[i][1],R[i][2]]);
+  let gb=null;for(let i=R.length-2;i>=0;i--){if(map.distance([R[i][1],R[i][2]],[last[1],last[2]])>=30){gb=Math.round(pbBrg([R[i][1],R[i][2]],[last[1],last[2]]));break}}   // 進行方向は連続する座標から計算（記録の方位は画面の向きなので参考）
+  const sp=R.map(r=>r[3]).filter(v=>v!=null&&isFinite(v)),ac=R.map(r=>r[6]).filter(v=>v!=null&&isFinite(v)).sort((a,b)=>a-b),src={live:0,imp5s:0,impEst:0,unknown:0};R.forEach(r=>src[r[7]===0?'live':r[7]===1?'imp5s':r[7]===2?'impEst':'unknown']++);
+  const hd=last[4]!=null&&isFinite(last[4])&&last[7]!==1&&last[7]!==2?Math.round(last[4]):null,mb=Math.round((ts-last[0])/6)/10;
+  C.route={from:jst(R[0][0]*1000).slice(0,19).replace('T',' '),to:jst(last[0]*1000).slice(0,19).replace('T',' '),minutesBeforePhoto:mb,km:+(dist/1000).toFixed(2),points:R.length,
+   speed:{avgKmh:sp.length?Math.round(sp.reduce((a,b)=>a+b,0)/sp.length):null,maxKmh:sp.length?Math.max(...sp):null,lastKmh:last[3]},heading:{gpsDeg:gb,recordedDeg:hd,diffDeg:gb!=null&&hd!=null?Math.round(pbAng(gb,hd)):null,basis:'連続するGPS座標（30m以上離れた2点）'},
+   src,accMedianM:ac.length?ac[Math.floor(ac.length/2)]:null,devices:devs.length,path:R.filter((_,i)=>i%Math.max(1,Math.ceil(R.length/60))===0||i===R.length-1).map(r=>[r[0],+(+r[1]).toFixed(4),+(+r[2]).toFixed(4),r[3]])};
+  if(mb>30)unc.push(`最後の走行の点から撮影まで ${mb}分あいている`);if(gb==null)unc.push('進行方向を計算できるほど動いていない');else if(C.route.heading.diffDeg>45)unc.push(`記録の方位と座標から計算した進行方向が ${C.route.heading.diffDeg}度違う`);
+  if(src.impEst||src.unknown)unc.push('出どころが推定・不明の点を含む');if(devs.length>1)unc.push('複数の端末の記録が混ざっている');if(C.route.accMedianM==null||C.route.accMedianM>50)unc.push('GPS精度が低い・不明')}
+ else{C.route=null;unc.push('撮影前3時間に走行の記録がない')}
+ const pk=G.park.filter(p=>p.start!=null&&p.la!=null).sort((a,b)=>b.start-a.start),at=pk.find(p=>p.start<=ts&&(p.end==null||p.end>=ts)),prev=pk.find(p=>p.end!=null&&p.end<ts&&p.end>ts-72*3600),pj=p=>p&&{how:p.how,certainty:p.how==='button'?'確定（駐車ボタン）':'候補（記録の途切れ）',start:jst(p.start*1000).slice(0,16).replace('T',' '),end:p.end?jst(p.end*1000).slice(0,16).replace('T',' '):null,hours:+(((p.end||ts)-p.start)/3600).toFixed(1)};
+ C.park={atPhoto:pj(at)||null,before:pj(prev)||null};if(at&&at.how!=='button')unc.push('撮影時の駐車は「候補」（アプリを閉じていた時間を含む）');
+ const L=C.route&&C.route.minutesBeforePhoto<=30?{la:seg[seg.length-1].r[1],lo:seg[seg.length-1].r[2],basis:'直前の走行の最後の点'}:at?{la:+at.la,lo:+at.lo,basis:'撮影時の駐車位置'}:null;
+ if(L){try{C.weather={...await pbWeather(L.la,L.lo,ts),posBasis:L.basis}}catch(x){C.weather={err:String(x.message||x).slice(0,40)};unc.push('気象を取得できない')}
+  const w=G.W.filter(x=>x&&isFinite(x.t)).map(x=>({x,d:Math.abs(x.t-ts)})).sort((a,b)=>a.d-b.d)[0];if(w&&w.d<=3600&&C.weather&&!C.weather.err)C.weather.recorded={t:jst(w.x.t*1000).slice(0,16).replace('T',' '),minutesFromPhoto:Math.round(w.d/60),src:'当時アプリが記録した天気',v:w.x};
+  if(C.weather&&C.weather.missingH)unc.push(`気象の欠測 ${C.weather.missingH}時間`)}
+ else{C.weather=null;unc.push('撮影場所が分からないので気象を関連付けていない（固定駐車場とはみなさない）')}
+ C.road={state:C.weather&&C.weather.road||null,unpaved:(seg.length||at)?await pbUnpaved(seg,at):null,works:{status:'記録なし',why:'TomTom の工事情報は今の状況だけで、過去は取れない。走行中に経路ぞいの工事を記録する仕組みは未実装'}};
+ C.uncertainty=unc;return C}
+async function pbPutNew(tk,path,obj){const r=await fetch(pbPath(path)+':/content?@microsoft.graph.conflictBehavior=fail',{method:'PUT',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify(obj)});   // 同じ名前があれば書かない（上書きしない）
+ return r.ok?'ok':r.status===409?'exists':'応答 '+r.status}
+async function pbRun(folder,opt){opt=opt||{};const out=$('pb-st'),say=t=>{if(out)out.textContent=t};const root=String(pref.pbRoot||'').replace(/^\/+|\/+$/g,'');
+ if(!odAcct){say('OneDriveにサインインしてね');return{ok:false,why:'no-account'}}if(!root||root.split('/').some(s=>s==='..'||s==='.'))return{ok:false,why:'bad-root'};let tk;try{tk=await odToken()}catch(e){say('サインインの更新が必要です');return{ok:false}}
+ say(`${folder}：照合しています…`);const V=await pbVerify(tk,root,folder),mh=V.mtxt?await pbHex(new TextEncoder().encode(V.mtxt)):null;
+ const sum={};QA_STATES.forEach(k=>sum[k]=V.items.filter(i=>i.result===k).length);
+ const rep={app:'cockpit-nav-qa',ver:1,states:QA_STATES,id:'photo-'+pref.devId+'-'+Date.now().toString(36),kind:'photo',mode:'live',build:BUILD,commit:typeof COMMIT==='string'&&COMMIT||null,at:new Date().toISOString(),dev:pref.devId,
+  target:{root,folder,schema:V.mf&&V.mf.schema||null,manifestSha256:mh,entries:V.mf&&Array.isArray(V.mf.entries)?V.mf.entries.length:null},apiCalls:{live:V.items.length},summary:sum,items:V.items};
+ let qs='';try{const r=await qaPut(rep);qs=r.ok?'qa/'+r.path.split('/qa/')[1]:'保存できず（'+r.why+'）'}catch(e){qs='保存できず'}
+ const by=new Map();V.entries.forEach(e=>{const k=e.sha256;(by.get(k)||by.set(k,[]).get(k)).push(e)});const cs={ok:0,exists:0,ng:0};
+ for(const[sha,list]of by){const recs=[...new Map(list.map(e=>[String(e.creationDate||'')+'|'+e.storedName,e])).values()];   // 同じ写真に複数の撮影記録があれば、記録ごとに文脈を作る（消さない）
+  for(let i=0;i<recs.length;i++){const e=recs[i];say(`${folder}：撮影文脈 ${e.storedName}…`);try{const C=await pbCtx(tk,e,V.mf,folder,i+1,recs.length),t=C.time&&C.time.ts?jst(C.time.ts*1000):null;
+   const p=CTX_DIR+(t?`${t.slice(0,4)}/${t.slice(5,7)}/${t.slice(8,10)}/${sha}-${t.slice(11,19).replace(/:/g,'')}.json`:`notime/${sha}-${(await pbHex(new TextEncoder().encode(e.storedName))).slice(0,8)}.json`);
+   const r=await pbPutNew(tk,p,C);cs[r==='ok'?'ok':r==='exists'?'exists':'ng']++}catch(x){cs.ng++}}}
+ const fail=V.items.filter(i=>i.result==='FAIL');if(fail.length){delete stWarnOff.pb;stWarn('写真の照合：'+fail.map(i=>i.name).join('・')+' に異常があります（設定 → 写真の照合）','pb')}
+ try{const D=JSON.parse(localStorage.getItem(PBK)||'{}');D[folder]={mh,at:Date.now(),fail:fail.length};localStorage.setItem(PBK,JSON.stringify(D))}catch(e){}
+ say([`${folder}`,...V.items.map(i=>`${{PASS:'◯',FAIL:'✕',BLOCKED:'？',SKIP:'－',HUMAN_REQUIRED:'👤'}[i.result]} ${i.name}：${i.why}`),`照合の結果：${qs}`,`撮影文脈：新しく ${cs.ok}件・既にある ${cs.exists}件・失敗 ${cs.ng}件（research/ctx/）`].join('\n'));
+ return{ok:!fail.length,items:V.items,ctx:cs,qa:qs}}
+async function pbScan(force){if(!odAcct)return[];let tk;try{tk=await odToken()}catch(e){return[]}const root=String(pref.pbRoot||'').replace(/^\/+|\/+$/g,'');let kids;try{kids=await pbList(tk,root)}catch(e){return[]}
+ const D=(()=>{try{return JSON.parse(localStorage.getItem(PBK)||'{}')}catch(e){return{}}})(),out=[];
+ for(const k of(kids||[]).filter(k=>k.folder&&PB_DIR.test(k.name)).slice(-5)){if(!force&&D[k.name]){try{const r=await fetch(pbPath(root+'/'+k.name+'/manifest.json')+':/content',{headers:{Authorization:'Bearer '+tk},cache:'no-store'});if(r.ok&&await pbHex(await r.arrayBuffer())===D[k.name].mh)continue}catch(e){continue}}   // manifest が変わっていなければ省く
+  out.push(await pbRun(k.name))}return out}
+$('pb-root').value=pref.pbRoot||'';$('pb-root').addEventListener('change',e=>{pref.pbRoot=e.target.value.trim();save()});
+$('pb-go').addEventListener('click',async()=>{$('pb-st').textContent='搬送先を探しています…';const r=await pbScan(true);if(!r.length&&!/照合/.test($('pb-st').textContent))$('pb-st').textContent='Photo Bridge のフォルダ（VEZEL_PhotoBridge_…）が見つかりません。場所を確かめてね'});
+setTimeout(()=>{if(odAcct&&!odNeed)pbScan(false)},90000);   // 起動から約90秒後：新しい搬送・manifest が変わった搬送だけ自動で照合する
+/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,getSt:()=>({trk:st.trk,spd:st.spd}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,qaRun,qaCheck,pbRun,pbScan,pbVerify,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
 function edgeApply(){const c=$('ck');if(!c)return;const on=pref.edge!==false,a=scr(),land=innerWidth>innerHeight;c.classList.toggle('edge',on);c.classList.toggle('ntL',on&&land&&(a===90));c.classList.toggle('ntR',on&&land&&(a===-90||a===270));setTimeout(()=>{try{size()}catch(e){}},60)}
 /* APIキーの共有：初期はオフ。チェックを入れた（承認した）ときだけ送受信する。共有をやめても OneDrive上のキーは消さない（消すのは「OneDrive上のキーを削除」） */
 function keyShareUi(){$('key-share').checked=keyShareOn();$('key-share-st').textContent=keyShareOn()?'共有中（承認 '+(pref.keyShareAt?fmtD(pref.keyShareAt)+' '+fmtT(pref.keyShareAt):'済み')+'）。やめても OneDrive上のキーは消えません':'共有していません。この端末のキーは送らず、ほかの端末のキーも受け取りません'}
