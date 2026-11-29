@@ -31,6 +31,7 @@ CASES = [
  ('t39', 'WX TREND：注意の時間帯は線を黄、警戒は赤に塗り替える・風5m/s／突風7m/sで注意', [r"OK rainColored", r"OK humColored", r"OK calmPlain", r"OK strictWind", r"ERR \[\]"]),
  ('t41', '回帰：同期失敗で「送りました」と出さない・同時更新は eTag で止めて合わせる・キーごとの更新日時・共有停止とOneDrive上のキー削除の区別（第040号）', [r"OK failMsg", r"OK busyResult", r"OK etag412", r"OK merged", r"OK perKey", r"OK recvNewer", r"OK stopNoRecv", r"OK stopKeepsCloud", r"OK cloudDel", r"OK localKept", r"OK noResurrect", r"ERR \[\]"]),
  ('t42', '起動時の自動検査：10項目・qa/ に共通JSON・正常は無言／異常だけ通知・証跡にキーと位置を入れない・本番に検査用の窓口なし（第040号）', [r"OK noHookProd", r"OK warnNoSignin", r"OK queued", r"OK items", r"OK flushed", r"OK format", r"OK buildPass", r"OK quiet", r"OK noKey", r"OK noPos", r"OK leakGuard", r"OK warnOnFail", r"ERR \[\]"]),
+ ('t43', '時刻の境界値（日本時間）：23:59・0:00・4:59・5:00・5:01 で朝の記録をするか（第045号）', [r"OK boundary", r"ERR \[\]"]),
  ('t22', '風の時刻バーの出し消し', [r"shown True", r"after x False False", r"after on True", r"ERR \[\]"]),
  ('t24', 'TomTom 渋滞込み比較・迂回の提案と切替・通信復旧で失敗回数を戻す', [r"渋滞を評価できたのは\d+本", r"failAfter 0", r"ask この先で渋滞", r"after True", r"ERR \[\]"]),
 ]
