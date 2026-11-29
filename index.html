@@ -1962,8 +1962,8 @@ const hdSave=()=>{try{localStorage.setItem('hondaD',JSON.stringify(hd))}catch(e)
 function hdDays(){try{const S=new Set(Object.keys(hd.eco));hd.stops.forEach(s=>S.add(s.d));return S}catch(e){return new Set()}}
 function hdMerge(j){let ne=0,ns=0;const E=j&&j.eco||{};for(const d in E){const e=E[d];if(!/^\d{4}-\d\d-\d\d$/.test(d)||!e||!isFinite(+e.km))continue;if(!hd.eco[d])ne++;hd.eco[d]={L:e.L==null?null:+e.L,km:+e.km,kmL:e.kmL==null?null:+e.kmL}}
  const idx=new Map(hd.stops.map(s=>[s.d+'|'+s.name,s]));for(const s of(j&&j.stops)||[]){if(!s||!/^\d{4}-\d\d-\d\d$/.test(s.d)||!s.name)continue;const k=s.d+'|'+s.name,o=idx.get(k);
-  if(o){for(const f of['o','my','t','addr','qa','qn'])if(s[f]!=null)o[f]=s[f];if(s.la!=null&&(o.la==null||o.geo==='none')){o.la=+s.la;o.lo=+s.lo;o.geo=s.geo||'file'}}
-  else{const c={d:s.d,name:String(s.name)};for(const f of['o','my','t','addr','qa','qn','geo'])if(s[f]!=null)c[f]=s[f];if(s.la!=null&&isFinite(+s.la)){c.la=+s.la;c.lo=+s.lo}hd.stops.push(c);idx.set(k,c);ns++}}
+  if(o){for(const f of['o','my','t','addr','qa','qn','cat','n','prev'])if(s[f]!=null)o[f]=s[f];if(s.la!=null&&(o.la==null||o.geo==='none')){o.la=+s.la;o.lo=+s.lo;o.geo=s.geo||'file'}}
+  else{const c={d:s.d,name:String(s.name)};for(const f of['o','my','t','addr','qa','qn','cat','n','prev','geo'])if(s[f]!=null)c[f]=s[f];if(s.la!=null&&isFinite(+s.la)){c.la=+s.la;c.lo=+s.lo}hd.stops.push(c);idx.set(k,c);ns++}}
  if(j&&j.src)hd.src=j.src;hd.stops.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.o||0)-(b.o||0));return{ne,ns}}
 async function hdPull(){if(hdPulled||!odAcct)return;try{const tk=await odToken(),r=await fetch(GR+HDP+':/content',{headers:{Authorization:'Bearer '+tk}});
  if(r.ok){hdMerge(await r.json());hdPulled=true;hdSave();lgCalPaint();if(lgDay)hdDay(lgDay);if(hd.dirty)hdPush(tk)}else if(r.status===404)hdPulled=true}catch(e){}}
@@ -1975,7 +1975,7 @@ const hdOf=d=>hd.stops.filter(s=>s.d===d).sort((a,b)=>(a.o||0)-(b.o||0));
 function hdDay(d){const el=$('lg-hd');if(!el)return;const e=hd.eco[d],S=hdOf(d);if(!e&&!S.length){el.innerHTML='';return}
  let h=`<div class="hdbox"><b>Honda Total Care（車の記録）</b>`;
  if(e)h+=`<div class="lgsum"><div><b>${e.km.toFixed(1)}km</b><small>車の走行距離</small></div><div><b>${e.L!=null?e.L.toFixed(1)+'L':'--'}</b><small>ガソリン</small></div><div><b>${e.kmL!=null?e.kmL.toFixed(1):'--'}</b><small>燃費 km/L</small></div></div><p class="note" id="hd-cmp"></p>`;
- if(S.length){const np=S.filter(s=>s.la!=null).length;h+=`<h3>立ち寄り（${S.length}か所）</h3><ol class="hdl">`+S.map(s=>`<li${s.my?' class="my"':''}>${esc(s.name)}${s.t?` <small>${esc(s.t)}</small>`:''}${s.la==null?' <small class="nl">（地図の位置なし）</small>':''}</li>`).join('')+'</ol>'+(np?'<div class="rrow"><button id="hd-pin" class="on">立ち寄りを地図に表示</button></div>':'')+`<p class="note">順番は立ち寄った順。紫はMyスポット。位置は「〜付近」をもとにした目安で、数十〜数百mずれることがあります。</p>`}
+ if(S.length){const np=S.filter(s=>s.la!=null).length;h+=`<h3>立ち寄り（${S.length}か所）</h3><ol class="hdl">`+S.map(s=>`<li${s.my?' class="my"':''}>${esc(s.name)}${s.t?` <small>${esc(s.t)}</small>`:''}${s.cat?` <small>${esc(s.cat)}</small>`:''}${s.la==null?' <small class="nl">（地図の位置なし）</small>':''}</li>`).join('')+'</ol>'+(np?'<div class="rrow"><button id="hd-pin" class="on">立ち寄りを地図に表示</button></div>':'')+`<p class="note">順番は立ち寄った順。紫はMyスポット。位置は「〜付近」をもとにした目安で、数十〜数百mずれることがあります。</p>`}
  el.innerHTML=h+'</div>';const b=$('hd-pin');if(b)b.onclick=()=>hdShow(d)}
 function hdCmp(dist){const el=$('hd-cmp'),e=hd.eco[lgDay];if(!el||!e)return;const all=Object.keys(lgFiles).length;if(lgSel.size!==all||!(dist>0)){el.textContent='';return}
  const a=dist/1000,df=a-e.km;el.textContent=`アプリの記録 ${a.toFixed(1)}km：`+(Math.abs(df)<=1?'車の記録とほぼ同じ':df<0?`車の記録より ${(-df).toFixed(1)}km 少ない（アプリを開いていなかった間の走りが抜けている可能性）`:`車の記録より ${df.toFixed(1)}km 多い（GPSの揺れや、車以外の移動が入っている可能性）`)}
@@ -2444,7 +2444,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611291030';
+const BUILD='202611291040';
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
