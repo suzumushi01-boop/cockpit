@@ -14,6 +14,9 @@ print('OK noChain' if not bad else 'NG chain '+str(bad))
 def blocks(s):return re.findall(r'run: \|\n((?:[ ]{10}.*\n?)+)',s)
 miss=[b.split('\n')[0] for b in blocks(Q)+blocks(P) if 'install' in b and 'set -euo pipefail' not in b]
 print('OK stopOnFail' if not miss else 'NG stopOnFail '+str(miss))
+# 実行する機械の版も同じで、ubuntu-latest（勝手に変わる）を使わない（第052号：26.04 で WebKit の部品が入らなかった）
+ro=lambda t:re.findall(r'runs-on:\s*([\w.-]+)',t)
+print('runs-on qa',ro(Q),'pages',ro(P));print('OK runner' if ro(Q) and set(ro(Q))==set(ro(P)) and not any('latest' in x for x in ro(Q)+ro(P)) else 'NG runner')
 # 起動試験は開始ボタンを画面の中で直接押す（第050号：本番では開始画面がはみ出してマウスで押せず止まった）
 S=open(root+'/scripts/smoke_site.py',encoding='utf-8').read()
 print('OK smokeClick' if "pg.click('#go')" not in S and "getElementById('go').click()" in S else 'NG smokeClick')
