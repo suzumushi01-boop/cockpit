@@ -2622,7 +2622,9 @@ function wchart(box,o,D){const el=box,H=Math.max(90,el.clientHeight),L=32,R=o.y2
  if(o.fill){const{a,b,c}=o.fill;let d='';for(let i=0;i<n-1;i++)if(a[i]<=b[i]||a[i+1]<=b[i+1])d+=`M${xs(i)},${ys(a[i])}L${xs(i+1)},${ys(a[i+1])}L${xs(i+1)},${ys(b[i+1])}L${xs(i)},${ys(b[i])}Z`;if(d)g+=`<path d="${d}" fill="${c}" opacity=".35"/>`}
  for(const l of o.lines){const p=l.v.map((v,i)=>`${i?'L':'M'}${xs(i).toFixed(1)},${ys(v,l.axis).toFixed(1)}`).join('');
   if(l.glow)g+=`<path d="${p}" fill="none" stroke="${l.c}" stroke-width="${(l.w||2)+4}" opacity=".12" stroke-linejoin="round"/>`;
-  g+=`<path d="${p}" fill="none" stroke="${l.c}" stroke-width="${l.w||2}" ${l.dash?`stroke-dasharray="${l.dash}"`:''} stroke-linejoin="round" stroke-linecap="round"/>`}
+  g+=`<path d="${p}" fill="none" stroke="${l.c}" stroke-width="${l.w||2}" ${l.dash?`stroke-dasharray="${l.dash}"`:''} stroke-linejoin="round" stroke-linecap="round"/>`;
+  if(l.lv)for(const k of[1,2]){let q='';for(let i=0;i<n-1;i++)if(Math.max(l.lv[i]|0,l.lv[i+1]|0)===k&&isFinite(l.v[i])&&isFinite(l.v[i+1]))q+=`M${xs(i).toFixed(1)},${ys(l.v[i],l.axis).toFixed(1)}L${xs(i+1).toFixed(1)},${ys(l.v[i+1],l.axis).toFixed(1)}`; /* 注意は黄・警戒は赤で線を塗り替える */
+   if(q)g+=`<path class="lv${k}" d="${q}" fill="none" stroke="${WLC[k]}" stroke-width="${(l.w||2)+.6}" ${l.dash?`stroke-dasharray="${l.dash}"`:''} stroke-linecap="round"/>`}}
  const x0=xs(D.now+new Date().getMinutes()/60);g+=`<line x1="${x0}" x2="${x0}" y1="${T}" y2="${T+ph}" stroke="#ff4fd8" stroke-width="1.4"/><text x="${x0-4}" y="${T+10}" text-anchor="end" fill="#9aa6b2" font-size="9">◀ 実績</text><text x="${x0+4}" y="${T+10}" fill="#ff4fd8" font-size="9">予報 ▶</text>`;
  el.innerHTML=`<svg class="ax" style="left:0;width:${L}px" font-family="B612 Mono,monospace">${ax}</svg><div class="scr" style="left:${L}px;right:${R}px"><svg style="width:${pw+16}px;height:100%" font-family="B612 Mono,monospace">${g}</svg></div>`+(o.y2?`<svg class="ax" style="right:0;width:${R}px" font-family="B612 Mono,monospace">${ax2}</svg>`:'')}
 function drawWxg(){const G=$('wxg-grid');if(!wxgOn)return;if(!tr){G.innerHTML='<p class="note">気象データを取得中…</p>';fetchTrend();return}
@@ -2638,15 +2640,15 @@ function drawWxg(){const G=$('wxg-grid');if(!wxgOn)return;if(!tr){G.innerHTML='<
   +card('wc-hum','湿度 ・ 視程',hLv,hLv?(fut(D.RH).some(v=>v>=90)?'湿度90%↑ '+span(D.RH,v=>v>=90)+' ':'')+(fut(D.VI).some(v=>v<5)?'視界'+(fut(D.VI).some(v=>v<1)?'1km未満':'5km未満')+' '+span(D.VI,v=>v<5):''):'',chip('#5aa8ff','湿度',Math.round(D.RH[c])+'%')+chip('#3be36a','視程',(D.VI[c]>=20?'20+':D.VI[c].toFixed(1))+'km'))
   +card('wc-rain','雨 ・ 風',rLv,rLv?(fut(D.PP).some(v=>v>=50)?'雨 '+span(D.PP,v=>v>=50)+' ':'')+(mx(D.G)>=10?'突風 '+mx(D.G).toFixed(0)+'m/s':''):'',chip('#2a86e8','降水確率',Math.round(D.PP[c])+'%')+chip('#c9f06b','風',D.W[c].toFixed(1)+'m/s')+chip('#ff8a20','突風',D.G[c].toFixed(0)+'m/s'))
   +card('wc-pres','気圧',pLv,pLv?'3時間で'+(pLv===2?'5':'3')+'hPa以上低下 '+span(D.lv.pres,v=>v>=1):'',chip('#c38bff','気圧',Math.round(D.PS[c])+'hPa')+chip('#7d8995','この先24h',(D.PS[Math.min(n-1,c+24)]-D.PS[c]>=0?'+':'')+(D.PS[Math.min(n-1,c+24)]-D.PS[c]).toFixed(1)));
- wchart($('wc-dew'),{y:mm([...D.T,...D.D,...D.BT],1.5),fmt:v=>v.toFixed(0)+'°',band:D.lv.dew,fill:{a:D.BT,b:D.D,c:'#ff3b3b'},lines:[{v:D.T,c:'#ffb02e',w:2,glow:1},{v:D.D,c:'#39d0ff',w:2,glow:1},{v:D.BT,c:'#eef3f6',w:1.5,dash:'4 3'}]},D);
- wchart($('wc-hum'),{y:[0,100],y2:[0,20],fmt:v=>v.toFixed(0)+'%',fmt2:v=>v.toFixed(0)+'k',band:D.lv.hum,hlines:[{y:80,c:'#ffd23a'},{y:90,c:'#ff4d4d'}],lines:[{v:D.RH,c:'#5aa8ff',w:2,glow:1},{v:D.VI.map(v=>Math.min(20,v)),c:'#3be36a',w:1.6,axis:2}]},D);
+ wchart($('wc-dew'),{y:mm([...D.T,...D.D,...D.BT],1.5),fmt:v=>v.toFixed(0)+'°',band:D.lv.dew,fill:{a:D.BT,b:D.D,c:'#ff3b3b'},lines:[{v:D.T,c:'#ffb02e',w:2,glow:1,lv:D.lv.temp},{v:D.D,c:'#39d0ff',w:2,glow:1},{v:D.BT,c:'#eef3f6',w:1.5,dash:'4 3',lv:D.lv.dew}]},D);
+ wchart($('wc-hum'),{y:[0,100],y2:[0,20],fmt:v=>v.toFixed(0)+'%',fmt2:v=>v.toFixed(0)+'k',band:D.lv.hum,hlines:[{y:80,c:'#ffd23a'},{y:90,c:'#ff4d4d'}],lines:[{v:D.RH,c:'#5aa8ff',w:2,glow:1,lv:D.RH.map(v=>v>=90?2:v>=80?1:0)},{v:D.VI.map(v=>Math.min(20,v)),c:'#3be36a',w:1.6,axis:2,lv:D.VI.map(v=>v<1?2:v<5?1:0)}]},D);
  const wmax=Math.max(10,Math.ceil(Math.max(...D.G,...D.W)/5)*5);
- wchart($('wc-rain'),{y:[0,100],y2:[0,wmax],fmt:v=>v.toFixed(0)+'%',fmt2:v=>v.toFixed(0),band:D.lv.rain,bars:[{v:D.PP,c:v=>v>=80?'#ff4d4d':v>=50?'#ffd23a':'#2a86e8'}],lines:[{v:D.W,c:'#c9f06b',w:2,axis:2,glow:1},{v:D.G,c:'#ff8a20',w:1.3,dash:'3 3',axis:2}]},D);
- wchart($('wc-pres'),{y:mm(D.PS,1),fmt:v=>v.toFixed(0),band:D.lv.pres,lines:[{v:D.PS,c:'#c38bff',w:2,glow:1}]},D);
+ wchart($('wc-rain'),{y:[0,100],y2:[0,wmax],fmt:v=>v.toFixed(0)+'%',fmt2:v=>v.toFixed(0),band:D.lv.rain,bars:[{v:D.PP,c:v=>v>=80?'#ff4d4d':v>=50?'#ffd23a':'#2a86e8'}],lines:[{v:D.W,c:'#c9f06b',w:2,axis:2,glow:1,lv:D.W.map(v=>v>=10?2:v>=7?1:0)},{v:D.G,c:'#ff8a20',w:1.3,dash:'3 3',axis:2,lv:D.G.map(v=>v>=15?2:v>=10?1:0)}]},D);
+ wchart($('wc-pres'),{y:mm(D.PS,1),fmt:v=>v.toFixed(0),band:D.lv.pres,lines:[{v:D.PS,c:'#c38bff',w:2,glow:1,lv:D.lv.pres}]},D);
  // 横スクロールは4枚そろえて動かす。最初は「今」が左から1/4の位置
  const scs=[...G.querySelectorAll('.scr')];let lock=false;const vw=scs[0]?scs[0].clientWidth:300,want=wxgPos!=null?wxgPos:8+f0*PXH-vw*.25;
  scs.forEach(sc=>{sc.scrollLeft=want;sc.addEventListener('scroll',()=>{if(lock)return;lock=true;wxgPos=sc.scrollLeft;scs.forEach(o=>{if(o!==sc)o.scrollLeft=sc.scrollLeft});lock=false},{passive:true})});
- $('wxg-sub').textContent=(trAt?'取得 '+fmtT(trAt):'')+' ・ 左へずらすと過去3日の実績、右へ2日先の予報 ・ 白点線＝車のボディ推定温度';}
+ $('wxg-sub').textContent=(trAt?'取得 '+fmtT(trAt):'')+' ・ 左へずらすと過去3日の実績、右へ2日先の予報 ・ 白点線＝車のボディ推定温度 ・ 線の黄＝注意、赤＝警戒';}
 /* ---------- 注意・警戒を画面に出す（上の数字の色・結露アラート） ---------- */
 function wxAlerts(){if(!tr)return;const D=tr,c=D.now,nx=(a,h)=>Math.max(0,...a.slice(c,c+h)),col=lv=>lv===2?'#ff4d4d':lv===1?'#ffd23a':'';
  const set=(id,lv)=>{const e=$(id);if(e)e.style.color=col(lv)};
@@ -2664,7 +2666,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611292320';
+const BUILD='202611292335';
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
