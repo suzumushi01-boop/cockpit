@@ -923,12 +923,13 @@ async function fetchFc(){
  fcAt=[st.lat,st.lon];fcTime=Date.now();renderWx();try{dewWarn();fetchTrend()}catch(e){}
 }
 /* 車のボディ温度の推定：晴れて風の弱い夜は放射冷却で気温より最大5℃ほど冷える。昼は日射で温まる */
-function bodyT(h,i){const T=+h.temperature_2m[i],W=Math.max(0,+h.wind_speed_10m[i]||0),C=Math.min(100,Math.max(0,+h.cloud_cover[i]||0)),
-  sw=h.shortwave_radiation&&isFinite(+h.shortwave_radiation[i])?+h.shortwave_radiation[i]:(+h.is_day[i]?300*(1-0.7*C/100):0);
- const cool=5*(1-0.85*C/100)/(1+0.45*W)*Math.max(0,1-sw/150),heat=sw/250; // 夜は放射冷却、昼は日射で温まる（朝夕はなめらかに切り替え）
+const DEWM='dew-1',DEWK={cool:5,cloud:0.85,wind:0.45,swCut:150,heat:250,fillDay:300,fillCloud:0.7,wetMargin:-1.5,wetRH:85,warnMargin:1.5}; // 結露モデルの版と係数（変えたら版も上げる）
+const swOf=(h,i)=>{const C=Math.min(100,Math.max(0,+h.cloud_cover[i]||0)),ok=h.shortwave_radiation&&h.shortwave_radiation[i]!=null&&isFinite(+h.shortwave_radiation[i]);return{sw:ok?+h.shortwave_radiation[i]:(+h.is_day[i]?DEWK.fillDay*(1-DEWK.fillCloud*C/100):0),fill:!ok}};
+function bodyT(h,i){const T=+h.temperature_2m[i],W=Math.max(0,+h.wind_speed_10m[i]||0),C=Math.min(100,Math.max(0,+h.cloud_cover[i]||0)),sw=swOf(h,i).sw;
+ const cool=DEWK.cool*(1-DEWK.cloud*C/100)/(1+DEWK.wind*W)*Math.max(0,1-sw/DEWK.swCut),heat=sw/DEWK.heat; // 夜は放射冷却、昼は日射で温まる（朝夕はなめらかに切り替え）
  return T-cool+heat}
 function dewMargin(h,i){return bodyT(h,i)-(+h.dew_point_2m[i])}
-function dewRisk(h,i){const m=dewMargin(h,i),RH=+h.relative_humidity_2m[i];return m<=-1.5&&RH>=85?3:m<=0?2:m<=1.5?1:0} // 3=びっしょり 2=結露 1=注意
+function dewRisk(h,i){const m=dewMargin(h,i),RH=+h.relative_humidity_2m[i];return m<=DEWK.wetMargin&&RH>=DEWK.wetRH?3:m<=0?2:m<=DEWK.warnMargin?1:0} // 3=びっしょり 2=結露 1=注意
 const DEWC=['#1d2833','#e0c020','#ff8a20','#ff3b3b'],DEWN=['なし','注意','結露','びっしょり'];
 const pmLv=v=>v<15?['少ない','#3be36a']:v<35?['普通','#9be36a']:v<70?['多い','#ffb02e']:['非常に多い','#ff4d4d'];
 const dustLv=v=>v<20?['少ない','#3be36a']:v<50?['やや多い','#9be36a']:v<100?['多い','#ffb02e']:['非常に多い','#ff4d4d'];
@@ -1696,6 +1697,33 @@ function lgTick(){if(!pref.odLog||st.demo)return;const now=Date.now();let ch=fal
  if(now-lgWxT>600000){const w=lgWx();if(w){lgH(now).wx.push(w);lgWxT=now;ch=true;if(w.T!=null)lgAcc(now,{T:w.T})}}
  if(ch){const h=lgH(now);h.dirty=true;h.gen=(h.gen||0)+1;lgSave()}}
 setInterval(lgTick,10000);
+/* 結露予測の記録（OneDrive：log/dew/年/月/日-端末ID.json）。予測のたびに、先 1・2・3・6・12・24 時間の予測を残す。入力が前回と同じなら行は増やさず、確認の記録だけ残す */
+const DEWL=[1,2,3,6,12,24];let dwL={},dwWarned=false;try{dwL=JSON.parse(localStorage.getItem('dewLog')||'{}')||{}}catch(e){dwL={}}
+const dwSave=()=>{const ks=Object.keys(dwL).sort(),keep=ks.slice(-2);for(const k of ks)if(!keep.includes(k)&&!dwL[k].dirty)delete dwL[k];
+ for(let n=0;n<10;n++){try{localStorage.setItem('dewLog',JSON.stringify(dwL));return}catch(e){const k=Object.keys(dwL).sort().find(x=>!dwL[x].dirty&&x!==ks.at(-1)); // 容量不足：送信済みの古い日だけ消す
+   if(!k){if(!dwWarned){dwWarned=true;msg('結露予測の記録がiPhoneにたまって保存できません。OneDriveへの送信を確かめてね')}return}delete dwL[k]}}};
+const dwDay=sec=>jst(sec*1000).slice(0,10),dwD=d=>dwL[d]||(dwL[d]={runs:[],rows:[],dirty:true,gen:0});
+function dwLast(tgt){for(const d of Object.keys(dwL).sort().reverse()){const R=dwL[d].rows;for(let i=R.length-1;i>=0;i--)if(R[i].tgt===tgt)return R[i]}return null}
+const dwNum=v=>v==null||v===''||!isFinite(+v)?null:+v;   // 欠測は null（0 にしない）
+function dewRun(h,ok,q){if(st.demo)return;const run=Math.round(Date.now()/1000),D=dwD(dwDay(run)),src='open-meteo';
+ const pos=q?{la:+q.la.toFixed(2),lo:+q.lo.toFixed(2),gla:q.gla==null?null:+(+q.gla).toFixed(2),glo:q.glo==null?null:+(+q.glo).toFixed(2)}:{}; // 問い合わせた位置（約1kmに丸め）と、APIが返した格子点
+ if(!ok||!h||!h.time){D.runs.push({run,ok:false,src,...pos});D.dirty=true;D.gen++;dwSave();return}
+ const nowS=jst(Date.now()).slice(0,13),i0=h.time.findIndex(t=>t.slice(0,13)===nowS);if(i0<0){D.runs.push({run,ok:false,src,why:'no-now',...pos});D.dirty=true;D.gen++;dwSave();return}
+ let saved=0;const same=[];
+ for(const L of DEWL){const i=i0+L;if(i>=h.time.length)continue;const tgt=Math.round(Date.parse(h.time[i]+':00+09:00')/1000);
+  const inp={T:dwNum(h.temperature_2m[i]),Td:dwNum(h.dew_point_2m[i]),RH:dwNum(h.relative_humidity_2m[i]),W:dwNum(h.wind_speed_10m[i]),C:dwNum(h.cloud_cover[i]),SWraw:dwNum(h.shortwave_radiation&&h.shortwave_radiation[i]),isDay:dwNum(h.is_day[i])};
+  const miss=['T','Td','RH','W','C'].filter(k=>inp[k]==null).concat(inp.SWraw==null&&inp.isDay==null?['isDay']:[]);
+  const sw=swOf(h,i),row={run,tgt,lead:L,leadS:tgt-run,src,...pos,...inp,SW:sw.sw,swFill:sw.fill,model:DEWM,k:DEWK,missing:miss};
+  if(miss.length){row.bodyT=null;row.margin=null;row.risk=null} // 重要な入力が欠けたら判定しない（判定不能）
+  else{row.bodyT=bodyT(h,i);row.margin=dewMargin(h,i);row.risk=dewRisk(h,i)}
+  const sig=JSON.stringify([src,pos.la,pos.lo,pos.gla,pos.glo,inp,sw.fill,DEWM,DEWK]),last=dwLast(tgt);
+  if(last&&last.sig===sig){same.push([tgt,last.run]);continue} // 入力が同じ：行は増やさず、どの行と同じかを runs に残す
+  row.sig=sig;dwD(dwDay(run)).rows.push(row);saved++}
+ D.runs.push({run,ok:true,src,model:DEWM,saved,same,...pos});D.dirty=true;D.gen++;dwSave()}
+async function dewUp(tk){for(const d of Object.keys(dwL).sort()){const D=dwL[d];if(!D.dirty)continue;const g=D.gen||0;
+  try{const r=await fetch(GR+`/Apps/CockpitNav/log/dew/${d.slice(0,4)}/${d.slice(5,7)}/${d.slice(8,10)}-${pref.devId}.json:/content`,{method:'PUT',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},
+   body:JSON.stringify({app:'cockpit-nav-dew',ver:1,dev:pref.devId,day:d,tz:'Asia/Tokyo',leads:DEWL,runs:D.runs,rows:D.rows.map(({sig,...x})=>x)})});if(!r.ok)throw 0;if((D.gen||0)===g)D.dirty=false}catch(e){break}}dwSave()}
+
 /* 駐車の記録（OneDrive：log/park/年-月-端末ID.json）。how: button＝駐車ボタン（確定）、auto＝記録が10分以上途切れた（候補） */
 let pkL={};try{pkL=JSON.parse(localStorage.getItem('parkLog')||'{}')||{}}catch(e){pkL={}}
 const pkSave=()=>{const ks=Object.keys(pkL).sort();for(const k of ks.slice(0,-3)){const M=pkL[k];if(!M.dirty&&!M.ev.some(e=>e.end==null))delete pkL[k]}try{localStorage.setItem('parkLog',JSON.stringify(pkL))}catch(e){}};
@@ -1723,7 +1751,7 @@ let lgUpBusy=false;async function lgUp(){if(!pref.odLog||!odAcct||lgUpBusy)retur
 async function lgUp0(){const cur=hk(Date.now());let tk;try{tk=await odToken()}catch(e){return}
  for(const k of Object.keys(lgB).sort()){const h=lgB[k];if(!h.dirty){if(k!==cur)delete lgB[k];continue}const g=h.gen||0;
   try{const r=await fetch(GR+lgPath(k)+':/content',{method:'PUT',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({app:'cockpit-nav-log',ver:2,dev:pref.devId,hour:k,tz:'Asia/Tokyo',trk:h.trk.map(lgRow),wx:h.wx})});if(!r.ok)throw r.status;lgOk=fmtT(Date.now());if((h.gen||0)===g){h.dirty=false;if(k!==cur)delete lgB[k]}}catch(e){break}}
- const old=hk(Date.now()-7*864e5);for(const k of Object.keys(lgB))if(k<old)delete lgB[k];lgSave();await lgQUp(tk);await pkUp(tk);lgStat()}
+ const old=hk(Date.now()-7*864e5);for(const k of Object.keys(lgB))if(k<old)delete lgB[k];lgSave();await lgQUp(tk);await pkUp(tk);await dewUp(tk);lgStat()}
 setInterval(lgUp,300000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){lgSave();lgUp()}});setTimeout(lgUp,20000);
 function lgStat(){const e=$('lg-st');if(!e)return;const n=Object.values(lgB).filter(h=>h.dirty).length;e.textContent=!odAcct?'OneDriveにサインインすると記録が送られます（設定 → OneDrive）。それまではこのiPhoneに7日分ためておきます':`送信待ち ${n}時間分`+(lgOk?`・最後に送った時刻 ${lgOk}`:'')+'（5分ごとに送信）'}
 /* 照会 */
@@ -2285,9 +2313,9 @@ window.addEventListener('resize',()=>{if(wxgOn)drawWxg()});
 const WLC=['#3be36a','#ffd23a','#ff4d4d'],WLN=['正常','注意','警戒'];
 /* 3日前〜2日先（1時間ごと）を取得：グラフ・アラート用 */
 let tr=null,trAt=0,trBusy=false,wxgPos=null;
-async function fetchTrend(force){if(trBusy||(!force&&tr&&Date.now()-trAt<20*60000))return;trBusy=true;
+async function fetchTrend(force){if(trBusy||(!force&&tr&&Date.now()-trAt<20*60000))return;trBusy=true;const q={la:st.lat,lo:st.lon};
  try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${st.lat.toFixed(3)}&longitude=${st.lon.toFixed(3)}&hourly=temperature_2m,dew_point_2m,relative_humidity_2m,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,cloud_cover,is_day,visibility,pressure_msl,shortwave_radiation&past_days=3&forecast_days=3&wind_speed_unit=ms&timezone=Asia%2FTokyo`;
-  const j=await(await fetch(u)).json();if(j&&j.hourly&&j.hourly.time){tr=prepTr(j.hourly);tr._raw=j.hourly;trAt=Date.now();wxAlerts();if(wxgOn)drawWxg()}}catch(e){}finally{trBusy=false}}
+  const j=await(await fetch(u)).json();if(j&&j.hourly&&j.hourly.time){tr=prepTr(j.hourly);tr._raw=j.hourly;trAt=Date.now();wxAlerts();if(wxgOn)drawWxg();try{dewRun(j.hourly,true,{...q,gla:j.latitude,glo:j.longitude})}catch(e){}}else dewRun(null,false,q)}catch(e){try{dewRun(null,false,q)}catch(e2){}}finally{trBusy=false}}
 function prepTr(h){const nowS=new Date(Date.now()+9*3600e3).toISOString().slice(0,13); // 日本時間の今の時刻
  let i0=h.time.findIndex(t=>t.slice(0,13)===nowS);if(i0<0)i0=72;const a=Math.max(0,i0-72),b=Math.min(h.time.length,i0+49),S={};
  for(const k in h)S[k]=h[k].slice(a,b);const A=k=>(S[k]||[]).map(Number),n=S.time.length,o={n,now:i0-a,times:S.time,isDay:A('is_day'),T:A('temperature_2m'),D:A('dew_point_2m'),RH:A('relative_humidity_2m'),
@@ -2355,7 +2383,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611290440';
+const BUILD='202611290950';
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
