@@ -22,12 +22,12 @@
    LAYOUT: 横置きは PFD | ND の2画面、縦置きは PFD の下に ND。下端に操作ボタン */
 :root{color-scheme:dark;--pn:#0b1016;--ln:#26313d;--w:#eef3f6;--g:#3be36a;--m:#ff4fd8;--c:#39d0ff;--a:#ffb02e}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none}
+html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none;background:#000}
 body{margin:0;background:#000;color:var(--w);font:15px/1.4 'B612',system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .mono{font-family:'B612 Mono',ui-monospace,monospace}
 #ck{display:grid;position:fixed;inset:0;width:100%;height:100vh;height:100dvh;overflow:hidden;gap:6px;grid-template:"ann ann" auto "pfd nd" minmax(0,1fr) "bar bar" auto/minmax(300px,40%) minmax(0,1fr);
  padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
-#ck.edge{gap:3px;padding:max(2px,env(safe-area-inset-top)) 2px 2px 2px}#ck.edge.ntL{padding-left:30px}#ck.edge.ntR{padding-right:30px}   /* 画面のふちまで使う：切り欠き（ノッチ）の側だけ少し空ける */
+#ck.edge{height:auto;bottom:0;gap:3px;padding:max(2px,env(safe-area-inset-top)) 2px 2px 2px}#ck.edge.ntL{padding-left:30px}#ck.edge.ntR{padding-right:30px}   /* 画面のふちまで使う：切り欠き（ノッチ）の側だけ少し空ける */
 html.fixins #ck{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 @media (max-aspect-ratio:1/1){.bar{flex-wrap:wrap}.bfix{gap:3px}.bfix button{padding:0 8px!important;min-width:0!important;font-size:13px}.bfix{flex:1 1 100%;overflow-x:auto;scrollbar-width:none}.bsc{flex:1 1 100%;border-left:0;padding-left:0}#ck{grid-template:"ann" auto "nd" minmax(0,1.25fr) "pfd" minmax(0,1fr) "bar" auto/minmax(0,1fr)}}
 .ann{grid-area:ann;display:flex;gap:10px;align-items:center;min-width:0;overflow:hidden}
@@ -2638,7 +2638,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611291635';
+const BUILD='202611291730';
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
