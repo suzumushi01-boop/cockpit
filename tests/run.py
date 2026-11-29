@@ -50,6 +50,14 @@ def syntax():
     bad = json.loads(r.stdout or '["node failed"]')
     return ('PASS' if not bad else 'FAIL'), '; '.join(bad)
 
+def registry_check():
+    # 並行開発の回帰（第040号）：検査ファイルと登録一覧が1対1か（番号の重複・登録漏れ・ファイルなし）
+    ids = [c[0] for c in CASES]
+    files = sorted(f[:-3] for f in os.listdir(os.path.join(QA, 'cases')) if f.endswith('.py'))
+    dup = sorted({i for i in ids if ids.count(i) > 1})
+    bad = (['重複: ' + ','.join(dup)] if dup else []) + (['未登録: ' + ','.join(sorted(set(files) - set(ids)))] if set(files) - set(ids) else []) + (['ファイルなし: ' + ','.join(sorted(set(ids) - set(files)))] if set(ids) - set(files) else [])
+    return ('PASS' if not bad else 'FAIL'), '; '.join(bad)
+
 def strip_check():
     # 第040号：本番配備では自動検査専用の窓口を取り除ける（取り除いても構文が壊れない）
     import tempfile
@@ -85,6 +93,7 @@ def main():
     items = []
     t0 = time.time(); r, why = syntax(); items.append({'name': 'JavaScript の構文', 'result': r, 'why': why, 'mode': 'static', 'required': True, 'ms': int((time.time() - t0) * 1000)})
     r, why = swallowed(); items.append({'name': '回帰：コメントにコードが飲み込まれていない', 'result': r, 'why': why, 'mode': 'static', 'ms': 0, 'required': True})
+    r, why = registry_check(); items.append({'name': '検査の登録一覧とファイルが1対1（重複なし）', 'result': r, 'why': why, 'mode': 'static', 'ms': 0, 'required': True})
     r, why = strip_check(); items.append({'name': '本番配備で検査用の窓口を取り除ける', 'result': r, 'why': why, 'mode': 'static', 'ms': 0, 'required': True})
     build, r, why = build_check(base); items.append({'name': 'BUILD の更新', 'result': r, 'why': why, 'mode': 'static', 'ms': 0})
     only = os.environ.get('QA_ONLY', '').split(',') if os.environ.get('QA_ONLY') else None

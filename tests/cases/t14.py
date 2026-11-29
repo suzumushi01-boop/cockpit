@@ -5,9 +5,13 @@ from playwright.async_api import async_playwright
 H=open(os.environ['QA_INDEX'],encoding='utf-8').read()
 PUTS=[];GETS=[];CNT={'om':0,'warn':0}
 J=lambda o:json.dumps(o)
+# 時刻に左右されないように：日本時間の0〜5時台に動かしたときは、アプリと模擬の両方の時計を同じだけ進めて10時台にする（朝の取得は5時以降のため）
+_h=(dt.datetime.utcnow()+dt.timedelta(hours=9)).hour;OFF=dt.timedelta(hours=(10-_h) if _h<6 else 0)
+JNOW=lambda:dt.datetime.utcnow()+dt.timedelta(hours=9)+OFF
+CLOCK="(()=>{const O=%d,D=Date;class F extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+O)}static now(){return D.now()+O}};window.Date=F})()"%int(OFF.total_seconds()*1000)
 def om(u):
   q=parse_qs(urlparse(u).query);model=q.get('models',['-'])[0]
-  now=dt.datetime.utcnow()+dt.timedelta(hours=9);base=now.replace(minute=0,second=0,microsecond=0)
+  now=JNOW();base=now.replace(minute=0,second=0,microsecond=0)
   if 'past_days' in q:  # WX TREND
     T=[(base-dt.timedelta(hours=72)+dt.timedelta(hours=i)).strftime('%Y-%m-%dT%H:00') for i in range(144)]
   else:
@@ -38,8 +42,8 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=os.environ.get('QA_CHROME') or None,args=['--no-sandbox'])
     ctx=await b.new_context(viewport={'width':1200,'height':760},geolocation={'latitude':35.7012,'longitude':140.0034},permissions=['geolocation'])
-    pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-    today=(dt.datetime.utcnow()+dt.timedelta(hours=9)).strftime('%Y/%m/%d')
+    pg=await ctx.new_page();await pg.add_init_script(CLOCK);errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    today=JNOW().strftime('%Y/%m/%d')
     async def route(r):
       u=r.request.url;m=r.request.method
       if u.startswith('https://app/'):return await r.fulfill(body=H,content_type='text/html')
