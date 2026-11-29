@@ -11,13 +11,21 @@ async def main():
       if 'leaflet.js' in u:return await r.fulfill(path=os.environ['QA_NM']+'/leaflet/dist/leaflet.js',content_type='application/javascript')
       return await r.abort()
     await pg.route('**/*',route)
-    await pg.goto('https://app/?qa=1');await pg.wait_for_timeout(800)
-    R=await pg.evaluate("""()=>{const Q=window.__qa,o={};const f=(la,lo,h)=>Q.gpsOk({coords:{latitude:la,longitude:lo,accuracy:5,altitude:20,speed:7,heading:h}});
-      // iPhone が向き -1（不明）を返しながら北東へ走る（実機で北向きのまま固まった不具合の回帰）
-      for(let i=0;i<6;i++)f(35.70+0.0002*i,140.00+0.0002*i/Math.cos(35.7*Math.PI/180),-1);o.neg=Q.getSt().trk;
-      for(let i=0;i<4;i++)f(35.71,140.01,NaN);o.still=Q.getSt().trk;
-      f(35.72,140.02,90);o.valid=Q.getSt().trk;return o}""")
+    print('step launch',flush=True)
+    await pg.goto('https://app/?qa=1',timeout=30000);await pg.wait_for_timeout(800);print('step goto',flush=True)
+    async def ev(js,label):
+      try:return await asyncio.wait_for(pg.evaluate(js),15)
+      except Exception as e:print('STEP-TIMEOUT',label,type(e).__name__,flush=True);raise
+    print('step page-ready',await ev("!!window.__qa","qa"),flush=True)
+    for i in range(6):await ev(f"window.__qa.gpsOk({{coords:{{latitude:{35.70+0.0002*i},longitude:{140.00+0.0002*i/0.8121},accuracy:5,altitude:20,speed:7,heading:-1}}}})",f"neg{i}");print('step',i,flush=True)
+    R={'neg':await ev("window.__qa.getSt().trk","get")}
+    for i in range(4):await ev("window.__qa.gpsOk({coords:{latitude:35.71,longitude:140.01,accuracy:5,altitude:20,speed:7,heading:NaN}})",f"nan{i}")
+    R['still']=await ev("window.__qa.getSt().trk","get2")
+    await ev("window.__qa.gpsOk({coords:{latitude:35.72,longitude:140.02,accuracy:5,altitude:20,speed:7,heading:90}})","valid")
+    R['valid']=await ev("window.__qa.getSt().trk","get3")
     print(json.dumps(R))
     print(('OK ' if 35<=R['neg']<=55 else 'NG ')+'neg');print(('OK ' if R['valid']==90 else 'NG ')+'valid')
-    print('ERR',errs[:3]);await b.close()
+    print('ERR',errs[:3],flush=True)
+    try:await asyncio.wait_for(b.close(),10)
+    except Exception:print('close-timeout')
 asyncio.run(main())

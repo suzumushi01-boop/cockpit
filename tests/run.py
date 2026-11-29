@@ -69,7 +69,9 @@ def main():
           try:
             p = subprocess.run([sys.executable, os.path.join(QA, 'cases', f + '.py')], capture_output=True, text=True, env=env, timeout=240)
             break
-          except subprocess.TimeoutExpired:
+          except subprocess.TimeoutExpired as te:
+            partial = (te.stdout or b'') if isinstance(te.stdout, bytes) else (te.stdout or '')
+            partial = partial.decode('utf-8', 'replace') if isinstance(partial, bytes) else partial
             if tries < 2: continue   # ブラウザの起動が止まることがあるので、時間切れのときだけ1回やり直す（やり直したことは記録する）
             p = None; break
         try:
@@ -79,7 +81,7 @@ def main():
             res = 'PASS' if p.returncode == 0 and not miss else 'FAIL'
             why = '' if res == 'PASS' else ('終了コード %d・' % p.returncode if p.returncode else '') + ('見つからない: ' + ' / '.join(miss) if miss else '') + '\n' + txt[-1500:]
         except subprocess.TimeoutExpired:
-            res, why = 'BLOCKED', '時間切れ（240秒×2回）'
+            res, why = 'BLOCKED', '時間切れ（240秒×2回）\n' + (partial or '')[-1500:]
         items.append({'name': name, 'case': f, 'result': res, 'why': (('（時間切れのため1回やり直し）' if tries > 1 else '') + why).strip(), 'mode': 'mock', 'required': True, 'tries': tries, 'ms': int((time.time() - t0) * 1000)})
     commit = os.environ.get('GITHUB_SHA') or subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True, cwd=ROOT).stdout.strip()
     at = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
