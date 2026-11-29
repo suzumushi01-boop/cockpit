@@ -37,7 +37,7 @@ html.fixins #ck{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 .mapw{position:relative;overflow:hidden}.tgtb{position:absolute;z-index:660;right:6px;bottom:6px;min-height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--ln);background:#0b1016cc;color:#9aa6b2;font:700 12px 'B612',sans-serif;cursor:pointer}#nd>.tgtb{right:80px;bottom:30px}#nd.guiding>.tgtb{bottom:calc(var(--gdh,60px) + 18px)}.mapw.sel>.tgtb{color:var(--c);border-color:var(--c);background:#0b1016ee}#segw{display:none!important}
 .mini{border-radius:8px;border:1px solid var(--ln);background:#04070a}
 #mmap,#map{z-index:1}.vbase{position:absolute!important;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none}.vbase .maplibregl-ctrl-attrib,.vbase .maplibregl-ctrl-logo{display:none}
-#mmap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);touch-action:none}
+#mmap{position:absolute;left:50%;top:calc(50% + var(--moff,0px));transform:translate(-50%,-50%);touch-action:none}
 .mlab{position:absolute;left:6px;top:4px;font:700 12px 'B612 Mono',monospace;text-shadow:0 0 3px #000,0 0 6px #000;pointer-events:none;z-index:500}
 .mapw.sel{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
 .seg{display:flex;flex:none;border:1px solid var(--ln);border-radius:9px;padding:2px;gap:2px}.seg button{border:0!important;min-width:0}
@@ -54,7 +54,8 @@ html.fixins #ck{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 #gb{width:70px;height:70px}
 .ro{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:12px}
 .ro b{color:#7d8995;font-weight:400}.ro span{font-family:'B612 Mono',monospace;color:var(--w);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-aspect-ratio:1/1){.pfdrow,#hdgt{display:none}.pfd{grid-template-rows:minmax(0,1fr);padding:4px}} /* 縦向きはジャイロを隠して地図を上下に */
+@media (max-aspect-ratio:1/1){.pfdrow,#hdgt{display:none}.pfd{grid-template-rows:minmax(0,1fr);padding:0;overflow:hidden}.pfd>#mwrap{border:0;border-radius:inherit}}
+@media (min-aspect-ratio:1/1){.pfd{position:relative;padding:0;overflow:hidden}.pfd>#mwrap{position:absolute;inset:0;border:0;border-radius:inherit;z-index:0}.pfdrow,#hdgt{position:relative;z-index:2}.pfdrow{padding:6px 8px 0}#mwrap .mlab{top:calc(var(--mtop,0px) + 4px)}#mwrap #mback{top:calc(var(--mtop,0px) + 6px)}} /* 横向き：小地図をパネルいっぱいに敷き、計器はその上に重ねる */ /* 縦向きはジャイロを隠して地図を上下に */
 .nd{grid-area:nd;position:relative;overflow:hidden;border-radius:10px;border:1px solid var(--ln);background:#04070a;
  background-image:linear-gradient(#0e1922 1px,transparent 1px),linear-gradient(90deg,#0e1922 1px,transparent 1px);background-size:44px 44px}
 .mapw:not(.mapnight){background-color:#cfd7de}
@@ -542,9 +543,10 @@ function applyView(v){
 const V={big:mkView('big','map','nd'),mini:mkView('mini','mmap','mwrap')},VS=[V.big,V.mini],map=V.big.m;
 const clearTrack=()=>{for(const v of VS){v.track.setLatLngs([]);v.dots.setLatLngs([])}lastPt=null};
 let roseR=100;
-function sizeV(v){const w=v.wrap.clientWidth,h=v.wrap.clientHeight;if(!w||!h)return;const d=Math.ceil(Math.hypot(w,h));
+function sizeV(v){const w=v.wrap.clientWidth,h=v.wrap.clientHeight;if(!w||!h)return;const d=Math.ceil(2*Math.hypot(w/2,h/2+Math.abs(v.moff||0)));
  v.el.style.width=v.el.style.height=d+'px';v.m.invalidateSize(false);v.m.setView(ctrOf(v.id),v.m.getZoom(),{animate:false})}
 function size(){
+ try{const mw=$('mwrap'),full=getComputedStyle(mw).position==='absolute',ht=$('hdgt');let mt=0;if(full&&ht&&ht.getClientRects().length){mt=Math.max(0,Math.round(ht.getBoundingClientRect().bottom-mw.getBoundingClientRect().top))}mw.style.setProperty('--mtop',mt+'px');mw.style.setProperty('--moff',Math.round(mt/2)+'px');V.mini.moff=Math.round(mt/2)}catch(e){} /* 計器の下の見えている部分の真ん中を現在地に */
  VS.forEach(sizeV);const nd=$('nd'),w=nd.clientWidth,h=nd.clientHeight;
  const r=Math.min(w,h)*0.92;$('rose').style.width=$('rose').style.height=r+'px';roseR=r/2*0.82;rng();
 }
@@ -2694,7 +2696,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611300120',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202611300230',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
