@@ -1,0 +1,66 @@
+name: 自動検査（模擬応答）
+on:
+  pull_request:
+    paths: ['index.html', 'tests/**', '.github/workflows/qa.yml']
+  push:
+    branches: [main]
+    paths: ['index.html', 'tests/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: write
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 準備（地図の部品・Playwright）
+        run: |
+          mkdir -p /tmp/qa-nm && cd /tmp/qa-nm && npm init -y >/dev/null && npm i leaflet@1.9.4 maplibre-gl@4.7.1 >/dev/null
+          pip install playwright==1.48.0
+          python -m playwright install --with-deps chromium
+      - name: 検査
+        env:
+          QA_NM: /tmp/qa-nm/node_modules
+          QA_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD~1' }}
+          QA_OUT: /tmp/qa-shots
+        run: |
+          mkdir -p /tmp/qa-shots
+          python tests/run.py --out qa-result.json
+      - name: 結果を保存（Artifacts）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-result-${{ github.sha }}
+          path: |
+            qa-result.json
+            qa-result.md
+            /tmp/qa-shots/*.png
+          retention-days: 90
+      - name: 結果を表示
+        if: always()
+        run: cat qa-result.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: PR にコメント
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs=require('fs');if(!fs.existsSync('qa-result.md'))return;
+            const body=fs.readFileSync('qa-result.md','utf8')+'\n\n<!-- cockpit-qa -->';
+            const {owner,repo}=context.repo,n=context.issue.number;
+            const cs=await github.paginate(github.rest.issues.listComments,{owner,repo,issue_number:n});
+            const old=cs.find(c=>c.body&&c.body.includes('<!-- cockpit-qa -->'));
+            if(old)await github.rest.issues.updateComment({owner,repo,comment_id:old.id,body});
+            else await github.rest.issues.createComment({owner,repo,issue_number:n,body});
