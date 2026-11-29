@@ -693,11 +693,14 @@ function startGPS(){
  gpsClear();
  const hi=gpsTry<2; // 2回失敗したら低精度で取り直す
  const o={enableHighAccuracy:hi,maximumAge:hi?1000:10000,timeout:hi?20000:30000};
- try{navigator.geolocation.getCurrentPosition(gpsOk,()=>{},{enableHighAccuracy:false,maximumAge:60000,timeout:15000}); // まず大まかな位置
-  gpsW=navigator.geolocation.watchPosition(gpsOk,gpsNg,o)}catch(e){startDemo('GPSが使えません')}
- clearTimeout(gpsWait);gpsWait=setTimeout(()=>{if(!st.gps)startDemo('GPS待ち')},15000);
+ const pwa=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+ try{if(pwa&&!gpsTry){   // ホーム画面アプリ：位置の確認が2つ同時に出ると、片方が「拒否」扱いになることがあるので、1つずつ聞く
+   navigator.geolocation.getCurrentPosition(p=>{gpsOk(p);gpsW=navigator.geolocation.watchPosition(gpsOk,gpsNg,o)},e=>{gpsErr={code:e.code,m:e.message||'',t:Date.now(),pwa:1};gpsW=navigator.geolocation.watchPosition(gpsOk,gpsNg,o)},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}
+  else{navigator.geolocation.getCurrentPosition(gpsOk,()=>{},{enableHighAccuracy:false,maximumAge:60000,timeout:15000}); // まず大まかな位置
+   gpsW=navigator.geolocation.watchPosition(gpsOk,gpsNg,o)}}catch(e){startDemo('GPSが使えません')}
+ clearTimeout(gpsWait);gpsWait=setTimeout(()=>{if(!st.gps)startDemo('GPS待ち')},pwa?30000:15000);
 }
-async function gpsDiag(){const L=[],G=NP('Geolocation');L.push('起動のしかた：'+(CAP?'iPhoneアプリ':isApp()?'ホーム画面アプリ':'ブラウザ'));
+async function gpsDiag(){const L=[],G=NP('Geolocation');L.push('起動のしかた：'+(CAP?'iPhoneアプリ':isApp()?'ホーム画面アプリ':'ブラウザ'));L.push('端末：'+(navigator.userAgent.match(/OS [\d_]+/)||['?'])[0].replace(/_/g,'.')+'・HTTPS：'+(isSecureContext?'はい':'いいえ'));
  if(G){try{const q=await G.checkPermissions();L.push('位置情報の許可：'+q.location)}catch(e){}L.push('GPS受信：'+(st.gps?'OK（誤差'+Math.round(st.acc||0)+'m）':'なし'));$('gps-diag').textContent=L.join('\n')+'\n…いま位置を取りに行っています';
   try{const p=await G.getCurrentPosition({enableHighAccuracy:true,timeout:20000});gpsOk(p);$('gps-diag').textContent=L.join('\n')+'\n→ 取得成功！ 誤差'+Math.round(p.coords.accuracy)+'m';if(gpsW==null){gpsTry=0;startGPS()}}catch(e){$('gps-diag').textContent=L.join('\n')+'\n→ 失敗：'+(e.message||e)+'\niPhoneの設定 → Cockpit → 位置情報 を「使用中のみ」に'}return}
  try{if(navigator.permissions){const q=await navigator.permissions.query({name:'geolocation'});L.push('位置情報の許可：'+({granted:'許可',denied:'拒否',prompt:'未確認'}[q.state]||q.state))}}catch(e){L.push('位置情報の許可：不明')}
@@ -2630,7 +2633,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611291520';
+const BUILD='202611291525';
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
