@@ -19,6 +19,7 @@ CASES = [
  ('t21', '気象の補完（研究用 backfill）', [r"保存できた 1日・保存を保留 0日・失敗 1日", r'"basis": "drive"', r"ERR \[\]"]),
  ('t26', '気象の補完：OneDriveに保存できないときは成功と区別（第039号）', [r"保存できた 0日・保存を保留 0日・失敗 2日", r"OneDriveへの保存が失敗", r"ERR \[\]"]),
  ('t25', '回帰：GPS精度null・形の補間と両方向・分かれ道の残り距離・端末の混在（第039号）', [r"OK acc", r"OK sparse", r"OK offset", r"OK bidir", r"OK forkAhead", r"OK forkPassed", r"OK forkNone", r"OK multi", r"OK single", r"ERR \[\]"]),
+ ('t27', '回帰：iPhoneが向き-1を返しても、動いた方向で進む（北向きで固まる不具合）', [r"OK neg", r"OK valid", r"ERR \[\]"]),
  ('t22', '風の時刻バーの出し消し', [r"shown True", r"after x False False", r"after on True", r"ERR \[\]"]),
  ('t24', 'TomTom 渋滞込み比較・迂回の提案と切替・通信復旧で失敗回数を戻す', [r"渋滞を評価できたのは\d+本", r"failAfter 0", r"ask この先で渋滞", r"after True", r"ERR \[\]"]),
 ]

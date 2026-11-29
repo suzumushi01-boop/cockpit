@@ -673,7 +673,10 @@ function gpsOk(p){gpsTry=0;gpsErr=null;
  if(st.demo){clearInterval(demoT);st.demo=false;clearTrack()}
  if(!st.gps)msg('GPS受信');st.gps=true;const c=p.coords;st.acc=c.accuracy;st.alt=c.altitude;
  if(c.speed!=null&&c.speed>=0)st.spd=c.speed*3.6;
- if(c.heading!=null&&!isNaN(c.heading)&&st.spd>3)st.trk=c.heading;
+ const hv=c.heading!=null&&isFinite(c.heading)&&c.heading>=0&&c.heading<360;   // iPhone は向きが分からないとき -1 を返すことがある（-1 を使うと北向きのまま固まる）
+ const lp=gpsOk.last,mv=lp?map.distance([lp.la,lp.lo],[c.latitude,c.longitude]):0;
+ if(st.spd>3){if(hv)st.trk=c.heading;else if(lp&&mv>=8&&mv<500){const y=Math.sin((c.longitude-lp.lo)*D2R)*Math.cos(c.latitude*D2R),x=Math.cos(lp.la*D2R)*Math.sin(c.latitude*D2R)-Math.sin(lp.la*D2R)*Math.cos(c.latitude*D2R)*Math.cos((c.longitude-lp.lo)*D2R);st.trk=((Math.atan2(y,x)/D2R)+360)%360}}   // 向きがないときは、動いた方向から計算
+ if(!lp||mv>=8)gpsOk.last={la:c.latitude,lo:c.longitude};
  setPos(c.latitude,c.longitude);rng()}
 function gpsNg(e){gpsErr={code:e.code,m:e.message||'',t:Date.now(),hi:gpsTry<2};st.gps=false;
  gpsClear();gpsW=null;
@@ -2633,7 +2636,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611291600';
+const BUILD='202611291610';
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -2927,7 +2930,7 @@ function bfTable(x){if(x.err)return`<p class="note">${x.d}：失敗（${esc(x.er
  <table class="lgt"><tr><th>時</th><th>位置</th><th>当時℃</th><th>予報(後)℃</th><th>再解析℃</th><th>アメダス℃</th><th>露点 当時/予報</th><th>結露</th></tr>${rows}</table>`}
 $('bf-go').addEventListener('click',()=>{const a=$('bf-a').value,b=$('bf-b').value||a;if(!a){$('bf-st').textContent='期間を選んでね';return}bfRun(a,b)});
 
-if(/[?&]qa=1/.test(location.search))window.__qa={accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide};   // 自動検査用（?qa=1 のときだけ）
+if(/[?&]qa=1/.test(location.search))window.__qa={gpsOk,getSt:()=>({trk:st.trk,spd:st.spd}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide};   // 自動検査用（?qa=1 のときだけ）
 $('tt-capd').value=ttCapD();$('tt-capm').value=ttCapM();$('tt-capd').addEventListener('change',e=>{pref.ttCapD=Math.max(50,Math.min(2500,+e.target.value||600));save();ttCnt(0)});$('tt-capm').addEventListener('change',e=>{pref.ttCapM=Math.max(500,+e.target.value||18000);save();ttCnt(0)});
 $('tt-unp').checked=pref.ttUnpaved!==false;$('tt-unp').addEventListener('change',e=>{pref.ttUnpaved=e.target.checked;save()});
 $('tt-mon').checked=pref.ttMon!==false;$('tt-mon').addEventListener('change',e=>{pref.ttMon=e.target.checked;save()});ttCnt(0);
