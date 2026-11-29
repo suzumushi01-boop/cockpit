@@ -2633,7 +2633,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611291540';
+const BUILD='202611291600';
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -2791,11 +2791,16 @@ async function ttAlts(a,b,el){const out=[],o=`${a[0].toFixed(5)},${a[1].toFixed(
   if(el)el.textContent='TomTom の代替ルートを取っています…';try{const j=await ttFetch(o,ttQ()+'&'+q);for(const R of j.routes||[]){const x=ttParse(R,tag);if(!out.some(y=>y.sig===x.sig))out.push(x)}}catch(e){}await rpSleep(150)}
  return out}
 /* 2本の道の形の一致度：Aを40点に分けて、Bから50m以内にある点の割合 */
-function ttShape(A,B){if(!A||!B||A.length<2||B.length<2)return 0;const n=40,cA=cumOf(A),LA=cA[A.length-1];let ok=0,j=0;const kx=111320*Math.cos(A[0][0]*D2R);
- for(let s=0;s<=n;s++){const d=LA*s/n;while(j<A.length-2&&cA[j+1]<d)j++;const p=A[j];let bd=1e9;for(let i=0;i<B.length-1;i++){const ax=(B[i][1]-p[1])*kx,ay=(B[i][0]-p[0])*110540,dx=(B[i+1][1]-B[i][1])*kx,dy=(B[i+1][0]-B[i][0])*110540,L2=dx*dx+dy*dy,t=L2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L2)):0;bd=Math.min(bd,Math.hypot(ax+t*dx,ay+t*dy))}if(bd<=50)ok++}
+function ttShape1(A,B){const n=40,cA=cumOf(A),LA=cA[A.length-1];if(!(LA>0))return 0;let ok=0,j=0;const kx=111320*Math.cos(A[0][0]*D2R);
+ for(let s2=0;s2<=n;s2++){const d=LA*s2/n;while(j<A.length-2&&cA[j+1]<d)j++;const seg=cA[j+1]-cA[j],f=seg>0?Math.max(0,Math.min(1,(d-cA[j])/seg)):0,p=[A[j][0]+(A[j+1][0]-A[j][0])*f,A[j][1]+(A[j+1][1]-A[j][1])*f];   // 区間の中を補間した点
+  let bd=1e9;for(let i=0;i<B.length-1;i++){const ax=(B[i][1]-p[1])*kx,ay=(B[i][0]-p[0])*110540,dx=(B[i+1][1]-B[i][1])*kx,dy=(B[i+1][0]-B[i][0])*110540,L2=dx*dx+dy*dy,t=L2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L2)):0;bd=Math.min(bd,Math.hypot(ax+t*dx,ay+t*dy))}if(bd<=50)ok++}
  return ok/(n+1)}
+function ttShape(A,B){if(!A||!B||A.length<2||B.length<2)return 0;return Math.min(ttShape1(A,B),ttShape1(B,A))}   // 両方向で比べて、低いほう
 /* 代替ルートが今のルートから分かれる地点までの距離（m） */
-function ttFork(g,alt){const P=g.P.slice(Math.max(0,g.prog)),cA=cumOf(alt.pts);for(let i=0;i<alt.pts.length;i++){let bd=1e9;for(let k=0;k<P.length;k+=Math.max(1,Math.floor(P.length/400)))bd=Math.min(bd,map.distance(alt.pts[i],P[k]));if(bd>60)return cA[i]}return null}
+function ttFork(g,alt){const P=g.P,cA=cumOf(alt.pts),me=[st.lat,st.lon],near=(p,k0)=>{let bk=-1,bd=1e9;for(let k=k0;k<P.length;k++){const d=map.distance(p,P[k]);if(d<bd){bd=d;bk=k}}return{k:bk,d:bd}};   // 今いる場所から分かれ道までの残りの距離（m）。分からない・通り過ぎたら null
+ let i0=0,b0=1e9;alt.pts.forEach((p,i)=>{const d=map.distance(p,me);if(d<b0){b0=d;i0=i}});let fi=-1;for(let i=i0;i<alt.pts.length;i++){if(near(alt.pts[i],Math.max(0,g.prog)).d>60){fi=i;break}}if(fi<=i0)return null;
+ const fp=alt.pts[fi-1],q=near(fp,0);if(q.k<0||q.d>60)return null;const meK=Math.max(0,g.prog);if(q.k<meK)return null;
+ return Math.max(0,(g.cum[q.k]||0)-(g.cum[meK]||0)-Math.min(60,map.distance(me,P[meK])))}
 /* 同じ道筋のまま、今の渋滞・過去の傾向・交通なしの時間を出す */
 const ttSP=(pts,head)=>{const n=pts.length,stp=Math.max(1,Math.ceil(n/140)),sp=[];if(head)sp.push({latitude:+head[0].toFixed(5),longitude:+head[1].toFixed(5)});for(let i=0;i<n;i+=stp)sp.push({latitude:pts[i][0],longitude:pts[i][1]});const L2=pts[n-1];if(sp[sp.length-1].latitude!==L2[0]||sp[sp.length-1].longitude!==L2[1])sp.push({latitude:L2[0],longitude:L2[1]});return sp};
 async function ttEval(x){const sp=ttSP(x.pts),j=await ttFetch(`${sp[0].latitude},${sp[0].longitude}:${sp[sp.length-1].latitude},${sp[sp.length-1].longitude}`,'traffic=true&travelMode=car&routeRepresentation=polyline&computeTravelTimeFor=all',{supportingPoints:sp}),sm=j.routes&&j.routes[0]&&j.routes[0].summary;
@@ -2806,16 +2811,17 @@ async function ttEval(x){const sp=ttSP(x.pts),j=await ttFetch(`${sp[0].latitude}
 
 /* ---------- 案内中の渋滞監視：4分ごと（悪化・通行止めのときは1分後）に残りの道と、より早い道を確かめる ---------- */
 let ttMon={at:0,fail:0,quick:false,last:null,cand:null,dec:0,mute:0,sw:0,ask:null,said:''};
+const accOk=v=>typeof v==='number'&&isFinite(v)&&v>=0&&v<=50;   // GPS精度：null・未定義・NaN・負の値は「不明」で、良いとはみなさない（null<=50 は true になるため）
 function ttReset(){if(!ttMon)return;ttMon.cand=null;ttMon.last=null;if(ttMon.ask){ttMon.ask=null;clearTimeout(ttAsk.t);$('ttask').hidden=true}}   // 案内の終了・目的地の変更で、前の提案は捨てる
 function ttMonState(t){const e=$('ttmon');if(!e)return;e.textContent=t||'';e.hidden=!t}
 async function ttMonTick(){if(!guide||!guide.nav||!pref.ttKey||pref.ttMon===false||st.demo||!st.gps||ttMon.busy)return;const now=Date.now(),cnt=ttCnt(0);
  {const ov=ttOver();if(ov){ttMonState('渋滞の確認を停止中（'+ov+'）・到着時刻は渋滞を考慮していません');if(guide.nav)guide.nav.ttStale=true;return}}
- const iv=ttMon.fail>=3?600e3:ttMon.quick?60e3:ttSlow()?600e3:240e3;if(now-ttMon.at<iv)return;if(guide.off)return;if(!(st.acc<=50)){ttMonState('渋滞の確認：GPSの精度が低い（または不明）ので待っています');return}   // 外れているときは、再検索（OSRM）を先に
+ const iv=ttMon.fail>=3?600e3:ttMon.quick?60e3:ttSlow()?600e3:240e3;if(now-ttMon.at<iv)return;if(guide.off)return;if(!accOk(st.acc)){ttMonState('渋滞の確認：GPSの精度が低い（または不明）ので待っています');return}   // 外れているときは、再検索（OSRM）を先に
  ttMon.at=now;ttMon.busy=true;ttMon.quick=false;const g=guide;
  try{const P=g.P.slice(Math.max(0,g.prog)),me=[st.lat,st.lon];if(P.length<3)return;const sp=ttSP(P,me),dest=g.nav.dest;
   const j=await ttFetch(`${sp[0].latitude},${sp[0].longitude}:${dest.lat.toFixed(5)},${dest.lon.toFixed(5)}`,ttQ()+'&maxAlternatives=1&alternativeType=betterRoute&minDeviationTime=60&minDeviationDistance=300'+(st.spd>8&&isFinite(st.trk)?'&vehicleHeading='+Math.round(st.trk):''),{supportingPoints:sp});
   if(guide!==g)return;if(Date.now()-now>45000||map.distance(me,[st.lat,st.lon])>1500)return;   // 古い応答・待つ間に大きく動いたときは使わない
-  const R=j.routes||[];if(!R.length)throw new Error('no-route');const ref=ttParse(R[0],'ref');let alt=R[1]?ttParse(R[1],'alt'):null;if(alt&&alt.closed)alt=null;   // 通行止めを含む迂回路は、切替にも提案にも使わないttMon.fail=0;ttMonState('');
+  const R=j.routes||[];if(!R.length)throw new Error('no-route');const ref=ttParse(R[0],'ref');let alt=R[1]?ttParse(R[1],'alt'):null;if(alt&&alt.closed)alt=null;ttMon.fail=0;ttMonState('');   // 通行止めを含む迂回路は、切替にも提案にも使わない。通信できたら失敗回数を戻す
   const passed=g.cum[g.prog]||0;g.nav.dur=ref.dur*(g.cum[g.P.length-1]||1)/Math.max(1,(g.cum[g.P.length-1]||1)-passed);g.nav.delay=ref.delay;g.nav.ttAt=Date.now();g.nav.ttStale=false;   // 到着時刻を今の渋滞で更新
   if(ttMon.last!=null&&ref.delay-ttMon.last>=300)ttMon.quick=true;ttMon.last=ref.delay;
   const closedAhead=ref.closed;
@@ -2834,7 +2840,7 @@ function ttAnswer(yes,timeout){const a=ttMon.ask;if(!a)return false;ttMon.ask=nu
  if(yes){if(Date.now()-a.at>90e3){say('提案から時間がたったので、今のルートのまま案内します');return true}ttSwitch(a.alt,a.dest,'迂回ルートで案内します',a.g);return true}
  ttMon.dec++;if(ttMon.dec>=2){ttMon.mute=Date.now()+15*60e3;ttMon.dec=0}if(!timeout)say('このままのルートで案内します');return true}
 function ttSwitch(x,dest,talk,g0){const g=guide,P=x.pts;   // 切り替える直前に、案内・目的地・GPS・分かれ道までの距離をもう一度確かめる
- const bad=!g||!g.nav||(g0&&g0!==g)?'案内が変わった':Math.abs(g.nav.dest.lat-dest.lat)>1e-5||Math.abs(g.nav.dest.lon-dest.lon)>1e-5?'目的地が変わった':!(st.acc<=50)?'GPSの精度が低い':!P||P.length<2?'迂回路がない':(()=>{const f=ttFork(g,x);return f!=null&&f<150?'分かれ道が近すぎる':''})();
+ const bad=!g||!g.nav||(g0&&g0!==g)?'案内が変わった':Math.abs(g.nav.dest.lat-dest.lat)>1e-5||Math.abs(g.nav.dest.lon-dest.lon)>1e-5?'目的地が変わった':!accOk(st.acc)?'GPSの精度が低い':!P||P.length<2?'迂回路がない':(()=>{const f=ttFork(g,x);return f==null?'分かれ道が分からない（通過済みかもしれない）':f<150?'分かれ道が近すぎる':''})();
  if(bad){if(talk&&/通行止め/.test(talk)){sayAuto('この先が通行止めの情報があります。迂回路に安全に切り替えられないので、標識に従ってください','warn');msg('通行止めの情報あり（'+bad+'のため切替なし）')}else if(talk)say('今は切り替えられないので、今のルートのまま案内します');ttMon.cand=null;return}
  ttMon.sw=Date.now();ttMon.cand=null;ttMon.last=null;ttMon.dec=0;
  startGuide({id:'nav',name:dest.name,pts:P,memo:''},false,{turns:x.ttTurns&&x.ttTurns.length?()=>x.ttTurns:undefined,nav:{dest,dist:x.dist,dur:x.dur,delay:x.delay},quiet:true});
@@ -2843,7 +2849,7 @@ $('ttask').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 setInterval(ttMonTick,30000);
 
 /* ---------- 気象の補完（研究用）：OneDrive log/wx/backfill/年/月/日-端末ID.json。原本（走行・wx・dew・駐車）は読むだけ ---------- */
-const BFV='bf-2',BFCARRY=3*3600,BFH='temperature_2m,dew_point_2m,relative_humidity_2m,pressure_msl,precipitation,cloud_cover,shortwave_radiation,wind_speed_10m,wind_direction_10m,is_day';
+const BFV='bf-3',BFCARRY=3*3600,BFH='temperature_2m,dew_point_2m,relative_humidity_2m,pressure_msl,precipitation,cloud_cover,shortwave_radiation,wind_speed_10m,wind_direction_10m,is_day';
 const bfMean=a=>{const v=a.filter(x=>x!=null&&isFinite(+x)).map(Number);return v.length?+(v.reduce((s,x)=>s+x,0)/v.length).toFixed(2):null};
 async function bfGetJ(tk,path){const r=await fetch(GR+path+':/content',{headers:{Authorization:'Bearer '+tk}});if(r.status===404)return null;if(!r.ok)throw new Error('get '+r.status);return r.json()}
 async function bfList(tk,path){const r=await fetch(GR+path+':/children?$select=name&$top=500',{headers:{Authorization:'Bearer '+tk}});if(r.status===404)return[];if(!r.ok)throw new Error('list '+r.status);return((await r.json()).value||[]).map(f=>f.name)}
@@ -2857,17 +2863,20 @@ async function bfGather(tk,d){const y=d.slice(0,4),mo=d.slice(5,7),dd=d.slice(8,
  for(const m in pkL)pkL[m].ev.forEach(e=>park.push(e));
  for(const n of await ls(`/Apps/CockpitNav/log/wx/fcst/${y}/${mo}`)){if(!n.startsWith(dd+'-'))continue;const j=await get(`/Apps/CockpitNav/log/wx/fcst/${y}/${mo}/${n}`);(j&&j.runs||[]).forEach(r=>{if(r.ok!==false)refs.wx.push({id:r.id,run:r.run})})}
  for(const n of await ls(`/Apps/CockpitNav/log/dew/${y}/${mo}`)){if(!n.startsWith(dd+'-'))continue;const j=await get(`/Apps/CockpitNav/log/dew/${y}/${mo}/${n}`);(j&&j.runs||[]).forEach(r=>{if(r.ok)refs.dew.push({run:r.run,wx:r.wx||null})})}
- const u=new Map();P.forEach(x=>u.set(x.dev+'|'+x.r[0],x.r));const uw=new Map();W.forEach(x=>uw.set(x.dev+'|'+x.w.t,x.w));const up=new Map();park.forEach(e=>up.set((e.dev||'')+'|'+e.id,e));   // 重複は端末ごとに取り除く（別の端末の同じ時刻は消さない）
- return{P:[...u.values()].sort((a,b)=>a[0]-b[0]),W:[...uw.values()].sort((a,b)=>a.t-b.t),park:[...up.values()],refs,miss}}
+ const u=new Map();P.forEach(x=>u.set(x.dev+'|'+x.r[0],{dev:x.dev,r:x.r}));const uw=new Map();W.forEach(x=>uw.set(x.dev+'|'+x.w.t,x.w));const up=new Map();park.forEach(e=>up.set((e.dev||'')+'|'+e.id,e));   // 重複は端末ごとに取り除く（別の端末の同じ時刻は消さない）
+ const PD=[...u.values()].sort((a,b)=>a.r[0]-b.r[0]);return{P:PD.map(x=>x.r),PD,W:[...uw.values()].sort((a,b)=>a.t-b.t),park:[...up.values()],refs,miss}}
 /* 1時間ごとの代表地点：走行中＝その時間の真ん中の点、駐車中＝駐車位置、どちらもない＝直前（なければ直後）の位置、それもない＝固定駐車場 */
 function bfPoints(d,G){const t0=Math.round(Date.parse(d+'T00:00:00+09:00')/1000),H=[],now=wxNow();
  for(let h=0;h<24;h++){const a=t0+h*3600,b=a+3600,mid=a+1800;if(b>now){H.push({t:a,pos:null,why:'future'});continue}   // まだ終わっていない時間は補完しない
-  const inH=G.P.filter(x=>x[0]>=a&&x[0]<b);let pos=null;
-  if(inH.length){const m=inH[Math.floor(inH.length/2)];pos={kind:'drive',basis:'drive',la:m[1],lo:m[2],n:inH.length}}
+  const inD=G.PD.filter(x=>x.r[0]>=a&&x.r[0]<b),devs={};inD.forEach(x=>(devs[x.dev]=devs[x.dev]||[]).push(x.r));let pos=null;   // 端末ごとに分けて、別の場所にいる端末の記録を混ぜない
+  const DV=Object.keys(devs).map(dv=>{const R=devs[dv],m=R[Math.floor(R.length/2)];return{dv,m,n:R.length}}).sort((x,y)=>y.n-x.n);
+  const conflict=DV.length>1&&DV.some(z=>map.distance([z.m[1],z.m[2]],[DV[0].m[1],DV[0].m[2]])>2000);
+  if(conflict)pos={hold:true,basis:'drive',why:'multi-device-conflict',devs:DV.length};
+  else if(DV.length){const m=DV[0].m;pos={kind:'drive',basis:'drive',la:m[1],lo:m[2],n:DV[0].n,dev:DV.length>1?'multi':'one'};G.mainDev=G.mainDev||DV[0].dv}
   else{const pk=G.park.find(e=>e.start<=mid&&(e.end==null||e.end>=mid)&&e.la!=null);if(pk)pos={kind:'park',basis:pk.how==='button'?'park':'park-cand',la:pk.la,lo:pk.lo}   // 駐車ボタン＝確定、記録の途切れ＝候補
-   else{const prev=G.P.filter(x=>x[0]<a).pop(),next=G.P.find(x=>x[0]>=b);const q=prev||next;if(q){const dt=q[0]-mid;pos={kind:'carry',basis:prev?'carry-prev':'carry-next',la:q[1],lo:q[2],srcT:q[0],dt};if(Math.abs(dt)>BFCARRY)pos.hold=true}}}   // 3時間より離れた位置での補完は保留   // 記録のない時間を固定駐車場とみなして埋めることはしない
+   else{const own=G.PD.filter(x=>!G.mainDev||x.dev===G.mainDev).map(x=>x.r),prev=own.filter(x=>x[0]<a).pop(),next=own.find(x=>x[0]>=b);/* 前後の位置は同じ端末の記録だけ */const q=prev||next;if(q){const dt=q[0]-mid;pos={kind:'carry',basis:prev?'carry-prev':'carry-next',la:q[1],lo:q[2],srcT:q[0],dt};if(Math.abs(dt)>BFCARRY)pos.hold=true}}}   // 3時間より離れた位置での補完は保留   // 記録のない時間を固定駐車場とみなして埋めることはしない
   const ws=G.W.filter(w=>w.t>=a*1000&&w.t<b*1000);
-  const hold=pos&&pos.hold;H.push({t:a,pos:pos&&!hold?{kind:pos.kind,basis:pos.basis,prec:0.01,la:wxR2(pos.la),lo:wxR2(pos.lo),...(pos.n?{n:pos.n}:{}),...(pos.srcT?{srcT:pos.srcT,dt:pos.dt}:{})}:null,...(hold?{held:{basis:pos.basis,srcT:pos.srcT,dt:pos.dt},why:'carry-too-far'}:pos?{}:{why:'no-position'}),orig:ws.length?{n:ws.length,T:bfMean(ws.map(w=>w.T)),RH:bfMean(ws.map(w=>w.H)),Td:bfMean(ws.map(w=>w.dew)),ws:bfMean(ws.map(w=>w.ws)),P:bfMean(ws.map(w=>w.P))}:null,
+  const hold=pos&&pos.hold;H.push({t:a,pos:pos&&!hold?{kind:pos.kind,basis:pos.basis,prec:0.01,la:wxR2(pos.la),lo:wxR2(pos.lo),...(pos.n?{n:pos.n}:{}),...(pos.dev?{dev:pos.dev}:{}),...(pos.srcT?{srcT:pos.srcT,dt:pos.dt}:{})}:null,...(hold?{held:{basis:pos.basis,srcT:pos.srcT,dt:pos.dt,devs:pos.devs},why:pos.why||'carry-too-far'}:pos?{}:{why:'no-position'}),orig:ws.length?{n:ws.length,T:bfMean(ws.map(w=>w.T)),RH:bfMean(ws.map(w=>w.H)),Td:bfMean(ws.map(w=>w.dew)),ws:bfMean(ws.map(w=>w.ws)),P:bfMean(ws.map(w=>w.P))}:null,
    refs:{wx:G.refs.wx.filter(r=>r.run>=a&&r.run<b).map(r=>r.id),dew:G.refs.dew.filter(r=>r.run>=a&&r.run<b).map(r=>r.run)}})}
  return H}
 /* Open-Meteo（複数地点を1回で）：hist-forecast＝当時のモデル予報を後から取ったもの、reanalysis＝再解析（数日遅れで確定） */
@@ -2905,19 +2914,20 @@ async function bfDay(tk,d,el){el.textContent=`${d}：記録を集めています
 function bfMerge(F,R){if(!R)return;F.runs=unionBy(F.runs,R.runs,x=>x.id).sort((a,b)=>a.made-b.made)}
 async function bfRun(a,b){const el=$('bf-st');if(!odAcct){el.textContent='OneDriveにサインインしてね';return}if(b<a)[a,b]=[b,a];let tk;try{tk=await odToken()}catch(e){el.textContent='サインインできません';return}
  const days=[];for(let t=Date.parse(a+'T00:00:00+09:00');t<=Date.parse(b+'T00:00:00+09:00')&&days.length<14;t+=864e5)days.push(jst(t).slice(0,10));const res=[];
- for(const d of days){try{const run=await bfDay(tk,d,el);if(!run){res.push({d,err:'位置が分からないため補完していません（走行・駐車の記録がない日です）'});continue}const F={kind:'backfill',runs:[run],dirty:true,gen:1,pulled:false},path=`/Apps/CockpitNav/log/wx/backfill/${d.slice(0,4)}/${d.slice(5,7)}/${d.slice(8,10)}-${pref.devId}.json`;
-   await odMergePut(path,F,bfMerge,F=>({app:'cockpit-nav-wx-backfill',ver:1,dev:pref.devId,day:d,tz:'Asia/Tokyo',time:'unix-sec',runs:F.runs}),tk,(F,R)=>odCheck(F,R,'cockpit-nav-wx-backfill','day',d,[[F.runs,R&&R.runs]],x=>x.id));res.push({d,run})}
-  catch(e){res.push({d,err:String(e.message||e).slice(0,60)})}}
- el.textContent=`補完が終わりました（${res.filter(x=>x.run).length}/${days.length}日）。OneDriveの log/wx/backfill に保存しました`;$('bf-view').innerHTML=res.map(bfTable).join('')}
+ for(const d of days){try{let run=null;run=await bfDay(tk,d,el).catch(e=>{throw e});if(!run){res.push({d,err:'位置が分からないため補完していません（走行・駐車の記録がない日です）'});continue}const F={kind:'backfill',runs:[run],dirty:true,gen:1,pulled:false,_run:run},path=`/Apps/CockpitNav/log/wx/backfill/${d.slice(0,4)}/${d.slice(5,7)}/${d.slice(8,10)}-${pref.devId}.json`;
+   try{await odMergePut(path,F,bfMerge,F=>({app:'cockpit-nav-wx-backfill',ver:1,dev:pref.devId,day:d,tz:'Asia/Tokyo',time:'unix-sec',runs:F.runs}),tk,(F,R)=>odCheck(F,R,'cockpit-nav-wx-backfill','day',d,[[F.runs,R&&R.runs]],x=>x.id))}catch(e2){e2.bfRun=run;throw e2}res.push({d,run,saved:'ok'})}
+  catch(e){const m=String(e.message||e).slice(0,60);res.push(e.bfRun?{d,run:e.bfRun,saved:m.startsWith('hold')?'hold':'fail',why:m}:{d,err:m})}}
+ {const ok=res.filter(x=>x.saved==='ok').length,ho=res.filter(x=>x.saved==='hold').length,fa=res.filter(x=>x.saved==='fail'||x.err).length;el.textContent=`補完：保存できた ${ok}日・保存を保留 ${ho}日・失敗 ${fa}日（全${days.length}日）`+(ok?'。保存先 log/wx/backfill':'')}$('bf-view').innerHTML=res.map(bfTable).join('')}
 /* 当時の記録と補完値の差（時間ごと） */
-function bfTable(x){if(x.err)return`<p class="note">${x.d}：失敗（${esc(x.err)}）</p>`;const R=x.run,f=v=>v==null?'--':(+v).toFixed(1),df=(a,b)=>a==null||b==null?'':`<small style="color:${Math.abs(a-b)>=2?'#ff9f2e':'#7d8995'}">(${a-b>=0?'+':''}${(a-b).toFixed(1)})</small>`;
+function bfTable(x){if(x.err)return`<p class="note">${x.d}：失敗（${esc(x.err)}）</p>`;const sv=x.saved==='ok'?'':`<p class="note" style="color:#ff9f2e">${x.d}：計算はできましたが、OneDriveへの保存が${x.saved==='hold'?'保留（OneDrive側と食い違い）':'失敗'}です（${esc(x.why||'')}）。下の表は保存されていません</p>`;const R=x.run,f=v=>v==null?'--':(+v).toFixed(1),df=(a,b)=>a==null||b==null?'':`<small style="color:${Math.abs(a-b)>=2?'#ff9f2e':'#7d8995'}">(${a-b>=0?'+':''}${(a-b).toFixed(1)})</small>`;
  const kn={drive:'走行',park:'駐車',carry:'前後'},RK=['','注意','結露','びっしょり'];
  const rows=R.hours.filter(h=>h.pos).map(h=>`<tr><td>${+jst(h.t*1000).slice(11,13)}時</td><td>${kn[h.pos.kind]||''}${h.pos.basis==='park-cand'?'?':''}</td><td>${f(h.orig&&h.orig.T)}</td><td>${f(h.hf&&h.hf.T)}${df(h.hf&&h.hf.T,h.orig&&h.orig.T)}</td><td>${f(h.ra&&h.ra.T)}</td><td>${f(h.obs&&h.obs.T)}</td><td>${f(h.orig&&h.orig.Td)}/${f(h.hf&&h.hf.Td)}</td><td>${h.dew.risk==null?'--':RK[h.dew.risk]||'なし'}</td></tr>`).join('');
  const sum=k=>{const v=R.hours.filter(h=>h.orig&&h.orig[k]!=null&&h.hf&&h.hf[k]!=null).map(h=>h.hf[k]-h.orig[k]);return v.length?`平均の差 ${(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1)}（${v.length}時間）`:'比べられる時間なし'};
- return `<h3>${x.d}</h3><p class="note">当時の記録：走行の点 ${R.counts.trk}・天気 ${R.counts.wx}件・駐車 ${R.counts.park}件${R.counts.missFiles?`・読めなかったファイル ${R.counts.missFiles}件`:''}／保留 ${R.hours.filter(h=>h.why==='carry-too-far').length}時間・未来 ${R.hours.filter(h=>h.why==='future').length}時間／後から取得した予報と当時の記録の気温：${sum('T')}、露点：${sum('Td')}、気圧：${sum('P')}、風速：${sum('ws')}${R.src.ra.err?'／再解析：'+esc(R.src.ra.err):''}</p>
+ return sv+`<h3>${x.d}</h3><p class="note">当時の記録：走行の点 ${R.counts.trk}・天気 ${R.counts.wx}件・駐車 ${R.counts.park}件${R.counts.missFiles?`・読めなかったファイル ${R.counts.missFiles}件`:''}／保留 ${R.hours.filter(h=>h.why==='carry-too-far').length}時間・未来 ${R.hours.filter(h=>h.why==='future').length}時間／後から取得した予報と当時の記録の気温：${sum('T')}、露点：${sum('Td')}、気圧：${sum('P')}、風速：${sum('ws')}${R.src.ra.err?'／再解析：'+esc(R.src.ra.err):''}</p>
  <table class="lgt"><tr><th>時</th><th>位置</th><th>当時℃</th><th>予報(後)℃</th><th>再解析℃</th><th>アメダス℃</th><th>露点 当時/予報</th><th>結露</th></tr>${rows}</table>`}
 $('bf-go').addEventListener('click',()=>{const a=$('bf-a').value,b=$('bf-b').value||a;if(!a){$('bf-st').textContent='期間を選んでね';return}bfRun(a,b)});
 
+if(/[?&]qa=1/.test(location.search))window.__qa={accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide};   // 自動検査用（?qa=1 のときだけ）
 $('tt-capd').value=ttCapD();$('tt-capm').value=ttCapM();$('tt-capd').addEventListener('change',e=>{pref.ttCapD=Math.max(50,Math.min(2500,+e.target.value||600));save();ttCnt(0)});$('tt-capm').addEventListener('change',e=>{pref.ttCapM=Math.max(500,+e.target.value||18000);save();ttCnt(0)});
 $('tt-unp').checked=pref.ttUnpaved!==false;$('tt-unp').addEventListener('change',e=>{pref.ttUnpaved=e.target.checked;save()});
 $('tt-mon').checked=pref.ttMon!==false;$('tt-mon').addEventListener('change',e=>{pref.ttMon=e.target.checked;save()});ttCnt(0);

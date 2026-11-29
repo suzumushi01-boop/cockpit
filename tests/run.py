@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Cockpit Nav 自動検査（模擬応答）。外部の API はすべて模擬に差し替え、実際の通信・APIキー・位置情報は使わない。
+使い方：QA_NM=<node_modules> python3 tests/run.py [--out qa-result.json]
+結果：JSON（検査ID・BUILD・コミット・各項目の pass/fail/skip・理由・mode=mock）と、標準出力の要約"""
+import json, os, re, subprocess, sys, time, datetime, hashlib
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+QA = os.path.join(ROOT, 'tests')
+INDEX = os.path.join(ROOT, 'index.html')
+
+# 検査項目：ケースのファイル、名前、出力に含まれるべき正規表現（すべて満たせば合格）
+CASES = [
+ ('t11', '結露予測の記録（dew）：欠測は判定不能・同じ入力は same', [r"runs \[\(True, 6\), \(True, 0\), \(True, 6\)\]", r"ERR \[\]"]),
+ ('t12', 'Honda の取り込み・場所探し・地図・3か月', [r"PUT honda 58 104 \d+", r"立ち寄り（6か所）", r"chip True", r"chip after False", r"ERR \[\]"]),
+ ('t14', '気象の記録（wx）：朝の取得・日ごとの欠け・eTag・食い違い保留・注意報', [r"daily-missing", r"'ok': \d+", r"食い違いで送信を保留 1件", r"\('clear', '14'", r"stwarn False", r"ERR \[\]"]),
+ ('t15', 'OneDrive 保護の試験（409・412）', [r"すべて合格", r"ERR \[\]"]),
+ ('t17', 'ルート比較7分類・小地図を動かす', [r"mini class mapw mini browse", r"after back False", r"● 高速優先", r"● 一般道のみ \| 1時間00分", r"guide\? True", r"ERR \[\]"]),
+ ('t18', '飛行機の表示（会社名・機種・m・km/h）', [r"スカイマーク SKY711・737-800 1,829m 463km/h", r"ANA61・787-8", r"ERR \[\]"]),
+ ('t21', '気象の補完（研究用 backfill）', [r"保存できた 1日・保存を保留 0日・失敗 1日", r'"basis": "drive"', r"ERR \[\]"]),
+ ('t26', '気象の補完：OneDriveに保存できないときは成功と区別（第039号）', [r"保存できた 0日・保存を保留 0日・失敗 2日", r"OneDriveへの保存が失敗", r"ERR \[\]"]),
+ ('t25', '回帰：GPS精度null・形の補間と両方向・分かれ道の残り距離・端末の混在（第039号）', [r"OK acc", r"OK sparse", r"OK offset", r"OK bidir", r"OK forkAhead", r"OK forkPassed", r"OK forkNone", r"OK multi", r"OK single", r"ERR \[\]"]),
+ ('t22', '風の時刻バーの出し消し', [r"shown True", r"after x False False", r"after on True", r"ERR \[\]"]),
+ ('t24', 'TomTom 渋滞込み比較・迂回の提案と切替・通信復旧で失敗回数を戻す', [r"渋滞を評価できたのは\d+本", r"failAfter 0", r"ask この先で渋滞", r"after True", r"ERR \[\]"]),
+]
+
+def swallowed():
+    # 回帰（第039号）：行コメントの後ろにコードが続いて、コードがコメントに飲み込まれていないか
+    bad = []
+    for n, l in enumerate(open(INDEX, encoding='utf-8'), 1):
+        if re.search(r"   // [^\n]*[\u3000-\u9fff）][A-Za-z_$][A-Za-z0-9_$.]*(\(|=|;)", l): bad.append(str(n))
+    return ('PASS' if not bad else 'FAIL'), ('行 ' + ', '.join(bad)) if bad else ''
+
+def syntax():
+    s = open(INDEX, encoding='utf-8').read()
+    js = re.findall(r'<script>([\s\S]*?)</script>', s)
+    src = 'let B="";process.stdin.on("data",d=>B+=d).on("end",()=>{const J=JSON.parse(B),bad=[];J.forEach((x,i)=>{try{new Function(x)}catch(e){bad.push(i+": "+e.message)}});console.log(JSON.stringify(bad))})'
+    r = subprocess.run(['node', '-e', src], input=json.dumps(js), capture_output=True, text=True)
+    bad = json.loads(r.stdout or '["node failed"]')
+    return ('PASS' if not bad else 'FAIL'), '; '.join(bad)
+
+def build_check(base_ref):
+    s = open(INDEX, encoding='utf-8').read()
+    m = re.search(r"const BUILD='(\d+)'", s); cur = m.group(1) if m else None
+    if not base_ref: return cur, 'SKIP', '比べる元がない'
+    try:
+        old = subprocess.run(['git', 'show', f'{base_ref}:index.html'], capture_output=True, text=True, cwd=ROOT).stdout
+        o = re.search(r"const BUILD='(\d+)'", old); ob = o.group(1) if o else None
+    except Exception as e:
+        return cur, 'BLOCKED', str(e)
+    if s == old: return cur, 'SKIP', 'index.html は変わっていない'
+    return cur, ('PASS' if cur and ob and int(cur) > int(ob) else 'FAIL'), f'元 {ob} → {cur}（index.html を変えたら BUILD を上げる）'
+
+def main():
+    out = 'qa-result.json'
+    if '--out' in sys.argv: out = sys.argv[sys.argv.index('--out') + 1]
+    base = os.environ.get('QA_BASE')
+    env = dict(os.environ, QA_INDEX=INDEX, QA_DIR=QA, QA_OUT=os.environ.get('QA_OUT', '/tmp'))
+    items = []
+    t0 = time.time(); r, why = syntax(); items.append({'name': 'JavaScript の構文', 'result': r, 'why': why, 'mode': 'static', 'required': True, 'ms': int((time.time() - t0) * 1000)})
+    r, why = swallowed(); items.append({'name': '回帰：コメントにコードが飲み込まれていない', 'result': r, 'why': why, 'mode': 'static', 'ms': 0, 'required': True})
+    build, r, why = build_check(base); items.append({'name': 'BUILD の更新', 'result': r, 'why': why, 'mode': 'static', 'ms': 0})
+    only = os.environ.get('QA_ONLY', '').split(',') if os.environ.get('QA_ONLY') else None
+    for f, name, pats in CASES:
+        if only and f not in only: items.append({'name': name, 'case': f, 'result': 'SKIP', 'why': '今回は対象外', 'mode': 'mock', 'required': True}); continue
+        t0 = time.time()
+        try:
+            p = subprocess.run([sys.executable, os.path.join(QA, 'cases', f + '.py')], capture_output=True, text=True, env=env, timeout=300)
+            txt = p.stdout + p.stderr
+            miss = [x for x in pats if not re.search(x, txt)]
+            res = 'PASS' if p.returncode == 0 and not miss else 'FAIL'
+            why = '' if res == 'PASS' else ('終了コード %d・' % p.returncode if p.returncode else '') + ('見つからない: ' + ' / '.join(miss) if miss else '') + '\n' + txt[-1500:]
+        except subprocess.TimeoutExpired:
+            res, why = 'BLOCKED', '時間切れ（300秒）'
+        items.append({'name': name, 'case': f, 'result': res, 'why': why.strip(), 'mode': 'mock', 'required': True, 'ms': int((time.time() - t0) * 1000)})
+    commit = os.environ.get('GITHUB_SHA') or subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+    at = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
+    STATES = ('PASS', 'FAIL', 'BLOCKED', 'SKIP', 'HUMAN_REQUIRED')
+    rep = {'app': 'cockpit-nav-qa', 'ver': 1, 'states': list(STATES), 'id': 'ci-' + hashlib.sha1((commit + at).encode()).hexdigest()[:10], 'kind': 'ci', 'build': build, 'commit': commit,
+           'at': at, 'apiCalls': {'live': 0}, 'summary': {k: sum(1 for i in items if i['result'] == k) for k in STATES}, 'items': items}
+    json.dump(rep, open(out, 'w'), ensure_ascii=False, indent=1)
+    icon = {'PASS': '◯ PASS', 'FAIL': '✕ FAIL', 'BLOCKED': '？ BLOCKED', 'SKIP': '－ SKIP', 'HUMAN_REQUIRED': '👤 HUMAN_REQUIRED'}
+    lines = [f"## 自動検査（模擬応答）BUILD {build}", '', '・'.join(f"{k} {rep['summary'][k]}" for k in STATES), '', '| 結果 | 項目 | 時間 |', '|---|---|---|']
+    for i in items: lines.append(f"| {icon[i['result']]} | {i['name']} | {i.get('ms', 0) / 1000:.0f}秒 |")
+    bad = [i for i in items if i['result'] in ('FAIL', 'BLOCKED') or (i.get('required') and i['result'] == 'SKIP')]
+    if bad:
+        lines += ['', '<details><summary>不合格・判定不能の詳細</summary>', '']
+        for i in bad: lines += [f"**{i['name']}**", '```', i['why'][-1200:], '```']
+        lines += ['</details>']
+    lines += ['', '実際の通信・APIキー・位置情報は使っていません（すべて模擬応答）。必須の項目が FAIL・BLOCKED・SKIP のときは不合格です。']
+    open(os.path.splitext(out)[0] + '.md', 'w').write('\n'.join(lines))
+    print('\n'.join(lines))
+    sys.exit(1 if bad or not any(i['result'] == 'PASS' for i in items if i.get('case')) else 0)   # 必須の試験が失敗・実行されなかったら不合格
+
+if __name__ == '__main__':
+    main()
