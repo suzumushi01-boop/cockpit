@@ -314,11 +314,16 @@ OneDrive（Microsoft Graph `me/drive/root`）のパスです。
 | dew | **結露の再計算**：hf の値で dew-1 を計算し直したもの。bodyT、margin、risk、swFill、from:"hist-forecast"、model。重要な値が欠けたら null |
 | refs | その時間に当時取った記録の参照：wx（3.8 の回の id）、dew（3.6 の run） |
 | counts | 集めた原本の件数（走行の点、天気スナップショット、駐車、wx の回、dew の回） |
-| diff | 補完値（hf）− 当時の記録（orig）の差：T、Td、RH |
+| diff | 補完値（hf）− 当時の記録（orig）の差：T、Td、RH、P（気圧）、ws（風速） |
 | why | 欠測の理由：hf・ra（fetch-failed: 理由、no-data、era5-delay＝再解析がまだ確定していない）、obs（not-available、no-station）、dew（missing-input） |
-| ver, made, prec, src.*.at | 補完処理の版（bf-1）、補完した時刻、位置の精度、各取得元から実際に取った時刻 |
+| ver, made, prec, src.*.at | 補完処理の版（bf-2）、補完した時刻、位置の精度、各取得元から実際に取った時刻 |
+| pos.srcT, pos.dt | carry のとき、元の位置を取った時刻と、対象時間の真ん中との差（秒）。差が3時間を超える時間は補完せず、held（basis・srcT・dt）と why:"carry-too-far" を残す |
+| missFiles, counts.missFiles | 読めなかった原本ファイルのパスと理由（not-found・HTTPの状態など。最大50件）と件数 |
 
 - 外部に送る位置は小数2桁（約1km）です
+- 補完した時点でまだ終わっていない時間は補完せず、why:"future" です
+- 走行の点・天気の重複は、端末ごと（ファイル名の端末ID＋時刻）に取り除きます。駐車は前の月のファイルも読み、月をまたぐ駐車を拾います
+- hf には P（海面気圧）も入ります
 - hf は「各時刻の最新の予報回をつないだ連続の値」で、特定の予報回（例：前日9時の予報）の再現ではありません。予報回ごとの再現が必要になったら、Open-Meteo の Previous Runs API・Single Runs API を使う別の種類として足します
 - 原本と同じ保護（読んで合わせてから書く・eTag・食い違ったら保留）で保存します
 
