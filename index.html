@@ -1885,7 +1885,7 @@ function wxFromTrend(j,q){if(st.demo||pref.wxLog===false||!j||!j.hourly||!j.hour
  try{wxPut('fcst',run,meta,wxCols(j.hourly,WXH,cut,j.hourly.time.length,run));wxSave();return id}catch(e){return null}}
 /* いつ取るか：固定駐車場は「5時以降の最初」＋3時間ごと、移動先は1時間ごとか10km動いたら。失敗は15分あけてやり直す */
 async function wlTick(){if(wlBusy||st.demo||pref.wxLog===false)return;wlBusy=true;try{
- const now=wxNow(),S=wxL.st,H=pref.wxHome,hr=+jst(now*1000).slice(11,13);
+ const now=wxNow(),S=wxL.st,H=pref.wxHome,hr=window.__qaHour!=null?window.__qaHour:+jst(now*1000).slice(11,13);
  if(H){const F=wxF(wxKey('fcst',now));F.am=F.am||{ok:null,fail:[]};F.am.m=F.am.m||{};const need=WXM.filter(m=>!F.am.m[m]),amDue=hr>=5&&!F.am.ok,regDue=!S.homeOk||now-S.homeOk>3*3600;
   if((amDue||regDue)&&(!S.homeFail||now-S.homeFail>900)){const r=await wxPlace('home',H.lat,H.lon,null,amDue&&!regDue?need:WXM);
    if(r.ok){S.homeOk=r.run;S.homeFail=0}if(amDue){F.am.h=F.am.h||{};r.okh.forEach(m=>{if(!F.am.h[m])F.am.h[m]=r.run});r.okm.forEach(m=>{if(!F.am.m[m])F.am.m[m]=r.run});if(WXM.every(m=>F.am.m[m]))F.am.ok=Math.max(...WXM.map(m=>F.am.m[m]));
@@ -2669,7 +2669,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611300005';
+const BUILD='202611300045';
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});

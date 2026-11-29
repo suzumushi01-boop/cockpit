@@ -3,10 +3,9 @@ import json,asyncio,datetime as dt,re
 from urllib.parse import urlparse,parse_qs
 from playwright.async_api import async_playwright
 H=open(os.environ['QA_INDEX'],encoding='utf-8').read()
-# 回帰：朝の取得は5時から。0〜5時に流すと結果が変わるので、その時間帯は時計を同じ日の10時に進めて試す
-_REAL=dt.datetime.utcnow()+dt.timedelta(hours=9)
-OFF=(_REAL.replace(hour=10,minute=0,second=0,microsecond=0)-_REAL) if _REAL.hour<6 else dt.timedelta(0)
-JNOW=lambda:dt.datetime.utcnow()+dt.timedelta(hours=9)+OFF
+# 回帰：朝の取得は5時から。0〜5時台に流すと結果が変わるので、その時間帯は「朝10時」として判定させる
+JNOW=lambda:dt.datetime.utcnow()+dt.timedelta(hours=9)
+EARLY=JNOW().hour<6
 PUTS=[];GETS=[];CNT={'om':0,'warn':0}
 J=lambda o:json.dumps(o)
 def om(u):
@@ -73,7 +72,7 @@ async def main():
         return await r.fulfill(status=404,body='{}')
       return await r.abort()
     await pg.route('**/*',route)
-    if OFF:await pg.clock.install(time=(dt.datetime.utcnow()+OFF).replace(tzinfo=dt.timezone.utc));print('clock +',OFF)
+    if EARLY:await pg.add_init_script('window.__qaHour=10');print('early: hour=10')
     await pg.goto('https://app/');await pg.wait_for_timeout(1000)
     await pg.evaluate("document.getElementById('go').click()");await pg.wait_for_timeout(2500)
     await pg.evaluate("window.__odTest({tk:async()=>'TK',acct:{username:'x'}})");DEV[0]=await pg.evaluate("JSON.parse(localStorage.getItem('cockpitnav')||localStorage.getItem('pref')||'{}').devId||''")
