@@ -156,7 +156,7 @@ html.fixins #wxg{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 #trchip{position:absolute;right:10px;top:118px;z-index:650;padding:3px 9px;border-radius:10px;border:1px solid #ffd23a;background:#2b2408e6;color:#ffd23a;font:700 11px 'B612',sans-serif}
 .wfleg{display:flex;align-items:center;gap:8px;font:11px 'B612 Mono',monospace;color:#9aa6b2;margin:4px 0 8px}.wfleg i{flex:1;height:8px;border-radius:4px}
 #wft{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:645;width:min(46%,340px);background:#0b1016d9;border:1px solid var(--ln);border-radius:10px;padding:4px 10px 2px;font:700 12px 'B612',sans-serif;color:#ffb02e;text-align:center}
-#wft input{width:100%;accent-color:#ffb02e;margin:2px 0 0}#wft-l{cursor:pointer;display:block;padding:2px 0}#wft-l::after{content:' ▴';color:#9aa6b2}#wft.mini{width:auto;padding:2px 10px;opacity:.85}#wft.mini input,#wft.mini .wfts{display:none}#wft.mini #wft-l::after{content:' ▾'}.ndc.wx{pointer-events:auto;cursor:pointer}.ndc.wx.mini>:not(#wxa){display:none}#wft .wfts{display:flex;justify-content:space-between;font:10px 'B612 Mono',monospace;color:#9aa6b2}
+#wft input{width:100%;accent-color:#ffb02e;margin:2px 0 0}#wft-l{cursor:pointer;display:block;padding:2px 18px 2px 0}#wft-x{position:absolute;right:4px;top:2px;min-height:0;padding:0 5px;border:0;background:none;color:#9aa6b2;font:700 13px 'B612',sans-serif;cursor:pointer}#wft-l::after{content:' ▴';color:#9aa6b2}#wft.mini{width:auto;padding:2px 10px;opacity:.85}#wft.mini input,#wft.mini .wfts{display:none}#wft.mini #wft-l::after{content:' ▾'}.ndc.wx{pointer-events:auto;cursor:pointer}.ndc.wx.mini>:not(#wxa){display:none}#wft .wfts{display:flex;justify-content:space-between;font:10px 'B612 Mono',monospace;color:#9aa6b2}
 #trn{position:absolute;left:10px;top:120px;z-index:646;min-width:200px;max-width:46%;background:#0b1016e6;border:1px solid #3be36a;border-radius:10px;padding:6px 10px;font:13px/1.35 'B612',sans-serif;color:#eef3f6;cursor:pointer}
 #trn b{color:#3be36a;font-size:12px;letter-spacing:.08em}#trn .ts{font:700 30px 'B612 Mono',monospace;color:#fff}#trn .dl{color:#ff6b6b}#trn .ok{color:#9aa6b2;font-size:12px}
 #mic{position:absolute;right:10px;bottom:26px;width:60px;height:60px;border-radius:50%;border:2px solid var(--ln);background:#0b1016dd;color:var(--w);z-index:650;display:grid;place-items:center;cursor:pointer}
@@ -234,7 +234,7 @@ body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:va
   <div id="wkbox" hidden><div class="r"><span id="wkb-t"></span><button id="wkb-x">終了</button></div><div id="wkb-m" class="wkb-b"></div><div id="wkb-adj" class="wkb-b" hidden><button data-wa="-1">◀ 5m戻す</button><button data-wa="0">目印に着いた</button><button data-wa="1">5m進める ▶</button></div></div>
   <div id="lgchip" hidden><button id="lgc-p" aria-label="再生・停止">▶</button><span id="lgc-t"></span><button id="lgc-open" aria-label="枠を出す">▴</button></div>
   <div id="lgbox" hidden><div class="r"><span id="lgb-t"></span><span><button id="lgb-p">▶ 再生</button> <button id="lgb-sp">×1</button> <button id="lgb-x">消す</button> <button id="lgb-hide" aria-label="枠をしまう">▾</button></span></div><input type="range" id="lgb-r" min="0" max="0" value="0" aria-label="時刻"><div id="lgb-w" class="note"></div><div class="r" style="justify-content:flex-start;margin-top:4px"><button id="lgb-rain" class="on">雨</button><button id="lgb-wind" class="on">風</button><span id="lgb-gs" class="note"></span></div><div id="lgb-leg" class="lgrl"></div></div>
-  <div id="wft" hidden><span id="wft-l">風 現在</span><input type="range" id="wft-r" min="0" max="72" step="1" value="0" aria-label="風の予報の時刻"><div class="wfts"><span>現在</span><span>24</span><span>48</span><span>72h</span></div></div>
+  <div id="wft" hidden><button id="wft-x" aria-label="風の時刻バーを隠す">✕</button><span id="wft-l">風 現在</span><input type="range" id="wft-r" min="0" max="72" step="1" value="0" aria-label="風の予報の時刻"><div class="wfts"><span>現在</span><span>24</span><span>48</span><span>72h</span></div></div>
   <div id="trn" hidden></div>
   <div id="pin" hidden></div>
   <button id="mic" aria-label="声で操作"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -341,6 +341,7 @@ body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:va
  <div class="rrow"><select id="acc-mode" style="min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><option value="off">GPSだけ（約1〜1.5秒遅れ）</option><option value="hi">加速度＋GPS：敏感</option><option value="mid">加速度＋GPS：ふつう</option><option value="lo">加速度＋GPS：鈍感</option></select><span class="note" id="acc-live">揺れ —</span></div>
  <p class="note">加速度センサーで動き出し・止まった瞬間をつかみ、GPSで確かめます（GPSと合わなければ取り消し）。iPhoneをホルダーにしっかり固定して使ってね。止まっているのに「スタート」と言うなら「鈍感」、反応が遅いなら「敏感」に。</p>
  <h3>風の表示</h3>
+ <label class="chk"><input type="checkbox" id="wft-on">大きい地図の上に風の時刻バー（風 現在／予想の時刻）を出す</label>
  <label class="chk"><input type="checkbox" id="wf-on">風を「流れ」で表示（アメダスの実測から面に広げ、粒子を流す。オフで観測点の矢印）</label>
  <p class="note" style="margin:6px 0 0"><b>大きい地図</b></p>
  <div class="rrow"><span class="note" style="margin:0">色の濃さ</span><input type="range" id="wf-a-big" min="0" max="0.7" step="0.05" style="flex:1" aria-label="大きい地図の風の色の濃さ"></div>
@@ -813,7 +814,7 @@ function wfSet(v,on){if(!on){if(v.wf){v.wf.on=false;v.wf.c1.style.display=v.wf.c
   v.wf={c1,c2,on:true,pts:[],grid:null};m.on('movestart zoomstart',()=>{v.wf.moving=true;c2.getContext('2d').clearRect(0,0,c2.width,c2.height)});
   m.on('moveend zoomend resize',()=>{v.wf.moving=false;wfBuild(v);if(wfT)wfFetch()})}
  v.wf.on=true;v.wf.c1.style.display=v.wf.c2.style.display='';wfBuild(v);wfLoop();wfBar()}
-function wfBar(){const on=!!(V.big.wf&&V.big.wf.on);$('wft').hidden=!on;if(on)wfLabel()}
+function wfBar(){const on=!!(V.big.wf&&V.big.wf.on);$('wft').hidden=!on||!!pref.wftOff;if(on)wfLabel()}   // ✕で隠したら、設定か声で出すまで隠したまま
 const wfFA=v=>pref['windFA_'+v.id]??pref.windFA??.15,wfLA=v=>pref['windLA_'+v.id]??pref.windLA??.4;   // 風の色・線の濃さは地図ごと（前の共通の値を初期値に）
 function wfBuild(v){const f=v.wf;if(!f||!f.on)return;const m=v.m,sz=m.getSize(),W=sz.x,H=sz.y;if(!W||!H)return;
  const tl=m.containerPointToLayerPoint([0,0]);[f.c1,f.c2].forEach(c=>{c.width=W;c.height=H;c.style.width=W+'px';c.style.height=H+'px';L.DomUtil.setPosition(c,tl)});
@@ -1395,6 +1396,7 @@ const off=t=>/消して|けして|オフ|非表示|隠して|やめ|止め|と�
 function runCmd(t){
  const has=(...w)=>w.some(x=>t.includes(x));
  if(ttMon&&ttMon.ask){if(has('迂回して','迂回する','うかいして','迂回'))return ttAnswer(true),1;if(has('そのまま','このまま','いらない','しない'))return ttAnswer(false),1}
+ if(has('風のバー','時刻バー','風のバ')){wftShow(!off(t));return say(off(t)?'風の時刻バーを隠しました':'風の時刻バーを出しました'),1}
  if(has('音量')){const up=has('上げ','あげ','大きく','おおきく'),dn=has('下げ','さげ','小さく','ちいさく');if(up||dn){setVol(vVol()+(up?.2:-.2))}return say('音量'+Math.round(vVol()*100)+'パーセントです'),1}
   if(has('出口')){const N=pref.exNav;if(N&&!off(t)){const d=map.distance([st.lat,st.lon],[N.ex.lat,N.ex.lon]);return say(`${N.ex.lab}まで${sayM(d)}、${exDir(brg([st.lat,st.lon],[N.ex.lat,N.ex.lon]))}の方向です`),1}if(N&&off(t)){pref.exNav=null;save();exDraw();exTick();return say('出口ナビを終了しました'),1}exHubs();$('sh-exit').hidden=false;return say('行きたい場所を入れてください'),1}
   if(has('緑')&&off(t)){$('rg-off').click();return say('緑の走行を消しました'),1}
@@ -2549,7 +2551,9 @@ function swapMaps(){const a=V.big.cfg,b=V.mini.cfg,cp=o=>JSON.parse(JSON.stringi
 const WXG=$('wxg');let wxgOn=false,dewWarnDay='';
 function wxgOpen(){WXG.classList.add('on');WXG.setAttribute('aria-hidden','false');wxgOn=true;wxgPos=null;fetchTrend();setTimeout(drawWxg,60)}
 function wxgClose(){WXG.classList.remove('on');WXG.setAttribute('aria-hidden','true');wxgOn=false}
-$('wxtab').addEventListener('click',wxgOpen);$('gd').addEventListener('click',e=>{e.stopPropagation();pref.gdMode=((pref.gdMode|0)+1)%3;save();msg(['案内：全部表示','案内：1行表示','案内：小さく表示'][pref.gdMode]);if(guide)guideTick()});$('trchip').addEventListener('click',e=>{e.stopPropagation();pref.trMuteUntil=Date.now()+5*3600e3;save();trChip();msg('渋滞の札を5時間しまいました。キーは「設定」→ TomTom で確認できます')});$('dewal').addEventListener('click',e=>{e.stopPropagation();const al=$('dewal');pref.dewMute={k:al.dataset.k,until:Date.now()+5*3600e3};save();al.hidden=true;msg('結露アラートを閉じました（「アラート」と話すと再表示）')});$('msg').addEventListener('click',e=>{e.stopPropagation();clearTimeout(msgT);$('msg').classList.add('hide')});$('fct').addEventListener('click',e=>{e.stopPropagation();pref.fctMute={lv:+$('fct').dataset.lv||0,until:Date.now()+5*3600e3};save();wxAlerts()});$('wx').addEventListener('click',e=>{e.stopPropagation();pref.wxMini=!pref.wxMini;save();$('wx').classList.toggle('mini',pref.wxMini)});$('wx').classList.toggle('mini',!!pref.wxMini);$('wft-l').addEventListener('click',e=>{e.stopPropagation();pref.wftMini=!pref.wftMini;save();$('wft').classList.toggle('mini',pref.wftMini)});$('wft').classList.toggle('mini',!!pref.wftMini);document.querySelector('.tinfo').addEventListener('click',wxgOpen);$('b-wxg').addEventListener('click',wxgOpen);$('wxg-x').addEventListener('click',wxgClose);$('wxg-up').addEventListener('click',()=>{fetchTrend(true)});
+$('wxtab').addEventListener('click',wxgOpen);$('gd').addEventListener('click',e=>{e.stopPropagation();pref.gdMode=((pref.gdMode|0)+1)%3;save();msg(['案内：全部表示','案内：1行表示','案内：小さく表示'][pref.gdMode]);if(guide)guideTick()});$('trchip').addEventListener('click',e=>{e.stopPropagation();pref.trMuteUntil=Date.now()+5*3600e3;save();trChip();msg('渋滞の札を5時間しまいました。キーは「設定」→ TomTom で確認できます')});$('dewal').addEventListener('click',e=>{e.stopPropagation();const al=$('dewal');pref.dewMute={k:al.dataset.k,until:Date.now()+5*3600e3};save();al.hidden=true;msg('結露アラートを閉じました（「アラート」と話すと再表示）')});$('msg').addEventListener('click',e=>{e.stopPropagation();clearTimeout(msgT);$('msg').classList.add('hide')});$('fct').addEventListener('click',e=>{e.stopPropagation();pref.fctMute={lv:+$('fct').dataset.lv||0,until:Date.now()+5*3600e3};save();wxAlerts()});$('wx').addEventListener('click',e=>{e.stopPropagation();pref.wxMini=!pref.wxMini;save();$('wx').classList.toggle('mini',pref.wxMini)});$('wx').classList.toggle('mini',!!pref.wxMini);$('wft-l').addEventListener('click',e=>{e.stopPropagation();pref.wftMini=!pref.wftMini;save();$('wft').classList.toggle('mini',pref.wftMini)});$('wft').classList.toggle('mini',!!pref.wftMini);
+const wftShow=on=>{pref.wftOff=!on;save();const c=$('wft-on');if(c)c.checked=on;wfBar()};$('wft-x').addEventListener('click',e=>{e.stopPropagation();wftShow(false);msg('風の時刻バーを隠しました（設定の「風の表示」か、声で「風のバーを出して」で戻せます）')});
+$('wft-on').checked=!pref.wftOff;$('wft-on').addEventListener('change',e=>wftShow(e.target.checked));document.querySelector('.tinfo').addEventListener('click',wxgOpen);$('b-wxg').addEventListener('click',wxgOpen);$('wxg-x').addEventListener('click',wxgClose);$('wxg-up').addEventListener('click',()=>{fetchTrend(true)});
 {let sw=null;const ok=t=>!(t.closest&&t.closest('#nd,#mwrap,.bar,input,select,textarea,.sheet,#pin'));
  document.addEventListener('touchstart',e=>{if(e.touches.length!==1){sw=null;return}const t=e.touches[0];sw=(wxgOn?!(e.target.closest&&e.target.closest('svg')):ok(e.target))?{x:t.clientX,y:t.clientY,t:Date.now()}:null},{passive:true});
  document.addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y;if(Date.now()-sw.t<700&&Math.abs(dx)>60&&Math.abs(dy)<Math.abs(dx)*.6){if(dx<0&&!wxgOn)wxgOpen();else if(dx>0&&wxgOn)wxgClose()}sw=null},{passive:true});}
@@ -2627,7 +2631,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611291505';
+const BUILD='202611291510';
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
