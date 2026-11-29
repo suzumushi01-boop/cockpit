@@ -121,10 +121,15 @@ jobs:
         run: |
           set -euo pipefail
           python -m pip install playwright==1.48.0
-          python -m playwright install --with-deps chromium
+          python -m playwright install --with-deps chromium webkit
           python -c "import playwright;from playwright.async_api import async_playwright;print('Playwright 準備完了')"
           (cd _site && python -m http.server 8765 >/dev/null 2>&1 &) ; sleep 1
           python scripts/smoke_site.py http://127.0.0.1:8765/
+      - name: 配備前の画面操作性の検査（4つの画面の大きさ・ウェブフォントあり／なし・Chromium と WebKit）
+        if: steps.v.outputs.go == '1'
+        run: |
+          set -euo pipefail
+          python scripts/ux_site.py http://127.0.0.1:8765/ /tmp/ux-out --fonts real,block --browser chromium,webkit
       - name: 配備の直前に main の最新を確かめる
         id: f
         if: steps.v.outputs.go == '1'
@@ -166,3 +171,14 @@ jobs:
           curl -fsSL "${U}manifest.webmanifest" | python3 -c "import json,sys;json.load(sys.stdin);print('manifest 読める')"
           curl -fsSI "${U}icon-192.png" | head -1
           python scripts/smoke_site.py "$U"
+          python scripts/ux_site.py "$U" /tmp/ux-out --fonts real --browser chromium,webkit
+      - name: 失敗したときの画面の写真と位置を保存（Artifacts）
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deploy-check-${{ github.run_id }}
+          path: |
+            /tmp/ux-out/**
+            /tmp/smoke-out/**
+          if-no-files-found: ignore
+          retention-days: 30

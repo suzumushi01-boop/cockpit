@@ -57,12 +57,13 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/qa-nm && cd /tmp/qa-nm && npm init -y >/dev/null && npm i leaflet@1.9.4 maplibre-gl@4.7.1 >/dev/null
           python -m pip install playwright==1.48.0
-          python -m playwright install --with-deps chromium
+          python -m playwright install --with-deps chromium webkit
       - name: 検査
         env:
           QA_NM: /tmp/qa-nm/node_modules
           QA_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD~1' }}
           QA_OUT: /tmp/qa-shots
+          QA_WEBKIT: '1'
         run: |
           mkdir -p /tmp/qa-shots
           python tests/run.py --out qa-result.json
@@ -74,7 +75,7 @@ jobs:
           path: |
             qa-result.json
             qa-result.md
-            /tmp/qa-shots/*.png
+            /tmp/qa-shots/**
           retention-days: 90
       - name: 結果を表示
         if: always()

@@ -186,7 +186,7 @@ body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:va
 .ship{background:none;border:0}
 .ship svg{width:40px;height:40px;display:block}
 /* start overlay */
-.ov{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 40%,#0d2236,#000 70%)}
+.ov{position:fixed;inset:0;z-index:2000;display:flex;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:radial-gradient(circle at 50% 40%,#0d2236,#000 70%)}.ov>.card{margin:auto} /* 第052号：はみ出すときはスクロールできるように（中央寄せのまま上が切れない） */
 .ov[hidden]{display:none}
 .card{max-width:460px;text-align:center}
 .card h1{font:700 clamp(30px,7vw,46px)/1.05 'B612',sans-serif;margin:0 0 6px;letter-spacing:.02em}
@@ -194,6 +194,7 @@ body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:va
 .card .warn{color:var(--a)}
 #go{margin:22px auto 10px;width:150px;height:150px;border-radius:50%;border:3px solid var(--g);background:radial-gradient(circle,#0f2a18,#050a07);color:var(--g);font:700 17px/1.2 'B612',sans-serif;cursor:pointer;box-shadow:0 0 30px #3be36a44}
 @media (prefers-reduced-motion:no-preference){#go{animation:pulse 2.4s ease-in-out infinite}}
+@media (max-height:520px){.card h1{font-size:30px}.card p{margin:4px 0;font-size:13px}#go{width:112px;height:112px;margin:10px auto 6px;font-size:15px}} /* 横向きのスマホでは開始画面を詰めて、スクロールなしで押せるように */
 @keyframes pulse{50%{box-shadow:0 0 50px #3be36a88}}
 </style>
 </head>
@@ -2693,7 +2694,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611300410',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202611300440',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});

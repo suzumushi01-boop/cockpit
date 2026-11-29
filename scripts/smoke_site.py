@@ -22,7 +22,11 @@ async def main(u):
         # 押す操作は画面の中で直接呼ぶ（第050号：本番の文字の形で開始画面が画面外にはみ出し、マウスで押せずに止まった）
         st = await pg.evaluate("(()=>{const g=document.getElementById('go'),s=document.getElementById('start');if(!g)return 'なし';const r=g.getBoundingClientRect();return `開始ボタン ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}×${Math.round(r.height)}・開始画面 ${s&&!s.hidden?'表示':'非表示'}・画面 ${innerWidth}×${innerHeight}`})()")
         print(st)
-        if st == 'なし': await b.close(); sys.exit('起動試験：開始ボタンがない')
+        if st == 'なし':
+            d = os.environ.get('SMOKE_OUT', '/tmp/smoke-out'); os.makedirs(d, exist_ok=True)
+            await pg.screenshot(path=d + '/smoke-nogo.png'); open(d + '/smoke-nogo.html', 'w', encoding='utf-8').write(await pg.content())
+            print('開いたページ', pg.url, '・題名', await pg.title(), '・本文', (await pg.evaluate("document.body?document.body.innerText.slice(0,200):'(本文なし)'")).replace('\n', ' '), '・エラー', E[:3])
+            await b.close(); sys.exit('起動試験：開始ボタンがない（画面の写真とHTMLを ' + d + ' に保存）')
         await pg.evaluate("document.getElementById('go').click()"); await pg.wait_for_timeout(4000)
         r = await pg.evaluate("({ok:!!document.getElementById('ck')&&document.getElementById('start').hidden,qa:typeof window.__qa!=='undefined'||typeof window.__odTest!=='undefined',build:(document.documentElement.innerHTML.match(/const BUILD='(\\d+)'/)||[])[1]})")
         await pg.goto(u + ('&' if '?' in u else '?') + 'qa=1', wait_until='domcontentloaded'); await pg.wait_for_timeout(2000)
