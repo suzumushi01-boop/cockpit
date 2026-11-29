@@ -3,11 +3,15 @@ import json,asyncio,datetime as dt,re
 from urllib.parse import urlparse,parse_qs
 from playwright.async_api import async_playwright
 H=open(os.environ['QA_INDEX'],encoding='utf-8').read()
+# 回帰：朝の取得は5時から。0〜5時に流すと結果が変わるので、その時間帯は時計を同じ日の10時に進めて試す
+_REAL=dt.datetime.utcnow()+dt.timedelta(hours=9)
+OFF=(_REAL.replace(hour=10,minute=0,second=0,microsecond=0)-_REAL) if _REAL.hour<6 else dt.timedelta(0)
+JNOW=lambda:dt.datetime.utcnow()+dt.timedelta(hours=9)+OFF
 PUTS=[];GETS=[];CNT={'om':0,'warn':0}
 J=lambda o:json.dumps(o)
 def om(u):
   q=parse_qs(urlparse(u).query);model=q.get('models',['-'])[0]
-  now=dt.datetime.utcnow()+dt.timedelta(hours=9);base=now.replace(minute=0,second=0,microsecond=0)
+  now=JNOW();base=now.replace(minute=0,second=0,microsecond=0)
   if 'past_days' in q:  # WX TREND
     T=[(base-dt.timedelta(hours=72)+dt.timedelta(hours=i)).strftime('%Y-%m-%dT%H:00') for i in range(144)]
   else:
@@ -39,7 +43,7 @@ async def main():
     b=await p.chromium.launch(executable_path=os.environ.get('QA_CHROME') or None,args=['--no-sandbox'])
     ctx=await b.new_context(viewport={'width':1200,'height':760},geolocation={'latitude':35.7012,'longitude':140.0034},permissions=['geolocation'])
     pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-    today=(dt.datetime.utcnow()+dt.timedelta(hours=9)).strftime('%Y/%m/%d')
+    today=JNOW().strftime('%Y/%m/%d')
     async def route(r):
       u=r.request.url;m=r.request.method
       if u.startswith('https://app/'):return await r.fulfill(body=H,content_type='text/html')
@@ -69,6 +73,7 @@ async def main():
         return await r.fulfill(status=404,body='{}')
       return await r.abort()
     await pg.route('**/*',route)
+    if OFF:await pg.clock.install(time=(dt.datetime.utcnow()+OFF).replace(tzinfo=dt.timezone.utc));print('clock +',OFF)
     await pg.goto('https://app/');await pg.wait_for_timeout(1000)
     await pg.evaluate("document.getElementById('go').click()");await pg.wait_for_timeout(2500)
     await pg.evaluate("window.__odTest({tk:async()=>'TK',acct:{username:'x'}})");DEV[0]=await pg.evaluate("JSON.parse(localStorage.getItem('cockpitnav')||localStorage.getItem('pref')||'{}').devId||''")
