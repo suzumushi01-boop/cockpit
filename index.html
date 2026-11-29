@@ -500,9 +500,9 @@ const TrFilt=!L.GridLayer?null:L.GridLayer.extend({createTile(c,done){const t=do
     const red=h<22||h>330,yel=h>=22&&h<75;if(lv===2?!red:!(red||yel))p[i+3]=0}g.putImageData(d,0,0)}done(null,t)}catch(e){done(e,t)}};
  im.onerror=e=>done(e||new Error('tile'),t);im.src=L.Util.template(this.options.url.split('#')[0],{x:c.x,y:c.y,z:c.z});return t}});
 let trOk={};const TRN={tf:'TomTom',ti:'TomTom事故',hf:'HERE'};
-function trSt(k,o){if(trOk[k]===o)return;
- if(!o&&k!=='hf'&&pref.ttKey&&pref.ttOrbis===undefined){pref.ttOrbis=true;save();trOk={};VS.forEach(applyView);return} // 新しいMyTomTomのキーは新しい窓口（Orbis）で試す
- if(!o&&k!=='hf'&&pref.ttOrbis===true&&!trOk.tried){trOk.tried=1;pref.ttOrbis=false;save();trOk={tried:1};VS.forEach(applyView);return}
+function trSt(k,o){if(k==='tf'&&o)trOk.tfSeen=1;if(trOk[k]===o)return;
+ if(!o&&k==='tf'&&pref.ttKey&&pref.ttOrbis===undefined&&!pref.ttOrbisFix){pref.ttOrbis=true;save();trOk={};VS.forEach(applyView);return} // 新しいMyTomTomのキーは新しい窓口（Orbis）で試す
+ if(!o&&k==='tf'&&pref.ttOrbis===true&&!trOk.tried&&!trOk.tfSeen&&!pref.ttOrbisFix){/* 回帰：事故の層や一時的な失敗で今までの窓口に戻して固まらない */trOk.tried=1;pref.ttOrbis=false;save();trOk={tried:1};VS.forEach(applyView);return}
  trOk[k]=o;trChip();if(!o)msg(`渋滞（${TRN[k]}）を読み込めません。キーを確認してね`)}
 function trChip(){const e=$('trchip');if(!e)return;const bad=Object.keys(trOk).filter(k=>trOk[k]===false).map(k=>TRN[k]);if(Date.now()<(pref.trMuteUntil||0)){e.hidden=true;return}
  const t=!pref.ttKey&&!pref.hereKey?'渋滞：キー未設定':bad.length?'渋滞：'+bad.join('・')+'のキーを確認':'';e.textContent=t;e.hidden=!t}
@@ -526,7 +526,7 @@ function applyView(v){
  {const on=v.id==='big'||c.wx.tr,T=pref.trSrc||{tf:1,ti:1,hf:1},tk=encodeURIComponent(pref.ttKey||''),hk=encodeURIComponent(pref.hereKey||''),
    want={hf:on&&T.hf&&hk?`https://traffic.maps.hereapi.com/v3/flow/mc/{z}/{x}/{y}/png?apiKey=${hk}`:'',
     tf:on&&T.tf&&tk?(pref.ttOrbis?`https://api.tomtom.com/maps/orbis/traffic/tile/flow/{z}/{x}/{y}.png?apiVersion=1&key=${tk}&style=light`:`https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key=${tk}&thickness=8`):'',
-    ti:on&&T.ti&&tk?(pref.ttOrbis?`https://api.tomtom.com/maps/orbis/traffic/incidents/raster/tile/{z}/{x}/{y}?apiVersion=2&key=${tk}&style=light`:`https://api.tomtom.com/traffic/map/4/tile/incidents/s0/{z}/{x}/{y}.png?key=${tk}`):''},ZI={hf:7,tf:8,ti:9};
+    ti:on&&T.ti&&tk?`https://api.tomtom.com/traffic/map/4/tile/incidents/s0/{z}/{x}/{y}.png?key=${tk}`:''},ZI={hf:7,tf:8,ti:9};
   v.trLs=v.trLs||{};for(const k in want){if(want[k]&&k!=='ti')want[k]+='#'+(pref.trLv|0);const cur=v.trLs[k];if((cur&&cur.u)===want[k])continue;if(cur)m.removeLayer(cur.l);v.trLs[k]=null;
    if(want[k]){const lv=pref.trLv|0,l=(k!=='ti'&&lv&&TrFilt?new TrFilt({url:want[k],lv,maxZoom:18,opacity:.9,zIndex:ZI[k]}):L.tileLayer(want[k],{maxZoom:18,opacity:k==='ti'?1:.85,zIndex:ZI[k]})).addTo(m);const o={u:want[k],l,ok:0,ng:0};l.on('tileload',()=>{o.ok++;trSt(k,true)});l.on('tileerror',()=>{o.ng++;if(o.ng>=4&&!o.ok)trSt(k,false)});v.trLs[k]=o}}
   if(v.id==='big')trChip()}
@@ -1677,7 +1677,7 @@ $('se-make').addEventListener('click',()=>{const S=seP.s,E=seP.e;if(!S||!E){$('s
 
 /* ---------- 渋滞（TomTom） ---------- */
 $('tt-key').value=pref.ttKey||'';
-$('tt-save').addEventListener('click',()=>{pref.ttKey=$('tt-key').value.trim();pref.keyAt=Date.now();save();setTimeout(()=>{try{odSync(true)}catch(e){}},500);VS.forEach(applyView);$('tt-st').textContent=pref.ttKey?'保存しました。大地図にいつも渋滞を表示します':'キーを消しました';delete pref.ttOrbis;pref.trMuteUntil=0;save();trOk={};VS.forEach(applyView);trChip()});
+$('tt-save').addEventListener('click',()=>{pref.ttKey=$('tt-key').value.trim();pref.keyAt=Date.now();delete pref.ttOrbisFix;save();setTimeout(()=>{try{odSync(true)}catch(e){}},500);VS.forEach(applyView);$('tt-st').textContent=pref.ttKey?'保存しました。大地図にいつも渋滞を表示します':'キーを消しました';delete pref.ttOrbis;pref.trMuteUntil=0;save();trOk={};VS.forEach(applyView);trChip()});
 function setTrLv(n){pref.trLv=n;save();$('tr-lv').value=n;$('b-trlv').textContent='渋滞 '+TRLV[n];VS.forEach(applyView)}
 $('tr-lv').value=pref.trLv|0;$('b-trlv').textContent='渋滞 '+TRLV[pref.trLv|0];$('tr-lv').addEventListener('change',e=>setTrLv(+e.target.value));
 $('b-trlv').addEventListener('click',()=>{const n=((pref.trLv|0)+1)%3;setTrLv(n);msg('渋滞の表示：'+['全部（緑・黄・赤）','混雑だけ（黄・赤）','渋滞だけ（赤）'][n])});
@@ -1707,7 +1707,7 @@ async function odToken(){const a=await odInit();if(!a||!odAcct)throw 0;try{retur
 let odNeed=false;
 function buildData(){return{app:'cockpit-nav',ver:2,exported:new Date().toISOString(),device:navigator.platform||'',routes,trips:trips.filter(t=>t.keep),favs,cats:pref.cats,dests:pref.dests,wash,mnt,ck:pref.ck,...(pref.keyShare!==false?{keys:{tt:pref.ttKey||'',here:pref.hereKey||'',at:pref.keyAt||0}}:{})}}   // 渋滞のキーを自分の OneDrive 経由でほかの端末に渡す（設定で止められる）
 function keysIn(d){const K=d&&d.keys;if(pref.keyShare===false||!K||!(+K.at>(pref.keyAt||0)))return;   // ほかの端末で新しく保存したキーを受け取る
- pref.ttKey=String(K.tt||'').trim();pref.hereKey=String(K.here||'').trim();pref.keyAt=+K.at;delete pref.ttOrbis;save();try{$('tt-key').value=pref.ttKey;$('here-key').value=pref.hereKey;trOk={};VS.forEach(applyView);trChip();msg('ほかの端末から渋滞のキーを受け取りました')}catch(e){}}
+ pref.ttKey=String(K.tt||'').trim();pref.hereKey=String(K.here||'').trim();pref.keyAt=+K.at;delete pref.ttOrbis;delete pref.ttOrbisFix;save();try{$('tt-key').value=pref.ttKey;$('here-key').value=pref.hereKey;trOk={};VS.forEach(applyView);trChip();msg('ほかの端末から渋滞のキーを受け取りました')}catch(e){}}
 function replaceData(d){if(!d||d.app!=='cockpit-nav')return false;const ok=p=>Array.isArray(p)&&p.length>=2&&p.every(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1]));
  if(Array.isArray(d.routes))routes=d.routes.filter(r=>r&&ok(r.pts)).map(r=>({id:+r.id,name:String(r.name||'裏道').slice(0,30),pts:r.pts.map(q=>[+q[0],+q[1]]),dist:+r.dist||lenOf(r.pts),created:+r.created||Date.now(),memo:String(r.memo||'').slice(0,200),bands:Array.isArray(r.bands)?r.bands.filter(b=>BANDS.includes(b)):[],runs:Array.isArray(r.runs)?r.runs.filter(z=>z&&isFinite(z.dur)):[],elev:Array.isArray(r.elev)?r.elev:undefined}));
  if(Array.isArray(d.favs))favs=d.favs.filter(f=>f&&isFinite(f.lat)&&isFinite(f.lon)).map(f=>({id:+f.id,name:String(f.name||'地点').slice(0,30),lat:+f.lat,lon:+f.lon,cat:Math.max(0,Math.min(9,+f.cat||0)),addr:String(f.addr||'').slice(0,60)}));
@@ -2642,7 +2642,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611291955';
+const BUILD='202611292005';
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -2942,17 +2942,17 @@ $('key-share').checked=pref.keyShare!==false;$('key-share').addEventListener('ch
 $('key-send').addEventListener('click',async()=>{const o=$('tr-out'),say2=t=>{o.textContent=t;msg(t)};if(!pref.ttKey&&!pref.hereKey){say2('この端末にはキーが入っていません');return}if(!odAcct){say2('OneDriveにサインインしていないので送れません（設定の OneDrive でサインインしてね）');return}
  pref.keyShare=true;$('key-share').checked=true;pref.keyAt=Date.now();save();say2('送っています…');try{await odSync(true);say2('キーを送りました（'+fmtT(Date.now())+'）。ほかの端末でアプリを開くと受け取ります')}catch(e){say2('送れませんでした（'+String(e&&e.message||e).slice(0,30)+'）')}});
 $('tr-diag').addEventListener('click',async()=>{const o=$('tr-out'),T=pref.trSrc||{tf:1,ti:1,hf:1},k=pref.ttKey||'',L2=[];
- L2.push(`TomTom のキー：${k?'あり（'+k.length+'文字・末尾 '+k.slice(-4)+'）':'なし'}${/\s/.test(k)?'・空白が入っています':''}`,`HERE のキー：${pref.hereKey?'あり':'なし'}`);
+ L2.push(`TomTom のキー：${k?'あり（'+k.length+'文字・先頭 '+k.slice(0,4)+'・末尾 '+k.slice(-4)+'）':'なし'}${/\s/.test(k)?'・空白が入っています':''}`,`HERE のキー：${pref.hereKey?'あり':'なし'}`);
  L2.push(`表示：TomTom 流れ ${T.tf?'オン':'オフ'}・事故工事 ${T.ti?'オン':'オフ'}・HERE ${T.hf?'オン':'オフ'}・段階 ${['全部','渋滞と混雑','渋滞だけ'][pref.trLv|0]||pref.trLv}・新しい地図（Orbis） ${pref.ttOrbis?'オン':'オフ'}`);
  for(const v of VS){const t=v.trLs||{};L2.push(`${v.id==='big'?'大きい地図':'小さい地図'}（ズーム${v.m.getZoom()}）：`+(['tf','ti','hf'].map(x=>t[x]?`${{tf:'流れ',ti:'事故',hf:'HERE'}[x]} 読めた${t[x].ok}・失敗${t[x].ng}`:'').filter(Boolean).join('／')||'渋滞の層なし'))}
  o.textContent=L2.join('\n')+'\n…TomTom に1枚だけ問い合わせています';
  if(!k){o.textContent=L2.join('\n')+'\n→ キーがありません。キーを入れて「保存」を押してね';return}
  const c0=map.getCenter(),la=isFinite(c0.lat)?c0.lat:35.68,lo=isFinite(c0.lng)?c0.lng:139.77,z=12,n=2**z,x=Math.floor((lo+180)/360*n),y=Math.floor((1-Math.log(Math.tan(la*D2R)+1/Math.cos(la*D2R))/Math.PI)/2*n);
- const test=async(name,u)=>{try{const r=await fetch(u,{cache:'no-store'}),b=await r.blob();return{name,ok:r.ok,st:r.status,sz:b.size,ty:b.type}}catch(e){return{name,ok:false,st:'通信不可',sz:0,ty:''}}};
+ const test=async(name,u)=>{try{const r=await fetch(u,{cache:'no-store'}),b=await r.blob();let er='';if(!r.ok&&/xml|json|text/.test(b.type||'')){const tx=await b.text();const m=tx.match(/(?:description|detailedError|message|errorText)\s*[=:]\s*"([^"]{1,160})"/i)||tx.match(/<(?:description|message|errorText)>([^<]{1,160})</i);er=(m?m[1]:tx.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,160)).split(k).join('（キー）')}return{name,ok:r.ok,st:r.status,sz:b.size,ty:b.type,er}}catch(e){return{name,ok:false,st:'通信不可',sz:0,ty:'',er:''}}};
  const A=await test('今までの窓口',`https://api.tomtom.com/traffic/map/4/tile/flow/relative0/${z}/${x}/${y}.png?key=${encodeURIComponent(k)}&thickness=8`),B=await test('新しい窓口（Orbis）',`https://api.tomtom.com/maps/orbis/traffic/tile/flow/${z}/${x}/${y}.png?apiVersion=1&key=${encodeURIComponent(k)}&style=light`);
- for(const t of[A,B])L2.push(`→ ${t.name}：応答 ${t.st}・${t.ty||'?'}・${t.sz}バイト${t.ok?(t.sz<300?'（空の画像）':'（届いています）'):''}`);
- const good=t=>t.ok&&t.sz>=300;if(pref.ttOrbis&&good(A)){delete pref.ttOrbis;save();trOk={};VS.forEach(applyView);L2.push('→ 今までの窓口で届くので、そちらに戻しました。地図を見てね')}
- else if(!pref.ttOrbis&&!good(A)&&good(B)){pref.ttOrbis=true;save();trOk={};VS.forEach(applyView);L2.push('→ 新しい窓口で届くので、そちらに切り替えました')}
+ for(const t of[A,B])L2.push(`→ ${t.name}：応答 ${t.st}・${t.ty||'?'}・${t.sz}バイト${t.ok?(t.sz<300?'（空の画像）':'（届いています）'):''}${t.er?'\n　理由：'+t.er:''}`);
+ const good=t=>t.ok&&t.sz>=300;if(pref.ttOrbis&&good(A)){delete pref.ttOrbis;pref.ttOrbisFix=true;save();trOk={};VS.forEach(applyView);L2.push('→ 今までの窓口で届くので、そちらに戻しました。地図を見てね')}
+ else if(!pref.ttOrbis&&!good(A)&&good(B)){pref.ttOrbis=true;pref.ttOrbisFix=true;save();trOk={};VS.forEach(applyView);L2.push('→ 新しい窓口で届くので、そちらに切り替えました')}
  else if(!good(A)&&!good(B))L2.push('→ どちらの窓口からも渋滞の画像が届きません。キーを確かめてね');
  if((pref.trLv|0)===2)L2.push('※ 段階が「渋滞だけ」なので、いま渋滞している道（赤）しか出ません。下の「渋滞」ボタンで「全部」にすると、空いている道（緑）も出ます');
  o.textContent=L2.join('\n')});

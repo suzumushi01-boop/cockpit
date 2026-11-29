@@ -21,6 +21,7 @@ CASES = [
  ('t25', '回帰：GPS精度null・形の補間と両方向・分かれ道の残り距離・端末の混在（第039号）', [r"OK acc", r"OK sparse", r"OK offset", r"OK bidir", r"OK forkAhead", r"OK forkPassed", r"OK forkNone", r"OK multi", r"OK single", r"ERR \[\]"]),
  ('t27', '回帰：iPhoneが向き-1を返しても、動いた方向で進む（北向きで固まる不具合）', [r"OK neg", r"OK valid", r"ERR \[\]"]),
  ('t31', '渋滞のキーをOneDrive経由でほかの端末へ（共有オフなら受け取らない）', [r"OK recv", r"OK optout", r"ERR \[\]"]),
+ ('t32', '渋滞の診断：断られた理由を出す（キーは伏せる）・届く窓口へ自動で切り替え', [r"OK reason", r"OK nokey", r"OK head", r"OK toOrbis", r"OK lvnote", r"OK back", r"ERR \[\]"]),
  ('t22', '風の時刻バーの出し消し', [r"shown True", r"after x False False", r"after on True", r"ERR \[\]"]),
  ('t24', 'TomTom 渋滞込み比較・迂回の提案と切替・通信復旧で失敗回数を戻す', [r"渋滞を評価できたのは\d+本", r"failAfter 0", r"ask この先で渋滞", r"after True", r"ERR \[\]"]),
 ]
