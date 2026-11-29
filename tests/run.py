@@ -60,6 +60,19 @@ def registry_check():
     bad = (['重複: ' + ','.join(dup)] if dup else []) + (['未登録: ' + ','.join(sorted(set(files) - set(ids)))] if set(files) - set(ids) else []) + (['ファイルなし: ' + ','.join(sorted(set(ids) - set(files)))] if set(ids) - set(files) else [])
     return ('PASS' if not bad else 'FAIL'), '; '.join(bad)
 
+def env_check():
+    # 回帰（第049号）：本番配備（pages.yml）と自動検査（qa.yml）で Python と playwright の版が同じか。版が違うと配備の直前に初めて落ちる
+    def pick(f):
+        t = open(os.path.join(ROOT, '.github', 'workflows', f), encoding='utf-8').read()
+        py = re.findall(r"python-version:\s*'?([\d.]+)'?", t); pw = re.findall(r'playwright==([\d.]+)', t)
+        return py, pw
+    (qpy, qpw), (dpy, dpw) = pick('qa.yml'), pick('pages.yml')
+    bad = []
+    if not dpy: bad.append('pages.yml で Python の版を決めていない')
+    elif set(dpy) != set(qpy): bad.append(f'Python：検査 {qpy}・配備 {dpy}')
+    if dpw and set(dpw) != set(qpw): bad.append(f'playwright：検査 {qpw}・配備 {dpw}')
+    return ('PASS' if not bad else 'FAIL'), '; '.join(bad)
+
 def strip_check():
     # 第040号：本番配備では自動検査専用の窓口を取り除ける（取り除いても構文が壊れない）
     import tempfile
@@ -96,6 +109,7 @@ def main():
     t0 = time.time(); r, why = syntax(); items.append({'name': 'JavaScript の構文', 'result': r, 'why': why, 'mode': 'static', 'required': True, 'ms': int((time.time() - t0) * 1000)})
     r, why = swallowed(); items.append({'name': '回帰：コメントにコードが飲み込まれていない', 'result': r, 'why': why, 'mode': 'static', 'ms': 0, 'required': True})
     r, why = registry_check(); items.append({'name': '検査の登録一覧とファイルが1対1（重複なし）', 'result': r, 'why': why, 'mode': 'static', 'ms': 0, 'required': True})
+    r, why = env_check(); items.append({'name': '回帰：本番配備と自動検査で Python・playwright の版が同じ（第049号）', 'result': r, 'why': why, 'mode': 'static', 'ms': 0, 'required': True})
     r, why = strip_check(); items.append({'name': '本番配備で検査用の窓口を取り除ける', 'result': r, 'why': why, 'mode': 'static', 'ms': 0, 'required': True})
     build, r, why = build_check(base); items.append({'name': 'BUILD の更新', 'result': r, 'why': why, 'mode': 'static', 'ms': 0})
     only = os.environ.get('QA_ONLY', '').split(',') if os.environ.get('QA_ONLY') else None

@@ -52,6 +52,9 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      - uses: actions/setup-python@v5   # 自動検査（qa.yml）と同じ Python の版にそろえる（第049号：既定の Python 3.14 では playwright の部品 greenlet が組み立てられず、配備前の起動試験で止まった）
+        with:
+          python-version: '3.12'
       - name: 配信元の確認
         id: m
         run: |
