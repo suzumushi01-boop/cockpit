@@ -1,26 +1,40 @@
 name: 本番配備（検査用の窓口を除く・コミットを埋め込む）
-# 使うには、総司令が Settings → Pages → Source を「GitHub Actions」に切り替えてから実行する（第040号 第二部7）
-# 切り替えるまでは、今までどおり main の index.html がそのまま配備される（?qa=1 のときだけ検査用の窓口が有効）
-# 配備の条件（第045号）
-#  1. 配備するのは main の最新コミットだけ（古いコミットが後から配備されない）
-#  2. 自動からでも手動からでも、配備する index.html と tests が、自動検査（qa.yml・main への push）に合格したコミットと同じであること
-#  3. 検査用の窓口が取り除かれていること・必要なファイルがそろっていること
-#  4. そらまめくん（soramame.yml）の更新のあとも配備する（bot のコミットでは自動検査が動かないため、2 の条件で判断）
-#  5. 配備後に、公開されたページの BUILD とコミットが一致することを確かめる
+# 手順と復旧：docs/DEPLOY.md（第040号・第045号・第046号・第048号）
+# 配備の条件
+#  1. 配信元が「GitHub Actions」のときだけ配備する。従来の方式（ブランチ）なら何もしない。設定を読めないときは失敗にする
+#  2. 配備するのは main の最新コミットだけ。配備の直前にもう一度確かめる
+#  3. 自動検査（qa.yml・main への push）に合格したコミットから、許可したファイル（ALLOW）以外は変わっていないこと
+#     許可したファイル＝そらまめくんのデータ、文書、アプリ版の作成用など、公開にも本番用の組み立てにも使わないもの
+#     pages.yml・strip_qa.py・manifest・アイコンの変更は自動検査の対象（qa.yml の paths-ignore と同じ一覧）
+#  4. 検査用の窓口を除き、必要なファイルをそろえ、配備前に本番用の成果物を実際に起動して確かめる
+#  5. 配備後に公開ページで受入検査（BUILD・コミットの照合、データ・アイコン、起動）
+#  6. 旧版への復旧中は「配備止め」の印（ブランチ deploy-hold）を置き、自動の配備を止める。再開は手動実行で
 on:
   workflow_run:
     workflows: ['自動検査（模擬応答）', 'soramame']
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'すること'
+        type: choice
+        options: ['最新を配備', '旧版へ復旧（自動の配備を止める）', '自動の配備を再開（最新を配備）']
+        default: '最新を配備'
+      rollback_sha:
+        description: '旧版へ復旧のときだけ：戻したいコミット（自動検査に合格した中身のもの）'
+        required: false
+        default: ''
 permissions:
-  contents: read
+  contents: write   # 配備止めの印（deploy-hold ブランチ）を置く・消すためだけに使う
   pages: write
   id-token: write
   actions: read
 concurrency:
   group: pages
   cancel-in-progress: false
+env:
+  ALLOW: '^(soramame\.json|docs/.*|.*\.md|worker/.*|www/.*|assets/.*|codemagic\.yaml|capacitor\.config\.json|package(-lock)?\.json|scripts/ios-plist\.sh|\.gitignore|\.github/workflows/soramame\.yml)$'
 jobs:
   deploy:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
@@ -31,64 +45,124 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       R: ${{ github.repository }}
+      MODE: ${{ github.event.inputs.mode || '自動' }}
+      RB: ${{ github.event.inputs.rollback_sha }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
-      - name: 配備する版を決める（main の最新・自動検査に合格した中身か）
-        id: v
+      # 実行環境は自動検査（qa.yml）とそろえる（第049号：指定がなく Python 3.14 で Playwright の部品が入らなかった）。版の一致は試験 t45 で確かめる
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 配信元の確認
+        id: m
         run: |
           set -euo pipefail
-          HEAD=$(git rev-parse HEAD)
-          TRIG='${{ github.event.workflow_run.head_sha }}'
-          if [ -n "$TRIG" ] && [ "$TRIG" != "$HEAD" ] && [ '${{ github.event.workflow_run.name }}' != 'soramame' ]; then
-            echo "::notice::検査されたコミット $TRIG は main の最新 $HEAD ではないので配備しない（最新の検査を待つ）"; echo "go=0" >> "$GITHUB_OUTPUT"; exit 0
+          if ! T=$(gh api "repos/$R/pages" --jq .build_type 2>/tmp/err); then
+            echo "::error::Pages の設定を読めなかった（$(head -c 200 /tmp/err)）。従来の方式かどうか判断できないので止める"; exit 1
+          fi
+          echo "配信元：$T"
+          if [ "$T" = "workflow" ]; then echo "go=1" >> "$GITHUB_OUTPUT"
+          elif [ "$T" = "legacy" ]; then echo "::notice::配信元は従来の方式（ブランチから配備）。この仕組みは何もしない。公開ページは main の index.html"; echo "go=0" >> "$GITHUB_OUTPUT"
+          else echo "::error::配信元が想定外（$T）"; exit 1; fi
+      - name: 配備止め・再開の確認
+        id: h
+        if: steps.m.outputs.go == '1'
+        run: |
+          set -euo pipefail
+          HOLD=$(git ls-remote origin refs/heads/deploy-hold | cut -f1)
+          case "$MODE" in
+            '自動の配備を再開（最新を配備）')
+              if [ -n "$HOLD" ]; then git push -q origin --delete deploy-hold; echo "配備止めを解除した"; fi; echo "go=1" >> "$GITHUB_OUTPUT";;
+            '旧版へ復旧（自動の配備を止める）') echo "go=1" >> "$GITHUB_OUTPUT";;
+            *)
+              if [ -n "$HOLD" ]; then echo "::notice::旧版へ復旧中のため配備を止めている（再開は手動実行で「自動の配備を再開」）"; echo "go=0" >> "$GITHUB_OUTPUT"; else echo "go=1" >> "$GITHUB_OUTPUT"; fi;;
+          esac
+      - name: 配備する版を決める（自動検査に合格した中身か）
+        id: v
+        if: steps.m.outputs.go == '1' && steps.h.outputs.go == '1'
+        run: |
+          set -euo pipefail
+          HEAD=$(git rev-parse HEAD); TGT=$HEAD
+          if [ "$MODE" = '旧版へ復旧（自動の配備を止める）' ]; then
+            [[ "${RB:-}" =~ ^[0-9a-f]{7,40}$ ]] || { echo "::error::戻したいコミットを7〜40文字の英数字で入れてね"; exit 1; }
+            TGT=$(git rev-parse --verify "$RB^{commit}") || { echo "::error::そのコミットが見つからない"; exit 1; }
+            git merge-base --is-ancestor "$TGT" "$HEAD" || { echo "::error::main の履歴にないコミットには戻さない"; exit 1; }
+          else
+            TRIG='${{ github.event.workflow_run.head_sha }}'
+            if [ -n "$TRIG" ] && [ "$TRIG" != "$HEAD" ] && [ '${{ github.event.workflow_run.name }}' != 'soramame' ]; then
+              echo "::notice::検査されたコミット $TRIG は main の最新 $HEAD ではないので配備しない（最新の検査を待つ）"; echo "go=0" >> "$GITHUB_OUTPUT"; exit 0
+            fi
           fi
           OK=''
-          for s in $(gh api "repos/$R/actions/workflows/qa.yml/runs?branch=main&event=push&status=success&per_page=30" --jq '.workflow_runs[].head_sha'); do
-            git merge-base --is-ancestor "$s" "$HEAD" 2>/dev/null || continue
-            if git diff --quiet "$s" "$HEAD" -- index.html tests; then OK=$s; break; fi
+          for s in $(gh api "repos/$R/actions/workflows/qa.yml/runs?branch=main&event=push&status=success&per_page=50" --jq '.workflow_runs[].head_sha'); do
+            git merge-base --is-ancestor "$s" "$TGT" 2>/dev/null || continue
+            BAD=$(git diff --name-only "$s" "$TGT" | grep -Ev "$ALLOW" || true)
+            if [ -z "$BAD" ]; then OK=$s; break; fi
           done
-          if [ -z "$OK" ]; then echo "::error::main の最新 $HEAD の index.html・tests は、自動検査に合格したどのコミットとも一致しない。配備しない"; exit 1; fi
-          echo "自動検査に合格した中身：$OK（配備するコミット：$HEAD）"
-          { echo "go=1"; echo "sha=$HEAD"; echo "qa=$OK"; } >> "$GITHUB_OUTPUT"
+          if [ -z "$OK" ]; then echo "::error::$TGT は、自動検査に合格したコミットから許可していないファイルが変わっている。配備しない"; exit 1; fi
+          echo "自動検査に合格した中身：$OK → 配備するコミット：$TGT（この間の変更は許可したファイルだけ）"
+          git diff --name-only "$OK" "$TGT" | sed 's/^/  許可した変更：/' || true
+          git checkout -q "$TGT"
+          { echo "go=1"; echo "sha=$TGT"; echo "qa=$OK"; } >> "$GITHUB_OUTPUT"
       - name: 本番用に組み立てる
         if: steps.v.outputs.go == '1'
         run: |
           set -euo pipefail
-          mkdir -p _site
-          python3 scripts/strip_qa.py index.html _site/index.html "${{ steps.v.outputs.sha }}"
-          for f in manifest.webmanifest icon-192.png icon-512.png soramame.json; do
-            [ -s "$f" ] || { echo "::error::配備に必要なファイル $f がない"; exit 1; }
-            cp "$f" _site/
-          done
-          [ -d assets ] && cp -r assets _site/
-          if grep -Eq "window\.__qa|window\.__odTest|QA:BEGIN|QA:END" _site/index.html; then echo "::error::検査用の窓口が残っている"; exit 1; fi
-          grep -q "COMMIT='${{ steps.v.outputs.sha }}'" _site/index.html || { echo "::error::コミットが埋め込まれていない"; exit 1; }
-          python3 - <<'PY'
-          import re,subprocess,sys
-          s=open('_site/index.html',encoding='utf-8').read()
-          js='\n'.join(re.findall(r'<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>',s))
-          open('/tmp/app.js','w',encoding='utf-8').write(js)
-          sys.exit(subprocess.run(['node','--check','/tmp/app.js']).returncode)
-          PY
+          bash scripts/build_site.sh "${{ steps.v.outputs.sha }}" _site
           grep -o "const BUILD='[0-9]*'" _site/index.html | head -1 | tee /tmp/build.txt
-      - uses: actions/upload-pages-artifact@v3
-        if: steps.v.outputs.go == '1'
-        with:
-          path: _site
-      - id: d
-        if: steps.v.outputs.go == '1'
-        uses: actions/deploy-pages@v4
-      - name: 配備されたページの BUILD とコミットを確かめる
+      - name: 配備前の起動試験（本番用の成果物をこの場で開く）
         if: steps.v.outputs.go == '1'
         run: |
           set -euo pipefail
-          U='${{ steps.d.outputs.page_url }}'; B=$(cat /tmp/build.txt); C='${{ steps.v.outputs.sha }}'
+          python -m pip install playwright==1.48.0
+          python -m playwright install --with-deps chromium
+          python -c "import playwright;from playwright.async_api import async_playwright;print('Playwright 準備完了')"
+          (cd _site && python -m http.server 8765 >/dev/null 2>&1 &) ; sleep 1
+          python scripts/smoke_site.py http://127.0.0.1:8765/
+      - name: 配備の直前に main の最新を確かめる
+        id: f
+        if: steps.v.outputs.go == '1'
+        run: |
+          set -euo pipefail
+          NOW=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$MODE" != '旧版へ復旧（自動の配備を止める）' ] && [ "$NOW" != '${{ steps.v.outputs.sha }}' ]; then
+            echo "::notice::組み立てているあいだに main が更新された（$NOW）。この版は配備せず、新しい版の検査を待つ"; echo "go=0" >> "$GITHUB_OUTPUT"
+          elif [ -n "$(git ls-remote origin refs/heads/deploy-hold)" ] && [ "$MODE" = '最新を配備' -o "$MODE" = '自動' ]; then
+            echo "::notice::配備止めが置かれた。配備しない"; echo "go=0" >> "$GITHUB_OUTPUT"
+          else echo "go=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.f.outputs.go == '1'
+        with:
+          path: _site
+      - id: d
+        if: steps.f.outputs.go == '1'
+        uses: actions/deploy-pages@v4
+      - name: 旧版へ復旧したときは配備止めを置く
+        if: steps.f.outputs.go == '1' && github.event.inputs.mode == '旧版へ復旧（自動の配備を止める）'
+        run: |
+          set -euo pipefail
+          git push -q -f origin "${{ steps.v.outputs.sha }}:refs/heads/deploy-hold"
+          echo "::warning::旧版 ${{ steps.v.outputs.sha }} を公開し、自動の配備を止めた。再開は手動実行で「自動の配備を再開」"
+      - name: 受入検査（公開ページ）
+        if: steps.f.outputs.go == '1'
+        run: |
+          set -euo pipefail
+          U='${{ steps.d.outputs.page_url }}'; B=$(cat /tmp/build.txt); C='${{ steps.v.outputs.sha }}'; ok=0
           for i in $(seq 1 20); do
             P=$(curl -fsSL "${U}?vc=$(date +%s)" || true)
-            if echo "$P" | grep -q "$B" && echo "$P" | grep -q "COMMIT='$C'"; then echo "公開ページ：$B・コミット $C で一致"; exit 0; fi
+            if echo "$P" | grep -q "$B" && echo "$P" | grep -q "COMMIT='$C'"; then ok=1; break; fi
             sleep 30
           done
-          echo "::error::10分待っても公開ページの BUILD・コミットが一致しない（$B・$C）"; exit 1
+          [ "$ok" = 1 ] || { echo "::error::10分待っても公開ページの BUILD・コミットが一致しない（$B・$C）"; exit 1; }
+          echo "公開ページ：$B・コミット $C で一致"
+          if echo "$P" | grep -Eq "window\.__qa|window\.__odTest"; then echo "::error::公開ページに検査用の窓口が残っている"; exit 1; fi
+          curl -fsSL "${U}soramame.json?vc=$(date +%s)" | python3 -c "import json,sys;json.load(sys.stdin);print('soramame.json 読める')"
+          curl -fsSL "${U}manifest.webmanifest" | python3 -c "import json,sys;json.load(sys.stdin);print('manifest 読める')"
+          curl -fsSI "${U}icon-192.png" | head -1
+          python scripts/smoke_site.py "$U"
