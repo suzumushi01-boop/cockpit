@@ -115,7 +115,7 @@ body.night .pfd,body.night .ann,body.night .bar{filter:brightness(.82)}
 .bands{display:flex;gap:6px;flex-wrap:wrap}.stat{font:12px 'B612 Mono',monospace;color:#cfd8e0}.stat b{color:var(--g)}.memo{font-size:12px;color:#ffd27a}
 .gd small{font-size:11px;color:#ffd27a;font-weight:400}
 #nd.browse #rose{opacity:.12}
-#back,#mback{position:absolute;z-index:660;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--ln);background:#0b1016cc;color:var(--c);font:700 12px 'B612',sans-serif;cursor:pointer}#back{left:8px;top:50%;transform:translateY(-50%)}#mback{right:6px;top:6px}#mwrap.browse #mback,#nd.browse #back,#mwrap.hold #mback{border:2px solid var(--c);background:#0b1016ee;box-shadow:0 0 10px #39d0ff66}
+#back,#mback{position:absolute;z-index:660;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--ln);background:#0b1016cc;color:var(--c);font:700 12px 'B612',sans-serif;cursor:pointer}#back{left:8px;top:50%;transform:translateY(-50%)}body.trnon #back{top:auto;bottom:96px;transform:none}#mback{right:6px;top:6px}#mwrap.browse #mback,#nd.browse #back,#mwrap.hold #mback{border:2px solid var(--c);background:#0b1016ee;box-shadow:0 0 10px #39d0ff66}
 #pin{position:absolute;left:8px;right:8px;bottom:8px;z-index:700;background:#0b1016f2;border:1px solid var(--c);border-radius:12px;padding:10px 12px;font-size:14px}
 #pin .pt{font-weight:700;font-size:15px;margin-bottom:2px}#pin .pd{color:#9aa6b2;font-size:12px;margin-bottom:8px}
 #pin .acts{display:flex;gap:6px;flex-wrap:wrap}#pin .acts button{flex:1 1 auto;padding:10px 8px;font-size:14px}
@@ -158,12 +158,12 @@ html.fixins #wxg{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 .wfleg{display:flex;align-items:center;gap:8px;font:11px 'B612 Mono',monospace;color:#9aa6b2;margin:4px 0 8px}.wfleg i{flex:1;height:8px;border-radius:4px}
 #wft{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:645;width:min(46%,340px);background:#0b1016d9;border:1px solid var(--ln);border-radius:10px;padding:4px 10px 2px;font:700 12px 'B612',sans-serif;color:#ffb02e;text-align:center}
 #wft input{width:100%;accent-color:#ffb02e;margin:2px 0 0}#wft-l{cursor:pointer;display:block;padding:2px 18px 2px 0}#wft-x{position:absolute;right:4px;top:2px;min-height:0;padding:0 5px;border:0;background:none;color:#9aa6b2;font:700 13px 'B612',sans-serif;cursor:pointer}#wft-l::after{content:' ▴';color:#9aa6b2}#wft.mini{width:auto;padding:2px 10px;opacity:.85}#wft.mini input,#wft.mini .wfts{display:none}#wft.mini #wft-l::after{content:' ▾'}.ndc.wx{pointer-events:auto;cursor:pointer;font-size:11px;line-height:1.25}.ndc.wx #wxa{width:14px;height:14px}.ndc.wx.mini>:not(#wxa){display:none}#wft .wfts{display:flex;justify-content:space-between;font:10px 'B612 Mono',monospace;color:#9aa6b2}
-#trn{position:absolute;left:10px;top:120px;z-index:646;min-width:200px;max-width:46%;background:#0b1016e6;border:1px solid #3be36a;border-radius:10px;padding:6px 10px;font:13px/1.35 'B612',sans-serif;color:#eef3f6;cursor:pointer}
+#trn{position:absolute;left:10px;top:120px;z-index:646;min-width:200px;max-width:46%;max-height:calc(100% - 250px);overflow:auto;background:#0b1016f7;border:1px solid #3be36a;border-radius:10px;padding:6px 10px;font:13px/1.35 'B612',sans-serif;color:#eef3f6;cursor:pointer}
 #trn b{color:#3be36a;font-size:12px;letter-spacing:.08em}#trn .ts{font:700 30px 'B612 Mono',monospace;color:#fff}#trn .dl{color:#ff6b6b}#trn .dy{color:#ffd400}#trn .rw{font-size:12px;margin-top:2px}#trn .ok{color:#9aa6b2;font-size:12px}
 #mic{position:absolute;right:10px;bottom:26px;width:60px;height:60px;border-radius:50%;border:2px solid var(--ln);background:#0b1016dd;color:var(--w);z-index:650;display:grid;place-items:center;cursor:pointer}
 #mic svg{width:28px;height:28px}#mic.listen{border-color:#ff4d4d;box-shadow:0 0 0 4px #ff4d4d55}#mic.wait{border-color:var(--c)}#mic[hidden]{display:none}
 .acm{background:none;border:0}.acm svg{width:34px;height:34px;display:block;overflow:visible}.acm span{position:absolute;left:30px;top:-4px;font:700 11px/1.15 'B612 Mono',monospace;color:#39d0ff;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000}
-.acm.near span{color:#ffb02e}
+.acm.near span{color:#ffb02e}.acm .acl{position:absolute;left:17px;top:17px;width:0;height:0;transform:rotate(var(--cr,0deg))}.acm .acl span{left:13px;top:-21px}.acm.nol .acl{display:none}
 .fr svg{width:100%;display:block;background:#05080b;border:1px solid var(--ln);border-radius:8px}
 .fr input[type=range]{width:100%;accent-color:var(--c);height:32px}
 .frv{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin:8px 0}
@@ -617,7 +617,7 @@ function target(){
 let hdgSnap=false;function frame(){
  const t=target();if(t!=null&&hdgSnap){st.hdg=t;hdgSnap=false}if(t!=null){const d=((t-st.hdg+540)%360)-180;st.hdg=(st.hdg+d*0.12+360)%360}
  const h=st.hdg,mr=V.big.cfg.hup?-h:0;
- for(const v of VS){v.el.style.transform=`translate(-50%,-50%) rotate(${v.cfg.hup?-h:0}deg)`;if(v.vm&&Math.abs((v.hdgNow||0)-h)>0.05){v.hdgNow=h;vSync(v)}const se=v.ship.getElement();if(se)se.firstChild.style.transform=`rotate(${h}deg)`}
+ for(const v of VS){v.el.style.transform=`translate(-50%,-50%) rotate(${v.cfg.hup?-h:0}deg)`;{const cr=Math.round(v.cfg.hup?h:0);if(v.crNow!==cr){v.crNow=cr;v.el.style.setProperty('--cr',cr+'deg')}}if(v.vm&&Math.abs((v.hdgNow||0)-h)>0.05){v.hdgNow=h;vSync(v)}const se=v.ship.getElement();if(se)se.firstChild.style.transform=`rotate(${h}deg)`}
  $('rg').setAttribute('transform',`rotate(${mr})`);$('hdgp').setAttribute('transform',`rotate(${h})`);
  const tp=$('trkp');tp.setAttribute('transform',`rotate(${st.trk??h})`);tp.style.display=st.trk==null?'none':'';
  $('lub').style.display=V.big.cfg.hup?'':'none';
@@ -1373,12 +1373,17 @@ function acLine(cs){const c=(cs||'').toUpperCase();if(/^(ANA|AKX|AJX)/.test(c))r
 function acSvg(f,nr){const st=nr?'#ffb02e':'#ffffff';
  return `<g stroke="${st}" stroke-width="${nr?1.6:1}" stroke-linejoin="round"><path d="M0-15.5C1.1-15.5 1.6-13.8 1.6-12V-4.2L14.5 2.6V5L1.6 1.8V8.6L5.6 11.6V13.6L0.6 12.4H-0.6L-5.6 13.6V11.6L-1.6 8.6V1.8L-14.5 5V2.6L-1.6-4.2V-12C-1.6-13.8-1.1-15.5 0-15.5Z" fill="${f}"/>`
   +`<rect x="4.6" y="-1.2" width="2.2" height="4.2" rx="1" fill="${f}"/><rect x="-6.8" y="-1.2" width="2.2" height="4.2" rx="1" fill="${f}"/></g><path d="M-0.9-12.6H0.9" stroke="#9fd8ff" stroke-width="1.4" stroke-linecap="round"/>`}
-function drawAc(){VS.forEach(v=>v.acL.clearLayers());let near=0;const myAlt=st.alt||0;
- for(const a of acList){const d=map.distance([st.lat,st.lon],[a.lat,a.lon]),rel=Math.round(((a.alt||0)-myAlt)/30.48),nr=d<5000&&(a.alt||0)<1500&&a.alt>0;if(nr)near++;
-  const al=acLine(a.cs),html=`<svg viewBox="-17 -17 34 34" style="transform:rotate(${isFinite(a.trk)?a.trk:0}deg)">${a.alt>0?acSvg(al.f,nr):'<rect x="-5" y="-5" width="10" height="10" fill="none" stroke="#9aa6b2" stroke-width="2" transform="rotate(45)"/>'}</svg><span style="color:${nr?'#ffb02e':al.t}">${esc(acLabel(a,al.f!=='#111418'))}${acRoute(a)?'<br>'+esc(acRoute(a)):''}<br>${a.alt>0?Math.round(a.alt).toLocaleString()+'m':'GND'}${isFinite(a.gs)&&a.gs>0?' '+Math.round(a.gs)+'km/h':''}</span>`;
-  const tr=acTr[a.id];for(const v of VS)if(v.cfg.wx.ac){const sm=v.m.getZoom()<10;if(tr&&tr.length>1)v.acL.addLayer(L.polyline(tr.map(q=>[q[0],q[1]]),{color:al.f==='#111418'?'#cfd8e3':al.t,weight:2,opacity:.7,dashArray:'4 4',interactive:false}));v.acL.addLayer(L.marker([a.lat,a.lon],{interactive:false,icon:L.divIcon({className:'acm'+(nr?' near':'')+(sm?' sm':''),iconSize:sm?[18,18]:[34,34],iconAnchor:sm?[9,9]:[17,17],html})}))}}
+function drawAc(){VS.forEach(v=>{v.acL.clearLayers();v.acBox=[]});let near=0;const myAlt=st.alt||0;
+ const pri=a=>{const d=map.distance([st.lat,st.lon],[a.lat,a.lon]);return(d<5000&&(a.alt||0)<1500&&a.alt>0?0:a.alt>0?1e6:2e6)+d};
+ for(const a of [...acList].sort((x,y)=>pri(x)-pri(y))){const d=map.distance([st.lat,st.lon],[a.lat,a.lon]),rel=Math.round(((a.alt||0)-myAlt)/30.48),nr=d<5000&&(a.alt||0)<1500&&a.alt>0;if(nr)near++;
+  const al=acLine(a.cs),html=`<svg viewBox="-17 -17 34 34" style="transform:rotate(${isFinite(a.trk)?a.trk:0}deg)">${a.alt>0?acSvg(al.f,nr):'<rect x="-5" y="-5" width="10" height="10" fill="none" stroke="#9aa6b2" stroke-width="2" transform="rotate(45)"/>'}</svg><div class="acl"><span style="color:${nr?'#ffb02e':al.t}">${esc(acLabel(a,al.f!=='#111418'))}${acRoute(a)?'<br>'+esc(acRoute(a)):''}<br>${a.alt>0?Math.round(a.alt).toLocaleString()+'m':'GND'}${isFinite(a.gs)&&a.gs>0?' '+Math.round(a.gs)+'km/h':''}</span></div>`;
+  const tr=acTr[a.id];for(const v of VS)if(v.cfg.wx.ac){const sm=v.m.getZoom()<10;if(tr&&tr.length>1)v.acL.addLayer(L.polyline(tr.map(q=>[q[0],q[1]]),{color:al.f==='#111418'?'#cfd8e3':al.t,weight:2,opacity:.7,dashArray:'4 4',interactive:false}));const hide=!sm&&acHit(v,a,html);v.acL.addLayer(L.marker([a.lat,a.lon],{interactive:false,icon:L.divIcon({className:'acm'+(nr?' near':'')+(sm?' sm':'')+(hide?' nol':''),iconSize:sm?[18,18]:[34,34],iconAnchor:sm?[9,9]:[17,17],html})}))}}
  $('a-tfc').className='an'+(near?' warn':acList.length&&anyWx('ac')?' on':'');
  if(near&&!drawAc.said){drawAc.said=1;sayAuto('低空を飛ぶ航空機が近くにいます','tfc')}else if(!near)drawAc.said=0}
+/* 名札の重なり：画面の向きで計算し、先に置いた（近い・低空の）便を優先。重なる名札は隠して機体だけ出す */
+function acHit(v,a,html){try{const z=v.m.getSize(),p=v.m.latLngToContainerPoint([a.lat,a.lon]),h=v.cfg.hup?-(st.hdg||0)*D2R:0,cx=z.x/2,cy=z.y/2,dx=p.x-cx,dy=p.y-cy,sx=cx+dx*Math.cos(h)-dy*Math.sin(h),sy=cy+dx*Math.sin(h)+dy*Math.cos(h);
+ const ls=html.replace(/^.*?<span[^>]*>/,'').replace(/<\/span>.*$/,'').split('<br>').map(x=>x.replace(/<[^>]*>/g,'').replace(/&[a-z#0-9]+;/g,'_')),w=Math.max(...ls.map(x=>[...x].reduce((n,c)=>n+(c.charCodeAt(0)>255?11:7),0)))+4,b={x:sx+13,y:sy-21,w,h:ls.length*13+2},ic={x:sx-12,y:sy-12,w:24,h:24};
+ const ov=(m,n)=>m.x<n.x+n.w&&n.x<m.x+m.w&&m.y<n.y+n.h&&n.y<m.y+m.h,hit=v.acBox.some(o=>ov(b,o));v.acBox.push(ic);if(!hit)v.acBox.push(b);return hit}catch(e){return false}}
 function acTick(){if(!anyWx('ac')||acBusy||Date.now()-acTime<15000)return;acBusy=true;acTime=Date.now();fetchAc().finally(()=>{acBusy=false})}
 setInterval(acTick,3000);
 
@@ -2659,7 +2664,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611292210';
+const BUILD='202611292235';
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -2736,7 +2741,7 @@ async function fetchDelay(){const urls=['https://tetsudo.rti-giken.jp/free/delay
  for(const u of urls){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)continue;const j=await r.json();if(Array.isArray(j)){dlData=j;dlAt=Date.now();trDraw();rlDraw();return}}catch(e){}}
  dlData=dlData||null;trDraw(true)}
 function myLines(){return (pref.trLines||'').split(/[,、，\s]+/).map(x=>x.trim()).filter(Boolean)}
-function trDraw(err){const e=$('trn');if(!pref.train){e.hidden=true;return}e.hidden=false;const ln=myLines();
+function trDraw(err){const e=$('trn');document.body.classList.toggle('trnon',!!pref.train);if(!pref.train){e.hidden=true;return}e.hidden=false;const ln=myLines();
  const dl=(dlData||[]).filter(d=>!ln.length||ln.some(k=>(d.name||'').includes(k)||(d.company||'').includes(k)));
  const list=dl.slice(0,ln.length?8:5).map(d=>`<div class="dl">⚠ ${esc(d.name)}${d.company?` <small>${esc(d.company)}</small>`:''}</div>`).join('');
  e.innerHTML=`<b>TRAIN</b> <span class="ts">${Math.round(st.spd||0)}</span><small> km/h ・ 最高 ${Math.round(trMax)} ・ ${(trDist/1000).toFixed(1)}km</small>`+
