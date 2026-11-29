@@ -364,7 +364,7 @@ body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:va
  <p class="note" id="tt-st">キーを入れると、大地図に道路の混雑を色で表示し、目的地ナビの到着時間と裏道の判断に渋滞を反映します（無料枠あり）。</p>
  <label class="chk"><input type="checkbox" id="tr-tf">TomTom 渋滞の流れ（速さを色で）</label>
  <label class="chk"><input type="checkbox" id="tr-ti">TomTom 事故・工事・通行止め（同じキーで使えます）</label>
- <div class="rrow"><input id="here-key" placeholder="HERE の API キー（任意）" autocomplete="off" style="flex:1;min-width:220px;min-height:44px;font:14px 'B612 Mono',monospace;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="HERE APIキー"><button id="here-save">保存</button></div>
+ <div class="rrow"><input id="here-key" placeholder="HERE の API キー（任意）" autocomplete="off" style="flex:1;min-width:220px;min-height:44px;font:14px 'B612 Mono',monospace;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="HERE APIキー"><button id="here-save">保存</button></div><p class="note" id="here-st"></p>
  <label class="chk"><input type="checkbox" id="tr-hf">HERE 渋滞の流れ（2社目。TomTomと重ねて表示）</label>
  <div class="rrow"><span class="note" style="margin:0">渋滞の表示</span><select id="tr-lv" style="min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><option value="0">全部（緑・黄・赤）</option><option value="1">混雑だけ（黄・赤）</option><option value="2">渋滞だけ（赤）</option></select></div>
  <p class="note">複数の情報を重ねると、片方にしかない渋滞も見落としにくくなります。重ねる順番は下から HERE → TomTom の流れ → 事故・工事。</p>
@@ -1654,7 +1654,12 @@ $('tr-lv').value=pref.trLv|0;$('b-trlv').textContent='渋滞 '+TRLV[pref.trLv|0]
 $('b-trlv').addEventListener('click',()=>{const n=((pref.trLv|0)+1)%3;setTrLv(n);msg('渋滞の表示：'+['全部（緑・黄・赤）','混雑だけ（黄・赤）','渋滞だけ（赤）'][n])});
 $('wf-on').checked=pref.windFlow!==false;$('wf-on').addEventListener('change',e=>{pref.windFlow=e.target.checked;save();VS.forEach(applyView);if(!e.target.checked)drawAm()});
 VS.forEach(v=>{const a=$('wf-a-'+v.id),l=$('wf-l-'+v.id);a.value=wfFA(v);l.value=wfLA(v);a.addEventListener('input',e=>{pref['windFA_'+v.id]=+e.target.value;save();wfBuild(v)});l.addEventListener('input',e=>{pref['windLA_'+v.id]=+e.target.value;save()})});
-$('here-key').value=pref.hereKey||'';$('here-save').addEventListener('click',()=>{pref.hereKey=$('here-key').value.trim();save();trOk={};VS.forEach(applyView);msg(pref.hereKey?'HEREのキーを保存しました':'HEREのキーを消しました')});
+$('here-key').value=pref.hereKey||'';$('here-save').addEventListener('click',async()=>{pref.hereKey=$('here-key').value.trim().replace(/^.*apiKey=/i,'').replace(/[\s"'&].*$/,'');$('here-key').value=pref.hereKey;save();
+ const el=$('here-st');if(!pref.hereKey){el.textContent='キーを消しました';trOk={};VS.forEach(applyView);return}
+ pref.trSrc.hf=1;$('tr-hf').checked=true;save();trOk={};VS.forEach(applyView);el.textContent='HEREのキーを確かめています…';
+ try{const r=await fetch(`https://traffic.maps.hereapi.com/v3/flow/mc/12/3638/1612/png?apiKey=${encodeURIComponent(pref.hereKey)}`);   // 東京あたりの1枚で試す
+  el.textContent=r.ok?'◯ HEREの渋滞が使えます。大地図に重ねて表示します':r.status===401?'✕ キーが正しくないようです（401）。HEREのサイトの「API keys」から、キーをそのままコピーし直してね':r.status===403?'✕ このキーでは渋滞（Traffic）が使えません（403）。HEREのプロジェクトに「Traffic」のサービスを追加してね':r.status===429?'✕ 使える回数の上限です（429）。時間をおいて試してね':`✕ HEREの応答 ${r.status}`}
+ catch(e){el.textContent='✕ HEREにつながりません（通信か、キーの形を確かめてね）'}});
 {const T=pref.trSrc=pref.trSrc||{tf:1,ti:1,hf:1};[['tr-tf','tf'],['tr-ti','ti'],['tr-hf','hf']].forEach(([id,k])=>{const c=$(id);c.checked=!!T[k];c.addEventListener('change',()=>{T[k]=c.checked?1:0;save();trOk={};VS.forEach(applyView)})})}
 async function ttRoute(me,dest){if(!pref.ttKey)return null;try{const j=await(await fetch(`https://api.tomtom.com/routing/1/calculateRoute/${me[0].toFixed(5)},${me[1].toFixed(5)}:${dest.lat.toFixed(5)},${dest.lon.toFixed(5)}/json?traffic=true&travelMode=car&key=${encodeURIComponent(pref.ttKey)}`)).json();
  const sm=j.routes&&j.routes[0]&&j.routes[0].summary;return sm?{t:+sm.travelTimeInSeconds,delay:+sm.trafficDelayInSeconds||0}:null}catch(e){return null}}
@@ -2603,7 +2608,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611291300';
+const BUILD='202611291330';
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -2684,12 +2689,15 @@ async function rpCompute(){const st2=$('rp-st'),A=rp.A||{name:'現在地',lat:st
   const R=j.routes&&j.routes[0];if(R){const P=[];for(const lg of R.legs||[])for(const p of lg.points||[])P.push([+p.latitude.toFixed(5),+p.longitude.toFixed(5)]);
    tt={tag:'tomtom',dist:R.summary.lengthInMeters,dur:R.summary.travelTimeInSeconds,delay:R.summary.trafficDelayInSeconds||0,pts:P,steps:[],mwy:null,yen:null,wideR:null,smallR:null,tAdj:R.summary.travelTimeInSeconds,sig:'tt'}}}catch(e){}}
  if(!C.length){st2.textContent='ルートを取得できませんでした';return}
+ if(pref.ttKey){st2.textContent='TomTom の渋滞で時間を計算しています…';for(const x of C){try{const n=x.pts.length,stp=Math.max(1,Math.ceil(n/140)),sp=[];for(let i=0;i<n;i+=stp)sp.push({latitude:x.pts[i][0],longitude:x.pts[i][1]});const L2=x.pts[n-1];if(sp[sp.length-1].latitude!==L2[0])sp.push({latitude:L2[0],longitude:L2[1]});
+   const r=await fetch(`https://api.tomtom.com/routing/1/calculateRoute/${sp[0].latitude},${sp[0].longitude}:${L2[0]},${L2[1]}/json?traffic=true&travelMode=car&routeRepresentation=summaryOnly&key=${encodeURIComponent(pref.ttKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({supportingPoints:sp})});   // 同じ道筋で、今の渋滞を入れた時間
+   const j=await r.json(),sm=j.routes&&j.routes[0]&&j.routes[0].summary;if(sm){x.ttDur=+sm.travelTimeInSeconds;x.delay=+sm.trafficDelayInSeconds||0;x.tAdj=x.ttDur}}catch(e){}await rpSleep(150)}}
  const minDur=Math.min(...C.map(x=>x.dur)),by=(arr,f)=>arr.slice().sort(f)[0],P={};
  P.hw=by(C,(x,y)=>(y.mwy-x.mwy)||(x.dur-y.dur));if(!(P.hw.mwy>0))P.hw.noHw=true;
  const G=C.filter(x=>x.mwy<1&&x.toll<1);P.gen=G.length?by(G,(x,y)=>x.dur-y.dur):null;
  P.short=by(C,(x,y)=>x.dist-y.dist);
  P.wide=by(G.length?G:C,(x,y)=>(y.wideR-x.wideR)||(x.dur-y.dur));
- P.jam=tt||by(C,(x,y)=>x.tAdj-y.tAdj);
+ P.jam=by(C.concat(tt?[tt]:[]),(x,y)=>x.tAdj-y.tAdj);   // 渋滞込みの時間（キーがなければ時間帯の目安）が一番短い道
  const lim=x=>x.dur<=minDur*1.4;P.crowd=by(C.filter(lim).length?C.filter(lim):C,(x,y)=>((x.wideR+x.mwy/x.dist)-(y.wideR+y.mwy/y.dist))||(x.dur-y.dur));
  const U=C.filter(x=>x.ura&&x.dur<=minDur*1.5);P.ura=U.length?U[0]:by(C.filter(x=>x.dur<=minDur*1.5),(x,y)=>(y.smallR-x.smallR)||(x.dur-y.dur));
  rp.cands=C.concat(tt?[tt]:[]);rp.pick=P;rp.from=A;rp.to=B;rp.sel=null;st2.textContent=`${C.length+(tt?1:0)}本の候補から選びました。タップで地図に出します`;rpList();rpDraw()}
@@ -2697,23 +2705,23 @@ const rpHM=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+'分':Math.flo
 function rpList(){const P=rp.pick,seen={};let h='';
  for(const[k,nm,col]of RPK){const x=P[k];if(!x){h+=`<div class="trip rpc"><div><div class="t"><span style="color:${col}">●</span> ${nm}</div><div class="d">このルートは見つかりませんでした（高速を使わずに行く道が出ないなど）</div></div></div>`;continue}
   const same=seen[x.sig];seen[x.sig]=seen[x.sig]||nm;const arr=Date.now()+(x.jamDur||x.dur)*1000;
-  const info=[`${rpHM(k==='jam'&&x.tag!=='tomtom'?x.tAdj:x.dur)}（${fmtT(k==='jam'&&x.tag!=='tomtom'?Date.now()+x.tAdj*1000:arr)}着）`,fmtM(x.dist),x.yen==null?'料金：不明':x.yen>0?`料金 約${x.yen.toLocaleString()}円`:'料金 0円',x.mwy!=null?`高速 ${(x.mwy/1000).toFixed(1)}km`:''].filter(Boolean).join('・');
+  const tS=x.ttDur||(k==='jam'&&x.tag!=='tomtom'?x.tAdj:x.dur),info=[`${rpHM(tS)}（${fmtT(Date.now()+tS*1000)}着）${x.ttDur||x.tag==='tomtom'?'・渋滞込み':''}${x.delay>60?`（遅れ 約${Math.round(x.delay/60)}分）`:''}`,fmtM(x.dist),x.yen==null?'料金：不明':x.yen>0?`料金 約${x.yen.toLocaleString()}円`:'料金 0円',x.mwy!=null?`高速 ${(x.mwy/1000).toFixed(1)}km`:''].filter(Boolean).join('・');
   const why={hw:x.noHw?'高速を使うルートは出ませんでした（一番早い道）':'高速道路をいちばん長く使う道',gen:'高速道路・有料道路を使わない中で一番早い道',short:'距離がいちばん短い道',wide:`国道・県道など広い道の割合 ${Math.round(x.wideR*100)}%`,
-   jam:x.tag==='tomtom'?`TomTom の今の渋滞を入れた時間（遅れ 約${Math.round((x.delay||0)/60)}分）`:'今の時間帯の混み具合の目安を入れて一番早い道（渋滞情報のキーを入れると実際の渋滞で計算）',
+   jam:x.tag==='tomtom'||x.ttDur?'TomTom の今の渋滞を入れて一番早い道':'今の時間帯の混み具合の目安を入れて一番早い道（渋滞情報のキーを入れると実際の渋滞で計算）',
    crowd:`幹線道路・高速を避けた道（広い道 ${Math.round(x.wideR*100)}%・一番早い道より最大4割遅いまで）`,ura:x.ura?`登録した裏道「${esc(x.ura)}」を通る道`:`名前のない細い道の割合 ${Math.round(x.smallR*100)}%（一番早い道より最大5割遅いまで）`}[k];
   h+=`<div class="trip rpc${rp.sel===k?' on':''}" data-rpk="${k}" style="border-left:4px solid ${col}"><div><div class="t"><span style="color:${col}">●</span> ${nm}${same?` <small style="color:#9aa6b2">（${same}と同じ道）</small>`:''}</div><div class="d"><b>${info}</b></div><div class="d">${why}</div></div>
    <div class="acts">${rp.from.here||map.distance([rp.from.lat,rp.from.lon],[st.lat,st.lon])<300?`<button data-rpgo="${k}" class="on">案内</button>`:''}</div></div>`}
- $('rp-list').innerHTML=h+'<p class="note">時間は道路の制限速度などからの計算で、信号待ちや渋滞は入っていません（「渋滞を避ける」だけ時間帯の目安を入れています）。料金は普通車の目安で、ETC割引・深夜割引・料金所ごとの細かい差は入っていません。出発地が現在地のときは、そのまま案内できます。</p>'}
+ $('rp-list').innerHTML=h+'<p class="note">'+(pref.ttKey?'時間は TomTom の今の渋滞を入れたものです（「渋滞込み」）。取れなかったルートは制限速度などからの計算です。':'時間は道路の制限速度などからの計算で、信号待ちや渋滞は入っていません（「渋滞を避ける」だけ時間帯の目安を入れています）。')+'料金は普通車の目安で、ETC割引・深夜割引・料金所ごとの細かい差は入っていません。出発地が現在地のときは、そのまま案内できます。</p>'}
 function rpDraw(){rpLs.forEach(g=>g.clearLayers());const P=rp.pick;if(!rp.cands.length)return;const sel=rp.sel?P[rp.sel]:null,all=[];
  rpLs.forEach((g,vi)=>{for(const[k,nm,col]of RPK.slice().reverse()){const x=P[k];if(!x||!x.pts||x.pts.length<2)continue;const on=!sel||x===sel;if(sel&&!on)continue;
    g.addLayer(L.polyline(x.pts,{color:'#000',weight:vi?5:8,opacity:on?.55:.25,interactive:false}));g.addLayer(L.polyline(x.pts,{color:col,weight:vi?3:5,opacity:sel?.95:.75,interactive:false}));if(!vi)x.pts.forEach(p=>all.push(p))}
   g.addLayer(L.circleMarker([rp.from.lat,rp.from.lon],{radius:vi?4:7,color:'#000',weight:2,fillColor:'#3ddc84',fillOpacity:1,interactive:false}));g.addLayer(L.circleMarker([rp.to.lat,rp.to.lon],{radius:vi?4:7,color:'#000',weight:2,fillColor:'#ff4fd8',fillOpacity:1,interactive:false}))});
  if(!all.length)return;try{const bd=L.latLngBounds(all);brwOn();brw.c=bd.getCenter();map.setView(brw.c,Math.min(16,map.getBoundsZoom(bd,false,[40,40])),{animate:false});clearTimeout(brwT);brwT=setTimeout(()=>{if(!pinP)brwOff()},120000)}catch(e){}
  try{const bd=L.latLngBounds(all),v=V.mini;brwMOn();clearTimeout(brwMT);brwMT=setTimeout(brwMOff,120000);v.m.setView(bd.getCenter(),Math.min(16,v.m.getBoundsZoom(bd,false,[20,20])),{animate:false});brwM.c=v.m.getCenter()}catch(e){}
- $('rpchip').hidden=false;$('rpchip').textContent=(sel?`● ${RPK.find(z=>z[0]===rp.sel)[1]}：${rpHM(sel.dur)}・${fmtM(sel.dist)}${sel.yen?'・約'+sel.yen.toLocaleString()+'円':''}`:'● 7つのルートを表示中')+' ▸ 選び直す';rng()}
+ $('rpchip').hidden=false;$('rpchip').textContent=(sel?`● ${RPK.find(z=>z[0]===rp.sel)[1]}：${rpHM(sel.ttDur||sel.dur)}・${fmtM(sel.dist)}${sel.yen?'・約'+sel.yen.toLocaleString()+'円':''}`:'● 7つのルートを表示中')+' ▸ 選び直す';rng()}
 function rpClear(){rpLs.forEach(g=>g.clearLayers());$('rpchip').hidden=true;brwOff();brwMOff()}
 function rpGo(k){const x=rp.pick[k];if(!x||!x.pts||x.pts.length<2)return;const dest={name:rp.to.name,lat:rp.to.lat,lon:rp.to.lon},P=x.pts;rpLs.forEach(g=>g.clearLayers());$('rpchip').hidden=true;brwMOff();
- startGuide({id:'nav',name:dest.name,pts:P,memo:''},false,{turns:x.steps.length?(PP,cum)=>stepTurns(x.steps,PP,0,PP.length):undefined,nav:{dest,dist:x.dist,dur:x.dur,delay:x.delay||null}});
+ startGuide({id:'nav',name:dest.name,pts:P,memo:''},false,{turns:x.steps.length?(PP,cum)=>stepTurns(x.steps,PP,0,PP.length):undefined,nav:{dest,dist:x.dist,dur:x.ttDur||x.dur,delay:x.delay||null}});
  pref.dests=[dest].concat(pref.dests.filter(z=>z.name!==dest.name)).slice(0,10);save();$('sh-rp').hidden=true;brwOff();msg(`${RPK.find(z=>z[0]===k)[1]}のルートで案内します`)}
 /* 出発地・目的地を選ぶ */
 let rpRes={a:[],b:[]};
