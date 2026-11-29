@@ -747,7 +747,7 @@ function syncBar(){const c=SV().cfg;
 const upd=()=>{save();applyView(SV());syncBar()};
 $('t-big').addEventListener('click',()=>{sel='big';syncBar()});document.querySelectorAll('.tgtb').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();sel=b.dataset.v;syncBar();msg((sel==='big'?'大地図':'小地図')+'を設定中')}));$('t-mini').addEventListener('click',()=>{sel='mini';syncBar()});
 document.querySelectorAll('[data-hz]').forEach(b=>b.addEventListener('click',()=>{const c=SV().cfg;c.hz[b.dataset.hz]=!c.hz[b.dataset.hz];upd()}));
-document.querySelectorAll('[data-wx]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.wx,c=(k==='tr'?V.big:SV()).cfg;c.wx[k]=!c.wx[k];upd();if(k==='tr')applyView(V.big);if(c.wx[k]){if(k==='wind'){wxAt=null}if(k==='pm')drawSora();if(k==='ac'){acTime=0;acTick()}if(k==='gm')drawGm();if(k==='fav')drawFav();if(k==='rail'){rlLoad(true);odFetch().then(()=>{rlDraw();trDraw()})}if(k==='tr'&&!pref.ttKey){msg('渋滞を見るには、TomTomのキーを入れてね');$('sh-set').hidden=false;setTimeout(()=>$('tt-key').scrollIntoView({block:'center'}),100)};wxTick()}}));
+document.querySelectorAll('[data-wx]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.wx,c=(k==='tr'?V.big:SV()).cfg;c.wx[k]=!c.wx[k];upd();if(k==='tr')applyView(V.big);if(c.wx[k]){if(k==='wind'){wxAt=null}if(k==='pm')drawSora();if(k==='ac'){acTime=0;acTick()}if(k==='gm')drawGm();if(k==='fav')drawFav();if(k==='rail'){rlDraw(true);rlLoad(true);odFetch().then(()=>{rlDraw();trDraw()})}if(k==='tr'&&!pref.ttKey){msg('渋滞を見るには、TomTomのキーを入れてね');$('sh-set').hidden=false;setTimeout(()=>$('tt-key').scrollIntoView({block:'center'}),100)};wxTick()}}));
 $('op').addEventListener('input',()=>{SV().cfg.op=+$('op').value;upd()});
 $('b-rt').addEventListener('click',()=>{const c=SV().cfg;c.rm=(c.rm+1)%3;upd();if(c.rm&&!rainUrls[c.rm])msg('雨雲の予報データを待っています');updRt()});
 $('b-up').addEventListener('click',()=>{const c=SV().cfg;c.hup=!c.hup;upd()});
@@ -2664,7 +2664,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611292255';
+const BUILD='202611292320';
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -2673,7 +2673,7 @@ setTimeout(verCheck,8000);setInterval(verCheck,10*60000);document.addEventListen
 $('wft-r').addEventListener('input',e=>{wfT=+e.target.value;wfLabel();if(wfT&&!wfFc){wfFetch();return}VS.forEach(v=>{if(v.wf&&v.wf.on)wfBuild(v)})});
 $('wft-r').addEventListener('change',()=>{if(wfT)wfFetch()});
 /* ---------- 電車モード：路線図（地図ごと）・今どこを走っているか・乗り換えと並行路線の運行状況 ---------- */
-let rlD=null,rlC=null,rlBusy=0,rlFail=0,odInfo=null,odAt=0,odTitle=null,rlMe=null;
+let rlD=null,rlC=null,rlBusy=0,rlFail=0,odInfo=null,odAt=0,odTitle=null,rlMe=null,rlSeq=0;
 const RL_R=6000,RL_COL={0:'#7d8a99',1:'#ffd400',2:'#ff3b30'};
 const rlNorm=s=>String(s||'').normalize('NFKC').replace(/\s/g,'').replace(/^(JR|東京メトロ|都営地下鉄|都営)/,'');
 const rlSplit=s=>{const n=rlNorm(s),m=n.match(/^(.*?)\((.*?)\)/);return m?{b:m[1],q:m[2]}:{b:n.replace(/\(.*$/,''),q:''}};
@@ -2697,32 +2697,35 @@ function rlParse(j){const R={},W={},S=[];let cur=null,geomDone=false;
  for(const e of j.elements||[]){
   if(e.type==='relation'&&e.tags){R[e.id]={id:e.id,name:e.tags['name:ja']||e.tags.name||e.tags.ref||'',op:e.tags.operator||'',ways:[]};continue}
   if(e.type==='node'&&e.tags){S.push({name:(e.tags['name:ja']||e.tags.name||'').replace(/駅$/,''),lat:e.lat,lon:e.lon});continue}
-  if(e.type==='way'&&e.geometry){W[e.id]={id:e.id,g:e.geometry.map(p=>[p.lat,p.lon]),rels:[]};continue}
+  if(e.type==='way'&&e.geometry){const g=e.geometry.map(p=>[p.lat,p.lon]);let a=90,b=180,c=-90,d=-180;for(const q of g){if(q[0]<a)a=q[0];if(q[0]>c)c=q[0];if(q[1]<b)b=q[1];if(q[1]>d)d=q[1]}W[e.id]={id:e.id,g,bb:[a,b,c,d],rels:[]};continue}
   if(e.type==='way'){cur=W[e.id]||null;continue}
   if(e.type==='relation'&&cur&&R[e.id]&&!cur.rels.includes(e.id)){cur.rels.push(e.id);R[e.id].ways.push(cur.id)}}
- const seen={};return{R,W,S:S.filter(s=>s.name&&!seen[s.name]&&(seen[s.name]=1))}}
+ const seen={};rlSeq++;return{R,W,S:S.filter(s=>s.name&&!seen[s.name]&&(seen[s.name]=1)),seq:rlSeq}}
 function rlName(r){return r.name.replace(/^(JR|ＪＲ)\s*/,'JR ')}
 function rlWayStat(w){let s=0;for(const id of w.rels){const r=rlD.R[id];if(r)s=Math.max(s,rlStat(r.name).s)}return s}
-function rlDraw(){if(!rlD)return;const mine=new Set(rlMe?rlMe.rels:[]);
- for(const v of VS){v.rlL.clearLayers();if(!v.cfg.wx.rail)continue;
-  for(const w of Object.values(rlD.W)){const s=rlWayStat(w),my=w.rels.some(x=>mine.has(x));
-   if(my)L.polyline(w.g,{color:'#00b4ff',weight:9,opacity:.55,interactive:false}).addTo(v.rlL);
-   L.polyline(w.g,{color:RL_COL[s],weight:s?5:3,opacity:s?.95:.8,interactive:false}).addTo(v.rlL)}
-  for(const s of rlD.S)L.circleMarker([s.lat,s.lon],{radius:3,color:'#fff',weight:1,fillColor:'#0b1016',fillOpacity:1,interactive:false}).addTo(v.rlL)}}
+function rlDraw(force){if(!rlD)return;const mine=new Set(rlMe?rlMe.rels:[]),ws=Object.values(rlD.W),stv=ws.map(rlWayStat);
+ const key=rlD.seq+'|'+stv.join('')+'|'+[...mine].sort().join(',');
+ for(const v of VS){if(!v.cfg.wx.rail){if(v.rlKey){v.rlL.clearLayers();v.rlKey=''}continue}const z=v.m.getZoom()>=12,k=key+'|'+z;if(!force&&v.rlKey===k)continue;v.rlKey=k;v.rlL.clearLayers();
+  const rd=v.rlR||(v.rlR=L.canvas({padding:.3})),G={0:[],1:[],2:[]},M=[];ws.forEach((w,i)=>{G[stv[i]].push(w.g);if(w.rels.some(x=>mine.has(x)))M.push(w.g)});
+  if(M.length)L.polyline(M,{renderer:rd,color:'#00b4ff',weight:9,opacity:.55,interactive:false}).addTo(v.rlL);
+  for(const s of[0,1,2])if(G[s].length)L.polyline(G[s],{renderer:rd,color:RL_COL[s],weight:s?5:3,opacity:s?.95:.8,interactive:false}).addTo(v.rlL);
+  if(z)for(const s of rlD.S)L.circleMarker([s.lat,s.lon],{renderer:rd,radius:3,color:'#fff',weight:1,fillColor:'#0b1016',fillOpacity:1,interactive:false}).addTo(v.rlL)}}
 /* 点と線の距離（m・近距離の平面近似） */
 function rlDist(p,g){const k=Math.cos(p[0]*D2R)*111320,kk=110540;let b=1e9;
  for(let i=0;i<g.length;i++){const ax=(g[i][1]-p[1])*k,ay=(g[i][0]-p[0])*kk;if(i===0||g.length===1){b=Math.min(b,Math.hypot(ax,ay));if(g.length===1)break;continue}
   const bx=(g[i-1][1]-p[1])*k,by=(g[i-1][0]-p[0])*kk,dx=ax-bx,dy=ay-by,L2=dx*dx+dy*dy,t=L2?Math.max(0,Math.min(1,-(bx*dx+by*dy)/L2)):0;b=Math.min(b,Math.hypot(bx+t*dx,by+t*dy))}return b}
-function rlRelDist(p,rid){const r=rlD.R[rid];let b=1e9;if(r)for(const wid of r.ways){const w=rlD.W[wid];if(w)b=Math.min(b,rlDist(p,w.g))}return b}
-function rlWhere(){if(!rlD||!st.gps){rlMe=null;return}const p=[st.lat,st.lon];let best=null,bd=80;
- for(const w of Object.values(rlD.W)){if(!w.rels.length)continue;const d=rlDist(p,w.g);if(d<bd){bd=d;best=w}}
- if(!best){const near=Object.values(rlD.R).map(r=>({r,d:rlRelDist(p,r.id)})).filter(x=>x.d<2000).sort((a,b)=>a.d-b.d).slice(0,6).map(x=>x.r.id);rlMe={rels:[],near,st:null};rlDraw();return}
- const rels=[...best.rels],crs=(isFinite(st.trk)&&st.trk>=0)?st.trk:st.hdg,ss=rlD.S.map(s=>({...s,d:map.distance(p,[s.lat,s.lon]),onL:Math.min(...rels.map(id=>rlRelDist([s.lat,s.lon],id)))})).filter(s=>s.onL<300);
+function rlFar(p,w,lim){const bb=w.bb;if(!bb)return false;const dl=lim/110540,dn=lim/(Math.cos(p[0]*D2R)*111320);return p[0]<bb[0]-dl||p[0]>bb[2]+dl||p[1]<bb[1]-dn||p[1]>bb[3]+dn}
+function rlRelDist(p,rid,lim){const r=rlD.R[rid];let b=1e9;lim=lim||3000;if(r)for(const wid of r.ways){const w=rlD.W[wid];if(w&&!rlFar(p,w,Math.min(b,lim)))b=Math.min(b,rlDist(p,w.g))}return b}
+let rlMs=0;function rlWhere(){const t0=performance.now();try{rlWhere0()}finally{rlMs=Math.round(performance.now()-t0)}}
+function rlWhere0(){if(!rlD||!st.gps){rlMe=null;return}const p=[st.lat,st.lon];let best=null,bd=80;
+ for(const w of Object.values(rlD.W)){if(!w.rels.length||rlFar(p,w,bd))continue;const d=rlDist(p,w.g);if(d<bd){bd=d;best=w}}
+ if(!best){const near=Object.values(rlD.R).map(r=>({r,d:rlRelDist(p,r.id,2000)})).filter(x=>x.d<2000).sort((a,b)=>a.d-b.d).slice(0,6).map(x=>x.r.id);rlMe={rels:[],near,st:null};rlDraw();return}
+ const rels=[...best.rels],crs=(isFinite(st.trk)&&st.trk>=0)?st.trk:st.hdg,ss=rlD.S.map(s=>({...s,d:map.distance(p,[s.lat,s.lon])})).filter(s=>s.d<6000).map(s=>({...s,onL:Math.min(...rels.map(id=>rlRelDist([s.lat,s.lon],id,300)))})).filter(s=>s.onL<300);
  const brg=s=>{const y=Math.sin((s.lon-p[1])*D2R)*Math.cos(s.lat*D2R),x=Math.cos(p[0]*D2R)*Math.sin(s.lat*D2R)-Math.sin(p[0]*D2R)*Math.cos(s.lat*D2R)*Math.cos((s.lon-p[1])*D2R);return(Math.atan2(y,x)/D2R+360)%360};
  const ahead=s=>{const d=Math.abs(((brg(s)-crs)%360+540)%360-180);return d<75};
  const at=ss.filter(s=>s.d<250).sort((a,b)=>a.d-b.d)[0]||null,nx=ss.filter(s=>s!==at&&ahead(s)).sort((a,b)=>a.d-b.d)[0]||null,pv=ss.filter(s=>s!==at&&!ahead(s)).sort((a,b)=>a.d-b.d)[0]||null;
- const tgt=at||nx,tr=tgt?Object.values(rlD.R).filter(r=>!rels.includes(r.id)&&rlRelDist([tgt.lat,tgt.lon],r.id)<400).map(r=>r.id):[];
- const near=Object.values(rlD.R).filter(r=>!rels.includes(r.id)&&!tr.includes(r.id)).map(r=>({r,d:rlRelDist(p,r.id)})).filter(x=>x.d<2000).sort((a,b)=>a.d-b.d).slice(0,5).map(x=>x.r.id);
+ const tgt=at||nx,tr=tgt?Object.values(rlD.R).filter(r=>!rels.includes(r.id)&&rlRelDist([tgt.lat,tgt.lon],r.id,400)<400).map(r=>r.id):[];
+ const near=Object.values(rlD.R).filter(r=>!rels.includes(r.id)&&!tr.includes(r.id)).map(r=>({r,d:rlRelDist(p,r.id,2000)})).filter(x=>x.d<2000).sort((a,b)=>a.d-b.d).slice(0,5).map(x=>x.r.id);
  rlMe={rels,at,nx,pv,tgt,tr,near};rlDraw()}
 function rlTag(id){const r=rlD.R[id];if(!r)return'';const s=rlStat(r.name),c=s.s===2?' class="dl"':s.s===1?' class="dy"':'';return`<span${c}>${esc(rlName(r))}${s.s===2?' ⛔運転見合わせ':s.s===1?' ⚠遅延':''}</span>`}
 function rlUniq(ids){const seen={},o=[];for(const id of ids){const r=rlD.R[id];if(!r)continue;const k=rlSplit(r.name).b+'|'+rlSplit(r.name).q;if(seen[k])continue;seen[k]=1;o.push(id)}return o}
@@ -3023,7 +3026,7 @@ function bfTable(x){if(x.err)return`<p class="note">${x.d}：失敗（${esc(x.er
  <table class="lgt"><tr><th>時</th><th>位置</th><th>当時℃</th><th>予報(後)℃</th><th>再解析℃</th><th>アメダス℃</th><th>露点 当時/予報</th><th>結露</th></tr>${rows}</table>`}
 $('bf-go').addEventListener('click',()=>{const a=$('bf-a').value,b=$('bf-b').value||a;if(!a){$('bf-st').textContent='期間を選んでね';return}bfRun(a,b)});
 
-if(/[?&]qa=1/.test(location.search))window.__qa={gpsOk,getSt:()=>({trk:st.trk,spd:st.spd}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color))}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide};   // 自動検査用（?qa=1 のときだけ）
+if(/[?&]qa=1/.test(location.search))window.__qa={gpsOk,getSt:()=>({trk:st.trk,spd:st.spd}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide};   // 自動検査用（?qa=1 のときだけ）
 function edgeApply(){const c=$('ck');if(!c)return;const on=pref.edge!==false,a=scr(),land=innerWidth>innerHeight;c.classList.toggle('edge',on);c.classList.toggle('ntL',on&&land&&(a===90));c.classList.toggle('ntR',on&&land&&(a===-90||a===270));setTimeout(()=>{try{size()}catch(e){}},60)}
 $('key-share').checked=pref.keyShare!==false;$('key-share').addEventListener('change',e=>{pref.keyShare=e.target.checked;save()});
 $('key-send').addEventListener('click',async()=>{const o=$('tr-out'),say2=t=>{o.textContent=t;msg(t)};if(!pref.ttKey&&!pref.hereKey){say2('この端末にはキーが入っていません');return}if(!odAcct){say2('OneDriveにサインインしていないので送れません（設定の OneDrive でサインインしてね）');return}
