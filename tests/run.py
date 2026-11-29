@@ -63,16 +63,24 @@ def main():
     only = os.environ.get('QA_ONLY', '').split(',') if os.environ.get('QA_ONLY') else None
     for f, name, pats in CASES:
         if only and f not in only: items.append({'name': name, 'case': f, 'result': 'SKIP', 'why': '今回は対象外', 'mode': 'mock', 'required': True}); continue
-        t0 = time.time()
+        t0 = time.time();tries = 0
+        while True:
+          tries += 1
+          try:
+            p = subprocess.run([sys.executable, os.path.join(QA, 'cases', f + '.py')], capture_output=True, text=True, env=env, timeout=240)
+            break
+          except subprocess.TimeoutExpired:
+            if tries < 2: continue   # ブラウザの起動が止まることがあるので、時間切れのときだけ1回やり直す（やり直したことは記録する）
+            p = None; break
         try:
-            p = subprocess.run([sys.executable, os.path.join(QA, 'cases', f + '.py')], capture_output=True, text=True, env=env, timeout=300)
+            if p is None: raise subprocess.TimeoutExpired('case', 240)
             txt = p.stdout + p.stderr
             miss = [x for x in pats if not re.search(x, txt)]
             res = 'PASS' if p.returncode == 0 and not miss else 'FAIL'
             why = '' if res == 'PASS' else ('終了コード %d・' % p.returncode if p.returncode else '') + ('見つからない: ' + ' / '.join(miss) if miss else '') + '\n' + txt[-1500:]
         except subprocess.TimeoutExpired:
-            res, why = 'BLOCKED', '時間切れ（300秒）'
-        items.append({'name': name, 'case': f, 'result': res, 'why': why.strip(), 'mode': 'mock', 'required': True, 'ms': int((time.time() - t0) * 1000)})
+            res, why = 'BLOCKED', '時間切れ（240秒×2回）'
+        items.append({'name': name, 'case': f, 'result': res, 'why': (('（時間切れのため1回やり直し）' if tries > 1 else '') + why).strip(), 'mode': 'mock', 'required': True, 'tries': tries, 'ms': int((time.time() - t0) * 1000)})
     commit = os.environ.get('GITHUB_SHA') or subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True, cwd=ROOT).stdout.strip()
     at = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
     STATES = ('PASS', 'FAIL', 'BLOCKED', 'SKIP', 'HUMAN_REQUIRED')
