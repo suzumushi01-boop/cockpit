@@ -786,7 +786,7 @@ function colour(){
 }
 VS.forEach(applyView);colour();setInterval(colour,30000);
 window.addEventListener('orientationchange',()=>{ref=null;relayout()});
-function fixIns(){const big=Math.max(screen.width,screen.height)>=812&&/iPhone/.test(navigator.userAgent)&&isApp();document.documentElement.classList.toggle('fixins',big);if(!big)return;
+function fixIns(){const big=pref.edge===false&&Math.max(screen.width,screen.height)>=812&&/iPhone/.test(navigator.userAgent)&&isApp(); /* 回帰：ふちまで使う設定のときは古い48pxの余白を重ねない */document.documentElement.classList.toggle('fixins',big);if(!big)return;
  const port=innerHeight>=innerWidth,R=document.documentElement.style; // 画面の向きから余白を決める（回転後に古い値が残るのを避ける）
  R.setProperty('--pt',port?'50px':'6px');R.setProperty('--pb',port?'26px':'20px');R.setProperty('--pl',port?'6px':'48px');R.setProperty('--pr',port?'6px':'48px')}
 fixIns();
@@ -2664,7 +2664,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611292235';
+const BUILD='202611292255';
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -3046,7 +3046,7 @@ $('tr-diag').addEventListener('click',async()=>{const o=$('tr-out'),T=pref.trSrc
 $('scr-diag').addEventListener('click',()=>{const pr=document.createElement('div');pr.style.cssText='position:fixed;top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left);visibility:hidden;pointer-events:none';document.body.appendChild(pr);const cs=getComputedStyle(pr),c=$('ck'),r=c.getBoundingClientRect(),vv=window.visualViewport;
  $('scr-out').textContent=[`版 ${BUILD}・開き方 ${CAP?'iPhoneアプリ':isApp()?'ホーム画面':'ブラウザ'}・向き ${scr()}°`,`ページの大きさ ${innerWidth}×${innerHeight}（画面 ${screen.width}×${screen.height}・倍率 ${devicePixelRatio}）`,vv?`見えている範囲 ${Math.round(vv.width)}×${Math.round(vv.height)}`:'',`安全領域 上${cs.top} 右${cs.right} 下${cs.bottom} 左${cs.left}`,`本体 ${Math.round(r.left)},${Math.round(r.top)}〜${Math.round(r.right)},${Math.round(r.bottom)}・余白 ${getComputedStyle(c).padding}・${c.className||'（なし）'}`,`ページの外側の色を灰色にして、どこまでがページか見えるようにしました（もう一度押すと戻ります）`].filter(Boolean).join('\n');pr.remove();
  const on=document.documentElement.style.background!=='rgb(80, 80, 80)';document.documentElement.style.background=on?'rgb(80,80,80)':'';document.body.style.background=on?'rgb(80,80,80)':''});
-$('set-edge').checked=pref.edge!==false;$('set-edge').addEventListener('change',e=>{pref.edge=e.target.checked;save();edgeApply()});addEventListener('resize',edgeApply);addEventListener('orientationchange',()=>setTimeout(edgeApply,300));edgeApply();
+$('set-edge').checked=pref.edge!==false;$('set-edge').addEventListener('change',e=>{pref.edge=e.target.checked;save();fixIns();edgeApply()});addEventListener('resize',edgeApply);addEventListener('orientationchange',()=>setTimeout(edgeApply,300));edgeApply();
 $('tt-capd').value=ttCapD();$('tt-capm').value=ttCapM();$('tt-capd').addEventListener('change',e=>{pref.ttCapD=Math.max(50,Math.min(2500,+e.target.value||600));save();ttCnt(0)});$('tt-capm').addEventListener('change',e=>{pref.ttCapM=Math.max(500,+e.target.value||18000);save();ttCnt(0)});
 $('tt-unp').checked=pref.ttUnpaved!==false;$('tt-unp').addEventListener('change',e=>{pref.ttUnpaved=e.target.checked;save()});
 $('tt-mon').checked=pref.ttMon!==false;$('tt-mon').addEventListener('change',e=>{pref.ttMon=e.target.checked;save()});ttCnt(0);

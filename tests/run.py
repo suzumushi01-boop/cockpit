@@ -26,6 +26,7 @@ CASES = [
  ('t34', '電車：路線図を地図ごとに・いまの区間と次の駅・乗り換えと近くの路線（黄＝遅延・赤＝見合わせ）', [r"OK line", r"OK between", r"OK transfer", r"OK near", r"OK perMap", r"OK bigOn", r"OK miniOff", r"ERR \[\]"]),
  ('t35', '飛行機：航路（出発→到着）の行と、飛んできた航跡', [r"OK route", r"OK lines3", r"OK unknownHidden", r"OK trail", r"ERR \[\]"]),
  ('t36', '重なり：飛行機の名札は重ならない（近い便を優先）・電車の表示と現在地ボタン', [r"OK declutter", r"OK nearFirst", r"OK backClear", r"ERR \[\]"]),
+ ('t37', '回帰：ふちまで使う設定では横の48pxの余白を重ねない（アプリ版の横向き）', [r"OK edgeWide", r"OK oldKept", r"ERR \[\]"]),
  ('t22', '風の時刻バーの出し消し', [r"shown True", r"after x False False", r"after on True", r"ERR \[\]"]),
  ('t24', 'TomTom 渋滞込み比較・迂回の提案と切替・通信復旧で失敗回数を戻す', [r"渋滞を評価できたのは\d+本", r"failAfter 0", r"ask この先で渋滞", r"after True", r"ERR \[\]"]),
 ]
