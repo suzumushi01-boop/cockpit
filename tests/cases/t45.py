@@ -24,4 +24,7 @@ print('OK smokeClick' if "pg.click('#go')" not in S and "getElementById('go').cl
 X=open(root+'/scripts/ux_site.py',encoding='utf-8').read()
 ok=lambda t:t.find("localStorage.setItem('odTry'")!=-1 and t.find("localStorage.setItem('odTry'")<t.find('pg.goto(')
 print('OK noAutoSignin' if ok(S) and ok(X) else 'NG noAutoSignin')
+# pipefail のもとで echo "$大きな変数" | grep -q を使わない（grep が先に終わると echo が SIGPIPE で失敗し、一致しても不一致になる。2026-11-30 公開ページの受入検査が毎回失敗した原因）
+bad=[l.strip()[:60] for l in P.split('\n') if re.search(r'echo\s+"\$\w+"\s*\|\s*grep\s+-\w*q',l) and not l.strip().startswith('#')]
+print('OK noEchoGrepQ' if not bad else 'NG noEchoGrepQ '+str(bad))
 print('ERR []')

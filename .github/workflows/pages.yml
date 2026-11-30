@@ -159,14 +159,16 @@ jobs:
         run: |
           set -euo pipefail
           U='${{ steps.d.outputs.page_url }}'; B=$(cat /tmp/build.txt); C='${{ steps.v.outputs.sha }}'; ok=0
+          # ページはファイルに保存してから調べる（echo "$P" | grep -q は、pipefail のもとで grep が先に終わると echo が SIGPIPE で失敗し、一致していても「不一致」になっていた：2026-11-30 の配備失敗の原因）
           for i in $(seq 1 20); do
-            P=$(curl -fsSL "${U}?vc=$(date +%s)" || true)
-            if echo "$P" | grep -q "$B" && echo "$P" | grep -q "COMMIT='$C'"; then ok=1; break; fi
+            code=$(curl -sSL -o /tmp/pub.html -w '%{http_code}' -H 'Cache-Control: no-cache' "${U}?vc=$(date +%s)" || echo 000)
+            if [ "$code" = 200 ] && grep -qF "$B" /tmp/pub.html && grep -qF "COMMIT='$C'" /tmp/pub.html; then ok=1; break; fi
+            echo "待機 $i：応答 $code・公開中 $(grep -oE "const BUILD='[0-9]+',COMMIT='[0-9a-f]*'" /tmp/pub.html | head -1 || true)"
             sleep 30
           done
           [ "$ok" = 1 ] || { echo "::error::10分待っても公開ページの BUILD・コミットが一致しない（$B・$C）"; exit 1; }
           echo "公開ページ：$B・コミット $C で一致"
-          if echo "$P" | grep -Eq "window\.__qa|window\.__odTest"; then echo "::error::公開ページに検査用の窓口が残っている"; exit 1; fi
+          if grep -Eq "window\.__qa|window\.__odTest" /tmp/pub.html; then echo "::error::公開ページに検査用の窓口が残っている"; exit 1; fi
           curl -fsSL "${U}soramame.json?vc=$(date +%s)" | python3 -c "import json,sys;json.load(sys.stdin);print('soramame.json 読める')"
           curl -fsSL "${U}manifest.webmanifest" | python3 -c "import json,sys;json.load(sys.stdin);print('manifest 読める')"
           curl -fsSI "${U}icon-192.png" | head -1
