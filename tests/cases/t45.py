@@ -17,6 +17,9 @@ print('OK stopOnFail' if not miss else 'NG stopOnFail '+str(miss))
 # 実行する機械の版も同じで、ubuntu-latest（勝手に変わる）を使わない（第052号：26.04 で WebKit の部品が入らなかった）
 ro=lambda t:re.findall(r'runs-on:\s*([\w.-]+)',t)
 print('runs-on qa',ro(Q),'pages',ro(P));print('OK runner' if ro(Q) and set(ro(Q))==set(ro(P)) and not any('latest' in x for x in ro(Q)+ro(P)) else 'NG runner')
+# echo/printf の出力を grep -q へパイプしない（grep が先に終わると Broken pipe になり、pipefail で失敗扱い・第053号）
+pp=[l.strip() for l in P.splitlines()+Q.splitlines() if not l.strip().startswith('#') and re.search(r'(echo|printf)[^|\n]*\|\s*grep[^\n]*-[a-zA-Z]*q',l)]
+print('OK noPipeGrepQ' if not pp else 'NG pipeGrepQ '+str(pp))
 # 起動試験は開始ボタンを画面の中で直接押す（第050号：本番では開始画面がはみ出してマウスで押せず止まった）
 S=open(root+'/scripts/smoke_site.py',encoding='utf-8').read()
 print('OK smokeClick' if "pg.click('#go')" not in S and "getElementById('go').click()" in S else 'NG smokeClick')
