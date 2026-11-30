@@ -62,7 +62,7 @@ html.fixins #ck{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 body.night .pfd,body.night .ann,body.night .bar{filter:brightness(.82)}
 #map{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);touch-action:none}
 .mapnight .base{filter:brightness(.62) contrast(1.15) saturate(1.2)}
-.mapnight .base.pale{filter:invert(1) hue-rotate(180deg) brightness(.78) contrast(1.15) saturate(.45)}.base.dark,.mapnight .base.dark{filter:invert(1) hue-rotate(180deg) brightness(.72) contrast(1.15) saturate(.4)}.base.hs{mix-blend-mode:multiply}.mapnight .base.photo{filter:brightness(.7) contrast(1.05)}
+.mapnight .base.pale{filter:invert(1) hue-rotate(180deg) brightness(.78) contrast(1.15) saturate(.45)}.base.dark,.mapnight .base.dark{filter:invert(1) hue-rotate(180deg) brightness(.72) contrast(1.15) saturate(.4)}.base.hs{mix-blend-mode:multiply}.mapnight.basenavy .vbase{filter:none}.mapnight .base.photo{filter:brightness(.7) contrast(1.05)}
 #rose{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;overflow:visible}
 .ndc{position:absolute;font:700 15px/1.25 'B612 Mono',monospace;text-shadow:0 0 3px #000,0 0 6px #000,0 0 10px #000;pointer-events:none}
 .ndc small{font-size:11px;color:#9aa6b2}
@@ -454,6 +454,8 @@ const BASEDEF=[
  {n:'道路',vs:'https://tiles.openfreemap.org/styles/liberty',a:'© OpenStreetMap contributors / OpenFreeMap',u:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',o:{maxNativeZoom:19,maxZoom:18,className:'base'}},
  {n:'標準',vs:'gsi',a:'国土地理院最適化ベクトルタイル',u:'https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',o:{maxNativeZoom:18,maxZoom:18,className:'base'}},
  {n:'淡色',vs:'https://tiles.openfreemap.org/styles/positron',a:'© OpenStreetMap contributors / OpenFreeMap',u:'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',o:{maxNativeZoom:18,maxZoom:18,className:'base pale'}},
+ {n:'すっきり',vs:'https://tiles.openfreemap.org/styles/liberty',tw:'clean',a:'© OpenStreetMap contributors / OpenFreeMap',u:'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',o:{maxNativeZoom:18,maxZoom:18,className:'base pale'}},   // 2026-12-01 追加：明るい灰色の地に白い道路（ベクトル地図が使えないときは淡色地図）
+ {n:'ネイビー',vs:'https://tiles.openfreemap.org/styles/liberty',tw:'navy',a:'© OpenStreetMap contributors / OpenFreeMap',u:'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',o:{maxNativeZoom:18,maxZoom:18,className:'base dark'}},   // 2026-12-01 追加：紺の地に建物の形（ベクトル地図が使えないときは黒地の淡色地図）
  /* 2026-12-01 総司令の指定で追加：どれも国土地理院の地図（無料・キー不要・出典の表示が条件） */
  {n:'航空写真',a:'国土地理院 シームレス空中写真',u:'https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',o:{maxNativeZoom:18,maxZoom:18,className:'base photo'}},
  {n:'地形',a:'国土地理院 色別標高図・陰影起伏図',u:'https://cyberjapandata.gsi.go.jp/xyz/relief/{z}/{x}/{y}.png',o:{minNativeZoom:5,maxNativeZoom:15,maxZoom:18,className:'base'},ov:[{u:'https://cyberjapandata.gsi.go.jp/xyz/hillshademap/{z}/{x}/{y}.png',o:{minNativeZoom:2,maxNativeZoom:16,maxZoom:18,opacity:.45,className:'base hs'}}]},   // 色別標高に陰影を重ねる
@@ -488,11 +490,49 @@ function mkView(id,el,wrap){
 /* ---------- ベクトル地図（回しても文字が正立する）。地図の下に敷き、上のLeafletは重ね物だけを描く ---------- */
 const VEC_OK=(()=>{try{if(!window.maplibregl||pref.raster)return false;const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}})();
 const vstyleCache={};
+/* 「すっきり」（2026-12-01 総司令の希望）：明るい灰色の地に白い道路、水色の川、薄緑の公園。細い道の名前と小さな目印は出さない。地図データは「道路」と同じ OpenFreeMap（無料・キー不要） */
+function vClean(st){const P=(l,k,v)=>{l.paint=l.paint||{};l.paint[k]=v},hide=l=>{l.layout=l.layout||{};l.layout.visibility='none'};
+ for(const l of st.layers||[]){const id=l.id||'',sl=l['source-layer']||'';
+  if(l.type==='background')P(l,'background-color','#f3f2ef');
+  else if(/^(landuse_residential|building-3d|poi_r20|highway-name-path|highway-name-minor|road_area_pattern|natural_earth)$/.test(id))hide(l);   // 住宅地の色・立体の建物・小さな目印・細い道の名前は出さない
+  else if(l.type==='fill'&&/^(park|landcover_grass|landcover_wood|landuse_cemetery|landuse_pitch|landuse_track)$/.test(id)){P(l,'fill-color','#c8e9cb');P(l,'fill-opacity',0.9)}
+  else if(id==='park_outline')hide(l);
+  else if(id==='landuse_hospital')P(l,'fill-color','#fbe3e3');
+  else if(id==='landuse_school')P(l,'fill-color','#ecebe6');
+  else if(id==='water'||(l.type==='fill'&&sl==='water'))P(l,'fill-color','#9cd5ec');
+  else if(l.type==='line'&&sl==='waterway')P(l,'line-color','#9cd5ec');
+  else if(id==='building'){P(l,'fill-color','#e7e5e2');P(l,'fill-outline-color','#dcd9d5')}
+  else if(l.type==='line'&&sl==='transportation'){
+   if(/rail/.test(id))P(l,'line-color','#a3a3a3');
+   else if(/casing/.test(id))P(l,'line-color',/motorway/.test(id)?'#e3c56f':'#d2d2d2');   // 道のふち：灰色（高速は黄色みのふち）
+   else if(/motorway/.test(id))P(l,'line-color','#fde293');   // 高速道路だけ淡い黄色
+   else if(!/path|pedestrian/.test(id))P(l,'line-color','#ffffff')}   // そのほかの道は白
+  else if(l.type==='symbol'&&/^label_/.test(id)){P(l,'text-color','#5f6368');P(l,'text-halo-color','#ffffff')}
+  else if(l.type==='symbol'&&/^(poi_r1|poi_r7)$/.test(id))P(l,'text-halo-color','#ffffff')}
+ return st}
+/* 「ネイビー」（2026-12-01 総司令の希望）：紺の地に建物の形を少し明るい紺で出し、道路は灰青、公園は深い緑、文字は白。夜でも眩しくない。地図データは OpenFreeMap */
+function vNavy(st){vClean(st);const P=(l,k,v)=>{l.paint=l.paint||{};l.paint[k]=v};
+ for(const l of st.layers||[]){const id=l.id||'',sl=l['source-layer']||'';
+  if(l.type==='background')P(l,'background-color','#1e2839');
+  else if(id==='building'){P(l,'fill-color','#27344b');P(l,'fill-outline-color','#34435e');P(l,'fill-opacity',1)}   // 建物の形をはっきり
+  else if(l.type==='fill'&&/^(park|landcover_grass|landcover_wood|landuse_cemetery|landuse_pitch|landuse_track)$/.test(id)){P(l,'fill-color','#1f3d3b');P(l,'fill-opacity',1)}
+  else if(/^landuse_(hospital|school)$/.test(id))P(l,'fill-color','#24304a');
+  else if(id==='water'||(l.type==='fill'&&sl==='water'))P(l,'fill-color','#12171f');
+  else if(l.type==='line'&&sl==='waterway')P(l,'line-color','#12171f');
+  else if(l.type==='line'&&sl==='transportation'){
+   if(/rail/.test(id))P(l,'line-color','#8b919c');
+   else if(/casing/.test(id))P(l,'line-color','#2b3752');
+   else if(/motorway|trunk|primary/.test(id))P(l,'line-color','#5d6890');   // 太い道は少し明るく
+   else if(/secondary|tertiary|link/.test(id))P(l,'line-color','#52607d');
+   else if(!/path|pedestrian/.test(id))P(l,'line-color','#46546d')}
+  else if(l.type==='symbol'){P(l,'text-color','#e7eaf0');P(l,'text-halo-color','#1e2839')}}
+ return st}
 async function vstyle(b){if(vstyleCache[b.n])return JSON.parse(JSON.stringify(vstyleCache[b.n]));let st0;
  if(b.vs==='gsi'){st0=await(await fetch('https://gsi-cyberjapan.github.io/optimal_bvmap/style/std.json')).json();
   for(const k in st0.sources){const s0=st0.sources[k];if(s0.type==='vector'){s0.tiles=['https://cyberjapandata.gsi.go.jp/xyz/optimal_bvmap-v1/{z}/{x}/{y}.pbf'];delete s0.url}}}
  else{st0=await(await fetch(b.vs)).json();
   for(const l of st0.layers||[])if(l.type==='symbol'&&l.layout&&l.layout['text-field']&&JSON.stringify(l.layout['text-field']).includes('name'))l.layout['text-field']=['coalesce',['get','name:ja'],['get','name']]} // 日本語の名前を優先
+ if(b.tw==='clean')vClean(st0);else if(b.tw==='navy')vNavy(st0);
  vstyleCache[b.n]=st0;return JSON.parse(JSON.stringify(st0))}
 function vInit(v){if(!VEC_OK)return;try{const d=document.createElement('div');d.className='vbase base';v.wrap.insertBefore(d,v.wrap.firstChild);
   v.vm=new maplibregl.Map({container:d,style:{version:8,sources:{},layers:[]},interactive:false,attributionControl:false,fadeDuration:0,center:[st.lon,st.lat],zoom:v.m.getZoom()-1,localIdeographFontFamily:"'Hiragino Sans','Noto Sans JP',sans-serif",maxPitch:0});
@@ -544,7 +584,7 @@ function applyView(v){
   v.trLs=v.trLs||{};for(const k in want){if(want[k]&&k!=='ti')want[k]+='#'+lvOf(v);const cur=v.trLs[k];if((cur&&cur.u)===want[k])continue;if(cur)m.removeLayer(cur.l);v.trLs[k]=null;
    if(want[k]){const lv=lvOf(v),l=(k!=='ti'&&lv&&TrFilt?new TrFilt({url:want[k],lv,maxZoom:18,opacity:.9,zIndex:ZI[k]}):L.tileLayer(want[k],{maxZoom:18,opacity:k==='ti'?1:.85,zIndex:ZI[k]})).addTo(m);const o={u:want[k],l,ok:0,ng:0};l.on('tileload',()=>{o.ok++;trSt(k,true)});l.on('tileerror',()=>{o.ng++;if(o.ng>=4&&!o.ok)trSt(k,false)});v.trLs[k]=o}}
   if(v.id==='big')trChip()}
- v.wrap.classList.toggle('mapnight',nightOf(c.cm));
+ v.wrap.classList.toggle('mapnight',nightOf(c.cm));v.wrap.classList.toggle('basenavy',BASEDEF[bi].tw==='navy');   // ネイビーはもともと暗いので、夜の暗さを重ねない
  if(m.getZoom()!==c.z)m.setView(ctrOf(v.id),c.z,{animate:false});
  if(v.id==='big'){const at=document.querySelector('.attr');if(at)at.textContent=BASEDEF[bi].a+' / 気象庁 / ハザードマップポータルサイト'}
 }
@@ -2724,7 +2764,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612010400',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612010450',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -3295,7 +3335,7 @@ $('pb-root').value=pref.pbRoot||'';$('pb-root').addEventListener('change',e=>{pr
 $('pb-osm').checked=pref.pbOsm===true;$('pb-osm').addEventListener('change',e=>{pref.pbOsm=!!e.target.checked;if(pref.pbOsm)pref.pbOsmAt=Date.now();save()});
 $('pb-go').addEventListener('click',async()=>{$('pb-st').textContent='搬送先を探しています…';const r=await pbScan(true);if(!r.length&&!/受入/.test($('pb-st').textContent))$('pb-st').textContent='Photo Bridge のフォルダ（VEZEL_PhotoBridge_…）が見つかりません。場所を確かめてね'});
 let pbAutoAt=0;setInterval(()=>{if(!odAcct||odNeed||Date.now()-pbAutoAt<30*60e3||Date.now()-PB_T0<90000)return;if(!pbAutoOk())return;pbAutoAt=Date.now();pbScan(false)},60000);const PB_T0=Date.now();   // 起動から90秒以降、停車中に30分ごと：新しい・変わった・未完了の搬送だけ照合
-/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,getSt:()=>({trk:st.trk,spd:st.spd,rec:st.rec,trkShow:st.trkShow,trkN:VS.map(v=>v.track.getLatLngs().length),trkOn:VS.map(v=>v.m.hasLayer(v.track)&&v.m.hasLayer(v.dots))}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,acTest:L=>{VS.forEach(v=>v.cfg.wx.ac=true);acList=L;drawAc()},accTick,mvState:()=>mvSt,qaRun,qaCheck,pbRun,pbScan,pbVerify,pbAutoOk,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
+/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,getSt:()=>({trk:st.trk,spd:st.spd,rec:st.rec,trkShow:st.trkShow,trkN:VS.map(v=>v.track.getLatLngs().length),trkOn:VS.map(v=>v.m.hasLayer(v.track)&&v.m.hasLayer(v.dots))}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,vClean,vNavy,acTest:L=>{VS.forEach(v=>v.cfg.wx.ac=true);acList=L;drawAc()},accTick,mvState:()=>mvSt,qaRun,qaCheck,pbRun,pbScan,pbVerify,pbAutoOk,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
 function edgeApply(){const c=$('ck');if(!c)return;const on=pref.edge!==false,a=scr(),land=innerWidth>innerHeight;c.classList.toggle('edge',on);c.classList.toggle('ntL',on&&land&&(a===90));c.classList.toggle('ntR',on&&land&&(a===-90||a===270));setTimeout(()=>{try{size()}catch(e){}},60)}
 /* APIキーの共有：初期はオフ。チェックを入れた（承認した）ときだけ送受信する。共有をやめても OneDrive上のキーは消さない（消すのは「OneDrive上のキーを削除」） */
 function keyShareUi(){$('key-share').checked=keyShareOn();$('key-share-st').textContent=keyShareOn()?'共有中（承認 '+(pref.keyShareAt?fmtD(pref.keyShareAt)+' '+fmtT(pref.keyShareAt):'済み')+'）。やめても OneDrive上のキーは消えません':'共有していません。この端末のキーは送らず、ほかの端末のキーも受け取りません'}
