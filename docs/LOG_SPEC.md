@@ -17,7 +17,11 @@ OneDrive（Microsoft Graph `me/drive/root`）のパスです。
 ├─ cockpit-nav.json                  … 裏道・お気に入りなどの同期データ（この仕様の対象外）
 ├─ qa/                               … 自動検査の証跡（QA-001。下の「自動検査の証跡」）
 │   ├─ boot/2026/11/29-231530-ab12.json   … 起動時の自動検査（端末 ab12・日本時間 23:15:30）
-│   └─ manual/2026/11/29-231700-ab12.json … 設定の「今すぐ検査」
+│   ├─ manual/2026/11/29-231700-ab12.json … 設定の「今すぐ検査」
+│   └─ photo/2026/11/30-012000-ab12.json  … Photo Bridge の搬送先での独立照合
+├─ research/ctx/                     … 撮影文脈（PhotoCtx・下の「撮影文脈」）
+│   ├─ 2026/11/28/<SHA-256>-184100.json   … 写真の SHA-256 と撮影時刻（日本時間）
+│   └─ notime/<SHA-256>-<名前の短いハッシュ>.json … 撮影日時が欠測の写真
 └─ log/
    ├─ _orig/                        … 取り込みで整理する前のファイルの控え（読み取り専用の扱いで）
    ├─ 2026/11/29/
@@ -424,3 +428,48 @@ items の key（この順）：
 | limit | API利用上限 | 1日・1か月の上限の9割（notify） |
 | orig | 原本保護状態 | OneDrive の記録と食い違って保存を保留中（notify） |
 | keys | APIキーの保護 | 共有のオン・オフとキーの有無だけ（文字は記録しない） |
+
+
+---
+
+## 写真の照合（qa/photo/、kind: "photo"）と撮影文脈（research/ctx/、`app: "cockpit-nav-photoctx"`, `ver: 1`）
+
+Photo Bridge（manifest の schema `VEZEL-PhotoBridge-export-v1`）が OneDrive に送ったフォルダ `VEZEL_PhotoBridge_<UUID>` を、設定の「写真の照合」の親フォルダ（初期：`洗車ラボデータ/Test`）から探します。**写真と manifest は読むだけ**で、複製・移動・変更はしません。
+
+### 照合（qa/photo/）
+
+共通形式（上の「自動検査の証跡」）。`target` に親フォルダ・フォルダ名・schema・manifest の SHA-256・fingerprint（manifest と実物の一覧〔名前・大きさ・eTag〕のハッシュ）・entries の数。`acceptance.status` は **合格**（必須の検査がすべて PASS）／**不合格**（FAIL あり）／**保留**（BLOCKED・SKIP・HUMAN_REQUIRED あり）。合格のときだけ撮影文脈を作ります。位置は入れません。
+
+P02 の manifest の意味：receiptCount＝entries の件数、uniqueOriginals＝別々の storedName の数。同じ storedName が複数の受領記録に出るのはよい（SHA-256・バイト数が食い違えば不合格）。
+
+| key | 内容 | FAIL になる例 |
+|---|---|---|
+| pb-folder | 搬送先フォルダ | 名前が `VEZEL_PhotoBridge_<UUID>` でない・見つからない |
+| pb-manifest | manifest の形 | 読めない・schema が違う・createdAt／receiptCount／uniqueOriginals／entries がない・型が違う・entries が空 |
+| pb-entry | 受領記録の形 | storedName がない・sha256 の形が不正・bytes が整数でない／0以下・creationDate の型が不正 |
+| pb-name-sha | ファイル名と manifest の SHA-256 | 保存名が「小文字64桁の SHA-256.拡張子」でない・manifest の SHA-256 と違う（パスの逸脱もここ。**その名前のファイルは読まない**） |
+| pb-receipts | 同じ原本の受領記録の矛盾 | 同じ storedName で SHA-256 かバイト数が違う |
+| pb-count | 件数の矛盾 | receiptCount ≠ entries の数・uniqueOriginals ≠ 別々の storedName の数 |
+| pb-missing / pb-extra | 欠落・余分 | manifest にあるのに実物がない／実物があるのに manifest にない |
+| pb-bytes | バイト数 | 一覧・読み戻した大きさが manifest と違う |
+| pb-sha | 三者の SHA-256 | 読み戻して計算した値が manifest・ファイル名と違う・読めない。**60MB を超えて計算しなかった写真は BLOCKED（合格にしない）** |
+| pb-time | 撮影日時（必須ではない） | FAIL にはしない。欠測・不正の件数 |
+| pb-ctx | 撮影文脈の保存と再現性（必須ではない） | 保存の失敗は FAIL、既にある結果と中身が違えば HUMAN_REQUIRED（上書きしない） |
+
+- 自動の照合は**停車中だけ**（GPS 精度50m以内・速度が分かって時速3km未満・案内中でない）。停車か分からないときは保留して、30分ごとに見直す
+- 手動の照合も、走行中（時速5km以上）・案内中は始めない。撮影文脈を作っている途中で走り出したら残りを作らずに中断し（pb-ctx は BLOCKED）、止まったら次の機会に再開する
+- 証跡・撮影文脈の保存に失敗した搬送は、次の機会にやり直す。合格・保存済みで、manifest と実物の一覧が変わらず7日以内なら省く（それ以外は読み戻して計算し直す）
+
+### 撮影文脈（research/ctx/）
+
+受入合格の搬送だけ作ります。**受領記録ごとに1ファイル**（同じ写真・同じ秒でも別のもの：`photo.instance`＝フォルダ・何件目・名前・撮影日時・SHA-256 から作った識別子、`photo.receiptIndex`、`photo.sameShaRecords`）。ファイル名の最後の `.pc1` は計算の版（`algo`）で、計算方法を変えたら版を上げて別のファイルにします。同じ名前があれば書かず、再計算で変わらないはずの部分（algo・photo・time・route・park）が一致するか確かめます。
+
+| 項目 | 内容 |
+|---|---|
+| photo | sha256（連携キー）・storedName・bytes・creationDate・manifest（folder・schema・createdAt） |
+| time | ts（UNIX秒）・jst・band（深夜・早朝・朝・昼・夕方・夜）・src。撮影日時がなければ `status: "判定不能"` で、走行・駐車・気象は関連付けない |
+| route | **端末ごとに分けて**、撮影の直前まで記録があった端末の、撮影前3時間のうち撮影の直前まで続いていた走行（10分以上の途切れで区切る）。端末をまたいで距離や向きを計算しない（ほかの端末は otherDevices）。from/to・minutesBeforePhoto・km・speed（平均・最大・最後）・**heading（gpsDeg＝連続する座標から計算、recordedDeg＝記録の方位（取り込みの点は使わない）、diffDeg）**・src（live / imp5s / impEst / unknown の点の数）・accMedianM・devices・path（最大60点、小数4桁） |
+| park | atPhoto（撮影時に続いていた駐車）・before（72時間以内に終わった直前の駐車）。certainty：確定（駐車ボタン）／候補（記録の途切れ） |
+| weather | 撮影場所（直前の走行の最後の点が30分以内ならそこ、なければ撮影時の駐車位置。**分からなければ null で、固定駐車場とはみなさない**）の過去72時間。src・rain（h24/h48/h72 の mm・あるべき時間数・欠測時間〔届かなかった時刻も数える〕、lastRainH＝雨がやんでからの時間）・missingH（72時間中）・wind（24時間の最大・突風・平均の向き、撮影時）・atPhoto（気温・湿度）・recorded（撮影の前後60分に当時アプリが記録した天気）・posBasis |
+| road | state（路面の推定：降水量と雨がやんでからの時間から。直近12時間に降水の欠測があれば「判定不能」）・unpaved（**初期はオフ**。設定で承認したときだけ、走った範囲を0.01度に丸めて広げた枠を OpenStreetMap に送る〔経路は送らない〕。nearShare＝未舗装路から25m以内を通った割合〔走ったとは限らない〕、likelyOnShare＝8m以内で向きも道に沿っていた割合、駐車場の surface）・works（工事：今は「記録なし」） |
+| uncertainty | 推定の不確実さ（撮影まで時間があいている、方位が45度以上違う、推定・不明の点、複数端末、GPS精度、気象の欠測など） |
