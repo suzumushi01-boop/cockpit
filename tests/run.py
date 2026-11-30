@@ -37,6 +37,7 @@ CASES = [
  ('t46', '画面操作性：SYSTEM START を人と同じ方法で押せる（4つの画面の大きさ・ウェブフォントあり／なし・Chromium と WebKit・第052号）', [r"OK build", r"OK ux", r"ERR \[\]"]),
  ('track_toggle', '航跡を隠してもう一度出しても消えない・隠しても記録は続け、走行の記録も止めない', [r"OK drawn", r"OK hidden", r"OK keepsRecording", r"OK shownAgain", r"OK label", r"ERR \[\]"]),
  ('move_call', '止まった＝GPSの速度0km/hで「Stopped」（加速度では言わない）・動き出し＝加速度で「Moved」・同じ言葉は10秒以内に繰り返さない', [r"OK noStopByAccel", r"OK stoppedByGps", r"OK movedByAccel", r"OK noRepeat10s", r"OK after10s", r"ERR \[\]"]),
+ ('stop_nospeed', '回帰：iPhoneが止まって速度を-1で返しても、ほとんど動いていなければ0km/h（Stoppedが言える）・動いていれば移動から計算', [r"OK zeroWhenStill", r"OK fromMove", r"OK useReported", r"ERR \[\]"]),
  ('t22', '風の時刻バーの出し消し', [r"shown True", r"after x False False", r"after on True", r"ERR \[\]"]),
  ('t24', 'TomTom 渋滞込み比較・迂回の提案と切替・通信復旧で失敗回数を戻す', [r"渋滞を評価できたのは\d+本", r"failAfter 0", r"ask この先で渋滞", r"after True", r"ERR \[\]"]),
 ]
