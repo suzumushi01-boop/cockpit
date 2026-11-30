@@ -161,12 +161,13 @@ jobs:
           U='${{ steps.d.outputs.page_url }}'; B=$(cat /tmp/build.txt); C='${{ steps.v.outputs.sha }}'; ok=0
           for i in $(seq 1 20); do
             P=$(curl -fsSL "${U}?vc=$(date +%s)" || true)
-            if echo "$P" | grep -q "$B" && echo "$P" | grep -q "COMMIT='$C'"; then ok=1; break; fi
+            # 回帰（第053号）：echo | grep -q は、grep が先に終わると echo が Broken pipe になり、pipefail で「一致しない」扱いになった
+            if grep -qF "$B" <<<"$P" && grep -qF "COMMIT='$C'" <<<"$P"; then ok=1; break; fi
             sleep 30
           done
           [ "$ok" = 1 ] || { echo "::error::10分待っても公開ページの BUILD・コミットが一致しない（$B・$C）"; exit 1; }
           echo "公開ページ：$B・コミット $C で一致"
-          if echo "$P" | grep -Eq "window\.__qa|window\.__odTest"; then echo "::error::公開ページに検査用の窓口が残っている"; exit 1; fi
+          if grep -Eq "window\.__qa|window\.__odTest" <<<"$P"; then echo "::error::公開ページに検査用の窓口が残っている"; exit 1; fi
           curl -fsSL "${U}soramame.json?vc=$(date +%s)" | python3 -c "import json,sys;json.load(sys.stdin);print('soramame.json 読める')"
           curl -fsSL "${U}manifest.webmanifest" | python3 -c "import json,sys;json.load(sys.stdin);print('manifest 読める')"
           curl -fsSI "${U}icon-192.png" | head -1
