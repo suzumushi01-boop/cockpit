@@ -33,7 +33,7 @@ CASES = [
  ('t42', '起動時の自動検査：10項目・qa/ に共通JSON・正常は無言／異常だけ通知・証跡にキーと位置を入れない・本番に検査用の窓口なし（第040号）', [r"OK noHookProd", r"OK warnNoSignin", r"OK queued", r"OK items", r"OK flushed", r"OK format", r"OK buildPass", r"OK quiet", r"OK noKey", r"OK noPos", r"OK leakGuard", r"OK warnOnFail", r"ERR \[\]"]),
  ('t43', '時刻の境界値（日本時間）：23:59・0:00・4:59・5:00・5:01 で朝の記録をするか（第045号）', [r"OK boundary", r"ERR \[\]"]),
  ('t44', '本番用の成果物：検査用の窓口を除いて組み立て、実際に起動できる（pages.yml と同じ手順・第048号）', [r"OK build", r"OK smoke", r"ERR \[\]"]),
- ('t45', '回帰：本番配備と自動検査の実行環境（Python・Node・Playwright）が同じ・取り込み失敗で止まる（第049号）', [r"OK python-version", r"OK node-version", r"OK playwright", r"OK noChain", r"OK stopOnFail", r"OK smokeClick", r"OK runner", r"ERR \[\]"]),
+ ('t45', '回帰：本番配備と自動検査の実行環境（Python・Node・Playwright）が同じ・取り込み失敗で止まる（第049号）', [r"OK python-version", r"OK node-version", r"OK playwright", r"OK noChain", r"OK stopOnFail", r"OK smokeClick", r"OK runner", r"OK noAutoSignin", r"ERR \[\]"]),
  ('t46', '画面操作性：SYSTEM START を人と同じ方法で押せる（4つの画面の大きさ・ウェブフォントあり／なし・Chromium と WebKit・第052号）', [r"OK build", r"OK ux", r"ERR \[\]"]),
  ('track_toggle', '航跡を隠してもう一度出しても消えない・隠しても記録は続け、走行の記録も止めない', [r"OK drawn", r"OK hidden", r"OK keepsRecording", r"OK shownAgain", r"OK label", r"ERR \[\]"]),
  ('move_call', '止まった＝GPSの速度0km/hで「Stopped」（加速度では言わない）・動き出し＝加速度で「Moved」・同じ言葉は10秒以内に繰り返さない', [r"OK noStopByAccel", r"OK stoppedByGps", r"OK movedByAccel", r"OK noRepeat10s", r"OK after10s", r"ERR \[\]"]),

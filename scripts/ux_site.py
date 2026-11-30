@@ -35,6 +35,7 @@ async def one(p, bname, u, out, w, h, fonts):
             return await r.abort()
         return await r.continue_()
     await pg.route('**/*', route)
+    await pg.add_init_script("try{localStorage.setItem('odTry',String(Date.now()))}catch(e){}")   # 自動サインインでログイン画面へ移らせない
     await pg.goto(u, wait_until='domcontentloaded'); await pg.wait_for_timeout(2500)
     try: await pg.evaluate("document.fonts&&document.fonts.ready")
     except Exception: pass

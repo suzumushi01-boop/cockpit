@@ -18,6 +18,8 @@ async def main(u):
                 if 'leaflet.js' in x: return await r.fulfill(path=lf, content_type='application/javascript')
                 return await r.abort()
             await pg.route('**/*', route)
+        # OneDrive の自動サインインで Microsoft のログイン画面へ移ると開始ボタンが見えない（2026-11-30 配備停止の原因）。試験の間だけ「さっき試した」ことにして移らせない
+        await pg.add_init_script("try{localStorage.setItem('odTry',String(Date.now()))}catch(e){}")
         await pg.goto(u, wait_until='domcontentloaded'); await pg.wait_for_timeout(3000)
         # 押す操作は画面の中で直接呼ぶ（第050号：本番の文字の形で開始画面が画面外にはみ出し、マウスで押せずに止まった）
         st = await pg.evaluate("(()=>{const g=document.getElementById('go'),s=document.getElementById('start');if(!g)return 'なし';const r=g.getBoundingClientRect();return `開始ボタン ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}×${Math.round(r.height)}・開始画面 ${s&&!s.hidden?'表示':'非表示'}・画面 ${innerWidth}×${innerHeight}`})()")

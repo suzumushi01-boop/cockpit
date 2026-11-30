@@ -20,4 +20,8 @@ print('runs-on qa',ro(Q),'pages',ro(P));print('OK runner' if ro(Q) and set(ro(Q)
 # 起動試験は開始ボタンを画面の中で直接押す（第050号：本番では開始画面がはみ出してマウスで押せず止まった）
 S=open(root+'/scripts/smoke_site.py',encoding='utf-8').read()
 print('OK smokeClick' if "pg.click('#go')" not in S and "getElementById('go').click()" in S else 'NG smokeClick')
+# 起動試験・画面操作性の試験は、OneDrive の自動サインインでログイン画面へ移らないようにしてから開く（2026-11-30：配備前の起動試験が Microsoft のログイン画面に移って止まった）
+X=open(root+'/scripts/ux_site.py',encoding='utf-8').read()
+ok=lambda t:t.find("localStorage.setItem('odTry'")!=-1 and t.find("localStorage.setItem('odTry'")<t.find('pg.goto(')
+print('OK noAutoSignin' if ok(S) and ok(X) else 'NG noAutoSignin')
 print('ERR []')
