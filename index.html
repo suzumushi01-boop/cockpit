@@ -1380,13 +1380,28 @@ function acLine(cs){const c=(cs||'').toUpperCase();if(/^(ANA|AKX|AJX)/.test(c))r
 function acSvg(f,nr){const st=nr?'#ffb02e':'#ffffff';
  return `<g stroke="${st}" stroke-width="${nr?1.6:1}" stroke-linejoin="round"><path d="M0-15.5C1.1-15.5 1.6-13.8 1.6-12V-4.2L14.5 2.6V5L1.6 1.8V8.6L5.6 11.6V13.6L0.6 12.4H-0.6L-5.6 13.6V11.6L-1.6 8.6V1.8L-14.5 5V2.6L-1.6-4.2V-12C-1.6-13.8-1.1-15.5 0-15.5Z" fill="${f}"/>`
   +`<rect x="4.6" y="-1.2" width="2.2" height="4.2" rx="1" fill="${f}"/><rect x="-6.8" y="-1.2" width="2.2" height="4.2" rx="1" fill="${f}"/></g><path d="M-0.9-12.6H0.9" stroke="#9fd8ff" stroke-width="1.4" stroke-linecap="round"/>`}
+/* 飛行機のアナウンス（総司令の指定 2026-11-30）：10km以内に入った飛んでいる便を、高度に関係なく1便につき1回。便名・航路・機種・見える方向を言う。12km より遠くへ離れたら、次に近づいたときにまた言う */
+const AC_NEAR=10000,AC_FAR=12000,acSaid={},acWait={};
+function acSpokenName(a){const cs=(a.cs||'').toUpperCase().trim(),m=/^([A-Z]{3})(\d+)[A-Z]?$/.exec(cs);if(m)return(ACNM[m[1]]||m[1].split('').join(' '))+' '+(+m[2])+'便';return cs||a.reg||'便名不明の機'}
+function acSpokenRoute(a){const r=acRt[(a.cs||'').toUpperCase().trim()];if(!r||!r.s)return'';const p=r.s.split('-').map(c=>APJ[c]||c);if(p.length<2)return'';return p[0]+'発 '+p[p.length-1]+'行き'+(r.ok?'':'（未確認）')}
+function acSpokenDir(a){const b=pbBrg0([st.lat,st.lon],[a.lat,a.lon]),h=isFinite(st.hdg)?st.hdg:(isFinite(st.trk)?st.trk:null);
+ if(h!=null){let c=Math.round(((b-h)%360+360)%360/30)%12;return(c||12)+'時の方向'}return['北','北東','東','南東','南','南西','西','北西'][Math.round(b/45)%8]+'の方向'}
+function pbBrg0(a,b){const r=D2R,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return(Math.atan2(y,x)/D2R+360)%360}
+function acAnnounce(){if(!(st.gps||st.demo)||!anyWx('ac'))return;const seen={},nw=[];
+ for(const a of acList){if(!a.id||!(a.alt>0)||!isFinite(a.lat))continue;seen[a.id]=1;const d=map.distance([st.lat,st.lon],[a.lat,a.lon]);
+  if(d>AC_FAR){delete acSaid[a.id];delete acWait[a.id]}else if(d<AC_NEAR&&!acSaid[a.id]){const cs=(a.cs||'').toUpperCase().trim();if(/^[A-Z]{3}\d/.test(cs)&&!acRt[cs]&&(acWait[a.id]=(acWait[a.id]||0)+1)<=2)continue;   // 航路がまだ届いていなければ、次の更新まで少し待つ（2回まで）
+   acSaid[a.id]=Date.now();nw.push([d,a])}}
+ for(const k in acSaid)if(!seen[k]&&Date.now()-acSaid[k]>10*60e3)delete acSaid[k];
+ if(!nw.length)return;nw.sort((x,y)=>x[0]-y[0]);
+ const t=nw.slice(0,3).map(([d,a])=>{const ty=a.ty?(ACTY[a.ty.toUpperCase()]||a.ty):'';return[acSpokenName(a),acSpokenRoute(a),ty,acSpokenDir(a)].filter(Boolean).join('、')}).join('。')+'。';   // 同時に入った便は1回の読み上げにまとめる（途中で切れないように）
+ if(window.__sayLog)__sayLog.push(t);sayAuto(t,'tfc')}
 function drawAc(){VS.forEach(v=>{v.acL.clearLayers();v.acBox=[]});let near=0;const myAlt=st.alt||0;
- const pri=a=>{const d=map.distance([st.lat,st.lon],[a.lat,a.lon]);return(d<5000&&(a.alt||0)<1500&&a.alt>0?0:a.alt>0?1e6:2e6)+d};
- for(const a of [...acList].sort((x,y)=>pri(x)-pri(y))){const d=map.distance([st.lat,st.lon],[a.lat,a.lon]),rel=Math.round(((a.alt||0)-myAlt)/30.48),nr=d<5000&&(a.alt||0)<1500&&a.alt>0;if(nr)near++;
+ const pri=a=>{const d=map.distance([st.lat,st.lon],[a.lat,a.lon]);return(d<AC_NEAR&&a.alt>0?0:a.alt>0?1e6:2e6)+d};
+ for(const a of [...acList].sort((x,y)=>pri(x)-pri(y))){const d=map.distance([st.lat,st.lon],[a.lat,a.lon]),rel=Math.round(((a.alt||0)-myAlt)/30.48),nr=d<AC_NEAR&&a.alt>0;if(nr)near++;
   const al=acLine(a.cs),html=`<svg viewBox="-17 -17 34 34" style="transform:rotate(${isFinite(a.trk)?a.trk:0}deg)">${a.alt>0?acSvg(al.f,nr):'<rect x="-5" y="-5" width="10" height="10" fill="none" stroke="#9aa6b2" stroke-width="2" transform="rotate(45)"/>'}</svg><div class="acl"><span style="color:${nr?'#ffb02e':al.t}">${esc(acLabel(a,al.f!=='#111418'))}${acRoute(a)?'<br>'+esc(acRoute(a)):''}<br>${a.alt>0?Math.round(a.alt).toLocaleString()+'m':'GND'}${isFinite(a.gs)&&a.gs>0?' '+Math.round(a.gs)+'km/h':''}</span></div>`;
   const tr=acTr[a.id];for(const v of VS)if(v.cfg.wx.ac){const sm=v.m.getZoom()<10;if(tr&&tr.length>1)v.acL.addLayer(L.polyline(tr.map(q=>[q[0],q[1]]),{color:al.f==='#111418'?'#cfd8e3':al.t,weight:2,opacity:.7,dashArray:'4 4',interactive:false}));const hide=!sm&&acHit(v,a,html);v.acL.addLayer(L.marker([a.lat,a.lon],{interactive:false,icon:L.divIcon({className:'acm'+(nr?' near':'')+(sm?' sm':'')+(hide?' nol':''),iconSize:sm?[18,18]:[34,34],iconAnchor:sm?[9,9]:[17,17],html})}))}}
  $('a-tfc').className='an'+(near?' warn':acList.length&&anyWx('ac')?' on':'');
- if(near&&!drawAc.said){drawAc.said=1;sayAuto('低空を飛ぶ航空機が近くにいます','tfc')}else if(!near)drawAc.said=0}
+ acAnnounce()}
 /* 名札の重なり：画面の向きで計算し、先に置いた（近い・低空の）便を優先。重なる名札は隠して機体だけ出す */
 function acHit(v,a,html){try{const z=v.m.getSize(),p=v.m.latLngToContainerPoint([a.lat,a.lon]),h=v.cfg.hup?-(st.hdg||0)*D2R:0,cx=z.x/2,cy=z.y/2,dx=p.x-cx,dy=p.y-cy,sx=cx+dx*Math.cos(h)-dy*Math.sin(h),sy=cy+dx*Math.sin(h)+dy*Math.cos(h);
  const ls=html.replace(/^.*?<span[^>]*>/,'').replace(/<\/span>.*$/,'').split('<br>').map(x=>x.replace(/<[^>]*>/g,'').replace(/&[a-z#0-9]+;/g,'_')),w=Math.max(...ls.map(x=>[...x].reduce((n,c)=>n+(c.charCodeAt(0)>255?11:7),0)))+4,b={x:sx+13,y:sy-21,w,h:ls.length*13+2},ic={x:sx-12,y:sy-12,w:24,h:24};
@@ -2699,7 +2714,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611302130',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202611302215',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -3126,7 +3141,7 @@ async function qaRun(kind){if(qaBusy)return qaLast;qaBusy=true;try{
  try{localStorage.setItem('qaLastAt',String(Date.now()))}catch(e){}return rep}finally{qaBusy=false}}
 $('qa-go').addEventListener('click',()=>{$('qa-st').textContent='検査しています…';qaRun('manual')});
 setTimeout(()=>{let la=0;try{la=+localStorage.getItem('qaLastAt')||0}catch(e){}if(Date.now()-la>10*60e3)qaRun('boot')},45000);   // 起動から約45秒後に1回（10分以内に開き直したときは省く）
-/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,getSt:()=>({trk:st.trk,spd:st.spd,rec:st.rec,trkShow:st.trkShow,trkN:VS.map(v=>v.track.getLatLngs().length),trkOn:VS.map(v=>v.m.hasLayer(v.track)&&v.m.hasLayer(v.dots))}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,accTick,mvState:()=>mvSt,qaRun,qaCheck,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
+/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,getSt:()=>({trk:st.trk,spd:st.spd,rec:st.rec,trkShow:st.trkShow,trkN:VS.map(v=>v.track.getLatLngs().length),trkOn:VS.map(v=>v.m.hasLayer(v.track)&&v.m.hasLayer(v.dots))}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,acTest:L=>{VS.forEach(v=>v.cfg.wx.ac=true);acList=L;drawAc()},accTick,mvState:()=>mvSt,qaRun,qaCheck,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
 function edgeApply(){const c=$('ck');if(!c)return;const on=pref.edge!==false,a=scr(),land=innerWidth>innerHeight;c.classList.toggle('edge',on);c.classList.toggle('ntL',on&&land&&(a===90));c.classList.toggle('ntR',on&&land&&(a===-90||a===270));setTimeout(()=>{try{size()}catch(e){}},60)}
 /* APIキーの共有：初期はオフ。チェックを入れた（承認した）ときだけ送受信する。共有をやめても OneDrive上のキーは消さない（消すのは「OneDrive上のキーを削除」） */
 function keyShareUi(){$('key-share').checked=keyShareOn();$('key-share-st').textContent=keyShareOn()?'共有中（承認 '+(pref.keyShareAt?fmtD(pref.keyShareAt)+' '+fmtT(pref.keyShareAt):'済み')+'）。やめても OneDrive上のキーは消えません':'共有していません。この端末のキーは送らず、ほかの端末のキーも受け取りません'}
