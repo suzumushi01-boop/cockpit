@@ -187,7 +187,7 @@ body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:va
 .ship{background:none;border:0}
 .ship svg{width:40px;height:40px;display:block}
 /* start overlay */
-.ov{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 40%,#0d2236,#000 70%)}
+.ov{position:fixed;inset:0;z-index:2000;display:flex;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:radial-gradient(circle at 50% 40%,#0d2236,#000 70%)}.ov>.card{margin:auto} /* 第052号：はみ出すときはスクロールできるように（中央寄せのまま上が切れない） */
 .ov[hidden]{display:none}
 .card{max-width:460px;text-align:center}
 .card h1{font:700 clamp(30px,7vw,46px)/1.05 'B612',sans-serif;margin:0 0 6px;letter-spacing:.02em}
@@ -195,6 +195,7 @@ body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:va
 .card .warn{color:var(--a)}
 #go{margin:22px auto 10px;width:150px;height:150px;border-radius:50%;border:3px solid var(--g);background:radial-gradient(circle,#0f2a18,#050a07);color:var(--g);font:700 17px/1.2 'B612',sans-serif;cursor:pointer;box-shadow:0 0 30px #3be36a44}
 @media (prefers-reduced-motion:no-preference){#go{animation:pulse 2.4s ease-in-out infinite}}
+@media (max-height:520px){.card h1{font-size:30px}.card p{margin:4px 0;font-size:13px}#go{width:112px;height:112px;margin:10px auto 6px;font-size:15px}} /* 横向きのスマホでは開始画面を詰めて、スクロールなしで押せるように */
 @keyframes pulse{50%{box-shadow:0 0 50px #3be36a88}}
 </style>
 </head>
@@ -250,7 +251,7 @@ body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:va
   <div class="pg" data-p="nav"><button id="b-dest">目的地・★</button><button id="b-rp">ルート比較</button><button id="b-exit">駅の出口</button><button id="b-walk">歩き道</button><button id="b-route">裏道</button><button id="b-cal2">水平器リセット</button><button id="b-train">電車</button><button id="b-trlv">渋滞 全部</button><button id="b-stop">案内中止</button><button id="b-poi">施設</button><button id="b-park">駐車</button><button id="b-car">車へ</button><button id="b-ck">チェック</button><button id="b-zo2" aria-label="広域">縮尺 −</button><button id="b-zi2" aria-label="詳細">縮尺 ＋</button><button id="b-voice">音声 ON</button><button id="b-vol">音量 100%</button></div>
   <div class="pg" data-p="map"><button id="b-up">HDG UP</button><button id="b-zo" aria-label="広域">縮尺 −</button><button id="b-zi" aria-label="詳細">縮尺 ＋</button><button id="b-base">地図 道路</button><button id="b-day">明るさ AUTO</button><button data-wx="fav">お気に入り</button><button data-wx="rail">路線図</button><button data-hz="flood">洪水</button><button data-hz="dosha">土砂</button><button data-hz="tsunami">津波</button><button data-hz="takashio">高潮</button><label>濃さ<input id="op" type="range" min="0.3" max="1" step="0.05" value="0.55"></label></div>
   <div class="pg" data-p="wx"><button id="b-wxp">気象</button><button id="b-wxg">グラフ</button><button data-wx="wind">風</button><button data-wx="rain">雨</button><button id="b-rt">雨雲 今</button><button data-wx="pm">PM2.5</button></div>
-  <div class="pg" data-p="run"><button id="b-hist">履歴</button><button id="b-log">履歴照会</button><button id="b-rec">航跡</button><button id="b-past">過去の走行 ON</button><button id="b-log">ログ</button><button id="b-lim">制限速度 ON</button><button data-wx="gm">Gマップ</button><button data-wx="ac">飛行機</button><button id="b-spc">速度コール OFF</button></div>
+  <div class="pg" data-p="run"><button id="b-hist">履歴</button><button id="b-log">履歴照会</button><button id="b-rec">航跡 表示</button><button id="b-past">過去の走行 ON</button><button id="b-log">ログ</button><button id="b-lim">制限速度 ON</button><button data-wx="gm">Gマップ</button><button data-wx="ac">飛行機</button><button id="b-spc">速度コール OFF</button></div>
   <div class="pg" data-p="sys"><button id="b-set">設定</button><button id="b-mnt">手入れ</button><button id="b-wash">洗車記録</button><button id="b-sync">同期</button><button id="b-vc">声で操作 タップ</button><button id="b-src">方位 AUTO</button><button id="b-cal">水平リセット</button><button id="b-exp2">書き出し</button></div>
  </div></nav>
 </div>
@@ -341,8 +342,8 @@ body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:va
  <h3>GPS診断</h3>
  <div class="bands"><button id="gps-dbtn">GPSを調べる</button></div>
  <pre id="gps-diag" class="note" style="white-space:pre-wrap;margin:6px 0"></pre>
- <h3>発進・停止のアナウンス（速度コールON時）</h3>
- <div class="rrow"><select id="acc-mode" style="min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><option value="off">GPSだけ（約1〜1.5秒遅れ）</option><option value="hi">加速度＋GPS：敏感</option><option value="mid">加速度＋GPS：ふつう</option><option value="lo">加速度＋GPS：鈍感</option></select><span class="note" id="acc-live">揺れ —</span></div>
+ <h3>発進・停止のアナウンス（速度コールON時）</h3><p class="note">止まった：GPSの速度が0km/hになったら「Stopped」。動き出した：下の設定（加速度で早くつかむ／GPSだけ）で「Moved」。同じ言葉は10秒以内に繰り返しません。</p>
+ <div class="rrow"><select id="acc-mode" style="min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><option value="off">動き出し：GPSだけ（約1〜1.5秒遅れ）</option><option value="hi">動き出し：加速度＋GPS：敏感</option><option value="mid">動き出し：加速度＋GPS：ふつう</option><option value="lo">動き出し：加速度＋GPS：鈍感</option></select><span class="note" id="acc-live">揺れ —</span></div>
  <p class="note">加速度センサーで動き出し・止まった瞬間をつかみ、GPSで確かめます（GPSと合わなければ取り消し）。iPhoneをホルダーにしっかり固定して使ってね。止まっているのに「スタート」と言うなら「鈍感」、反応が遅いなら「敏感」に。</p>
  <h3>風の表示</h3>
  <label class="chk"><input type="checkbox" id="wft-on">大きい地図の上に風の時刻バー（風 現在／予想の時刻）を出す</label>
@@ -681,7 +682,10 @@ const GPS_HELP='iPhoneの設定 → プライバシーとセキュリティ → 
 function gpsOk(p){gpsTry=0;gpsErr=null;
  if(st.demo){clearInterval(demoT);st.demo=false;clearTrack()}
  if(!st.gps)msg('GPS受信');st.gps=true;const c=p.coords;st.acc=c.accuracy;st.alt=c.altitude;
+ const nowT=p.timestamp||Date.now(),lq=gpsOk.q;
  if(c.speed!=null&&c.speed>=0)st.spd=c.speed*3.6;
+ else if(lq&&nowT-lq.t>=1500&&nowT-lq.t<=15000){const d=map.distance([lq.la,lq.lo],[c.latitude,c.longitude]),ac=Math.max(5,+c.accuracy||0);st.spd=d<=Math.min(ac,15)?0:d/((nowT-lq.t)/1000)*3.6}   // iPhone は止まっていると速度を -1（分からない）で返すことがある：前の位置からほとんど動いていなければ0km/h、動いていれば移動から計算（「Stopped」が言えるように）
+ if(!lq||nowT-lq.t>=1500)gpsOk.q={la:c.latitude,lo:c.longitude,t:nowT};
  const hv=c.heading!=null&&isFinite(c.heading)&&c.heading>=0&&c.heading<360;   // iPhone は向きが分からないとき -1 を返すことがある（-1 を使うと北向きのまま固まる）
  const lp=gpsOk.last,mv=lp?map.distance([lp.la,lp.lo],[c.latitude,c.longitude]):0;
  if(st.spd>3){if(hv)st.trk=c.heading;else if(lp&&mv>=8&&mv<500){const y=Math.sin((c.longitude-lp.lo)*D2R)*Math.cos(c.latitude*D2R),x=Math.cos(lp.la*D2R)*Math.sin(c.latitude*D2R)-Math.sin(lp.la*D2R)*Math.cos(c.latitude*D2R)*Math.cos((c.longitude-lp.lo)*D2R);st.trk=((Math.atan2(y,x)/D2R)+360)%360}}   // 向きがないときは、動いた方向から計算
@@ -768,8 +772,10 @@ function cmpReset(){st.cmpRaw=null;st.cmp=false;ref=null;st.roll=st.pitch=0;st.g
 ['hdgt','adi'].forEach(id=>$(id).addEventListener('click',e=>{e.stopPropagation();cmpReset()}));
 $('b-cal').addEventListener('click',()=>{ref=null;st.roll=st.pitch=0;st.gpk=0;msg('姿勢とGをリセット')});
 $('b-cal2').addEventListener('click',()=>{ref=null;st.roll=st.pitch=0;st.gpk=0;msg('水平器をリセットしました（今の傾きを0°に）')});
-const rB=$('b-rec');const setRec=()=>rB.classList.toggle('on',st.rec);setRec();
-rB.addEventListener('click',()=>{st.rec=!st.rec;if(!st.rec)clearTrack();setRec()});
+/* 航跡のボタンは「表示・非表示」だけ。隠しても線は消さずに記録し続け、もう一度押すと今までの分ごと出す（走行の記録・フライトレコーダーは止めない） */
+const rB=$('b-rec');st.trkShow=pref.trkShow!==false;
+const setRec=()=>{rB.classList.toggle('on',st.trkShow);rB.textContent='航跡 '+(st.trkShow?'表示':'非表示');for(const v of VS)for(const l of[v.track,v.dots]){if(st.trkShow&&!v.m.hasLayer(l))l.addTo(v.m);else if(!st.trkShow&&v.m.hasLayer(l))v.m.removeLayer(l)}};setRec();
+rB.addEventListener('click',()=>{st.trkShow=!st.trkShow;pref.trkShow=st.trkShow;save();setRec();msg(st.trkShow?'航跡を表示（隠していたあいだの分も）':'航跡を隠しました（記録は続けます）')});
 /* 日の出・日の入（NOAA簡易式） */
 function sun(lat,lon){
  const d=new Date();d.setHours(12,0,0,0);
@@ -1376,13 +1382,28 @@ function acLine(cs){const c=(cs||'').toUpperCase();if(/^(ANA|AKX|AJX)/.test(c))r
 function acSvg(f,nr){const st=nr?'#ffb02e':'#ffffff';
  return `<g stroke="${st}" stroke-width="${nr?1.6:1}" stroke-linejoin="round"><path d="M0-15.5C1.1-15.5 1.6-13.8 1.6-12V-4.2L14.5 2.6V5L1.6 1.8V8.6L5.6 11.6V13.6L0.6 12.4H-0.6L-5.6 13.6V11.6L-1.6 8.6V1.8L-14.5 5V2.6L-1.6-4.2V-12C-1.6-13.8-1.1-15.5 0-15.5Z" fill="${f}"/>`
   +`<rect x="4.6" y="-1.2" width="2.2" height="4.2" rx="1" fill="${f}"/><rect x="-6.8" y="-1.2" width="2.2" height="4.2" rx="1" fill="${f}"/></g><path d="M-0.9-12.6H0.9" stroke="#9fd8ff" stroke-width="1.4" stroke-linecap="round"/>`}
+/* 飛行機のアナウンス（総司令の指定 2026-11-30）：10km以内に入った飛んでいる便を、高度に関係なく1便につき1回。便名・航路・機種・見える方向を言う。12km より遠くへ離れたら、次に近づいたときにまた言う */
+const AC_NEAR=10000,AC_FAR=12000,acSaid={},acWait={};
+function acSpokenName(a){const cs=(a.cs||'').toUpperCase().trim(),m=/^([A-Z]{3})(\d+)[A-Z]?$/.exec(cs);if(m)return(ACNM[m[1]]||m[1].split('').join(' '))+' '+(+m[2])+'便';return cs||a.reg||'便名不明の機'}
+function acSpokenRoute(a){const r=acRt[(a.cs||'').toUpperCase().trim()];if(!r||!r.s)return'';const p=r.s.split('-').map(c=>APJ[c]||c);if(p.length<2)return'';return p[0]+'発 '+p[p.length-1]+'行き'+(r.ok?'':'（未確認）')}
+function acSpokenDir(a){const b=pbBrg0([st.lat,st.lon],[a.lat,a.lon]),h=isFinite(st.hdg)?st.hdg:(isFinite(st.trk)?st.trk:null);
+ if(h!=null){let c=Math.round(((b-h)%360+360)%360/30)%12;return(c||12)+'時の方向'}return['北','北東','東','南東','南','南西','西','北西'][Math.round(b/45)%8]+'の方向'}
+function pbBrg0(a,b){const r=D2R,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return(Math.atan2(y,x)/D2R+360)%360}
+function acAnnounce(){if(!(st.gps||st.demo)||!anyWx('ac'))return;const seen={},nw=[];
+ for(const a of acList){if(!a.id||!(a.alt>0)||!isFinite(a.lat))continue;seen[a.id]=1;const d=map.distance([st.lat,st.lon],[a.lat,a.lon]);
+  if(d>AC_FAR){delete acSaid[a.id];delete acWait[a.id]}else if(d<AC_NEAR&&!acSaid[a.id]){const cs=(a.cs||'').toUpperCase().trim();if(/^[A-Z]{3}\d/.test(cs)&&!acRt[cs]&&(acWait[a.id]=(acWait[a.id]||0)+1)<=2)continue;   // 航路がまだ届いていなければ、次の更新まで少し待つ（2回まで）
+   acSaid[a.id]=Date.now();nw.push([d,a])}}
+ for(const k in acSaid)if(!seen[k]&&Date.now()-acSaid[k]>10*60e3)delete acSaid[k];
+ if(!nw.length)return;nw.sort((x,y)=>x[0]-y[0]);
+ const t=nw.slice(0,3).map(([d,a])=>{const ty=a.ty?(ACTY[a.ty.toUpperCase()]||a.ty):'';return[acSpokenName(a),acSpokenRoute(a),ty,acSpokenDir(a)].filter(Boolean).join('、')}).join('。')+'。';   // 同時に入った便は1回の読み上げにまとめる（途中で切れないように）
+ if(window.__sayLog)__sayLog.push(t);sayAuto(t,'tfc')}
 function drawAc(){VS.forEach(v=>{v.acL.clearLayers();v.acBox=[]});let near=0;const myAlt=st.alt||0;
- const pri=a=>{const d=map.distance([st.lat,st.lon],[a.lat,a.lon]);return(d<5000&&(a.alt||0)<1500&&a.alt>0?0:a.alt>0?1e6:2e6)+d};
- for(const a of [...acList].sort((x,y)=>pri(x)-pri(y))){const d=map.distance([st.lat,st.lon],[a.lat,a.lon]),rel=Math.round(((a.alt||0)-myAlt)/30.48),nr=d<5000&&(a.alt||0)<1500&&a.alt>0;if(nr)near++;
+ const pri=a=>{const d=map.distance([st.lat,st.lon],[a.lat,a.lon]);return(d<AC_NEAR&&a.alt>0?0:a.alt>0?1e6:2e6)+d};
+ for(const a of [...acList].sort((x,y)=>pri(x)-pri(y))){const d=map.distance([st.lat,st.lon],[a.lat,a.lon]),rel=Math.round(((a.alt||0)-myAlt)/30.48),nr=d<AC_NEAR&&a.alt>0;if(nr)near++;
   const al=acLine(a.cs),html=`<svg viewBox="-17 -17 34 34" style="transform:rotate(${isFinite(a.trk)?a.trk:0}deg)">${a.alt>0?acSvg(al.f,nr):'<rect x="-5" y="-5" width="10" height="10" fill="none" stroke="#9aa6b2" stroke-width="2" transform="rotate(45)"/>'}</svg><div class="acl"><span style="color:${nr?'#ffb02e':al.t}">${esc(acLabel(a,al.f!=='#111418'))}${acRoute(a)?'<br>'+esc(acRoute(a)):''}<br>${a.alt>0?Math.round(a.alt).toLocaleString()+'m':'GND'}${isFinite(a.gs)&&a.gs>0?' '+Math.round(a.gs)+'km/h':''}</span></div>`;
   const tr=acTr[a.id];for(const v of VS)if(v.cfg.wx.ac){const sm=v.m.getZoom()<10;if(tr&&tr.length>1)v.acL.addLayer(L.polyline(tr.map(q=>[q[0],q[1]]),{color:al.f==='#111418'?'#cfd8e3':al.t,weight:2,opacity:.7,dashArray:'4 4',interactive:false}));const hide=!sm&&acHit(v,a,html);v.acL.addLayer(L.marker([a.lat,a.lon],{interactive:false,icon:L.divIcon({className:'acm'+(nr?' near':'')+(sm?' sm':'')+(hide?' nol':''),iconSize:sm?[18,18]:[34,34],iconAnchor:sm?[9,9]:[17,17],html})}))}}
  $('a-tfc').className='an'+(near?' warn':acList.length&&anyWx('ac')?' on':'');
- if(near&&!drawAc.said){drawAc.said=1;sayAuto('低空を飛ぶ航空機が近くにいます','tfc')}else if(!near)drawAc.said=0}
+ acAnnounce()}
 /* 名札の重なり：画面の向きで計算し、先に置いた（近い・低空の）便を優先。重なる名札は隠して機体だけ出す */
 function acHit(v,a,html){try{const z=v.m.getSize(),p=v.m.latLngToContainerPoint([a.lat,a.lon]),h=v.cfg.hup?-(st.hdg||0)*D2R:0,cx=z.x/2,cy=z.y/2,dx=p.x-cx,dy=p.y-cy,sx=cx+dx*Math.cos(h)-dy*Math.sin(h),sy=cy+dx*Math.sin(h)+dy*Math.cos(h);
  const ls=html.replace(/^.*?<span[^>]*>/,'').replace(/<\/span>.*$/,'').split('<br>').map(x=>x.replace(/<[^>]*>/g,'').replace(/&[a-z#0-9]+;/g,'_')),w=Math.max(...ls.map(x=>[...x].reduce((n,c)=>n+(c.charCodeAt(0)>255?11:7),0)))+4,b={x:sx+13,y:sy-21,w,h:ls.length*13+2},ic={x:sx-12,y:sy-12,w:24,h:24};
@@ -1500,28 +1521,28 @@ $('ac-save').addEventListener('click',async()=>{const v=$('ac-url').value.trim()
 setVC();if(pref.vc==='常時')$('go').addEventListener('click',()=>setTimeout(()=>startRec(),1500));
 
 /* ---------- 速度コール（英語・10km/hごと） ---------- */
-pref.spc=!!pref.spc;let spcLast=null,spcCand=null,spcN=0,mvSt=null,stopN=0,moveN=0,mvSaid=0;const spcSaid={};let spcPrev=0;
+pref.spc=!!pref.spc;let spcLast=null,spcCand=null,spcN=0,mvSt=null,stopN=0,moveN=0,mvSaid={Stopped:0,Moved:0};const spcSaid={};let spcPrev=0;
 function sayEn(t){if(!vOn()||!t)return;if(CAP&&nSpeak(t,'en-US',(pref.vRate||1.05)*0.95,false,pref.vEn))return;if(!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';const v=pickV(pref.vEn,/^en(-|_)US/i);if(v)u.voice=v;u.volume=vVol();u.rate=(pref.vRate||1.05)*0.95;aSess('transient');u.onend=u.onerror=()=>aSess('ambient');speechSynthesis.speak(u)}catch(e){}}
 const spB=$('b-spc');const setSp=()=>{spB.textContent='速度コール '+(pref.spc?'ON':'OFF');spB.classList.toggle('on',pref.spc)};setSp();
 spB.addEventListener('click',()=>{pref.spc=!pref.spc;save();setSp();spcLast=null;if(pref.spc)sayEn('Speed callout on')});
-/* ---------- 加速度センサーで発進・停止を早くつかむ ---------- */
+/* 止まった・動き出したの声：止まったは GPS の速度が0km/h（表示が0）になったとき「Stopped」、動き出しは加速度センサーで早くつかんで「Moved」（GPS でも確認）。同じ言葉は10秒以内に繰り返さない */
+const MV_GAP=10000;function mvSay(w,k){const now=Date.now();if(now-(mvSaid[w]||0)<MV_GAP)return false;mvSaid[w]=now;sayEnAuto(w,k);if(window.__mvLog)__mvLog.push([w,now]);return true}
+/* ---------- 加速度センサーで発進を早くつかむ（停止は GPS の速度で決める） ---------- */
 pref.accMode=pref.accMode||'mid';
-const ACC_TH={hi:[0.35,0.10],mid:[0.55,0.12],lo:[0.85,0.15]}; // [発進とみなす揺れ m/s², 止まったとみなす静かさ]
+const ACC_TH={hi:[0.35,0.10],mid:[0.55,0.12],lo:[0.85,0.15]}; // [発進とみなす揺れ m/s², 静かさ（今は使わない）]
 const acc={f:0,hiAt:0,loAt:0,by:null,at:0,shown:0};
 function accTick(m){if(!isFinite(m))return;acc.f+=(m-acc.f)*0.2;const now=Date.now();
  if(now-acc.shown>300){acc.shown=now;const e=$('acc-live');if(e&&!$('sh-set').hidden)e.textContent='揺れ '+acc.f.toFixed(2)+' m/s²'}
  if(!pref.spc||pref.accMode==='off'||!(st.gps||st.demo))return;const[th,still]=ACC_TH[pref.accMode]||ACC_TH.mid;
  acc.hiAt=acc.f>th?(acc.hiAt||now):0;acc.loAt=acc.f<still?(acc.loAt||now):0;
- if(mvSt==='stop'&&acc.hiAt&&now-acc.hiAt>=250){mvSt='move';acc.by='move';acc.at=now;stopN=0;if(now-mvSaid>5000){mvSaid=now;sayEnAuto('Car start','up')}}
- else if(mvSt==='move'&&st.spd<6&&acc.loAt&&now-acc.loAt>=400){mvSt='stop';acc.by='stop';acc.at=now;moveN=0;if(now-mvSaid>5000){mvSaid=now;sayEnAuto('Car stop','down')}}}
+ if(mvSt==='stop'&&acc.hiAt&&now-acc.hiAt>=250){mvSt='move';acc.by='move';acc.at=now;stopN=0;mvSay('Moved','up')}}
 $('acc-mode').value=pref.accMode;$('acc-mode').addEventListener('change',e=>{pref.accMode=e.target.value;save()});
-/* 止まった・動き出したときのアナウンス（0.5秒続いたら。0.25秒ごとに確認） */
+/* 止まった・動き出したときのアナウンス（0.5秒続いたら。0.25秒ごとに確認）。止まった＝GPS の速度が0km/h（0.5未満）、動き出した＝時速4km以上 */
 setInterval(()=>{if(!pref.spc||!(st.gps||st.demo))return;const v=st.spd,now=Date.now();
- if(v<1.5){moveN=0;stopN=stopN||now}else if(v>=4){stopN=0;moveN=moveN||now}else{stopN=0;moveN=0}
+ if(v!=null&&isFinite(v)&&v<0.5){moveN=0;stopN=stopN||now}else if(v>=4){stopN=0;moveN=moveN||now}else{stopN=0;moveN=0}
  if(acc.by==='move'){if(v>=4)acc.by=null;else if(now-acc.at>4000){mvSt='stop';acc.by=null}return} // 加速度で発進と判断→GPSで確認、4秒動かなければ取り消し（黙って）
- if(acc.by==='stop'){if(v<1.5||now-acc.at>4000)acc.by=null;else if(moveN&&now-moveN>=1000){mvSt='move';acc.by=null}return}
- if(mvSt!=='stop'&&stopN&&now-stopN>=500){const was=mvSt;mvSt='stop';if(was==='move'&&now-mvSaid>5000){mvSaid=now;sayEnAuto('Car stop','down')}}
- else if(mvSt!=='move'&&moveN&&now-moveN>=500){const was=mvSt;mvSt='move';if(was==='stop'&&now-mvSaid>5000){mvSaid=now;sayEnAuto('Car start','up')}}
+ if(mvSt!=='stop'&&stopN&&now-stopN>=500){const was=mvSt;mvSt='stop';if(was==='move')mvSay('Stopped','down')}
+ else if(mvSt!=='move'&&moveN&&now-moveN>=500){const was=mvSt;mvSt='move';if(was==='stop')mvSay('Moved','up')}
 },250);
 setInterval(()=>{
  if(!pref.spc||!(st.gps||st.demo))return;const v=st.spd,band=Math.floor(v/10)*10;
@@ -2695,7 +2716,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611300320',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612010205',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -3122,7 +3143,7 @@ async function qaRun(kind){if(qaBusy)return qaLast;qaBusy=true;try{
  try{localStorage.setItem('qaLastAt',String(Date.now()))}catch(e){}return rep}finally{qaBusy=false}}
 $('qa-go').addEventListener('click',()=>{$('qa-st').textContent='検査しています…';qaRun('manual')});
 setTimeout(()=>{let la=0;try{la=+localStorage.getItem('qaLastAt')||0}catch(e){}if(Date.now()-la>10*60e3)qaRun('boot')},45000);   // 起動から約45秒後に1回（10分以内に開き直したときは省く）
-/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,getSt:()=>({trk:st.trk,spd:st.spd}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,qaRun,qaCheck,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
+/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,getSt:()=>({trk:st.trk,spd:st.spd,rec:st.rec,trkShow:st.trkShow,trkN:VS.map(v=>v.track.getLatLngs().length),trkOn:VS.map(v=>v.m.hasLayer(v.track)&&v.m.hasLayer(v.dots))}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,acTest:L=>{VS.forEach(v=>v.cfg.wx.ac=true);acList=L;drawAc()},accTick,mvState:()=>mvSt,qaRun,qaCheck,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
 function edgeApply(){const c=$('ck');if(!c)return;const on=pref.edge!==false,a=scr(),land=innerWidth>innerHeight;c.classList.toggle('edge',on);c.classList.toggle('ntL',on&&land&&(a===90));c.classList.toggle('ntR',on&&land&&(a===-90||a===270));setTimeout(()=>{try{size()}catch(e){}},60)}
 /* APIキーの共有：初期はオフ。チェックを入れた（承認した）ときだけ送受信する。共有をやめても OneDrive上のキーは消さない（消すのは「OneDrive上のキーを削除」） */
 function keyShareUi(){$('key-share').checked=keyShareOn();$('key-share-st').textContent=keyShareOn()?'共有中（承認 '+(pref.keyShareAt?fmtD(pref.keyShareAt)+' '+fmtT(pref.keyShareAt):'済み')+'）。やめても OneDrive上のキーは消えません':'共有していません。この端末のキーは送らず、ほかの端末のキーも受け取りません'}
