@@ -35,6 +35,7 @@ CASES = [
  ('t44', '本番用の成果物：検査用の窓口を除いて組み立て、実際に起動できる（pages.yml と同じ手順・第048号）', [r"OK build", r"OK smoke", r"ERR \[\]"]),
  ('t45', '回帰：本番配備と自動検査の実行環境（Python・Node・Playwright）が同じ・取り込み失敗で止まる（第049号）', [r"OK python-version", r"OK node-version", r"OK playwright", r"OK noChain", r"OK stopOnFail", r"OK smokeClick", r"OK runner", r"ERR \[\]"]),
  ('t46', '画面操作性：SYSTEM START を人と同じ方法で押せる（4つの画面の大きさ・ウェブフォントあり／なし・Chromium と WebKit・第052号）', [r"OK build", r"OK ux", r"ERR \[\]"]),
+ ('track_toggle', '航跡を隠してもう一度出しても消えない・隠しても記録は続け、走行の記録も止めない', [r"OK drawn", r"OK hidden", r"OK keepsRecording", r"OK shownAgain", r"OK label", r"ERR \[\]"]),
  ('t22', '風の時刻バーの出し消し', [r"shown True", r"after x False False", r"after on True", r"ERR \[\]"]),
  ('t24', 'TomTom 渋滞込み比較・迂回の提案と切替・通信復旧で失敗回数を戻す', [r"渋滞を評価できたのは\d+本", r"failAfter 0", r"ask この先で渋滞", r"after True", r"ERR \[\]"]),
 ]
