@@ -37,7 +37,7 @@ html.fixins #ck{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 .mapw{position:relative;overflow:hidden}.tgtb{position:absolute;z-index:660;right:6px;bottom:6px;min-height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--ln);background:#0b1016cc;color:#9aa6b2;font:700 12px 'B612',sans-serif;cursor:pointer}#nd>.tgtb{right:80px;bottom:30px}#nd.guiding>.tgtb{bottom:calc(var(--gdh,60px) + 18px)}.mapw.sel>.tgtb{color:var(--c);border-color:var(--c);background:#0b1016ee}#segw{display:none!important}
 .mini{border-radius:8px;border:1px solid var(--ln);background:#04070a}
 #mmap,#map{z-index:1}.vbase{position:absolute!important;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none}.vbase .maplibregl-ctrl-attrib,.vbase .maplibregl-ctrl-logo{display:none}
-#mmap{position:absolute;left:50%;top:calc(50% + var(--moff,0px));transform:translate(-50%,-50%);touch-action:none}
+#mmap{position:absolute;left:50%;top:calc(50% + var(--moff,0px));transform:translate(-50%,-50%);touch-action:none}#mwrap .vbase{height:calc(100% + 2 * var(--moff,0px))!important} /* ベクトル地図の中心も小地図（Leaflet）と同じだけ下げる。ずらさないと航跡・目印が地図とずれて海に浮く（2026-12-01） */
 .mlab{position:absolute;left:6px;top:4px;font:700 12px 'B612 Mono',monospace;text-shadow:0 0 3px #000,0 0 6px #000;pointer-events:none;z-index:500}
 .mapw.sel{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
 .seg{display:flex;flex:none;border:1px solid var(--ln);border-radius:9px;padding:2px;gap:2px}.seg button{border:0!important;min-width:0}
@@ -2729,7 +2729,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612010345',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612010435',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
