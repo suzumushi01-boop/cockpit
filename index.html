@@ -680,7 +680,10 @@ const GPS_HELP='iPhoneの設定 → プライバシーとセキュリティ → 
 function gpsOk(p){gpsTry=0;gpsErr=null;
  if(st.demo){clearInterval(demoT);st.demo=false;clearTrack()}
  if(!st.gps)msg('GPS受信');st.gps=true;const c=p.coords;st.acc=c.accuracy;st.alt=c.altitude;
+ const nowT=p.timestamp||Date.now(),lq=gpsOk.q;
  if(c.speed!=null&&c.speed>=0)st.spd=c.speed*3.6;
+ else if(lq&&nowT-lq.t>=1500&&nowT-lq.t<=15000){const d=map.distance([lq.la,lq.lo],[c.latitude,c.longitude]),ac=Math.max(5,+c.accuracy||0);st.spd=d<=Math.min(ac,15)?0:d/((nowT-lq.t)/1000)*3.6}   // iPhone は止まっていると速度を -1（分からない）で返すことがある：前の位置からほとんど動いていなければ0km/h、動いていれば移動から計算（「Stopped」が言えるように）
+ if(!lq||nowT-lq.t>=1500)gpsOk.q={la:c.latitude,lo:c.longitude,t:nowT};
  const hv=c.heading!=null&&isFinite(c.heading)&&c.heading>=0&&c.heading<360;   // iPhone は向きが分からないとき -1 を返すことがある（-1 を使うと北向きのまま固まる）
  const lp=gpsOk.last,mv=lp?map.distance([lp.la,lp.lo],[c.latitude,c.longitude]):0;
  if(st.spd>3){if(hv)st.trk=c.heading;else if(lp&&mv>=8&&mv<500){const y=Math.sin((c.longitude-lp.lo)*D2R)*Math.cos(c.latitude*D2R),x=Math.cos(lp.la*D2R)*Math.sin(c.latitude*D2R)-Math.sin(lp.la*D2R)*Math.cos(c.latitude*D2R)*Math.cos((c.longitude-lp.lo)*D2R);st.trk=((Math.atan2(y,x)/D2R)+360)%360}}   // 向きがないときは、動いた方向から計算
@@ -2711,7 +2714,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202611302100',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202611302215',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
