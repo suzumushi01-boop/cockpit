@@ -35,7 +35,12 @@ CASES = [
  ('photo_ctx', 'Photo Bridge：搬送先での独立照合（名前・manifest・読み戻しの三者、manifest の形、受領記録、件数、大きい写真は保留）と撮影文脈（端末ごとの経路・GPSの進行方向・駐車・72時間の気象と欠測・未舗装路は承認制で枠だけ）・上書きせず一致確認・失敗はやり直す・自動は停車中だけ（第043・046号）', [r"OK verifyClean", r"OK qaSaved", r"OK onlyNewAreas", r"OK noPosInQa", r"OK instances", r"OK noTime", r"OK route", r"OK perDevice", r"OK gpsHeading", r"OK park", r"OK weather", r"OK osmOffDefault", r"OK timeBand", r"OK sameOnRerun", r"OK differs", r"OK verifyTamper", r"OK badNameNotRead", r"OK manifestShape", r"OK entryShape", r"OK bigBlocked", r"OK warn", r"OK osmBboxOnly", r"OK nearVsOn", r"OK roadUnknown", r"OK retryAfterFail", r"OK skipWhenDone", r"OK autoStopped", r"OK manualBlockedMoving", r"OK interrupt", r"OK resume", r"OK photosUntouched", r"ERR \[\]"]),
  ('t43', '時刻の境界値（日本時間）：23:59・0:00・4:59・5:00・5:01 で朝の記録をするか（第045号）', [r"OK boundary", r"ERR \[\]"]),
  ('t44', '本番用の成果物：検査用の窓口を除いて組み立て、実際に起動できる（pages.yml と同じ手順・第048号）', [r"OK build", r"OK smoke", r"ERR \[\]"]),
- ('t45', '回帰：本番配備と自動検査の実行環境（Python・Node・Playwright）が同じ・取り込み失敗で止まる（第049号）', [r"OK python-version", r"OK node-version", r"OK playwright", r"OK noChain", r"OK stopOnFail", r"ERR \[\]"]),
+ ('t45', '回帰：本番配備と自動検査の実行環境（Python・Node・Playwright）が同じ・取り込み失敗で止まる（第049号）', [r"OK python-version", r"OK node-version", r"OK playwright", r"OK noChain", r"OK stopOnFail", r"OK smokeClick", r"OK runner", r"OK noAutoSignin", r"OK noPipeGrepQ", r"ERR \[\]"]),
+ ('t46', '画面操作性：SYSTEM START を人と同じ方法で押せる（4つの画面の大きさ・ウェブフォントあり／なし・Chromium と WebKit・第052号）', [r"OK build", r"OK ux", r"ERR \[\]"]),
+ ('track_toggle', '航跡を隠してもう一度出しても消えない・隠しても記録は続け、走行の記録も止めない', [r"OK drawn", r"OK hidden", r"OK keepsRecording", r"OK shownAgain", r"OK label", r"ERR \[\]"]),
+ ('move_call', '止まった＝GPSの速度0km/hで「Stopped」（加速度では言わない）・動き出し＝加速度で「Moved」・同じ言葉は10秒以内に繰り返さない', [r"OK noStopByAccel", r"OK stoppedByGps", r"OK movedByAccel", r"OK noRepeat10s", r"OK after10s", r"ERR \[\]"]),
+ ('stop_nospeed', '回帰：iPhoneが止まって速度を-1で返しても、ほとんど動いていなければ0km/h（Stoppedが言える）・動いていれば移動から計算', [r"OK zeroWhenStill", r"OK fromMove", r"OK useReported", r"ERR \[\]"]),
+ ('ac_call', '飛行機のアナウンス：10km以内なら高度に関係なく、便名・航路・機種・見える方向を1便1回（12kmより離れたらまた言う・地上の機は言わない）', [r"OK says10km", r"OK notFarNotGround", r"OK once", r"OK againAfterLeave", r"OK anyAltCompass", r"ERR \[\]"]),
  ('t22', '風の時刻バーの出し消し', [r"shown True", r"after x False False", r"after on True", r"ERR \[\]"]),
  ('t24', 'TomTom 渋滞込み比較・迂回の提案と切替・通信復旧で失敗回数を戻す', [r"渋滞を評価できたのは\d+本", r"failAfter 0", r"ask この先で渋滞", r"after True", r"ERR \[\]"]),
 ]
