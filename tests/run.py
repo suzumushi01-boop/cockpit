@@ -41,6 +41,8 @@ CASES = [
  ('move_call', '止まった＝GPSの速度0km/hで「Stopped」（加速度では言わない）・動き出し＝加速度で「Moved」・同じ言葉は10秒以内に繰り返さない', [r"OK noStopByAccel", r"OK stoppedByGps", r"OK movedByAccel", r"OK noRepeat10s", r"OK after10s", r"ERR \[\]"]),
  ('stop_nospeed', '回帰：iPhoneが止まって速度を-1で返しても、ほとんど動いていなければ0km/h（Stoppedが言える）・動いていれば移動から計算', [r"OK zeroWhenStill", r"OK fromMove", r"OK useReported", r"ERR \[\]"]),
  ('ac_call', '飛行機のアナウンス：10km以内なら高度に関係なく、便名・航路・機種・見える方向を1便1回（12kmより離れたらまた言う・地上の機は言わない）', [r"OK says10km", r"OK notFarNotGround", r"OK once", r"OK againAfterLeave", r"OK anyAltCompass", r"ERR \[\]"]),
+ ('ac_phase_say', '飛び方の読み上げ：近づいた便は飛び方も添え、着陸進入・離陸・待機・やり直しに変わったら一言（くり返さない・小さな変化は読まない）', [r"OK firstWithPhase", r"OK noRepeat", r"OK change", r"OK quietMinor", r"ERR \[\]"]),
+ ('ac_voice_levels', '飛行機の声の3段階（詳細・普通・最小）とボタンでの切り替え', [r"OK detailIntro", r"OK detailMinor", r"OK detailAgain", r"OK minNoIntro", r"OK minHold", r"OK button", r"ERR \[\]"]),
  ('mini_align', '回帰：横向きで小地図をパネルいっぱいに敷いても、ベクトル地図と航跡・目印（Leaflet）の中心がずれない（走行履歴が海に浮かない）', [r"OK landscapeAligned", r"OK portraitAligned", r"ERR \[\]"]),
  ('map_bases', '地図の種類の追加（航空写真・地形〔色別標高＋陰影〕・夜〔黒地〕・明治の低湿地）：順に切り替えて正しいタイルを読み、出典を出す', [r"OK cycleAll", r"OK tiles", r"OK attribution", r"OK darkClass", r"ERR \[\]"]),
  ('map_clean', '地図「すっきり」（明るい灰色の地・白い道路・細い道の名前と小さな目印は出さない）と「ネイビー」（紺の地に建物の形・白い文字）：実際の Liberty の層で確かめる', [r"OK colors", r"OK lessClutter", r"OK railNotWhite", r"OK navy", r"OK inCycle", r"ERR \[\]"]),
@@ -49,6 +51,7 @@ CASES = [
  ('land_inset', 'iPhoneアプリの横向き：縦向きの上下余白（安全領域）が残ってずれないよう、横向きでは上下余白を使わない（ブラウザ版は変えない）', [r"OK appPortrait", r"OK appLandscape", r"OK appBack", r"OK webUntouched", r"ERR \[\]"]),
  ('t22', '風の時刻バーの出し消し', [r"shown True", r"after x False False", r"after on True", r"ERR \[\]"]),
  ('t24', 'TomTom 渋滞込み比較・迂回の提案と切替・通信復旧で失敗回数を戻す', [r"渋滞を評価できたのは\d+本", r"failAfter 0", r"ask この先で渋滞", r"after True", r"ERR \[\]"]),
+ ('t47', '飛行機の飛び方の推定（着陸進入・離陸・待機・着陸やり直し・上昇・降下・巡航・旋回）', [r"OK app", r"OK dep", r"OK hold", r"OK ga", r"OK desc", r"OK cruise", r"OK turn", r"OK gnd", r"ERR \[\]"]),
 ]
 
 def swallowed():
