@@ -669,19 +669,31 @@ function target(){
  if(st.src==='GYRO')return st.cmpRaw;if(st.src==='GPS')return st.trk;
  return (st.trk!=null&&st.spd>8)?st.trk:(st.cmpRaw!=null?st.cmpRaw:st.trk);
 }
-let hdgSnap=false;function frame(){
- const t=target();if(t!=null&&hdgSnap){st.hdg=t;hdgSnap=false}if(t!=null){const d=((t-st.hdg+540)%360)-180;st.hdg=(st.hdg+d*0.12+360)%360}
- const h=st.hdg,mr=V.big.cfg.hup?-h:0;
- for(const v of VS){v.el.style.transform=`translate(-50%,-50%) rotate(${v.cfg.hup?-h:0}deg)`;{const cr=Math.round(v.cfg.hup?h:0);if(v.crNow!==cr){v.crNow=cr;v.el.style.setProperty('--cr',cr+'deg')}}if(v.vm&&Math.abs((v.hdgNow||0)-h)>0.05){v.hdgNow=h;vSync(v)}const se=v.ship.getElement();if(se)se.firstChild.style.transform=`rotate(${h}deg)`}
- $('rg').setAttribute('transform',`rotate(${mr})`);$('hdgp').setAttribute('transform',`rotate(${h})`);
- const tp=$('trkp');tp.setAttribute('transform',`rotate(${st.trk??h})`);tp.style.display=st.trk==null?'none':'';
- $('lub').style.display=V.big.cfg.hup?'':'none';
- const r=Math.max(-60,Math.min(60,st.roll)),p=Math.max(-25,Math.min(25,st.pitch));
- $('hz').setAttribute('transform',`rotate(${-r}) translate(0 ${p*PX})`);$('bank').setAttribute('transform',`rotate(${-r})`);
- tape('spd',Math.max(0,st.spd),4,5,10,true,'#fff');tape('alt',st.alt??0,1.2,10,50,false,st.alt==null?'#56616d':'#fff');htape(h);
- $('n-gs').textContent=Math.round(st.spd);$('n-alt').textContent=st.alt==null?'---':Math.round(st.alt);$('n-trk').textContent=st.trk==null?'---':pad(st.trk,3);$('n-hdg').textContent=pad(h%360,3);
- wxDraw(h);
+let hdgSnap=false;
+/* 節電：描き直しを間引く（走行中15回/秒・停車中5回/秒）。値が変わった部分だけ描き直し、1秒に1回は全部描き直す。裏に回ったら止める */
+let fLast=0,fFull=0,fK={};
+const fSet=(k,v)=>{if(fK[k]===v)return false;fK[k]=v;return true};
+const fTxt=(id,v)=>{if(fSet('t-'+id,v))$(id).textContent=v};
+function frame(ts){
  requestAnimationFrame(frame);
+ ts=ts||performance.now();if(document.hidden){fLast=ts;return}
+ const iv=(st.spd||0)>=3||st.demo?66:200;if(ts-fLast<iv)return;
+ const dt=Math.min(1000,ts-fLast||iv);fLast=ts;
+ const full=ts-fFull>1000;if(full){fFull=ts;fK={}}
+ const t=target();if(t!=null&&hdgSnap){st.hdg=t;hdgSnap=false}if(t!=null){const d=((t-st.hdg+540)%360)-180,k=1-Math.pow(0.88,dt/16.7);st.hdg=(st.hdg+d*k+360)%360}
+ const h=st.hdg,mr=V.big.cfg.hup?-h:0,hq=Math.round(h*3)/3;
+ if(fSet('rot',hq+'|'+V.big.cfg.hup+'|'+V.mini.cfg.hup)){
+  for(const v of VS){v.el.style.transform=`translate(-50%,-50%) rotate(${v.cfg.hup?-h:0}deg)`;{const cr=Math.round(v.cfg.hup?h:0);if(v.crNow!==cr){v.crNow=cr;v.el.style.setProperty('--cr',cr+'deg')}}if(v.vm&&Math.abs((v.hdgNow||0)-h)>0.05){v.hdgNow=h;vSync(v)}const se=v.ship.getElement();if(se)se.firstChild.style.transform=`rotate(${h}deg)`}
+  $('rg').setAttribute('transform',`rotate(${mr})`);$('hdgp').setAttribute('transform',`rotate(${h})`);
+  $('lub').style.display=V.big.cfg.hup?'':'none';htape(h);
+ }
+ if(fSet('trk',st.trk==null?'-':Math.round(st.trk)+'|'+hq)){const tp=$('trkp');tp.setAttribute('transform',`rotate(${st.trk??h})`);tp.style.display=st.trk==null?'none':''}
+ const r=Math.max(-60,Math.min(60,st.roll)),p=Math.max(-25,Math.min(25,st.pitch));
+ if(fSet('adi',Math.round(r*2)+'|'+Math.round(p*2))){$('hz').setAttribute('transform',`rotate(${-r}) translate(0 ${p*PX})`);$('bank').setAttribute('transform',`rotate(${-r})`)}
+ const sp=Math.max(0,st.spd);if(fSet('spd',Math.round(sp)))tape('spd',sp,4,5,10,true,'#fff');
+ if(fSet('alt',st.alt==null?'-':Math.round(st.alt)))tape('alt',st.alt??0,1.2,10,50,false,st.alt==null?'#56616d':'#fff');
+ fTxt('n-gs',String(Math.round(st.spd)));fTxt('n-alt',st.alt==null?'---':String(Math.round(st.alt)));fTxt('n-trk',st.trk==null?'---':pad(st.trk,3));fTxt('n-hdg',pad(h%360,3));
+ if(fSet('wx',hq))wxDraw(h);
 }
 const dm=(v,P,N)=>{const a=Math.abs(v),d=Math.floor(a);return(v>=0?P:N)+d+'°'+((a-d)*60).toFixed(2)+'′'};
 function slow(){
@@ -2780,7 +2792,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612011730',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612011745',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
