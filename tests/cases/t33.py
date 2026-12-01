@@ -20,13 +20,13 @@ async def main():
     await pg.evaluate("document.querySelector('.tgtb[data-v=mini]').click()");await pg.wait_for_timeout(200)
     await pg.evaluate("document.getElementById('b-trlv').click()");await pg.wait_for_timeout(300)
     a=await g();print('mini tap',a)
-    print('OK miniOnly' if a[0]=='2' and a[1]=='0' and a[2]=='渋滞 全部' else 'NG miniOnly')
+    print('OK miniOnly' if a[0]=='2' and a[1]=='3' and a[2]=='渋滞 オフ' else 'NG miniOnly')   # 2026-12-01：渋滞だけ → オフ（出さない）→ 全部 の順
     # 大地図に戻すとボタンは大地図の段階を表示
     await pg.evaluate("document.querySelector('.tgtb[data-v=big]').click()");await pg.wait_for_timeout(200)
     a=await g();print('OK bigLabel' if a[2]=='渋滞 渋滞だけ' else 'NG bigLabel',a)
     # 設定の選択で大地図だけ変える
     await pg.evaluate("(()=>{const e=document.getElementById('tr-lv');e.value='1';e.dispatchEvent(new Event('change'))})()");await pg.wait_for_timeout(300)
     j=await pg.evaluate("JSON.parse(localStorage.getItem('cockpitnav')).v")
-    print('OK saved' if j['big'].get('trLv')==1 and j['mini'].get('trLv')==0 else 'NG saved',j['big'].get('trLv'),j['mini'].get('trLv'))
+    print('OK saved' if j['big'].get('trLv')==1 and j['mini'].get('trLv')==3 else 'NG saved',j['big'].get('trLv'),j['mini'].get('trLv'))
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
