@@ -456,7 +456,7 @@ const HZ={flood:['01_flood_l2_shinsuishin_data'],dosha:['05_dosekiryukeikaikuiki
 const MOPT={zoomControl:false,attributionControl:false,dragging:false,touchZoom:'center',bounceAtZoomLimits:false,minZoom:5,maxZoom:18,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false};
 const BASEDEF=[
  {n:'道路',vs:'https://tiles.openfreemap.org/styles/liberty',a:'© OpenStreetMap contributors / OpenFreeMap',u:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',o:{maxNativeZoom:19,maxZoom:18,className:'base'}},
- {n:'標準',vs:'gsi',a:'国土地理院最適化ベクトルタイル',u:'https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',o:{maxNativeZoom:18,maxZoom:18,className:'base'}},
+ {n:'標準',vs:'gsi',tw:'cool',a:'国土地理院最適化ベクトルタイル',u:'https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',o:{maxNativeZoom:18,maxZoom:18,className:'base'}},
  {n:'淡色',vs:'https://tiles.openfreemap.org/styles/positron',a:'© OpenStreetMap contributors / OpenFreeMap',u:'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',o:{maxNativeZoom:18,maxZoom:18,className:'base pale'}},
  {n:'すっきり',vs:'https://tiles.openfreemap.org/styles/liberty',tw:'clean',a:'© OpenStreetMap contributors / OpenFreeMap',u:'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',o:{maxNativeZoom:18,maxZoom:18,className:'base pale'}},   // 2026-12-01 追加：明るい灰色の地に白い道路（ベクトル地図が使えないときは淡色地図）
  {n:'ネイビー',vs:'https://tiles.openfreemap.org/styles/liberty',tw:'navy',a:'© OpenStreetMap contributors / OpenFreeMap',u:'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',o:{maxNativeZoom:18,maxZoom:18,className:'base dark'}},   // 2026-12-01 追加：紺の地に建物の形（ベクトル地図が使えないときは黒地の淡色地図）
@@ -515,6 +515,9 @@ function vClean(st){const P=(l,k,v)=>{l.paint=l.paint||{};l.paint[k]=v},hide=l=>
   else if(l.type==='symbol'&&/^(poi_r1|poi_r7)$/.test(id))P(l,'text-halo-color','#ffffff')}
  return st}
 /* 「ネイビー」（2026-12-01 総司令の希望）：紺の地に建物の形を少し明るい紺で出し、道路は灰青、公園は深い緑、文字は白。夜でも眩しくない。地図データは OpenFreeMap */
+/* 2026-12-02 総司令の希望：標準の地図のオレンジ（建物・構造物）をやめて、薄い青・緑の基調にする。国土地理院の色の数字だけ置き換える */
+const COOL={'255,230,190':'222,235,245','255,187,153':'206,228,232','255,119,51':'190,214,234','255,135,75':'150,184,212'};
+function vCool(st){const re=/rgba\((255,(?:230,190|187,153|119,51|135,75)),/g;st.layers=JSON.parse(JSON.stringify(st.layers||[]).replace(re,(m,k)=>'rgba('+COOL[k]+','));return st}
 function vNavy(st){vClean(st);const P=(l,k,v)=>{l.paint=l.paint||{};l.paint[k]=v};
  for(const l of st.layers||[]){const id=l.id||'',sl=l['source-layer']||'';
   if(l.type==='background')P(l,'background-color','#1e2839');
@@ -536,7 +539,7 @@ async function vstyle(b){if(vstyleCache[b.n])return JSON.parse(JSON.stringify(vs
   for(const k in st0.sources){const s0=st0.sources[k];if(s0.type==='vector'){s0.tiles=['https://cyberjapandata.gsi.go.jp/xyz/optimal_bvmap-v1/{z}/{x}/{y}.pbf'];delete s0.url}}}
  else{st0=await(await fetch(b.vs)).json();
   for(const l of st0.layers||[])if(l.type==='symbol'&&l.layout&&l.layout['text-field']&&JSON.stringify(l.layout['text-field']).includes('name'))l.layout['text-field']=['coalesce',['get','name:ja'],['get','name']]} // 日本語の名前を優先
- if(b.tw==='clean')vClean(st0);else if(b.tw==='navy')vNavy(st0);
+ if(b.tw==='cool')vCool(st0);else if(b.tw==='clean')vClean(st0);else if(b.tw==='navy')vNavy(st0);
  vstyleCache[b.n]=st0;return JSON.parse(JSON.stringify(st0))}
 function vInit(v){if(!VEC_OK)return;try{const d=document.createElement('div');d.className='vbase base';v.wrap.insertBefore(d,v.wrap.firstChild);
   v.vm=new maplibregl.Map({container:d,style:{version:8,sources:{},layers:[]},interactive:false,attributionControl:false,fadeDuration:0,center:[st.lon,st.lat],zoom:v.m.getZoom()-1,localIdeographFontFamily:"'Hiragino Sans','Noto Sans JP',sans-serif",maxPitch:0});
@@ -2856,7 +2859,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612020120',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612020250',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
