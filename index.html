@@ -1410,9 +1410,9 @@ let acTime=0,acBusy=false,acList=[],acErr='',acFail=0,acFailMsg=0;
 async function fetchAc(){
  const nm=25,la=st.lat.toFixed(3),lo=st.lon.toFixed(3);
  const px=(pref.acProxy==null?'https://cockpit-ac.suzumushi03.workers.dev':pref.acProxy||'').replace(/\/+$/,'');
- const srcs=[...(px?[async()=>{let r;try{r=await fetch(`${px}/?lat=${la}&lon=${lo}&nm=${nm}`)}catch(e){acErr='接続できません（'+location.host+' からの読み込みが拒否された可能性）';throw e}if(!r.ok){acErr='中継サーバーの応答 '+r.status;throw 0}acErr='';const j=await r.json();return(j.ac||[]).map(a=>({id:a.hex,cs:(a.flight||a.r||'').trim(),ty:(a.t||'').trim(),reg:(a.r||'').trim(),lat:+a.lat,lon:+a.lon,alt:a.alt_baro==='ground'?0:+a.alt_baro*0.3048,trk:+a.track,gs:+a.gs*1.852}))}]:[]),async()=>{const j=await(await fetch(`https://api.adsb.lol/v2/point/${la}/${lo}/${nm}`)).json();return(j.ac||[]).map(a=>({id:a.hex,cs:(a.flight||a.r||'').trim(),ty:(a.t||'').trim(),reg:(a.r||'').trim(),lat:+a.lat,lon:+a.lon,alt:a.alt_baro==='ground'?0:+a.alt_baro*0.3048,trk:+a.track,gs:+a.gs*1.852}))},
-  async()=>{const j=await(await fetch(`https://api.airplanes.live/v2/point/${la}/${lo}/${nm}`)).json();return(j.ac||[]).map(a=>({id:a.hex,cs:(a.flight||a.r||'').trim(),ty:(a.t||'').trim(),reg:(a.r||'').trim(),lat:+a.lat,lon:+a.lon,alt:a.alt_baro==='ground'?0:+a.alt_baro*0.3048,trk:+a.track,gs:+a.gs*1.852}))},
-  async()=>{const d=0.45,j=await(await fetch(`https://opensky-network.org/api/states/all?lamin=${st.lat-d}&lomin=${st.lon-d*1.2}&lamax=${st.lat+d}&lomax=${st.lon+d*1.2}`)).json();return(j.states||[]).map(a=>({id:a[0],cs:(a[1]||'').trim(),lat:+a[6],lon:+a[5],alt:a[8]?0:+a[7],trk:+a[10],gs:+a[9]*3.6}))}];
+ const srcs=[...(px?[async()=>{let r;try{r=await fetch(`${px}/?lat=${la}&lon=${lo}&nm=${nm}`)}catch(e){acErr='接続できません（'+location.host+' からの読み込みが拒否された可能性）';throw e}if(!r.ok){acErr='中継サーバーの応答 '+r.status;throw 0}acErr='';const j=await r.json();return(j.ac||[]).map(a=>({id:a.hex,cs:(a.flight||a.r||'').trim(),ty:(a.t||'').trim(),reg:(a.r||'').trim(),lat:+a.lat,lon:+a.lon,alt:a.alt_baro==='ground'?0:+a.alt_baro*0.3048,trk:+a.track,gs:+a.gs*1.852,vr:isFinite(+(a.baro_rate??a.geom_rate))&&(a.baro_rate??a.geom_rate)!==null?+(a.baro_rate??a.geom_rate)*0.3048:NaN}))}]:[]),async()=>{const j=await(await fetch(`https://api.adsb.lol/v2/point/${la}/${lo}/${nm}`)).json();return(j.ac||[]).map(a=>({id:a.hex,cs:(a.flight||a.r||'').trim(),ty:(a.t||'').trim(),reg:(a.r||'').trim(),lat:+a.lat,lon:+a.lon,alt:a.alt_baro==='ground'?0:+a.alt_baro*0.3048,trk:+a.track,gs:+a.gs*1.852,vr:isFinite(+(a.baro_rate??a.geom_rate))&&(a.baro_rate??a.geom_rate)!==null?+(a.baro_rate??a.geom_rate)*0.3048:NaN}))},
+  async()=>{const j=await(await fetch(`https://api.airplanes.live/v2/point/${la}/${lo}/${nm}`)).json();return(j.ac||[]).map(a=>({id:a.hex,cs:(a.flight||a.r||'').trim(),ty:(a.t||'').trim(),reg:(a.r||'').trim(),lat:+a.lat,lon:+a.lon,alt:a.alt_baro==='ground'?0:+a.alt_baro*0.3048,trk:+a.track,gs:+a.gs*1.852,vr:isFinite(+(a.baro_rate??a.geom_rate))&&(a.baro_rate??a.geom_rate)!==null?+(a.baro_rate??a.geom_rate)*0.3048:NaN}))},
+  async()=>{const d=0.45,j=await(await fetch(`https://opensky-network.org/api/states/all?lamin=${st.lat-d}&lomin=${st.lon-d*1.2}&lamax=${st.lat+d}&lomax=${st.lon+d*1.2}`)).json();return(j.states||[]).map(a=>({id:a[0],cs:(a[1]||'').trim(),lat:+a[6],lon:+a[5],alt:a[8]?0:+a[7],trk:+a[10],gs:+a[9]*3.6,vr:a[11]!=null?+a[11]*60:NaN}))}];
  for(const f of srcs){try{acList=(await f()).filter(a=>isFinite(a.lat)&&isFinite(a.lon));acFail=0;acTrail();drawAc();acRoutes();return true}catch(e){}}
  acFail++;if(acFail>=3&&Date.now()-acFailMsg>180000){acFailMsg=Date.now();msg(px?'航空機データが一時的に取れません（前回の表示を続けます）':'飛行機を出すには「気象」画面で中継サーバーを設定してね')}
  if(acFail<3)acTime=Date.now()-10000; // 5秒後にもう一度
@@ -1438,8 +1438,31 @@ async function acRoutes(){const now=Date.now();if(now-acRtAt<30000)return;const 
   drawAc()}catch(e){}}
 function acRoute(a){const r=acRt[(a.cs||'').toUpperCase().trim()];if(!r||!r.s)return'';const p=r.s.split('-');return p.map(c=>APJ[c]||c).join(' → ')+(r.ok?'':'？')}
 /* 飛んできた航跡（この端末が受け取った位置を最大20分つなぐ） */
-function acTrail(){const now=Date.now(),seen={};for(const a of acList){if(!a.id||!(a.alt>0))continue;seen[a.id]=1;const t=acTr[a.id]||(acTr[a.id]=[]),l=t[t.length-1];if(!l||l[0]!==a.lat||l[1]!==a.lon)t.push([a.lat,a.lon,now]);while(t.length&&now-t[0][2]>20*60e3)t.shift();if(t.length>80)t.shift()}
+function acTrail(){const now=Date.now(),seen={};for(const a of acList){if(!a.id||!(a.alt>0))continue;seen[a.id]=1;const t=acTr[a.id]||(acTr[a.id]=[]),l=t[t.length-1];if(!l||l[0]!==a.lat||l[1]!==a.lon)t.push([a.lat,a.lon,now,a.alt,a.trk]);while(t.length&&now-t[0][2]>20*60e3)t.shift();if(t.length>80)t.shift()}
  for(const k in acTr)if(!seen[k]&&now-((acTr[k][acTr[k].length-1]||[0,0,0])[2])>5*60e3)delete acTr[k]}
+/* 飛び方の推定（無線は聞かず、位置データだけから）：着陸進入・離陸上昇・待機・着陸やり直し・旋回・上昇・降下・巡航 */
+const ACAP={HND:[35.5494,139.7798],NRT:[35.7647,140.3864],ITM:[34.7855,135.4382],KIX:[34.4347,135.2440],UKB:[34.6328,135.2239],NGO:[34.8584,136.8054],CTS:[42.7752,141.6923],FUK:[33.5859,130.4507],OKA:[26.1958,127.6459],SDJ:[38.1397,140.9170],HIJ:[34.4361,132.9194],KOJ:[31.8034,130.7194],IBR:[36.1811,140.4153],FSZ:[34.7960,138.1894],KMQ:[36.3946,136.4065],KIJ:[37.9559,139.1206]};
+const acBrg=(a,b)=>{const y=Math.sin((b[1]-a[1])*D2R)*Math.cos(b[0]*D2R),x=Math.cos(a[0]*D2R)*Math.sin(b[0]*D2R)-Math.sin(a[0]*D2R)*Math.cos(b[0]*D2R)*Math.cos((b[1]-a[1])*D2R);return(Math.atan2(y,x)/D2R+360)%360};
+const acDif=(a,b)=>Math.abs(((a-b)%360+540)%360-180);
+function acPhase(a,tr,now){now=now||Date.now();if(!(a.alt>0))return'';tr=tr||[];const p=[a.lat,a.lon];
+ let vr=isFinite(a.vr)?a.vr:NaN; /* m/分 */
+ if(!isFinite(vr)){const o=tr.filter(q=>isFinite(q[3])&&now-q[2]>=25e3&&now-q[2]<=150e3)[0];if(o)vr=(a.alt-o[3])/((now-o[2])/60e3)}
+ let ap=null,ad=1e9;for(const k in ACAP){const d=map.distance(p,ACAP[k]);if(d<ad){ad=d;ap=k}}
+ const nm=ap?(APJ[ap]||ap):'',trk=isFinite(a.trk)?a.trk:NaN;
+ /* 待機：8分で合わせて330度以上向きを変え、12km以内にとどまっている */
+ const rec=tr.filter(q=>now-q[2]<=8*60e3&&isFinite(q[4]));
+ if(rec.length>=5){let turn=0;for(let i=1;i<rec.length;i++)turn+=acDif(rec[i][4],rec[i-1][4]);const cl=rec.reduce((s,q)=>[s[0]+q[0]/rec.length,s[1]+q[1]/rec.length],[0,0]),far=Math.max(...rec.map(q=>map.distance(cl,[q[0],q[1]])));if(turn>=330&&far<12000)return'上空で待機中'}
+ /* 着陸やり直し：5分以内に空港の8km以内で500m未満まで下り、いまは上昇している */
+ const low=tr.filter(q=>now-q[2]<=5*60e3&&isFinite(q[3])&&q[3]<500&&ap&&map.distance([q[0],q[1]],ACAP[ap])<8000);
+ if(low.length&&vr>150&&a.alt>Math.min(...low.map(q=>q[3]))+120)return nm+'で着陸やり直し';
+ if(ap&&ad<30000&&isFinite(trk)){
+  if(a.alt<1800&&vr<-60&&acDif(trk,acBrg(p,ACAP[ap]))<35)return nm+'へ着陸進入';
+  if(a.alt<3000&&vr>120&&acDif(trk,acBrg(ACAP[ap],p))<45)return nm+'を離陸・上昇';
+ }
+ const old=tr.filter(q=>isFinite(q[4])&&now-q[2]>=40e3&&now-q[2]<=120e3)[0];
+ const turning=old&&isFinite(trk)&&acDif(trk,old[4])>=25;
+ const v=vr>150?'上昇中':vr<-150?'降下中':(a.alt>6000&&Math.abs(vr)<100?'巡航':'');
+ return turning?(v&&v!=='巡航'?v+'・旋回':'旋回中'):v}
 /* 航空会社の色：ANAグループは濃い青、JALグループは赤、そのほかは黒 */
 function acLine(cs){const c=(cs||'').toUpperCase();if(/^(ANA|AKX|AJX)/.test(c))return{f:'#0a3ca8',t:'#4f86ff'};if(/^(JAL|JTA|JAC|JLJ|RAC)/.test(c))return{f:'#d41c1c',t:'#ff5a5a'};return{f:'#111418',t:'#eef3f6'}}
 function acSvg(f,nr){const st=nr?'#ffb02e':'#ffffff';
@@ -1463,7 +1486,7 @@ function acAnnounce(){if(!(st.gps||st.demo)||!anyWx('ac'))return;const seen={},n
 function drawAc(){VS.forEach(v=>{v.acL.clearLayers();v.acBox=[]});let near=0;const myAlt=st.alt||0;
  const pri=a=>{const d=map.distance([st.lat,st.lon],[a.lat,a.lon]);return(d<AC_NEAR&&a.alt>0?0:a.alt>0?1e6:2e6)+d};
  for(const a of [...acList].sort((x,y)=>pri(x)-pri(y))){const d=map.distance([st.lat,st.lon],[a.lat,a.lon]),rel=Math.round(((a.alt||0)-myAlt)/30.48),nr=d<AC_NEAR&&a.alt>0;if(nr)near++;
-  const al=acLine(a.cs),html=`<svg viewBox="-17 -17 34 34" style="transform:rotate(${isFinite(a.trk)?a.trk:0}deg)">${a.alt>0?acSvg(al.f,nr):'<rect x="-5" y="-5" width="10" height="10" fill="none" stroke="#9aa6b2" stroke-width="2" transform="rotate(45)"/>'}</svg><div class="acl"><span style="color:${nr?'#ffb02e':al.t}">${esc(acLabel(a,al.f!=='#111418'))}${acRoute(a)?'<br>'+esc(acRoute(a)):''}<br>${a.alt>0?Math.round(a.alt).toLocaleString()+'m':'GND'}${isFinite(a.gs)&&a.gs>0?' '+Math.round(a.gs)+'km/h':''}</span></div>`;
+  const ph=acPhase(a,acTr[a.id]),al=acLine(a.cs),html=`<svg viewBox="-17 -17 34 34" style="transform:rotate(${isFinite(a.trk)?a.trk:0}deg)">${a.alt>0?acSvg(al.f,nr):'<rect x="-5" y="-5" width="10" height="10" fill="none" stroke="#9aa6b2" stroke-width="2" transform="rotate(45)"/>'}</svg><div class="acl"><span style="color:${nr?'#ffb02e':al.t}">${esc(acLabel(a,al.f!=='#111418'))}${acRoute(a)?'<br>'+esc(acRoute(a)):''}<br>${a.alt>0?Math.round(a.alt).toLocaleString()+'m':'GND'}${isFinite(a.gs)&&a.gs>0?' '+Math.round(a.gs)+'km/h':''}${ph?'・'+esc(ph):''}</span></div>`;
   const tr=acTr[a.id];for(const v of VS)if(v.cfg.wx.ac){const sm=v.m.getZoom()<10;if(tr&&tr.length>1)v.acL.addLayer(L.polyline(tr.map(q=>[q[0],q[1]]),{color:al.f==='#111418'?'#cfd8e3':al.t,weight:2,opacity:.7,dashArray:'4 4',interactive:false}));const hide=!sm&&acHit(v,a,html);v.acL.addLayer(L.marker([a.lat,a.lon],{interactive:false,icon:L.divIcon({className:'acm'+(nr?' near':'')+(sm?' sm':'')+(hide?' nol':''),iconSize:sm?[18,18]:[34,34],iconAnchor:sm?[9,9]:[17,17],html})}))}}
  $('a-tfc').className='an'+(near?' warn':acList.length&&anyWx('ac')?' on':'');
  acAnnounce()}
@@ -2805,7 +2828,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612012040',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612012310',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -3376,7 +3399,7 @@ $('pb-root').value=pref.pbRoot||'';$('pb-root').addEventListener('change',e=>{pr
 $('pb-osm').checked=pref.pbOsm===true;$('pb-osm').addEventListener('change',e=>{pref.pbOsm=!!e.target.checked;if(pref.pbOsm)pref.pbOsmAt=Date.now();save()});
 $('pb-go').addEventListener('click',async()=>{$('pb-st').textContent='搬送先を探しています…';const r=await pbScan(true);if(!r.length&&!/受入/.test($('pb-st').textContent))$('pb-st').textContent='Photo Bridge のフォルダ（VEZEL_PhotoBridge_…）が見つかりません。場所を確かめてね'});
 let pbAutoAt=0;setInterval(()=>{if(!odAcct||odNeed||Date.now()-pbAutoAt<30*60e3||Date.now()-PB_T0<90000)return;if(!pbAutoOk())return;pbAutoAt=Date.now();pbScan(false)},60000);const PB_T0=Date.now();   // 起動から90秒以降、停車中に30分ごと：新しい・変わった・未完了の搬送だけ照合
-/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,getSt:()=>({trk:st.trk,spd:st.spd,rec:st.rec,trkShow:st.trkShow,trkN:VS.map(v=>v.track.getLatLngs().length),trkOn:VS.map(v=>v.m.hasLayer(v.track)&&v.m.hasLayer(v.dots))}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,bigCfg:()=>V.big.cfg,setBig:o=>{Object.assign(V.big.cfg,o);save();applyView(V.big);syncBar()},trLayers:()=>VS.map(v=>Object.values(v.trLs||{}).filter(Boolean).length),vClean,vNavy,acTest:L=>{VS.forEach(v=>v.cfg.wx.ac=true);acList=L;drawAc()},accTick,mvState:()=>mvSt,qaRun,qaCheck,pbRun,pbScan,pbVerify,pbAutoOk,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
+/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,acPhase,getSt:()=>({trk:st.trk,spd:st.spd,rec:st.rec,trkShow:st.trkShow,trkN:VS.map(v=>v.track.getLatLngs().length),trkOn:VS.map(v=>v.m.hasLayer(v.track)&&v.m.hasLayer(v.dots))}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,bigCfg:()=>V.big.cfg,setBig:o=>{Object.assign(V.big.cfg,o);save();applyView(V.big);syncBar()},trLayers:()=>VS.map(v=>Object.values(v.trLs||{}).filter(Boolean).length),vClean,vNavy,acTest:L=>{VS.forEach(v=>v.cfg.wx.ac=true);acList=L;drawAc()},accTick,mvState:()=>mvSt,qaRun,qaCheck,pbRun,pbScan,pbVerify,pbAutoOk,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
 function edgeApply(){const c=$('ck');if(!c)return;const on=pref.edge!==false,a=scr(),land=innerWidth>innerHeight;document.documentElement.classList.toggle('capL',CAP&&land); /* iPhoneアプリの横向き：縦向きの上下の余白（安全領域）が残る不具合の対策。横向きでは上下の余白を使わない */c.classList.toggle('edge',on);c.classList.toggle('ntL',on&&land&&(a===90));c.classList.toggle('ntR',on&&land&&(a===-90||a===270));setTimeout(()=>{try{size()}catch(e){}},60)}
 /* APIキーの共有：初期はオフ。チェックを入れた（承認した）ときだけ送受信する。共有をやめても OneDrive上のキーは消さない（消すのは「OneDrive上のキーを削除」） */
 function keyShareUi(){$('key-share').checked=keyShareOn();$('key-share-st').textContent=keyShareOn()?'共有中（承認 '+(pref.keyShareAt?fmtD(pref.keyShareAt)+' '+fmtT(pref.keyShareAt):'済み')+'）。やめても OneDrive上のキーは消えません':'共有していません。この端末のキーは送らず、ほかの端末のキーも受け取りません'}
