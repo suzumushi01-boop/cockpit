@@ -2654,7 +2654,7 @@ $('b-wash').addEventListener('click',()=>{wRender();$('sh-wash').hidden=false});
 const ndEl=$('nd');let tch=null,lpT=0,pinMk=null,pinP=null,brwT=0;
 const rotS=(x,y)=>{const a=(V.big.cfg.hup?st.hdg:0)*D2R,c=Math.cos(a),s=Math.sin(a);return[c*x-s*y,s*x+c*y]}; // 画面の動き → 回転前の地図の動き
 function brwOn(){if(!brw.on){brw.on=true;brw.c=map.getCenter();ndEl.classList.add('browse')}brwKick()}
-function brwKick(){clearTimeout(brwT);brwT=setTimeout(()=>{if(!pinP)brwOff()},30000)} // 30秒さわらなければ現在地に戻る
+function brwKick(){clearTimeout(brwT)} // 自動では現在地に戻さない（「現在地」ボタンで戻す・2026-12-01 総司令の希望）
 function brwOff(){brw.on=false;brw.c=null;ndEl.classList.remove('browse');clearTimeout(brwT);map.setView([st.lat,st.lon],map.getZoom(),{animate:false});rng()}
 $('back').addEventListener('click',e=>{e.stopPropagation();pinClose();brwOff();msg('大地図を現在地に戻しました')});$('mback').addEventListener('click',e=>{e.stopPropagation();lgFitV=null;const v=V.mini;miniHold=Date.now()+30000;$('mwrap').classList.add('hold');clearTimeout(miniHT);miniHT=setTimeout(()=>{miniHold=0;$('mwrap').classList.remove('hold');setPos(st.lat,st.lon)},30000);v.m.setView([st.lat,st.lon],v.cfg.z||v.m.getZoom(),{animate:false});msg('小地図を現在地に戻しました')});
 function ptLL(cx,cy){const r=ndEl.getBoundingClientRect(),[x,y]=rotS(cx-r.left-r.width/2,cy-r.top-r.height/2),d=V.big.el.clientWidth;return map.containerPointToLatLng([d/2+x,d/2+y])}
@@ -2792,7 +2792,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612011745',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612011955',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -2891,10 +2891,10 @@ if(pref.train||rlOn())setTimeout(()=>{rlLoad();odFetch().then(()=>{rlDraw();trDr
 msg('SYSTEM START を押してください');
 size();requestAnimationFrame(frame);slow();
 
-/* ---------- 小地図も指で動かす（30秒さわらなければ現在地に戻る）・長押しで地点メニュー ---------- */
+/* ---------- 小地図も指で動かす（「現在地」ボタンで戻る）・長押しで地点メニュー ---------- */
 var brwM={on:false,c:null};const mwEl=$('mwrap');let mtch=null,mlpT=0,brwMT=0;
 const rotM=(x,y)=>{const a=(V.mini.cfg.hup?st.hdg:0)*D2R,c=Math.cos(a),s=Math.sin(a);return[c*x-s*y,s*x+c*y]};
-function brwMOn(){if(!brwM.on){brwM.on=true;brwM.c=V.mini.m.getCenter();mwEl.classList.add('browse')}clearTimeout(brwMT);brwMT=setTimeout(brwMOff,30000)}
+function brwMOn(){if(!brwM.on){brwM.on=true;brwM.c=V.mini.m.getCenter();mwEl.classList.add('browse')}clearTimeout(brwMT)} // 小地図も自動では戻さない
 function brwMOff(){if(!brwM.on)return;brwM.on=false;brwM.c=null;mwEl.classList.remove('browse');clearTimeout(brwMT);const v=V.mini,f=miniFit();v.m.setView(f?f.c:[st.lat,st.lon],f?f.z:v.m.getZoom(),{animate:false});rng()}
 function ptLLm(cx,cy){const v=V.mini,r=mwEl.getBoundingClientRect(),[x,y]=rotM(cx-r.left-r.width/2,cy-r.top-r.height/2),d=v.el.clientWidth;return v.m.containerPointToLatLng([d/2+x,d/2+y])}
 mwEl.addEventListener('touchstart',e=>{if(skipT(e.target))return;if(e.touches.length!==1){mtch=null;clearTimeout(mlpT);return}
@@ -2965,8 +2965,8 @@ function rpDraw(){rpLs.forEach(g=>g.clearLayers());const P=rp.pick;if(!rp.cands.
  rpLs.forEach((g,vi)=>{for(const[k,nm,col]of RPK.slice().reverse()){const x=P[k];if(!x||!x.pts||x.pts.length<2)continue;const on=!sel||x===sel;if(sel&&!on)continue;
    g.addLayer(L.polyline(x.pts,{color:'#000',weight:vi?5:8,opacity:on?.55:.25,interactive:false}));g.addLayer(L.polyline(x.pts,{color:col,weight:vi?3:5,opacity:sel?.95:.75,interactive:false}));if(!vi)x.pts.forEach(p=>all.push(p))}
   g.addLayer(L.circleMarker([rp.from.lat,rp.from.lon],{radius:vi?4:7,color:'#000',weight:2,fillColor:'#3ddc84',fillOpacity:1,interactive:false}));g.addLayer(L.circleMarker([rp.to.lat,rp.to.lon],{radius:vi?4:7,color:'#000',weight:2,fillColor:'#ff4fd8',fillOpacity:1,interactive:false}))});
- if(!all.length)return;try{const bd=L.latLngBounds(all);brwOn();brw.c=bd.getCenter();map.setView(brw.c,Math.min(16,map.getBoundsZoom(bd,false,[40,40])),{animate:false});clearTimeout(brwT);brwT=setTimeout(()=>{if(!pinP)brwOff()},120000)}catch(e){}
- try{const bd=L.latLngBounds(all),v=V.mini;brwMOn();clearTimeout(brwMT);brwMT=setTimeout(brwMOff,120000);v.m.setView(bd.getCenter(),Math.min(16,v.m.getBoundsZoom(bd,false,[20,20])),{animate:false});brwM.c=v.m.getCenter()}catch(e){}
+ if(!all.length)return;try{const bd=L.latLngBounds(all);brwOn();brw.c=bd.getCenter();map.setView(brw.c,Math.min(16,map.getBoundsZoom(bd,false,[40,40])),{animate:false});clearTimeout(brwT)}catch(e){}
+ try{const bd=L.latLngBounds(all),v=V.mini;brwMOn();clearTimeout(brwMT);v.m.setView(bd.getCenter(),Math.min(16,v.m.getBoundsZoom(bd,false,[20,20])),{animate:false});brwM.c=v.m.getCenter()}catch(e){}
  $('rpchip').hidden=false;$('rpchip').textContent=(sel?`● ${RPK.find(z=>z[0]===rp.sel)[1]}：${rpHM(sel.ttDur||sel.dur)}・${fmtM(sel.dist)}${sel.yen?'・約'+sel.yen.toLocaleString()+'円':''}`:'● 7つのルートを表示中')+' ▸ 選び直す';rng()}
 function rpClear(){rpLs.forEach(g=>g.clearLayers());$('rpchip').hidden=true;brwOff();brwMOff()}
 function rpGo(k){const x=rp.pick[k];if(!x||!x.pts||x.pts.length<2)return;const dest={name:rp.to.name,lat:rp.to.lat,lon:rp.to.lon},P=x.pts;rpLs.forEach(g=>g.clearLayers());$('rpchip').hidden=true;brwMOff();
