@@ -117,7 +117,7 @@ body.night .pfd,body.night .ann,body.night .bar{filter:brightness(.82)}
 .bands{display:flex;gap:6px;flex-wrap:wrap}.stat{font:12px 'B612 Mono',monospace;color:#cfd8e0}.stat b{color:var(--g)}.memo{font-size:12px;color:#ffd27a}
 .gd small{font-size:11px;color:#ffd27a;font-weight:400}
 #nd.browse #rose{opacity:.12}
-#back,#mback{position:absolute;z-index:660;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--ln);background:#0b1016cc;color:var(--c);font:700 12px 'B612',sans-serif;cursor:pointer}#back{left:8px;top:50%;transform:translateY(-50%)}body.trnon #back{top:auto;bottom:96px;transform:none}#mback{right:6px;top:6px}#mwrap.browse #mback,#nd.browse #back,#mwrap.hold #mback{border:2px solid var(--c);background:#0b1016ee;box-shadow:0 0 10px #39d0ff66}
+#back,#mback{position:absolute;z-index:660;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--ln);background:#0b1016cc;color:var(--c);font:700 12px 'B612',sans-serif;cursor:pointer}#back{left:8px;top:50%;transform:translateY(-50%)}body.trnon #back{top:auto;bottom:96px;transform:none}#vback{position:absolute;z-index:660;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--ln);background:#0b1016cc;color:var(--c);font:700 12px 'B612',sans-serif;cursor:pointer;left:8px;top:calc(50% + 26px)}body.trnon #vback{top:auto;bottom:54px}#mback{right:6px;top:6px}#mwrap.browse #mback,#nd.browse #back,#mwrap.hold #mback{border:2px solid var(--c);background:#0b1016ee;box-shadow:0 0 10px #39d0ff66}
 #pin{position:absolute;left:8px;right:8px;bottom:8px;z-index:700;background:#0b1016f2;border:1px solid var(--c);border-radius:12px;padding:10px 12px;font-size:14px}
 #pin .pt{font-weight:700;font-size:15px;margin-bottom:2px}#pin .pd{color:#9aa6b2;font-size:12px;margin-bottom:8px}
 #pin .acts{display:flex;gap:6px;flex-wrap:wrap}#pin .acts button{flex:1 1 auto;padding:10px 8px;font-size:14px}
@@ -227,6 +227,7 @@ body.nomenu .bar{display:none}body.one .pfd{display:none!important}body.one #t-m
   <div class="ndc wx" id="wx"><svg id="wxa" viewBox="-12 -12 24 24"><path d="M0-10L6 2H2V10H-2V2H-6Z" fill="#39d0ff" stroke="#000"/></svg><span id="wxt"></span><br><small id="rt"></small> <small id="fct"></small></div>
   <div id="msg" class="hide"></div>
   <button id="back" aria-label="大地図を現在地へ戻す">◎ 現在地</button>
+  <button id="vback" aria-label="前に見ていた場所へ戻る" hidden>◀ 戻る</button>
   <button id="trchip" hidden></button>
   <button id="exchip" hidden></button>
   <button id="rgchip" hidden></button>
@@ -822,7 +823,7 @@ document.querySelectorAll('[data-wx]').forEach(b=>b.addEventListener('click',()=
 $('op').addEventListener('input',()=>{SV().cfg.op=+$('op').value;upd()});
 $('b-rt').addEventListener('click',()=>{const c=SV().cfg;c.rm=(c.rm+1)%3;upd();if(c.rm&&!rainUrls[c.rm])msg('雨雲の予報データを待っています');updRt()});
 $('b-up').addEventListener('click',()=>{const c=SV().cfg;c.hup=!c.hup;upd()});
-const zoom=d=>{const v=SV(),z=Math.max(5,Math.min(18,v.m.getZoom()+d));v.m.setView([st.lat,st.lon],z,{animate:false})};
+const zoom=d=>{const v=SV(),z=Math.max(5,Math.min(18,v.m.getZoom()+d));v.m.setView(ctrOf(v.id),z,{animate:false})}; // 見ている場所のまま拡大・縮小（現在地に引き戻さない）
 $('b-zi').addEventListener('click',()=>zoom(1));$('b-zo').addEventListener('click',()=>zoom(-1));
 $('b-base').addEventListener('click',()=>{const c=SV().cfg,i=BASEDEF.findIndex(b=>b.n===c.base);c.base=BASEDEF[(i+1)%BASEDEF.length].n;upd()});
 $('b-day').addEventListener('click',()=>{const c=SV().cfg;c.cm=CMS[(CMS.indexOf(c.cm)+1)%3];upd()});
@@ -1615,7 +1616,7 @@ function runCmd(t){
  if(has('音声オフ','静かに','黙って'))return pref.voice=false,save(),setV(),1;
  if(has('明るさ')){B().cm=has('夜')?'夜':has('昼')?'昼':'AUTO';apB();return say('明るさを'+(B().cm==='AUTO'?'自動':B().cm)+'にしました'),1}
  return 0}
-function zoomB(d){const v=V.big,z=Math.max(5,Math.min(18,v.m.getZoom()+d));v.m.setView([st.lat,st.lon],z,{animate:false})}
+function zoomB(d){const v=V.big,z=Math.max(5,Math.min(18,v.m.getZoom()+d));v.m.setView(ctrOf('big'),z,{animate:false})}
 function nearRoute(){let b=null,bd=1e12;for(const r of routes){const d=Math.min(map.distance([st.lat,st.lon],r.pts[0]),map.distance([st.lat,st.lon],r.pts[r.pts.length-1]));if(d<bd){bd=d;b=r}}return b}
 const AC_DEFAULT='https://cockpit-ac.suzumushi03.workers.dev';if(pref.acProxy==null)pref.acProxy=AC_DEFAULT;
 $('ac-url').value=pref.acProxy||'';
@@ -2696,8 +2697,17 @@ const ndEl=$('nd');let tch=null,lpT=0,pinMk=null,pinP=null,brwT=0;
 const rotS=(x,y)=>{const a=(V.big.cfg.hup?st.hdg:0)*D2R,c=Math.cos(a),s=Math.sin(a);return[c*x-s*y,s*x+c*y]}; // 画面の動き → 回転前の地図の動き
 function brwOn(){if(!brw.on){brw.on=true;brw.c=map.getCenter();ndEl.classList.add('browse')}brwKick()}
 function brwKick(){clearTimeout(brwT)} // 自動では現在地に戻さない（「現在地」ボタンで戻す・2026-12-01 総司令の希望）
-function brwOff(){brw.on=false;brw.c=null;ndEl.classList.remove('browse');clearTimeout(brwT);map.setView([st.lat,st.lon],map.getZoom(),{animate:false});rng()}
-$('back').addEventListener('click',e=>{e.stopPropagation();pinClose();brwOff();msg('大地図を現在地に戻しました')});$('mback').addEventListener('click',e=>{e.stopPropagation();lgFitV=null;const v=V.mini;miniHold=Date.now()+30000;$('mwrap').classList.add('hold');clearTimeout(miniHT);miniHT=setTimeout(()=>{miniHold=0;$('mwrap').classList.remove('hold');setPos(st.lat,st.lon)},30000);v.m.setView([st.lat,st.lon],v.cfg.z||v.m.getZoom(),{animate:false});msg('小地図を現在地に戻しました')});
+function brwOff(){if(brw.on){clearTimeout(vhT);vhPush()}brw.on=false;brw.c=null;ndEl.classList.remove('browse');clearTimeout(brwT);map.setView([st.lat,st.lon],map.getZoom(),{animate:false});rng()}
+$('back').addEventListener('click',e=>{e.stopPropagation();pinClose();brwOff();msg('大地図を現在地に戻しました')});
+/* 見ていた場所の履歴（ブラウザの「戻る」と同じ）：大地図で見た場所を覚えて、「◀ 戻る」で前に見ていた場所へ戻る（2026-12-01 総司令の希望） */
+const vH=[];let vhT=0,vhSkip=0;
+const vhSame=(a,c,z)=>a&&a.z===z&&map.latLngToContainerPoint(a.c).distanceTo(map.latLngToContainerPoint(c))<40;
+function vhPush(){if(!brw.on||Date.now()<vhSkip)return;const c=map.getCenter(),z=map.getZoom();if(vhSame(vH[vH.length-1],c,z))return;vH.push({c:L.latLng(c.lat,c.lng),z});if(vH.length>30)vH.shift();vhBtn()}
+function vhBtn(){const b=$('vback');if(!b)return;const t=vH[vH.length-1];b.hidden=!vH.length||(vH.length===1&&brw.on&&vhSame(t,map.getCenter(),map.getZoom()))}
+map.on('moveend zoomend',()=>{clearTimeout(vhT);vhT=setTimeout(()=>{vhPush();vhBtn()},1200)});
+$('vback').addEventListener('click',e=>{e.stopPropagation();clearTimeout(vhT);vhPush();const c=map.getCenter(),z=map.getZoom();
+ while(vH.length&&brw.on&&vhSame(vH[vH.length-1],c,z))vH.pop();const p=vH.pop();if(!p){vhBtn();return msg('戻る場所がありません')}
+ vhSkip=Date.now()+2000;brwOn();brw.c=p.c;map.setView(p.c,p.z,{animate:false});vH.push(p);rng();vhBtn();msg('前に見ていた場所に戻りました')});$('mback').addEventListener('click',e=>{e.stopPropagation();lgFitV=null;const v=V.mini;miniHold=Date.now()+30000;$('mwrap').classList.add('hold');clearTimeout(miniHT);miniHT=setTimeout(()=>{miniHold=0;$('mwrap').classList.remove('hold');setPos(st.lat,st.lon)},30000);v.m.setView([st.lat,st.lon],v.cfg.z||v.m.getZoom(),{animate:false});msg('小地図を現在地に戻しました')});
 function ptLL(cx,cy){const r=ndEl.getBoundingClientRect(),[x,y]=rotS(cx-r.left-r.width/2,cy-r.top-r.height/2),d=V.big.el.clientWidth;return map.containerPointToLatLng([d/2+x,d/2+y])}
 const skipT=t=>t.closest&&t.closest('button,#pin,.gd,.lg,input,select');
 ndEl.addEventListener('touchstart',e=>{if(skipT(e.target))return;if(e.touches.length!==1){tch=null;clearTimeout(lpT);return}
@@ -2846,7 +2856,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612020030',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612020120',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
