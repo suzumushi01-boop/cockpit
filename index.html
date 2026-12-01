@@ -180,7 +180,7 @@ body.nomenu .bar{display:none}body.one .pfd{display:none!important}body.one #t-m
 .pg{display:none;gap:6px;flex:none;align-items:center}.pg.on{display:flex}
 /* Leaflet core (inlined) */
 .leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-layer{position:absolute;left:0;top:0}
-.leaflet-container{overflow:hidden;background:transparent}
+.leaflet-container{overflow:hidden;background:transparent}.leaflet-container,.leaflet-container img,.mapw,#mwrap{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none} /* 長押しでiPhoneの画像メニュー（保存・コピー）を出さない */
 .leaflet-tile{visibility:hidden}.leaflet-tile-loaded{visibility:inherit}
 .leaflet-container img.leaflet-tile{max-width:none!important;max-height:none!important;width:256px;height:256px}
 .leaflet-pane{z-index:400}.leaflet-tile-pane{z-index:200}.leaflet-overlay-pane{z-index:400}.leaflet-marker-pane{z-index:600}
@@ -2667,14 +2667,27 @@ ndEl.addEventListener('touchmove',e=>{if(!tch||e.touches.length!==1){clearTimeou
  if(tch.mv){const[dx,dy]=rotS(t.clientX-tch.lx,t.clientY-tch.ly);map.panBy([-dx,-dy],{animate:false});brw.c=map.getCenter();tch.lx=t.clientX;tch.ly=t.clientY;brwKick();e.preventDefault()}},{passive:false});
 ndEl.addEventListener('touchend',()=>{clearTimeout(lpT);if(tch&&tch.mv)rng();tch=null},{passive:true});
 ndEl.addEventListener('contextmenu',e=>{if(skipT(e.target))return;e.preventDefault();pinOpen(ptLL(e.clientX,e.clientY))}); // パソコンでは右クリック
-async function pinOpen(ll){brwOn();pinP={name:'選んだ地点',lat:ll.lat,lon:ll.lng,addr:''};
+/* 明治の低湿地：長押しした地点が明治期に何だったか（国土地理院の凡例 swale.csv の色とタイルの色を照合。地理院地図と同じ方式・2026-12-01 総司令の希望） */
+let swLg=null,swLgT=0;
+function swCsv(t){const R=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';R.push(row);row=[]}else f+=c}if(f||row.length){row.push(f);R.push(row)}
+ return R.filter(r=>r.length>=5&&/^\d+$/.test(r[2].trim())&&/^\d+$/.test(r[3].trim())&&/^\d+$/.test(r[4].trim())).map(r=>({n:r[0].trim(),d:r[1].trim(),c:[+r[2],+r[3],+r[4]]}))}
+async function swLegend(){if(swLg)return swLg;if(Date.now()-swLgT<60000)return null;swLgT=Date.now();
+ for(const u of['https://cyberjapandata.gsi.go.jp/xyz/swale/swale.csv','https://maps.gsi.go.jp/xyz/swale/swale.csv']){try{const r=await fetch(u);if(!r.ok)continue;const b=await r.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){t=new TextDecoder('shift_jis').decode(b)}const L2=swCsv(t.replace(/^﻿/,''));if(L2.length){swLg=L2;return swLg}}catch(e){}}return null}
+async function swPix(lat,lon,z){const n=2**z,x=(lon+180)/360*n,la=lat*D2R,y=(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n,tx=Math.floor(x),ty=Math.floor(y),px=Math.min(255,Math.floor((x-tx)*256)),py=Math.min(255,Math.floor((y-ty)*256));
+ try{const r=await fetch(`https://cyberjapandata.gsi.go.jp/xyz/swale/${z}/${tx}/${ty}.png`);if(r.status===404)return'none';if(!r.ok)return null;const bm=await createImageBitmap(await r.blob());const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.drawImage(bm,0,0,256,256);return[...g.getImageData(px,py,1,1).data]}catch(e){return null}}
+const swOn=()=>V.big.cfg.base==='明治の低湿地'||V.mini.cfg.base==='明治の低湿地';
+async function swAt(ll){const lg=await swLegend();if(!lg)return{e:'凡例を取得できませんでした'};const z=Math.max(10,Math.min(16,Math.round(map.getZoom())));const px=await swPix(ll.lat,ll.lng,z);
+ if(px==='none'||(px&&px[3]<16))return{n:'低湿地の記録なし',d:'明治期の地図では、田・湿地・川などではなかった場所（台地など）'};if(!px)return{e:'地図の色を読み取れませんでした'};
+ let best=null,bd=1e9;for(const it of lg){const d=(it.c[0]-px[0])**2+(it.c[1]-px[1])**2+(it.c[2]-px[2])**2;if(d<bd){bd=d;best=it}}return bd<=40*40*3?best:{e:'区分を判定できませんでした'}}
+const swHTML=r=>r.w?'明治のころ：調べています…':r.e?'明治のころ：'+esc(r.e):`明治のころ：<b>${esc(r.n)}</b>${r.d?'<br><small>'+esc(r.d)+'</small>':''}`;
+async function pinOpen(ll){brwOn();pinP={name:'選んだ地点',lat:ll.lat,lon:ll.lng,addr:''};if(swOn()){const P=pinP;P.sw={w:1};swAt(ll).then(r=>{if(pinP!==P)return;P.sw=r;const e=$('pin-sw');if(e)e.innerHTML=swHTML(r)}).catch(()=>{})}
  if(pinMk)map.removeLayer(pinMk);pinMk=L.marker(ll,{interactive:false,icon:L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,28],html:'<div class="pinm">📍</div>'})}).addTo(map);
  pinRender();
  try{const r=await(await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=ja&lat=${ll.lat.toFixed(6)}&lon=${ll.lng.toFixed(6)}`)).json();
   if(pinP&&r){const a=r.address||{},nm=r.name||[a.road,a.house_number].filter(Boolean).join(' ');
    pinP.addr=[a.province||a.state,a.city||a.town||a.village,a.suburb||a.quarter||a.neighbourhood].filter(Boolean).join('');pinP.name=(nm||pinP.addr||'選んだ地点').slice(0,30);pinRender()}}catch(e){}}
 function pinRender(reg){const p=pinP;if(!p){$('pin').hidden=true;return}const d=map.distance([st.lat,st.lon],[p.lat,p.lon]);
- $('pin').innerHTML=`<div class="pt">${esc(p.name)}</div><div class="pd">${esc(p.addr||'')} ・ 現在地から${fmtM(d)}</div>`+(reg?
+ $('pin').innerHTML=`<div class="pt">${esc(p.name)}</div><div class="pd">${esc(p.addr||'')} ・ 現在地から${fmtM(d)}</div>`+(p.sw?`<div class="pd" id="pin-sw">${swHTML(p.sw)}</div>`:'')+(reg?
   `<div class="acts" style="margin-bottom:6px"><select id="pin-cat">${pref.cats.map((c,i)=>`<option value="${i}">${esc(c)}</option>`).join('')}</select><input id="pin-name" value="${esc(p.name)}" maxlength="30" style="flex:1 1 120px"></div><div class="acts"><button id="pin-save" class="on">登録する</button><button id="pin-back">戻る</button></div>`:
   `<div class="acts"><button id="pin-go" class="on">ここへ案内</button><button id="pin-rpb">ここへのルート比較</button><button id="pin-rpa">ここから出発</button><button id="pin-fav">★お気に入り</button><button id="pin-x">閉じる</button></div>`);$('pin').hidden=false}
 $('pin').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b||!pinP)return;
@@ -2792,7 +2805,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612011955',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612012040',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
