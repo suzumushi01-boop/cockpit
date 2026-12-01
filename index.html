@@ -1475,13 +1475,16 @@ function acSpokenRoute(a){const r=acRt[(a.cs||'').toUpperCase().trim()];if(!r||!
 function acSpokenDir(a){const b=pbBrg0([st.lat,st.lon],[a.lat,a.lon]),h=isFinite(st.hdg)?st.hdg:(isFinite(st.trk)?st.trk:null);
  if(h!=null){let c=Math.round(((b-h)%360+360)%360/30)%12;return(c||12)+'時の方向'}return['北','北東','東','南東','南','南西','西','北西'][Math.round(b/45)%8]+'の方向'}
 function pbBrg0(a,b){const r=D2R,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return(Math.atan2(y,x)/D2R+360)%360}
-function acAnnounce(){if(!(st.gps||st.demo)||!anyWx('ac'))return;const seen={},nw=[];
+const AC_PH_SAY=/着陸進入|離陸|待機|着陸やり直し/;let acPhSaid={}; /* 飛び方の読み上げは目立つ動きだけ（上昇・降下・旋回・巡航は読まない） */
+function acAnnounce(){if(!(st.gps||st.demo)||!anyWx('ac'))return;const seen={},nw=[],chg=[];
  for(const a of acList){if(!a.id||!(a.alt>0)||!isFinite(a.lat))continue;seen[a.id]=1;const d=map.distance([st.lat,st.lon],[a.lat,a.lon]);
   if(d>AC_FAR){delete acSaid[a.id];delete acWait[a.id]}else if(d<AC_NEAR&&!acSaid[a.id]){const cs=(a.cs||'').toUpperCase().trim();if(/^[A-Z]{3}\d/.test(cs)&&!acRt[cs]&&(acWait[a.id]=(acWait[a.id]||0)+1)<=2)continue;   // 航路がまだ届いていなければ、次の更新まで少し待つ（2回まで）
-   acSaid[a.id]=Date.now();nw.push([d,a])}}
- for(const k in acSaid)if(!seen[k]&&Date.now()-acSaid[k]>10*60e3)delete acSaid[k];
- if(!nw.length)return;nw.sort((x,y)=>x[0]-y[0]);
- const t=nw.slice(0,3).map(([d,a])=>{const ty=a.ty?(ACTY[a.ty.toUpperCase()]||a.ty):'';return[acSpokenName(a),acSpokenRoute(a),ty,acSpokenDir(a)].filter(Boolean).join('、')}).join('。')+'。';   // 同時に入った便は1回の読み上げにまとめる（途中で切れないように）
+   acSaid[a.id]=Date.now();nw.push([d,a])}
+  else if(d<AC_NEAR&&acSaid[a.id]){const ph=acPhase(a,acTr[a.id]),o=acPhSaid[a.id];if(ph&&AC_PH_SAY.test(ph)&&(!o||o.p!==ph)&&!(o&&o.p===ph&&Date.now()-o.t<10*60e3)){acPhSaid[a.id]={p:ph,t:Date.now()};chg.push([d,a,ph])}}}
+ for(const k in acSaid)if(!seen[k]&&Date.now()-acSaid[k]>10*60e3){delete acSaid[k];delete acPhSaid[k]}
+ if(!nw.length&&!chg.length)return;nw.sort((x,y)=>x[0]-y[0]);chg.sort((x,y)=>x[0]-y[0]);
+ const t=[...nw.slice(0,3).map(([d,a])=>{const ty=a.ty?(ACTY[a.ty.toUpperCase()]||a.ty):'',ph=acPhase(a,acTr[a.id]);if(ph&&AC_PH_SAY.test(ph))acPhSaid[a.id]={p:ph,t:Date.now()};return[acSpokenName(a),acSpokenRoute(a),ty,acSpokenDir(a),ph].filter(Boolean).join('、')}),
+  ...chg.slice(0,2).map(([d,a,ph])=>acSpokenName(a)+'、'+ph)].join('。')+'。';   // 新しく近づいた便は飛び方も添えて、近くの便が着陸進入・離陸・待機・やり直しに変わったら一言   // 同時に入った便は1回の読み上げにまとめる（途中で切れないように）
  if(window.__sayLog)__sayLog.push(t);sayAuto(t,'tfc')}
 function drawAc(){VS.forEach(v=>{v.acL.clearLayers();v.acBox=[]});let near=0;const myAlt=st.alt||0;
  const pri=a=>{const d=map.distance([st.lat,st.lon],[a.lat,a.lon]);return(d<AC_NEAR&&a.alt>0?0:a.alt>0?1e6:2e6)+d};
@@ -2828,7 +2831,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612012310',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612012340',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
