@@ -27,6 +27,7 @@ body{margin:0;background:#000;color:var(--w);font:15px/1.4 'B612',system-ui,sans
 .mono{font-family:'B612 Mono',ui-monospace,monospace}
 #ck{display:grid;position:fixed;inset:0;width:100%;height:100vh;height:100dvh;overflow:hidden;gap:6px;grid-template:"ann ann" auto "pfd nd" minmax(0,1fr) "bar bar" auto/minmax(300px,40%) minmax(0,1fr);
  padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+html.capL #ck{padding-top:4px!important;padding-bottom:4px!important}html.capL #ck.edge{padding-top:2px!important;padding-bottom:2px!important}html.capL .sheet,html.capL .ov,html.capL #wxg{padding-top:8px!important;padding-bottom:8px!important}   /* iPhoneアプリ横向き：古い上下余白を無視 */
 #ck.edge{height:auto;bottom:0;gap:3px;padding:max(2px,env(safe-area-inset-top)) 2px 2px 2px}#ck.edge.ntL{padding-left:30px}#ck.edge.ntR{padding-right:30px}   /* 画面のふちまで使う：切り欠き（ノッチ）の側だけ少し空ける */
 html.fixins #ck{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 @media (max-aspect-ratio:1/1){.bar{flex-wrap:wrap}.bfix{gap:3px}.bfix button{padding:0 8px!important;min-width:0!important;font-size:13px}.bfix{flex:1 1 100%;overflow-x:auto;scrollbar-width:none}.bsc{flex:1 1 100%;border-left:0;padding-left:0}#ck{grid-template:"ann" auto "nd" minmax(0,1.25fr) "pfd" minmax(0,1fr) "bar" auto/minmax(0,1fr)}}
@@ -62,7 +63,7 @@ html.fixins #ck{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 body.night .pfd,body.night .ann,body.night .bar{filter:brightness(.82)}
 #map{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);touch-action:none}
 .mapnight .base{filter:brightness(.62) contrast(1.15) saturate(1.2)}
-.mapnight .base.pale{filter:invert(1) hue-rotate(180deg) brightness(.78) contrast(1.15) saturate(.45)}
+.mapnight .base.pale{filter:invert(1) hue-rotate(180deg) brightness(.78) contrast(1.15) saturate(.45)}.base.dark,.mapnight .base.dark{filter:invert(1) hue-rotate(180deg) brightness(.72) contrast(1.15) saturate(.4)}.base.hs{mix-blend-mode:multiply}.mapnight.basenavy .vbase{filter:none}.mapnight .base.photo{filter:brightness(.7) contrast(1.05)}
 #rose{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;overflow:visible}
 .ndc{position:absolute;font:700 15px/1.25 'B612 Mono',monospace;text-shadow:0 0 3px #000,0 0 6px #000,0 0 10px #000;pointer-events:none}
 .ndc small{font-size:11px;color:#9aa6b2}
@@ -170,8 +171,8 @@ html.fixins #wxg{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 .frv{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin:8px 0}
 .prof svg{width:100%;height:110px;display:block;background:#05080b;border:1px solid var(--ln);border-radius:8px;margin-top:6px}
 .acm.sm svg{width:18px;height:18px}.acm.sm span{display:none}
-#b-menu{flex:none;min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--ln);background:#121920;color:var(--w);font:700 12px 'B612',sans-serif;cursor:pointer}
-body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:var(--c)}
+#b-lay2{flex:none;min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--ln);background:#121920;color:var(--w);font:700 12px 'B612',sans-serif;cursor:pointer;margin-right:6px}#b-lay2.on{border-color:var(--c);color:var(--c)}#b-menu{flex:none;min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--ln);background:#121920;color:var(--w);font:700 12px 'B612',sans-serif;cursor:pointer}
+body.nomenu .bar{display:none}body.one .pfd{display:none!important}body.one #t-mini{display:none}body.one #ck{grid-template:"ann" auto "nd" minmax(0,1fr) "bar" auto/minmax(0,1fr)!important} /* 1画面：大地図だけを全体に */body.nomenu #b-menu{border-color:var(--c);color:var(--c)}
 .shin select{min-height:44px;font:16px 'B612',sans-serif;background:#000;color:var(--w);border:1px solid var(--ln);border-radius:8px;padding:0 8px;flex:1;min-width:180px}
 .favm{background:none;border:0}.favm svg{width:26px;height:26px;display:block;overflow:visible}.favm span{position:absolute;left:24px;top:2px;font:700 11px 'B612',sans-serif;color:#fff;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000,0 0 5px #000}
 #d-mic.on{border-color:#ff4d4d;color:#ff4d4d}
@@ -205,7 +206,7 @@ body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:va
   <div class="anns"><span class="an" id="a-gps">GPS</span><span class="an" id="a-hdg">HDG</span><span class="an" id="a-att">ATT</span>
   <span class="an" id="a-haz">HAZ</span><span class="an" id="a-rec">REC</span><span class="an" id="a-wake">WAKE</span>
   <span class="an" id="a-rain">RAIN</span><span class="an" id="a-dew">DEW</span><span class="an" id="a-air">AIR</span><span class="an" id="a-sun">SUN</span><span class="an" id="a-tfc">TFC</span><span class="an" id="a-warn">WARN</span><span class="an" id="a-spd">SPD</span><span class="an" id="a-demo" hidden>DEMO</span></div>
-  <div class="tinfo"><span id="t-date">----/--/--</span><span id="clk">--:--:--</span><span><small>日の出</small><span id="t-rise">--:--</span></span><span><small>日没</small><span id="t-set">--:--</span></span><span class="opt"><small>気圧</small><span id="t-pres">----</span>hPa</span><span class="opt"><small>気温</small><span id="t-temp">--</span>℃</span><span class="opt"><small>湿度</small><span id="t-hum">--</span>%</span></div><button id="b-menu" aria-label="メニューの表示切り替え">MENU</button>
+  <div class="tinfo"><span id="t-date">----/--/--</span><span id="clk">--:--:--</span><span><small>日の出</small><span id="t-rise">--:--</span></span><span><small>日没</small><span id="t-set">--:--</span></span><span class="opt"><small>気圧</small><span id="t-pres">----</span>hPa</span><span class="opt"><small>気温</small><span id="t-temp">--</span>℃</span><span class="opt"><small>湿度</small><span id="t-hum">--</span>%</span></div><button id="b-lay2" aria-label="1画面と2画面の切り替え">◫ 2画面</button><button id="b-menu" aria-label="メニューの表示切り替え">MENU</button>
  </header>
  <section class="pfd" aria-label="PFD">
   <div class="pfdrow">
@@ -249,7 +250,7 @@ body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:va
   <span class="seg" id="segw"><button id="t-big">右 大地図</button><button id="t-mini">左下 小地図</button></span></div>
   <div class="bsc">
   <div class="pg" data-p="nav"><button id="b-dest">目的地・★</button><button id="b-rp">ルート比較</button><button id="b-exit">駅の出口</button><button id="b-walk">歩き道</button><button id="b-route">裏道</button><button id="b-cal2">水平器リセット</button><button id="b-train">電車</button><button id="b-trlv">渋滞 全部</button><button id="b-stop">案内中止</button><button id="b-poi">施設</button><button id="b-park">駐車</button><button id="b-car">車へ</button><button id="b-ck">チェック</button><button id="b-zo2" aria-label="広域">縮尺 −</button><button id="b-zi2" aria-label="詳細">縮尺 ＋</button><button id="b-voice">音声 ON</button><button id="b-vol">音量 100%</button></div>
-  <div class="pg" data-p="map"><button id="b-up">HDG UP</button><button id="b-zo" aria-label="広域">縮尺 −</button><button id="b-zi" aria-label="詳細">縮尺 ＋</button><button id="b-base">地図 道路</button><button id="b-day">明るさ AUTO</button><button data-wx="fav">お気に入り</button><button data-wx="rail">路線図</button><button data-hz="flood">洪水</button><button data-hz="dosha">土砂</button><button data-hz="tsunami">津波</button><button data-hz="takashio">高潮</button><label>濃さ<input id="op" type="range" min="0.3" max="1" step="0.05" value="0.55"></label></div>
+  <div class="pg" data-p="map"><button id="b-up">HDG UP</button><button id="b-zo" aria-label="広域">縮尺 −</button><button id="b-zi" aria-label="詳細">縮尺 ＋</button><button id="b-base">地図 道路</button><button id="b-lay">画面 2</button><button id="b-day">明るさ AUTO</button><button data-wx="fav">お気に入り</button><button data-wx="rail">路線図</button><button data-hz="flood">洪水</button><button data-hz="dosha">土砂</button><button data-hz="tsunami">津波</button><button data-hz="takashio">高潮</button><label>濃さ<input id="op" type="range" min="0.3" max="1" step="0.05" value="0.55"></label></div>
   <div class="pg" data-p="wx"><button id="b-wxp">気象</button><button id="b-wxg">グラフ</button><button data-wx="wind">風</button><button data-wx="rain">雨</button><button id="b-rt">雨雲 今</button><button data-wx="pm">PM2.5</button></div>
   <div class="pg" data-p="run"><button id="b-hist">履歴</button><button id="b-log">履歴照会</button><button id="b-rec">航跡 表示</button><button id="b-past">過去の走行 ON</button><button id="b-log">ログ</button><button id="b-lim">制限速度 ON</button><button data-wx="gm">Gマップ</button><button data-wx="ac">飛行機</button><button id="b-spc">速度コール OFF</button></div>
   <div class="pg" data-p="sys"><button id="b-set">設定</button><button id="b-mnt">手入れ</button><button id="b-wash">洗車記録</button><button id="b-sync">同期</button><button id="b-vc">声で操作 タップ</button><button id="b-src">方位 AUTO</button><button id="b-cal">水平リセット</button><button id="b-exp2">書き出し</button></div>
@@ -379,11 +380,12 @@ body.nomenu .bar{display:none}body.nomenu #b-menu{border-color:var(--c);color:va
  <label class="chk"><input type="checkbox" id="tr-ti">TomTom 事故・工事・通行止め（同じキーで使えます）</label>
  <div class="rrow"><input id="here-key" placeholder="HERE の API キー（任意）" autocomplete="off" style="flex:1;min-width:220px;min-height:44px;font:14px 'B612 Mono',monospace;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="HERE APIキー"><button id="here-save">保存</button></div><p class="note" id="here-st"></p>
  <label class="chk"><input type="checkbox" id="tr-hf">HERE 渋滞の流れ（2社目。TomTomと重ねて表示）</label>
- <div class="rrow"><span class="note" style="margin:0">渋滞の表示 大地図</span><select id="tr-lv" style="min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><option value="0">全部（緑・黄・赤）</option><option value="1">混雑だけ（黄・赤）</option><option value="2">渋滞だけ（赤）</option></select></div><div class="rrow"><span class="note" style="margin:0">渋滞の表示 小地図</span><select id="tr-lv-m" style="min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><option value="0">全部（緑・黄・赤）</option><option value="1">混雑だけ（黄・赤）</option><option value="2">渋滞だけ（赤）</option></select></div><div class="note">下の「渋滞」ボタンは「設定中」の地図だけを切り替えます</div>
+ <div class="rrow"><span class="note" style="margin:0">渋滞の表示 大地図</span><select id="tr-lv" style="min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><option value="0">全部（緑・黄・赤）</option><option value="1">混雑だけ（黄・赤）</option><option value="2">渋滞だけ（赤）</option><option value="3">オフ（出さない）</option></select></div><div class="rrow"><span class="note" style="margin:0">渋滞の表示 小地図</span><select id="tr-lv-m" style="min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><option value="0">全部（緑・黄・赤）</option><option value="1">混雑だけ（黄・赤）</option><option value="2">渋滞だけ（赤）</option><option value="3">オフ（出さない）</option></select></div><div class="note">下の「渋滞」ボタンは「設定中」の地図だけを切り替えます</div>
  <p class="note">複数の情報を重ねると、片方にしかない渋滞も見落としにくくなります。重ねる順番は下から HERE → TomTom の流れ → 事故・工事。</p>
  <h3>自動検査（起動時）</h3><p class="note">アプリを開いて約45秒後に、版・GPS・OneDrive・未送信・気象・結露・渋滞・上限・原本の保護を自動で確かめます。正常なら何も言わず、異常のときだけ上に知らせます。結果は OneDrive の Apps/CockpitNav/qa/ に保存します（位置・キーは入れません）。</p><div class="rrow"><button id="qa-go">今すぐ検査</button></div><pre id="qa-st" class="note" style="white-space:pre-wrap;margin:4px 0"></pre>
  <h3>写真の照合（Photo Bridge）</h3><p class="note">Photo Bridge が OneDrive に送った写真を読み戻して SHA-256 とバイト数を確かめ、撮影時刻を起点に、直前の走行・駐車・過去72時間の気象・路面を関連付けます（撮影文脈）。写真と manifest は読むだけ。結果は qa/photo/ と research/ctx/ に新しく書きます。停車中に、新しい搬送・変わった搬送・保存が終わっていない搬送を自動で照合します（案内中や停車か分からないときは保留）。受入合格は必須の検査がすべて合格のときだけです。</p><div class="rrow"><input id="pb-root" placeholder="搬送先の親フォルダ（例：洗車ラボデータ/Test）" style="flex:1;min-width:220px;min-height:44px;font-size:15px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="Photo Bridge の搬送先"><button id="pb-go">照合と撮影文脈</button></div><label class="chk"><input type="checkbox" id="pb-osm">未舗装路の判定のため、走った範囲を約1km四方に丸めた枠だけを OpenStreetMap（Overpass）に送ることを承認する（初期はオフ。経路そのものは送りません）</label><pre id="pb-st" class="note" style="white-space:pre-wrap;margin:4px 0"></pre>
  <h3>画面</h3><div class="rrow"><button id="scr-diag">画面の診断</button></div><pre id="scr-out" class="note" style="white-space:pre-wrap;margin:4px 0"></pre><label class="chk"><input type="checkbox" id="set-edge">画面のふちの黒い余白をなくして、地図を画面いっぱいに広げる（横向きでは切り欠きの側だけ少し空けます）</label>
+ <h3>画面の分け方</h3><p class="note">縦向き・横向きそれぞれで、大地図と小地図の2画面にするか、大地図だけの1画面にするかを選べます（地図のメニューの「画面」ボタンでも、今の向きの分け方を切り替えられます）。</p><div class="rrow"><label>縦向き <select id="lay-p" aria-label="縦向きの画面の分け方"><option value="2">2画面（大地図＋小地図）</option><option value="1">1画面（大地図だけ）</option></select></label><label>横向き <select id="lay-l" aria-label="横向きの画面の分け方"><option value="2">2画面（小地図＋大地図）</option><option value="1">1画面（大地図だけ）</option></select></label></div>
  <h3>メニュー</h3><label class="chk"><input type="checkbox" id="set-menu">下の操作メニューを表示する（上の MENU ボタンでも切り替え）</label>
 </div></div>
 <div class="sheet" id="sh-out" hidden><div class="shin"><header><b id="out-name">書き出し</b><button data-close>閉じる</button></header><p class="note">共有メニューが使えないときは、ここからコピーして他のアプリに貼り付けてね。</p><textarea id="out-text" readonly style="width:100%;height:50vh;background:#000;color:#9aa6b2;border:1px solid #26313d;border-radius:8px;font:12px monospace"></textarea><div class="rrow"><button id="out-copy" class="on">コピー</button></div></div></div>
@@ -453,7 +455,16 @@ const MOPT={zoomControl:false,attributionControl:false,dragging:false,touchZoom:
 const BASEDEF=[
  {n:'道路',vs:'https://tiles.openfreemap.org/styles/liberty',a:'© OpenStreetMap contributors / OpenFreeMap',u:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',o:{maxNativeZoom:19,maxZoom:18,className:'base'}},
  {n:'標準',vs:'gsi',a:'国土地理院最適化ベクトルタイル',u:'https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',o:{maxNativeZoom:18,maxZoom:18,className:'base'}},
- {n:'淡色',vs:'https://tiles.openfreemap.org/styles/positron',a:'© OpenStreetMap contributors / OpenFreeMap',u:'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',o:{maxNativeZoom:18,maxZoom:18,className:'base pale'}}];
+ {n:'淡色',vs:'https://tiles.openfreemap.org/styles/positron',a:'© OpenStreetMap contributors / OpenFreeMap',u:'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',o:{maxNativeZoom:18,maxZoom:18,className:'base pale'}},
+ {n:'すっきり',vs:'https://tiles.openfreemap.org/styles/liberty',tw:'clean',a:'© OpenStreetMap contributors / OpenFreeMap',u:'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',o:{maxNativeZoom:18,maxZoom:18,className:'base pale'}},   // 2026-12-01 追加：明るい灰色の地に白い道路（ベクトル地図が使えないときは淡色地図）
+ {n:'ネイビー',vs:'https://tiles.openfreemap.org/styles/liberty',tw:'navy',a:'© OpenStreetMap contributors / OpenFreeMap',u:'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',o:{maxNativeZoom:18,maxZoom:18,className:'base dark'}},   // 2026-12-01 追加：紺の地に建物の形（ベクトル地図が使えないときは黒地の淡色地図）
+ /* 2026-12-01 総司令の指定で追加：どれも国土地理院の地図（無料・キー不要・出典の表示が条件） */
+ {n:'航空写真',a:'国土地理院 シームレス空中写真',u:'https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',o:{maxNativeZoom:18,maxZoom:18,className:'base photo'}},
+ {n:'地形',a:'国土地理院 色別標高図・陰影起伏図',u:'https://cyberjapandata.gsi.go.jp/xyz/relief/{z}/{x}/{y}.png',o:{minNativeZoom:5,maxNativeZoom:15,maxZoom:18,className:'base'},ov:[{u:'https://cyberjapandata.gsi.go.jp/xyz/hillshademap/{z}/{x}/{y}.png',o:{minNativeZoom:2,maxNativeZoom:16,maxZoom:18,opacity:.45,className:'base hs'}}]},   // 色別標高に陰影を重ねる
+ {n:'夜',a:'国土地理院 淡色地図（色を反転）',u:'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',o:{maxNativeZoom:18,maxZoom:18,className:'base dark'}},   // 夜に眩しくない黒地の地図
+ {n:'明治の低湿地',a:'国土地理院 明治期の低湿地・淡色地図',u:'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',o:{maxNativeZoom:18,maxZoom:18,className:'base pale'},ov:[{u:'https://cyberjapandata.gsi.go.jp/xyz/swale/{z}/{x}/{y}.png',o:{minNativeZoom:10,maxNativeZoom:16,maxZoom:18,opacity:.75,className:'base'}}]}];   // もとは沼や田だった土地（データがあるのは一部の地域・縮尺10〜16）
+/* 地図の土台：重ねる層（ov）があるものは、土台と重ねる層をまとめて扱う（ほかの重ね表示より下） */
+function mkBase(b){if(!b.ov)return L.tileLayer(b.u,b.o);const g=L.layerGroup([L.tileLayer(b.u,{...b.o,zIndex:-2}),...b.ov.map(o=>L.tileLayer(o.u,{...o.o,zIndex:-1}))]);g.bringToBack=()=>g;return g}
 const SHIP='<svg viewBox="-20 -20 40 40"><path d="M0-17L11 13L0 6L-11 13Z" fill="#fff" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/></svg>';
 const RM=['今','30分後','60分後'],CMS=['AUTO','昼','夜'];let rainUrls=[null,null,null],rainLbl=['','',''],isNightSun=false;
 pref.v=pref.v||{};
@@ -468,7 +479,7 @@ function mkView(id,el,wrap){
  const cfg=Object.assign({},DEF[id],pref.v[id]||{});cfg.hz=Object.assign({},cfg.hz);cfg.wx=Object.assign({fav:true},cfg.wx);pref.v[id]=cfg;
  if(id==='big')cfg.hup=true; // 大地図は起動時いつも進行方向アップ
  const m=L.map(el,MOPT).setView([st.lat,st.lon],cfg.z);
- const v={id,m,cfg,el:$(el),wrap:$(wrap),bases:BASEDEF.map(b=>L.tileLayer(b.u,b.o)),hz:{},rainL:null,rainU:null,wxL:L.layerGroup(),soraL:L.layerGroup(),acL:L.layerGroup(),gmL:L.layerGroup(),favL:L.layerGroup(),trL:null,trK:'',rlL:L.layerGroup()};
+ const v={id,m,cfg,el:$(el),wrap:$(wrap),bases:BASEDEF.map(mkBase),hz:{},rainL:null,rainU:null,wxL:L.layerGroup(),soraL:L.layerGroup(),acL:L.layerGroup(),gmL:L.layerGroup(),favL:L.layerGroup(),trL:null,trK:'',rlL:L.layerGroup()};
  for(const k in HZ)v.hz[k]=L.layerGroup(HZ[k].map(p=>L.tileLayer(GSI+p+'/{z}/{x}/{y}.png',{maxNativeZoom:17,maxZoom:18,opacity:cfg.op,zIndex:5})));
  v.track=L.polyline([],{color:'#ff4fd8',weight:4,opacity:.9,interactive:false}).addTo(m);
  v.dots=L.polyline([],{color:'#fff',weight:5,opacity:.95,dashArray:'0 16',lineCap:'round',interactive:false}).addTo(m);
@@ -481,11 +492,49 @@ function mkView(id,el,wrap){
 /* ---------- ベクトル地図（回しても文字が正立する）。地図の下に敷き、上のLeafletは重ね物だけを描く ---------- */
 const VEC_OK=(()=>{try{if(!window.maplibregl||pref.raster)return false;const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}})();
 const vstyleCache={};
+/* 「すっきり」（2026-12-01 総司令の希望）：明るい灰色の地に白い道路、水色の川、薄緑の公園。細い道の名前と小さな目印は出さない。地図データは「道路」と同じ OpenFreeMap（無料・キー不要） */
+function vClean(st){const P=(l,k,v)=>{l.paint=l.paint||{};l.paint[k]=v},hide=l=>{l.layout=l.layout||{};l.layout.visibility='none'};
+ for(const l of st.layers||[]){const id=l.id||'',sl=l['source-layer']||'';
+  if(l.type==='background')P(l,'background-color','#f3f2ef');
+  else if(/^(landuse_residential|building-3d|poi_r20|highway-name-path|highway-name-minor|road_area_pattern|natural_earth)$/.test(id))hide(l);   // 住宅地の色・立体の建物・小さな目印・細い道の名前は出さない
+  else if(l.type==='fill'&&/^(park|landcover_grass|landcover_wood|landuse_cemetery|landuse_pitch|landuse_track)$/.test(id)){P(l,'fill-color','#c8e9cb');P(l,'fill-opacity',0.9)}
+  else if(id==='park_outline')hide(l);
+  else if(id==='landuse_hospital')P(l,'fill-color','#fbe3e3');
+  else if(id==='landuse_school')P(l,'fill-color','#ecebe6');
+  else if(id==='water'||(l.type==='fill'&&sl==='water'))P(l,'fill-color','#9cd5ec');
+  else if(l.type==='line'&&sl==='waterway')P(l,'line-color','#9cd5ec');
+  else if(id==='building'){P(l,'fill-color','#e7e5e2');P(l,'fill-outline-color','#dcd9d5')}
+  else if(l.type==='line'&&sl==='transportation'){
+   if(/rail/.test(id))P(l,'line-color','#a3a3a3');
+   else if(/casing/.test(id))P(l,'line-color',/motorway/.test(id)?'#e3c56f':'#d2d2d2');   // 道のふち：灰色（高速は黄色みのふち）
+   else if(/motorway/.test(id))P(l,'line-color','#fde293');   // 高速道路だけ淡い黄色
+   else if(!/path|pedestrian/.test(id))P(l,'line-color','#ffffff')}   // そのほかの道は白
+  else if(l.type==='symbol'&&/^label_/.test(id)){P(l,'text-color','#5f6368');P(l,'text-halo-color','#ffffff')}
+  else if(l.type==='symbol'&&/^(poi_r1|poi_r7)$/.test(id))P(l,'text-halo-color','#ffffff')}
+ return st}
+/* 「ネイビー」（2026-12-01 総司令の希望）：紺の地に建物の形を少し明るい紺で出し、道路は灰青、公園は深い緑、文字は白。夜でも眩しくない。地図データは OpenFreeMap */
+function vNavy(st){vClean(st);const P=(l,k,v)=>{l.paint=l.paint||{};l.paint[k]=v};
+ for(const l of st.layers||[]){const id=l.id||'',sl=l['source-layer']||'';
+  if(l.type==='background')P(l,'background-color','#1e2839');
+  else if(id==='building'){P(l,'fill-color','#27344b');P(l,'fill-outline-color','#34435e');P(l,'fill-opacity',1)}   // 建物の形をはっきり
+  else if(l.type==='fill'&&/^(park|landcover_grass|landcover_wood|landuse_cemetery|landuse_pitch|landuse_track)$/.test(id)){P(l,'fill-color','#1f3d3b');P(l,'fill-opacity',1)}
+  else if(/^landuse_(hospital|school)$/.test(id))P(l,'fill-color','#24304a');
+  else if(id==='water'||(l.type==='fill'&&sl==='water'))P(l,'fill-color','#12171f');
+  else if(l.type==='line'&&sl==='waterway')P(l,'line-color','#12171f');
+  else if(l.type==='line'&&sl==='transportation'){
+   if(/rail/.test(id))P(l,'line-color','#8b919c');
+   else if(/casing/.test(id))P(l,'line-color','#2b3752');
+   else if(/motorway|trunk|primary/.test(id))P(l,'line-color','#5d6890');   // 太い道は少し明るく
+   else if(/secondary|tertiary|link/.test(id))P(l,'line-color','#52607d');
+   else if(!/path|pedestrian/.test(id))P(l,'line-color','#46546d')}
+  else if(l.type==='symbol'){P(l,'text-color','#e7eaf0');P(l,'text-halo-color','#1e2839')}}
+ return st}
 async function vstyle(b){if(vstyleCache[b.n])return JSON.parse(JSON.stringify(vstyleCache[b.n]));let st0;
  if(b.vs==='gsi'){st0=await(await fetch('https://gsi-cyberjapan.github.io/optimal_bvmap/style/std.json')).json();
   for(const k in st0.sources){const s0=st0.sources[k];if(s0.type==='vector'){s0.tiles=['https://cyberjapandata.gsi.go.jp/xyz/optimal_bvmap-v1/{z}/{x}/{y}.pbf'];delete s0.url}}}
  else{st0=await(await fetch(b.vs)).json();
   for(const l of st0.layers||[])if(l.type==='symbol'&&l.layout&&l.layout['text-field']&&JSON.stringify(l.layout['text-field']).includes('name'))l.layout['text-field']=['coalesce',['get','name:ja'],['get','name']]} // 日本語の名前を優先
+ if(b.tw==='clean')vClean(st0);else if(b.tw==='navy')vNavy(st0);
  vstyleCache[b.n]=st0;return JSON.parse(JSON.stringify(st0))}
 function vInit(v){if(!VEC_OK)return;try{const d=document.createElement('div');d.className='vbase base';v.wrap.insertBefore(d,v.wrap.firstChild);
   v.vm=new maplibregl.Map({container:d,style:{version:8,sources:{},layers:[]},interactive:false,attributionControl:false,fadeDuration:0,center:[st.lon,st.lat],zoom:v.m.getZoom()-1,localIdeographFontFamily:"'Hiragino Sans','Noto Sans JP',sans-serif",maxPitch:0});
@@ -498,7 +547,7 @@ function vFallback(v){v.vfail=true;if(v.vd)v.vd.style.display='none';msg('ベク
 function vSync(v){if(!v.vm||v.vfail)return;const c=v.m.getCenter();try{v.vm.jumpTo({center:[c.lng,c.lat],zoom:v.m.getZoom()-1,bearing:v.cfg.hup?(v.hdgNow||0):0})}catch(e){}}
 /* 渋滞の状態を大地図の隅に小さく出す（キー未設定・キーが使えない） */
 /* 渋滞の色を選んで表示：画像の色を見て、緑（順調）や黄（やや混雑）を消す */
-const TRLV=['全部','混雑だけ','渋滞だけ'];const lvOf=v=>{const c=v&&v.cfg;return((c&&c.trLv!=null)?c.trLv:pref.trLv)|0}; /* 渋滞の段階は地図ごと（未設定なら前の共通の値） */
+const TRLV=['全部','混雑だけ','渋滞だけ','オフ'];const lvOf=v=>{const c=v&&v.cfg;return((c&&c.trLv!=null)?c.trLv:pref.trLv)|0}; /* 渋滞の段階は地図ごと（未設定なら前の共通の値） */
 const TrFilt=!L.GridLayer?null:L.GridLayer.extend({createTile(c,done){const t=document.createElement('canvas'),sz=this.getTileSize();t.width=sz.x;t.height=sz.y;const im=new Image();im.crossOrigin='anonymous';
  im.onload=()=>{try{const g=t.getContext('2d');g.drawImage(im,0,0,sz.x,sz.y);const lv=this.options.lv|0;if(lv){const d=g.getImageData(0,0,sz.x,sz.y),p=d.data;
    for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const r=p[i],gg=p[i+1],b=p[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);if(mx-mn<30){continue}
@@ -510,7 +559,8 @@ function trSt(k,o){if(k==='tf'&&o)trOk.tfSeen=1;if(trOk[k]===o)return;
  if(!o&&k==='tf'&&pref.ttKey&&pref.ttOrbis===undefined&&!pref.ttOrbisFix){pref.ttOrbis=true;save();trOk={};VS.forEach(applyView);return} // 新しいMyTomTomのキーは新しい窓口（Orbis）で試す
  if(!o&&k==='tf'&&pref.ttOrbis===true&&!trOk.tried&&!trOk.tfSeen&&!pref.ttOrbisFix){/* 回帰：事故の層や一時的な失敗で今までの窓口に戻して固まらない */trOk.tried=1;pref.ttOrbis=false;save();trOk={tried:1};VS.forEach(applyView);return}
  trOk[k]=o;trChip();if(!o)msg(`渋滞（${TRN[k]}）を読み込めません。キーを確認してね`)}
-function trChip(){const e=$('trchip');if(!e)return;const bad=Object.keys(trOk).filter(k=>trOk[k]===false).map(k=>TRN[k]);if(Date.now()<(pref.trMuteUntil||0)){e.hidden=true;return}
+function trChip(){const e=$('trchip');if(!e)return;try{if(lvOf(V.big)===3&&!(V.mini.cfg.wx.tr&&lvOf(V.mini)!==3)){e.hidden=true;return}}catch(x){}   // 渋滞をオフにしているときは知らせない
+ const bad=Object.keys(trOk).filter(k=>trOk[k]===false).map(k=>TRN[k]);if(Date.now()<(pref.trMuteUntil||0)){e.hidden=true;return}
  const t=!pref.ttKey&&!pref.hereKey?'渋滞：キー未設定':bad.length?'渋滞：'+bad.join('・')+'のキーを確認':'';e.textContent=t;e.hidden=!t}
 const nightOf=cm=>cm==='夜'||(cm==='AUTO'&&isNightSun);
 function applyView(v){
@@ -530,14 +580,14 @@ function applyView(v){
  if(c.wx.gm)m.addLayer(v.gmL);else m.removeLayer(v.gmL);
  if(c.wx.rail)m.addLayer(v.rlL);else m.removeLayer(v.rlL);
  if(c.wx.fav!==false)m.addLayer(v.favL);else m.removeLayer(v.favL);
- {const on=v.id==='big'||c.wx.tr,T=pref.trSrc||{tf:1,ti:1,hf:1},tk=encodeURIComponent(pref.ttKey||''),hk=encodeURIComponent(pref.hereKey||''),
+ {const on=(v.id==='big'||c.wx.tr)&&lvOf(v)!==3,T=pref.trSrc||{tf:1,ti:1,hf:1},tk=encodeURIComponent(pref.ttKey||''),hk=encodeURIComponent(pref.hereKey||''),
    want={hf:on&&T.hf&&hk?`https://traffic.maps.hereapi.com/v3/flow/mc/{z}/{x}/{y}/png?apiKey=${hk}`:'',
     tf:on&&T.tf&&tk?(pref.ttOrbis?`https://api.tomtom.com/maps/orbis/traffic/tile/flow/{z}/{x}/{y}.png?apiVersion=1&key=${tk}&style=light`:`https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key=${tk}&thickness=8`):'',
     ti:on&&T.ti&&tk?`https://api.tomtom.com/traffic/map/4/tile/incidents/s0/{z}/{x}/{y}.png?key=${tk}`:''},ZI={hf:7,tf:8,ti:9};
   v.trLs=v.trLs||{};for(const k in want){if(want[k]&&k!=='ti')want[k]+='#'+lvOf(v);const cur=v.trLs[k];if((cur&&cur.u)===want[k])continue;if(cur)m.removeLayer(cur.l);v.trLs[k]=null;
    if(want[k]){const lv=lvOf(v),l=(k!=='ti'&&lv&&TrFilt?new TrFilt({url:want[k],lv,maxZoom:18,opacity:.9,zIndex:ZI[k]}):L.tileLayer(want[k],{maxZoom:18,opacity:k==='ti'?1:.85,zIndex:ZI[k]})).addTo(m);const o={u:want[k],l,ok:0,ng:0};l.on('tileload',()=>{o.ok++;trSt(k,true)});l.on('tileerror',()=>{o.ng++;if(o.ng>=4&&!o.ok)trSt(k,false)});v.trLs[k]=o}}
   if(v.id==='big')trChip()}
- v.wrap.classList.toggle('mapnight',nightOf(c.cm));
+ v.wrap.classList.toggle('mapnight',nightOf(c.cm));v.wrap.classList.toggle('basenavy',BASEDEF[bi].tw==='navy');   // ネイビーはもともと暗いので、夜の暗さを重ねない
  if(m.getZoom()!==c.z)m.setView(ctrOf(v.id),c.z,{animate:false});
  if(v.id==='big'){const at=document.querySelector('.attr');if(at)at.textContent=BASEDEF[bi].a+' / 気象庁 / ハザードマップポータルサイト'}
 }
@@ -1582,6 +1632,19 @@ vv.addEventListener('input',()=>setVol(+vv.value));vv.addEventListener('change',
 volB.addEventListener('click',()=>{const x=vVol();setVol(x>0.85?0.7:x>0.55?0.4:1);say('音量'+Math.round(vVol()*100)+'パーセント');msg('音量 '+Math.round(vVol()*100)+'%')});
 function setMenu(show){pref.menu=show;save();document.body.classList.toggle('nomenu',!show);$('set-menu').checked=show;$('b-menu').textContent=show?'MENU ▾':'MENU ▴'}
 setMenu(pref.menu!==false);
+/* 画面の分け方（2026-12-01 総司令の希望）：縦向き・横向きそれぞれで「2画面（大地図＋小地図）」か「1画面（大地図だけ）」を選ぶ。向きを変えると、その向きの選び方に切り替わる */
+const layMQ=matchMedia('(max-aspect-ratio:1/1)'),layKey=()=>layMQ.matches?'layoutP':'layoutL';
+/* 1画面・2画面それぞれで、大地図の縮尺・地図の種類・渋滞の段階・向きなどを覚える（2026-12-01 総司令の希望）。切り替えると前回その画面だったときの設定に戻る */
+const LAYK=['z','base','trLv','op','hz','wx','hup','cm'];
+function laySwap(to){const c=V.big.cfg,from=pref.layCur||'2';if(from===to)return;pref.layCfg=pref.layCfg||{};
+ pref.layCfg[from]=JSON.parse(JSON.stringify(Object.fromEntries(LAYK.filter(k=>c[k]!==undefined).map(k=>[k,c[k]]))));
+ const s0=pref.layCfg[to];if(s0)Object.assign(c,JSON.parse(JSON.stringify(s0)));pref.layCur=to;save();try{applyView(V.big);syncBar()}catch(e){}}
+function layApply(){const one=pref[layKey()]==='1',was=document.body.classList.contains('one');document.body.classList.toggle('one',one);laySwap(one?'1':'2');$('b-lay2').textContent=layMQ.matches?(one?'▣':'◫'):(one?'▣ 1画面':'◫ 2画面');$('b-lay2').title=one?'1画面（押すと2画面）':'2画面（押すと1画面）';/* 縦向きは帯が狭いので記号だけ */$('b-lay2').classList.toggle('on',one);$('lay-p').value=pref.layoutP==='1'?'1':'2';$('lay-l').value=pref.layoutL==='1'?'1':'2';$('b-lay').textContent='画面 '+(one?'1':'2');$('b-lay').classList.toggle('on',one);
+ if(one&&sel==='mini'){sel='big';try{syncBar()}catch(e){}}   // 小地図を隠したら、設定の対象は大地図に
+ if(one!==was)relayout()}
+$('lay-p').addEventListener('change',e=>{pref.layoutP=e.target.value;save();layApply()});$('lay-l').addEventListener('change',e=>{pref.layoutL=e.target.value;save();layApply()});
+const layTog=()=>{const k=layKey();pref[k]=pref[k]==='1'?'2':'1';save();layApply();msg((layMQ.matches?'縦向き':'横向き')+'は'+(pref[k]==='1'?'1画面（大地図だけ）':'2画面')+'にしました')};$('b-lay').addEventListener('click',layTog);$('b-lay2').addEventListener('click',layTog);   // 上の帯のボタンでも1回で切り替え
+(layMQ.addEventListener?layMQ.addEventListener('change',layApply):layMQ.addListener(layApply));layApply();
 document.querySelectorAll('[name=amode]').forEach(r=>{r.checked=r.value===pref.amode;r.addEventListener('change',()=>{pref.amode=r.value;save();msg(r.value==='mix'?'音楽優先にしました':'すべて声で読み上げます')})});
 $('gps-dbtn').addEventListener('click',gpsDiag);
 document.querySelectorAll('[data-cue]').forEach(b=>b.addEventListener('click',()=>cue(b.dataset.cue)));
@@ -1741,7 +1804,7 @@ $('tt-save').addEventListener('click',()=>{const nk=$('tt-key').value.trim();if(
 function trLvUi(){$('tr-lv').value=lvOf(V.big);$('tr-lv-m').value=lvOf(V.mini);$('b-trlv').textContent='渋滞 '+TRLV[lvOf(SV())]}
 function setTrLv(n,id){const v=V[id||sel];v.cfg.trLv=n;save();applyView(v);trLvUi()}
 trLvUi();$('tr-lv').addEventListener('change',e=>setTrLv(+e.target.value,'big'));$('tr-lv-m').addEventListener('change',e=>setTrLv(+e.target.value,'mini'));
-$('b-trlv').addEventListener('click',()=>{const n=(lvOf(SV())+1)%3;setTrLv(n);msg((sel==='big'?'大地図':'小地図')+'の渋滞：'+['全部（緑・黄・赤）','混雑だけ（黄・赤）','渋滞だけ（赤）'][n])});
+$('b-trlv').addEventListener('click',()=>{const n=(lvOf(SV())+1)%4;setTrLv(n);msg((sel==='big'?'大地図':'小地図')+'の渋滞：'+['全部（緑・黄・赤）','混雑だけ（黄・赤）','渋滞だけ（赤）','オフ（出さない）'][n])});
 $('wf-on').checked=pref.windFlow!==false;$('wf-on').addEventListener('change',e=>{pref.windFlow=e.target.checked;save();VS.forEach(applyView);if(!e.target.checked)drawAm()});
 VS.forEach(v=>{const l=$('wf-l-'+v.id);l.value=wfLA(v);l.addEventListener('input',e=>{pref['windLA_'+v.id]=+e.target.value;save()})});
 $('here-key').value=pref.hereKey||'';$('here-save').addEventListener('click',async()=>{const nk=$('here-key').value.trim().replace(/^.*apiKey=/i,'').replace(/[\s"'&].*$/,'');if(nk!==(pref.hereKey||'')){pref.hereKey=nk;pref.hereKeyAt=Date.now()}$('here-key').value=pref.hereKey;save();setTimeout(()=>{try{odSync(true)}catch(e){}},500);
@@ -2729,7 +2792,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612010435',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612011745',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -3300,8 +3363,8 @@ $('pb-root').value=pref.pbRoot||'';$('pb-root').addEventListener('change',e=>{pr
 $('pb-osm').checked=pref.pbOsm===true;$('pb-osm').addEventListener('change',e=>{pref.pbOsm=!!e.target.checked;if(pref.pbOsm)pref.pbOsmAt=Date.now();save()});
 $('pb-go').addEventListener('click',async()=>{$('pb-st').textContent='搬送先を探しています…';const r=await pbScan(true);if(!r.length&&!/受入/.test($('pb-st').textContent))$('pb-st').textContent='Photo Bridge のフォルダ（VEZEL_PhotoBridge_…）が見つかりません。場所を確かめてね'});
 let pbAutoAt=0;setInterval(()=>{if(!odAcct||odNeed||Date.now()-pbAutoAt<30*60e3||Date.now()-PB_T0<90000)return;if(!pbAutoOk())return;pbAutoAt=Date.now();pbScan(false)},60000);const PB_T0=Date.now();   // 起動から90秒以降、停車中に30分ごと：新しい・変わった・未完了の搬送だけ照合
-/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,getSt:()=>({trk:st.trk,spd:st.spd,rec:st.rec,trkShow:st.trkShow,trkN:VS.map(v=>v.track.getLatLngs().length),trkOn:VS.map(v=>v.m.hasLayer(v.track)&&v.m.hasLayer(v.dots))}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,acTest:L=>{VS.forEach(v=>v.cfg.wx.ac=true);acList=L;drawAc()},accTick,mvState:()=>mvSt,qaRun,qaCheck,pbRun,pbScan,pbVerify,pbAutoOk,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
-function edgeApply(){const c=$('ck');if(!c)return;const on=pref.edge!==false,a=scr(),land=innerWidth>innerHeight;c.classList.toggle('edge',on);c.classList.toggle('ntL',on&&land&&(a===90));c.classList.toggle('ntR',on&&land&&(a===-90||a===270));setTimeout(()=>{try{size()}catch(e){}},60)}
+/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,getSt:()=>({trk:st.trk,spd:st.spd,rec:st.rec,trkShow:st.trkShow,trkN:VS.map(v=>v.track.getLatLngs().length),trkOn:VS.map(v=>v.m.hasLayer(v.track)&&v.m.hasLayer(v.dots))}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,bigCfg:()=>V.big.cfg,setBig:o=>{Object.assign(V.big.cfg,o);save();applyView(V.big);syncBar()},trLayers:()=>VS.map(v=>Object.values(v.trLs||{}).filter(Boolean).length),vClean,vNavy,acTest:L=>{VS.forEach(v=>v.cfg.wx.ac=true);acList=L;drawAc()},accTick,mvState:()=>mvSt,qaRun,qaCheck,pbRun,pbScan,pbVerify,pbAutoOk,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
+function edgeApply(){const c=$('ck');if(!c)return;const on=pref.edge!==false,a=scr(),land=innerWidth>innerHeight;document.documentElement.classList.toggle('capL',CAP&&land); /* iPhoneアプリの横向き：縦向きの上下の余白（安全領域）が残る不具合の対策。横向きでは上下の余白を使わない */c.classList.toggle('edge',on);c.classList.toggle('ntL',on&&land&&(a===90));c.classList.toggle('ntR',on&&land&&(a===-90||a===270));setTimeout(()=>{try{size()}catch(e){}},60)}
 /* APIキーの共有：初期はオフ。チェックを入れた（承認した）ときだけ送受信する。共有をやめても OneDrive上のキーは消さない（消すのは「OneDrive上のキーを削除」） */
 function keyShareUi(){$('key-share').checked=keyShareOn();$('key-share-st').textContent=keyShareOn()?'共有中（承認 '+(pref.keyShareAt?fmtD(pref.keyShareAt)+' '+fmtT(pref.keyShareAt):'済み')+'）。やめても OneDrive上のキーは消えません':'共有していません。この端末のキーは送らず、ほかの端末のキーも受け取りません'}
 keyShareUi();$('key-share').addEventListener('change',e=>{pref.keyShare=!!e.target.checked;if(pref.keyShare)pref.keyShareAt=Date.now();save();keyShareUi();if(pref.keyShare&&odAcct)setTimeout(()=>odSync(true),300)});

@@ -23,6 +23,8 @@ workflows:
         script: npx @capacitor/assets generate --ios --assetPath assets
       - name: Info.plist
         script: bash scripts/ios-plist.sh
+      - name: Rotation fix
+        script: bash scripts/ios-rotate.sh
       - name: Sync
         script: npx cap sync ios
       - name: Signing
