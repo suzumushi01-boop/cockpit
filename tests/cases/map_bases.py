@@ -15,7 +15,7 @@ async def main():
     await pg.route('**/*',route);await pg.goto('https://app/?qa=1');await pg.wait_for_timeout(1000)
     await pg.evaluate("__qa.setSt({gps:true,lat:35.70,lon:140.00})")
     seen={};order=[]
-    for _ in range(8):
+    for _ in range(12):   # 種類が増えても一周する
       req.clear();await pg.evaluate("document.getElementById('b-base').click()");await pg.wait_for_timeout(1200)
       n=(await pg.evaluate("document.getElementById('b-base').textContent")).replace('地図 ','')
       order.append(n)
