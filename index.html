@@ -445,7 +445,18 @@ function nSpeak(t,lang,rate,flush,vname){const T=NP('TextToSpeech');if(!T)return
  const o={text:t,lang,rate:Math.max(.5,Math.min(2,rate)),pitch:1,volume:vVol(),category:'playback',queueStrategy:flush?0:1};
  if(nVoices&&vname){const i=nVoices.findIndex(v=>v.name===vname);if(i>=0)o.voice=i}
  try{T.speak(o).catch(()=>{})}catch(e){return false}return true}
-function nBright(night){if(!CAP||nBriLast===night)return;const B=NP('ScreenBrightness');if(!B)return;nBriLast=night;try{B.setBrightness({brightness:night?0.65:1}).catch(()=>{})}catch(e){}}
+function nBright(night){if(!CAP||nBriLast===night)return;const B=NP('ScreenBrightness');if(!B)return;nBriLast=night;if(dimS.on)return;try{B.setBrightness({brightness:night?0.65:1}).catch(()=>{})}catch(e){}}
+/* 節電（2026-12-02 総司令の指定）：充電していないときに、止まって3分たったら画面の明るさを5%にする。
+   画面にさわる・動き出す・充電を始める・案内を始めると元の明るさに戻す。充電中（車・マグネット給電）は暗くしない。
+   充電の状態が分からないとき（ブラウザ版・Device 部品が入る前のアプリ）は暗くしない */
+const dimS={on:false,since:0,chg:null};
+function dimSet(on){if(dimS.on===on)return;dimS.on=on;const B=NP('ScreenBrightness');if(!B)return;try{B.setBrightness({brightness:on?0.05:(nBriLast?0.65:1)}).catch(()=>{})}catch(e){}if(on)msg('停車中・充電なし：画面を暗くしました（さわると戻ります）')}
+async function dimChg(){const D=NP('Device');if(!D)return;try{const b=await D.getBatteryInfo();dimS.chg=b.isCharging===true?true:b.isCharging===false?false:null}catch(e){dimS.chg=null}}
+if(CAP){dimChg();setInterval(dimChg,30000);
+ setInterval(()=>{if(document.hidden)return;const stop=st.gps&&!st.demo&&(st.spd||0)<2&&!guide&&!(typeof WK!=='undefined'&&WK);
+  if(dimS.chg!==false||!stop){dimS.since=0;dimSet(false);return}if(!dimS.since)dimS.since=Date.now();if(Date.now()-dimS.since>180000)dimSet(true)},2000);
+ ['touchstart','mousedown','keydown'].forEach(n=>document.addEventListener(n,()=>{dimS.since=Date.now();dimSet(false)},{capture:true,passive:true}));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){dimS.since=Date.now();dimChg()}})}
 
 const save=()=>{try{localStorage.setItem('cockpitnav',JSON.stringify(pref))}catch(e){}};
 const scr=()=>(screen.orientation&&screen.orientation.angle)||window.orientation||0;
@@ -2945,7 +2956,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612021600',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612021800',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
