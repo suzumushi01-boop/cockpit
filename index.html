@@ -772,9 +772,11 @@ function startDemo(why){
  },100);
 }
 const isApp=()=>CAP||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-let gpsW=null,gpsTry=0,gpsErr=null,gpsWait=0;
+let gpsW=null,gpsTry=0,gpsErr=null,gpsWait=0,gpsLo=false;
+const pkS={on:false,since:0,at:null,t:0},bgS={on:false}; // 停車中の節電・裏に回ったときの節電
 const GPS_HELP='iPhoneの設定 → プライバシーとセキュリティ → 位置情報サービス → 「Safari Webサイト」を「使用中のみ」に。設定 → アプリ → Safari → 位置情報 も「確認」か「許可」に';
-function gpsOk(p){gpsTry=0;gpsErr=null;
+function gpsOk(p){gpsTry=0;gpsErr=null;st.hadFix=true;if(gpsLo){gpsLo=false;setTimeout(()=>{if(!pkS.on&&!bgS.on)startGPS()},0)} // 低精度で取り直していたら、受信できた時点で高精度に戻す
+
  if(st.demo){clearInterval(demoT);st.demo=false;clearTrack()}
  if(!st.gps)msg('GPS受信');st.gps=true;const c=p.coords;st.acc=c.accuracy;st.alt=c.altitude;
  const nowT=p.timestamp||Date.now(),lq=gpsOk.q;
@@ -787,7 +789,8 @@ function gpsOk(p){gpsTry=0;gpsErr=null;
  if(!lp||mv>=8)gpsOk.last={la:c.latitude,lo:c.longitude};
  setPos(c.latitude,c.longitude);rng()}
 function gpsNg(e){gpsErr={code:e.code,m:e.message||'',t:Date.now(),hi:gpsTry<2};st.gps=false;
- gpsClear();gpsW=null;
+ gpsClear();gpsW=null;if(bgS.on)return;
+ if(e.code!==1&&st.hadFix){gpsTry++;setTimeout(()=>{if(!bgS.on)startGPS()},Math.min(30000,3000*gpsTry));if(gpsTry===1)msg('GPSが弱い場所です（電車・トンネルなど）。最後の位置のまま待っています');return} // 一度受信できていたら、デモにせず取り直し続ける（2026-12-02）
  if(e.code===1&&gpsTry>=1){startDemo('GPS: 許可されていません');setTimeout(()=>msg('GPS不許可：'+GPS_HELP),6500);return}
  if(gpsTry<5){gpsTry++;setTimeout(startGPS,e.code===1?1500:3000);if(gpsTry===1)msg('GPS再試行中…')}
  else startDemo('GPS: 取得できません（'+e.code+'）')}
@@ -799,17 +802,17 @@ function startGPS(){
    const p=await G.checkPermissions();if(p.location!=='granted'&&p.coarseLocation!=='granted'){const q=await G.requestPermissions();if(q.location==='denied'){gpsNg({code:1,message:'denied'});return}}
    gpsW=await G.watchPosition({enableHighAccuracy:true,timeout:20000,maximumAge:1000},(pos,err)=>{if(err)gpsNg(gErr(err));else if(pos)gpsOk(pos)})
   }catch(e){gpsNg(gErr(e))}})();
-  clearTimeout(gpsWait);gpsWait=setTimeout(()=>{if(!st.gps)startDemo('GPS待ち')},15000);return}
+  clearTimeout(gpsWait);gpsWait=setTimeout(()=>{if(!st.gps&&!st.hadFix)startDemo('GPS待ち')},15000);return}
  if(!navigator.geolocation){startDemo('位置情報に非対応');return}
  gpsClear();
  const hi=gpsTry<2; // 2回失敗したら低精度で取り直す
- const o={enableHighAccuracy:hi,maximumAge:hi?1000:10000,timeout:hi?20000:30000};
+ const o={enableHighAccuracy:hi,maximumAge:hi?1000:10000,timeout:hi?20000:30000};gpsLo=!hi;
  const pwa=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
  try{if(pwa&&!gpsTry){   // ホーム画面アプリ：位置の確認が2つ同時に出ると、片方が「拒否」扱いになることがあるので、1つずつ聞く
    navigator.geolocation.getCurrentPosition(p=>{gpsOk(p);gpsW=navigator.geolocation.watchPosition(gpsOk,gpsNg,o)},e=>{gpsErr={code:e.code,m:e.message||'',t:Date.now(),pwa:1};gpsW=navigator.geolocation.watchPosition(gpsOk,gpsNg,o)},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}
   else{navigator.geolocation.getCurrentPosition(gpsOk,()=>{},{enableHighAccuracy:false,maximumAge:60000,timeout:15000}); // まず大まかな位置
    gpsW=navigator.geolocation.watchPosition(gpsOk,gpsNg,o)}}catch(e){startDemo('GPSが使えません')}
- clearTimeout(gpsWait);gpsWait=setTimeout(()=>{if(!st.gps)startDemo('GPS待ち')},pwa?30000:15000);
+ clearTimeout(gpsWait);gpsWait=setTimeout(()=>{if(!st.gps&&!st.hadFix)startDemo('GPS待ち')},pwa?30000:15000);
 }
 async function gpsDiag(){const L=[],G=NP('Geolocation');L.push('起動のしかた：'+(CAP?'iPhoneアプリ':isApp()?'ホーム画面アプリ':'ブラウザ'));L.push('端末：'+(navigator.userAgent.match(/OS [\d_]+/)||['?'])[0].replace(/_/g,'.')+'・HTTPS：'+(isSecureContext?'はい':'いいえ'));
  if(G){try{const q=await G.checkPermissions();L.push('位置情報の許可：'+q.location)}catch(e){}L.push('GPS受信：'+(st.gps?'OK（誤差'+Math.round(st.acc||0)+'m）':'なし'));$('gps-diag').textContent=L.join('\n')+'\n…いま位置を取りに行っています';
@@ -822,7 +825,22 @@ async function gpsDiag(){const L=[],G=NP('Geolocation');L.push('起動のしか�
   e=>{$('gps-diag').textContent=L.join('\n')+'\n→ 失敗：コード'+e.code+(e.message?'（'+e.message+'）':'')+(e.code===1?'\n'+GPS_HELP:'')},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}
 let wl=null;
 async function wake(){const K=NP('KeepAwake');if(K){try{await K.keepAwake();st.wake=true}catch(e){}return}try{if(navigator.wakeLock){wl=await navigator.wakeLock.request('screen');st.wake=true;wl.addEventListener('release',()=>{st.wake=false})}}catch(e){st.wake=false}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();if(!st.gps&&$('start').hidden){gpsTry=0;startGPS()}}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();bgWake()}else bgSleep()});
+/* 節電（2026-12-02 総司令の指定）
+   ① アプリが裏に回ったら：GPS と向き・揺れのセンサーを止め、表に戻ったら再開する
+   ② 止まって60秒たったら：GPS の連続受信をやめ、10秒ごとに1回だけ位置を取る。動き出したら（揺れ・移動・速度）すぐ連続受信に戻す
+      案内中・歩きナビ中・徒歩モード・GPS を一度も受信していないときは節電しない */
+const SENS=[['deviceorientation',()=>onOri],['deviceorientationabsolute',()=>onOri],['devicemotion',()=>onMot]];
+function bgSleep(){if(bgS.on||!$('start').hidden)return;bgS.on=true;clearTimeout(pkS.t);clearTimeout(gpsWait);gpsClear();gpsW=null;SENS.forEach(([n,f])=>window.removeEventListener(n,f()))}
+function bgWake(){if(!bgS.on)return;bgS.on=false;window.addEventListener('deviceorientation',onOri);if('ondeviceorientationabsolute' in window)window.addEventListener('deviceorientationabsolute',onOri);window.addEventListener('devicemotion',onMot);
+ if(pkS.on)pkPoll();else{gpsTry=0;startGPS()}}
+const pkWant=()=>st.gps&&!st.demo&&!guide&&!WK&&!pref.walk&&(st.spd||0)<2;
+setInterval(()=>{if(bgS.on)return;if(pkS.on){if(acc.f>0.6)pkStop('揺れ');return}if(pkWant()){if(!pkS.since)pkS.since=Date.now();if(Date.now()-pkS.since>60000)pkStart()}else pkS.since=0},1000);
+function pkStart(){pkS.on=true;pkS.at=[st.lat,st.lon];clearTimeout(gpsWait);gpsClear();gpsW=null;pkPoll()}
+function pkStop(){if(!pkS.on)return;pkS.on=false;pkS.since=0;clearTimeout(pkS.t);if(bgS.on)return;gpsTry=0;startGPS()}
+function pkPoll(){clearTimeout(pkS.t);if(!pkS.on||bgS.on)return;const next=()=>{if(pkS.on&&!bgS.on)pkS.t=setTimeout(pkPoll,10000)};
+ const got=p=>{if(!pkS.on)return;gpsOk(p);const d=map.distance(pkS.at,[p.coords.latitude,p.coords.longitude]);if((st.spd||0)>=5||d>Math.max(30,+p.coords.accuracy||0)||guide||WK||pref.walk)pkStop();else next()};
+ const G=NP('Geolocation');try{if(G)G.getCurrentPosition({enableHighAccuracy:true,timeout:15000,maximumAge:3000}).then(got,next);else navigator.geolocation.getCurrentPosition(got,next,{enableHighAccuracy:true,timeout:15000,maximumAge:3000})}catch(e){next()}}
 
 $('go').addEventListener('click',()=>{
  const asks=[window.DeviceOrientationEvent,window.DeviceMotionEvent].filter(E=>E&&typeof E.requestPermission==='function').map(E=>E.requestPermission().catch(()=>'denied'));
@@ -2927,7 +2945,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612021240',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612021600',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
