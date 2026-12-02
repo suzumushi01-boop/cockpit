@@ -447,7 +447,7 @@ function nSpeak(t,lang,rate,flush,vname){const T=NP('TextToSpeech');if(!T)return
  if(nVoices&&vname){const i=nVoices.findIndex(v=>v.name===vname);if(i>=0)o.voice=i}
  try{T.speak(o).catch(()=>{})}catch(e){return false}return true}
 function nBright(night){if(!CAP||nBriLast===night)return;const B=NP('ScreenBrightness');if(!B)return;nBriLast=night;if(dimS.on)return;try{B.setBrightness({brightness:night?0.65:1}).catch(()=>{})}catch(e){}}
-/* 節電（2026-12-02 総司令の指定）：充電していないときに、止まって3分たったら画面の明るさを5%にする。
+/* 節電（2026-12-02 総司令の指定）：充電していないときに、止まって5分たったら画面の明るさを5%にする。
    画面にさわる・動き出す・充電を始める・案内を始めると元の明るさに戻す。充電中（車・マグネット給電）は暗くしない。
    充電の状態が分からないとき（ブラウザ版・Device 部品が入る前のアプリ）は暗くしない */
 const dimS={on:false,since:0,chg:null};
@@ -455,7 +455,8 @@ function dimSet(on){if(dimS.on===on)return;dimS.on=on;const B=NP('ScreenBrightne
 async function dimChg(){const D=NP('Device');if(!D)return;try{const b=await D.getBatteryInfo();dimS.chg=b.isCharging===true?true:b.isCharging===false?false:null}catch(e){dimS.chg=null}}
 if(CAP){dimChg();setInterval(dimChg,30000);
  setInterval(()=>{if(document.hidden)return;const stop=st.gps&&!st.demo&&(st.spd||0)<2&&!guide&&!(typeof WK!=='undefined'&&WK);
-  if(dimS.chg!==false||!stop){dimS.since=0;dimSet(false);return}if(!dimS.since)dimS.since=Date.now();if(Date.now()-dimS.since>180000)dimSet(true)},2000);
+  if(dimS.chg!==false||!stop){dimS.since=0;dimSet(false);return}if(!dimS.since)dimS.since=Date.now();if(Date.now()-dimS.since>300000)dimSet(true)},2000);   // 止まって5分（2026-12-02 総司令の指定で3分→5分）
+ setInterval(()=>{if(dimS.on&&typeof acc!=='undefined'&&acc.f>0.6){dimS.since=Date.now();dimSet(false)}},500);   // 動いたら（揺れ）すぐ戻す
  ['touchstart','mousedown','keydown'].forEach(n=>document.addEventListener(n,()=>{dimS.since=Date.now();dimSet(false)},{capture:true,passive:true}));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){dimS.since=Date.now();dimChg()}})}
 
@@ -840,19 +841,19 @@ async function wake(){const K=NP('KeepAwake');if(K){try{await K.keepAwake();st.w
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();bgWake()}else bgSleep()});
 /* 節電（2026-12-02 総司令の指定）
    ① アプリが裏に回ったら：GPS と向き・揺れのセンサーを止め、表に戻ったら再開する
-   ② 止まって60秒たったら：GPS の連続受信をやめ、10秒ごとに1回だけ位置を取る。動き出したら（揺れ・移動・速度）すぐ連続受信に戻す
+   ② 止まって3分たったら（2026-12-02 総司令の指定で60秒→3分）：GPS の連続受信をやめ、10秒ごとに1回だけ低い精度で位置を取る。動き出したら（揺れ・移動・速度）すぐ連続受信に戻す
       案内中・歩きナビ中・徒歩モード・GPS を一度も受信していないときは節電しない */
 const SENS=[['deviceorientation',()=>onOri],['deviceorientationabsolute',()=>onOri],['devicemotion',()=>onMot]];
 function bgSleep(){if(bgS.on||!$('start').hidden)return;bgS.on=true;clearTimeout(pkS.t);clearTimeout(gpsWait);gpsClear();gpsW=null;SENS.forEach(([n,f])=>window.removeEventListener(n,f()))}
 function bgWake(){if(!bgS.on)return;bgS.on=false;window.addEventListener('deviceorientation',onOri);if('ondeviceorientationabsolute' in window)window.addEventListener('deviceorientationabsolute',onOri);window.addEventListener('devicemotion',onMot);
  if(pkS.on)pkPoll();else{gpsTry=0;startGPS()}}
 const pkWant=()=>st.gps&&!st.demo&&!guide&&!WK&&!pref.walk&&(st.spd||0)<2;
-setInterval(()=>{if(bgS.on)return;if(pkS.on){if(acc.f>0.6)pkStop('揺れ');return}if(pkWant()){if(!pkS.since)pkS.since=Date.now();if(Date.now()-pkS.since>60000)pkStart()}else pkS.since=0},1000);
+setInterval(()=>{if(bgS.on)return;if(pkS.on){if(acc.f>0.6)pkStop('揺れ');return}if(pkWant()){if(!pkS.since)pkS.since=Date.now();if(Date.now()-pkS.since>180000)pkStart()}else pkS.since=0},1000);
 function pkStart(){pkS.on=true;pkS.at=[st.lat,st.lon];clearTimeout(gpsWait);gpsClear();gpsW=null;pkPoll()}
 function pkStop(){if(!pkS.on)return;pkS.on=false;pkS.since=0;clearTimeout(pkS.t);if(bgS.on)return;gpsTry=0;startGPS()}
 function pkPoll(){clearTimeout(pkS.t);if(!pkS.on||bgS.on)return;const next=()=>{if(pkS.on&&!bgS.on)pkS.t=setTimeout(pkPoll,10000)};
  const got=p=>{if(!pkS.on)return;gpsOk(p);const d=map.distance(pkS.at,[p.coords.latitude,p.coords.longitude]);if((st.spd||0)>=5||d>Math.max(30,+p.coords.accuracy||0)||guide||WK||pref.walk)pkStop();else next()};
- const G=NP('Geolocation');try{if(G)G.getCurrentPosition({enableHighAccuracy:true,timeout:15000,maximumAge:3000}).then(got,next);else navigator.geolocation.getCurrentPosition(got,next,{enableHighAccuracy:true,timeout:15000,maximumAge:3000})}catch(e){next()}}
+ const G=NP('Geolocation');try{if(G)G.getCurrentPosition({enableHighAccuracy:false,timeout:15000,maximumAge:5000}).then(got,next);else navigator.geolocation.getCurrentPosition(got,next,{enableHighAccuracy:false,timeout:15000,maximumAge:5000})}catch(e){next()}}
 
 $('go').addEventListener('click',()=>{
  const asks=[window.DeviceOrientationEvent,window.DeviceMotionEvent].filter(E=>E&&typeof E.requestPermission==='function').map(E=>E.requestPermission().catch(()=>'denied'));
@@ -1545,9 +1546,12 @@ function acPhase(a,tr,now){now=now||Date.now();if(!(a.alt>0))return'';tr=tr||[];
  /* 待機：8分で合わせて330度以上向きを変え、12km以内にとどまっている */
  const rec=tr.filter(q=>now-q[2]<=8*60e3&&isFinite(q[4]));
  if(rec.length>=5){let turn=0;for(let i=1;i<rec.length;i++)turn+=acDif(rec[i][4],rec[i-1][4]);const cl=rec.reduce((s,q)=>[s[0]+q[0]/rec.length,s[1]+q[1]/rec.length],[0,0]),far=Math.max(...rec.map(q=>map.distance(cl,[q[0],q[1]])));if(turn>=330&&far<12000)return'上空で待機中'}
- /* 着陸やり直し：5分以内に空港の8km以内で500m未満まで下り、いまは上昇している */
- const low=tr.filter(q=>now-q[2]<=5*60e3&&isFinite(q[3])&&q[3]<500&&ap&&map.distance([q[0],q[1]],ACAP[ap])<8000);
- if(low.length&&vr>150&&a.alt>Math.min(...low.map(q=>q[3]))+120)return nm+'で着陸やり直し';
+ /* 着陸やり直し：5分以内に、上から下りてきて（最低点より300m以上高い所を先に通っている）空港の8km以内で500m未満まで下り、いまは上昇している。
+    2026-12-02 総司令の報告「離陸しただけなのに着陸やり直しと言う」：離陸は地上（高度30m以下）から上がるだけで、先に高い所を通っていないので除く */
+ const w5=tr.filter(q=>now-q[2]<=5*60e3&&isFinite(q[3])).sort((x,y)=>x[2]-y[2]);
+ const low=w5.filter(q=>q[3]<500&&ap&&map.distance([q[0],q[1]],ACAP[ap])<8000);
+ if(low.length&&vr>150){const lo=low.reduce((m,q)=>q[3]<m[3]?q:m),gnd=w5.some(q=>q[3]<=30),came=w5.some(q=>q[2]<lo[2]&&q[3]>lo[3]+300);
+  if(came&&!gnd&&a.alt>lo[3]+120)return nm+'で着陸やり直し'}
  if(ap&&ad<30000&&isFinite(trk)){
   if(a.alt<1800&&vr<-60&&acDif(trk,acBrg(p,ACAP[ap]))<35)return nm+'へ着陸進入';
   if(a.alt<3000&&vr>120&&acDif(trk,acBrg(ACAP[ap],p))<45)return nm+'を離陸・上昇';
@@ -2960,7 +2964,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612021830',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612021930',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
