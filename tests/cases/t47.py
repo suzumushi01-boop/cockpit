@@ -12,7 +12,11 @@ JS="""(()=>{const P=__qa.acPhase,N=1e9,R={};
  const O=[34.75,139.36],h=[];for(let i=0;i<12;i++){const t=N-(11-i)*40e3,ang=i*45;h.push([O[0]+0.03*Math.cos(ang*Math.PI/180),O[1]+0.03*Math.sin(ang*Math.PI/180),t,3000,(ang+90)%360])}
  R.hold=P({lat:O[0],lon:O[1],alt:3000,trk:0,vr:0},h,N);
  // 羽田の近くで300mまで下りてから上昇
- R.ga=P({lat:H[0]+0.01,lon:H[1]+0.01,alt:600,trk:340,vr:500},[[H[0]+0.005,H[1]+0.005,N-60e3,300,340]],N);
+ R.ga=P({lat:H[0]+0.01,lon:H[1]+0.01,alt:600,trk:340,vr:500},[[H[0]-0.03,H[1]-0.03,N-150e3,900,40],[H[0]+0.005,H[1]+0.005,N-60e3,300,340]],N);
+ // 2026-12-02 総司令の報告：離陸しただけなのに着陸やり直しと言う → 地上から上がるだけなら離陸
+ R.depTr=P({lat:H[0]+0.02,lon:H[1]+0.03,alt:900,trk:50,vr:600},[[H[0],H[1],N-150e3,0,50],[H[0]+0.005,H[1]+0.007,N-90e3,150,50],[H[0]+0.01,H[1]+0.015,N-50e3,450,50]],N);
+ // 地上の点が無くても、先に高い所を通らずに低い所から上がるだけなら、やり直しにしない
+ R.depNoGnd=P({lat:H[0]+0.02,lon:H[1]+0.03,alt:900,trk:50,vr:600},[[H[0]+0.005,H[1]+0.007,N-90e3,150,50],[H[0]+0.01,H[1]+0.015,N-50e3,450,50]],N);
  // 上昇率の情報がなくても航跡の高度から：60秒で300m下がった
  R.desc=P({lat:35.2,lon:139.0,alt:4000,trk:90},[[35.2,138.99,N-60e3,4300,90]],N);
  R.cruise=P({lat:36.5,lon:138.5,alt:11000,trk:270,vr:0},[],N);
@@ -31,7 +35,7 @@ async def main():
     await pg.route('**/*',route)
     await pg.goto('https://app/?qa=1');await pg.wait_for_timeout(800)
     R=await pg.evaluate(JS);print(R)
-    exp={'app':'羽田へ着陸進入','dep':'羽田を離陸・上昇','hold':'上空で待機中','ga':'羽田で着陸やり直し','desc':'降下中','cruise':'巡航','turn':'旋回中','gnd':''}
+    exp={'app':'羽田へ着陸進入','dep':'羽田を離陸・上昇','hold':'上空で待機中','ga':'羽田で着陸やり直し','depTr':'羽田を離陸・上昇','depNoGnd':'羽田を離陸・上昇','desc':'降下中','cruise':'巡航','turn':'旋回中','gnd':''}
     for k,v in exp.items():print(('OK ' if R.get(k)==v else 'NG ')+k,R.get(k))
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
