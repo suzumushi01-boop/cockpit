@@ -75,7 +75,7 @@ body.night .pfd,body.night .ann,body.night .bar{filter:brightness(.82)}
 .lg i{display:inline-block;width:14px;height:10px;margin-right:5px;vertical-align:-1px;border:1px solid #0006}
 .attr{position:absolute;right:6px;bottom:4px;font-size:10px;color:#9aa6b2;text-shadow:0 0 3px #000}
 .bar{grid-area:bar;display:flex;gap:6px;overflow:hidden;align-items:center}.bfix{display:flex;gap:6px;flex:none;align-items:center}.bsc{display:flex;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;align-items:center;scrollbar-width:none;padding-left:6px;border-left:1px solid var(--ln)}.bfix::-webkit-scrollbar,.bsc::-webkit-scrollbar{display:none}
-/* メニューの左右ボタン（指で横に滑らせると iPhone のアプリ切り替えになってしまうため・2026-12-02） */.bscw{display:flex;gap:4px;flex:1 1 auto;min-width:0;align-items:center}.bscw .bsc{flex:1 1 auto}.bar button.bsa{flex:none;min-width:36px;padding:0;color:var(--c);font-size:16px}.bar button.bsa:disabled{opacity:.25}
+/* メニューの左右ボタン（指で横に滑らせると iPhone のアプリ切り替えになってしまうため・2026-12-02） */.bscw{display:flex;gap:4px;flex:1 1 auto;min-width:0;align-items:center}.bscw .bsc{flex:1 1 auto}.bar button.bsa{flex:none;min-width:52px;min-height:48px;padding:0;color:var(--c);font-size:22px} /* 画面の右端が押せない iPhone があるため、◀▶は左端に並べて少し大きく（2026-12-03） */.bar button.bsa:disabled{opacity:.25}
 .bar button{min-height:44px;min-width:44px;padding:0 12px;background:#121920;color:var(--w);border:1px solid var(--ln);border-radius:8px;font:700 14px 'B612',sans-serif;flex:none;cursor:pointer}
 .bar button.on{border-color:var(--c);color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
 .bar button:focus-visible,#go:focus-visible{outline:2px solid var(--a);outline-offset:2px}
@@ -183,7 +183,7 @@ html.fixins #wxg{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 #b-lay2{flex:none;min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--ln);background:#121920;color:var(--w);font:700 12px 'B612',sans-serif;cursor:pointer;margin-right:6px}#b-lay2.on{border-color:var(--c);color:var(--c)}#b-wmode{flex:none;min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--ln);background:#121920;color:var(--w);font:700 12px 'B612',sans-serif;cursor:pointer;margin-right:6px}#b-wmode.on{border-color:#c08cff;color:#d9b8ff;background:#1d1430}#b-menu{flex:none;min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--ln);background:#121920;color:var(--w);font:700 12px 'B612',sans-serif;cursor:pointer}
 body.nomenu .bar{display:none}body.one .pfd{display:none!important}body.one #t-mini{display:none}body.one #ck{grid-template:"ann" auto "nd" minmax(0,1fr) "bar" auto/minmax(0,1fr)!important} /* 1画面：大地図だけを全体に */body.nomenu #b-menu{border-color:var(--c);color:var(--c)}
 .shin select{min-height:44px;font:16px 'B612',sans-serif;background:#000;color:var(--w);border:1px solid var(--ln);border-radius:8px;padding:0 8px;flex:1;min-width:180px}
-.favm{background:none;border:0}.favm svg{width:26px;height:26px;display:block;overflow:visible}.favm span{position:absolute;left:24px;top:2px;font:700 11px 'B612',sans-serif;color:#fff;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000,0 0 5px #000}
+.favm{background:none;border:0}.cvm{background:none;border:0}.cvm b{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;border:1.5px solid #fff;font:700 12px 'B612',sans-serif;color:#fff;box-shadow:0 0 3px #000}.cvm span{position:absolute;left:23px;top:2px;font:700 11px 'B612',sans-serif;color:#fff;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000}.favm svg{width:26px;height:26px;display:block;overflow:visible}.favm span{position:absolute;left:24px;top:2px;font:700 11px 'B612',sans-serif;color:#fff;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000,0 0 5px #000}
 #d-mic.on{border-color:#ff4d4d;color:#ff4d4d}
 .tabs{display:flex;flex:none;gap:2px;border:1px solid var(--ln);border-radius:9px;padding:2px;background:#05080b}.tabs button{min-width:52px;border:0!important;padding:0 10px}.tabs button.on{background:#1b2a36;color:var(--c);box-shadow:none}
 .pg{display:none;gap:6px;flex:none;align-items:center}.pg.on{display:flex}
@@ -258,13 +258,13 @@ body.nomenu .bar{display:none}body.one .pfd{display:none!important}body.one #t-m
  <nav class="bar" aria-label="操作">
   <div class="bfix"><span class="tabs"><button data-pg="nav">ナビ</button><button data-pg="map">地図</button><button data-pg="wx">天気</button><button data-pg="run">走行</button><button data-pg="sys">設定</button></span>
   <span class="seg" id="segw"><button id="t-big">右 大地図</button><button id="t-mini">左下 小地図</button></span></div>
-  <div class="bscw"><button class="bsa" id="bsl" aria-label="メニューを左へ">◀</button><div class="bsc">
+  <div class="bscw"><button class="bsa" id="bsl" aria-label="メニューを左へ">◀</button><button class="bsa" id="bsr" aria-label="メニューを右へ">▶</button><div class="bsc">
   <div class="pg" data-p="nav"><button id="b-dest">目的地・★</button><button id="b-rp">ルート比較</button><button id="b-exit">駅の出口</button><button id="b-walk">歩き道</button><button id="b-route">裏道</button><button id="b-cal2">水平器リセット</button><button id="b-train">電車</button><button id="b-trlv">渋滞 全部</button><button id="b-stop">案内中止</button><button id="b-poi">施設</button><button id="b-park">駐車</button><button id="b-car">車へ</button><button id="b-ck">チェック</button><button id="b-zo2" aria-label="広域">縮尺 −</button><button id="b-zi2" aria-label="詳細">縮尺 ＋</button><button id="b-voice">音声 ON</button><button id="b-vol">音量 100%</button></div>
-  <div class="pg" data-p="map"><button id="b-up">HDG UP</button><button id="b-zo" aria-label="広域">縮尺 −</button><button id="b-zi" aria-label="詳細">縮尺 ＋</button><button id="b-base">地図 道路</button><button id="b-lay">画面 2</button><button id="b-day">明るさ AUTO</button><button data-wx="fav">お気に入り</button><button data-wx="rail">路線図</button><button data-hz="flood">洪水</button><button data-hz="dosha">土砂</button><button data-hz="tsunami">津波</button><button data-hz="takashio">高潮</button><label>濃さ<input id="op" type="range" min="0.3" max="1" step="0.05" value="0.55"></label></div>
+  <div class="pg" data-p="map"><button id="b-up">HDG UP</button><button id="b-zo" aria-label="広域">縮尺 −</button><button id="b-zi" aria-label="詳細">縮尺 ＋</button><button id="b-base">地図 道路</button><button id="b-lay">画面 2</button><button id="b-day">明るさ AUTO</button><button id="b-cvs">コンビニ</button><button data-wx="fav">お気に入り</button><button data-wx="rail">路線図</button><button data-hz="flood">洪水</button><button data-hz="dosha">土砂</button><button data-hz="tsunami">津波</button><button data-hz="takashio">高潮</button><label>濃さ<input id="op" type="range" min="0.3" max="1" step="0.05" value="0.55"></label></div>
   <div class="pg" data-p="wx"><button id="b-wxp">気象</button><button id="b-wxg">グラフ</button><button data-wx="wind">風</button><button data-wx="rain">雨</button><button id="b-rt">雨雲 今</button><button data-wx="pm">PM2.5</button></div>
   <div class="pg" data-p="run"><button id="b-hist">履歴</button><button id="b-log">履歴照会</button><button id="b-rec">航跡 表示</button><button id="b-past">大地図の過去の走行 ON</button><button id="b-log">ログ</button><button id="b-lim">制限速度 ON</button><button data-wx="gm">Gマップ</button><button data-wx="ac">飛行機</button><button id="b-acv">飛行機の声 普通</button><button id="b-spc">速度コール OFF</button></div>
   <div class="pg" data-p="sys"><button id="b-set">設定</button><button id="b-mnt">手入れ</button><button id="b-wash">洗車記録</button><button id="b-sync">同期</button><button id="b-vc">声で操作 タップ</button><button id="b-src">方位 AUTO</button><button id="b-cal">水平リセット</button><button id="b-exp2">書き出し</button></div>
- </div><button class="bsa" id="bsr" aria-label="メニューを右へ">▶</button></div></nav>
+ </div></div></nav>
 </div>
 <div class="sheet" id="sh-wx" hidden><div class="shin"><header><b>気象</b><button data-close>閉じる</button></header><div id="wxbody"><p class="note">データを取得中…（GitHub Pages で開いたときに表示されます）</p></div>
  <h3>航空機データの中継サーバー（Cloudflare Workers）</h3>
@@ -409,6 +409,11 @@ body.nomenu .bar{display:none}body.one .pfd{display:none!important}body.one #t-m
 <div class="sheet" id="sh-out" hidden><div class="shin"><header><b id="out-name">書き出し</b><button data-close>閉じる</button></header><p class="note">共有メニューが使えないときは、ここからコピーして他のアプリに貼り付けてね。</p><textarea id="out-text" readonly style="width:100%;height:50vh;background:#000;color:#9aa6b2;border:1px solid #26313d;border-radius:8px;font:12px monospace"></textarea><div class="rrow"><button id="out-copy" class="on">コピー</button></div></div></div>
 <div class="sheet" id="sh-log" hidden><div class="shin"><header><b>フライトログ</b><button data-close>閉じる</button></header><div id="log-body"></div></div></div>
 <div class="sheet" id="sh-ck" hidden><div class="shin"><header><b>着陸チェックリスト</b><button data-close>閉じる</button></header><div id="ck-list"></div><details style="margin-top:10px"><summary style="min-height:44px;line-height:44px;color:#9aa6b2">項目を編集（1行に1つ）</summary><textarea id="ck-edit" style="width:100%;height:140px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:8px"></textarea><div class="rrow"><button id="ck-save" class="on">保存</button></div></details><p class="note">目的地に着くと自動で開いて読み上げます。全部にチェックすると閉じます。</p></div></div>
+<div class="sheet" id="sh-cvs" hidden><div class="shin"><header><b>コンビニ</b><button data-close>閉じる</button></header>
+ <label class="chk"><input type="checkbox" id="cv-on">大地図にコンビニを表示</label><label class="chk"><input type="checkbox" id="cv-mini">小地図にも表示</label>
+ <h3>表示するチェーン</h3><div id="cv-list"></div>
+ <div class="rrow"><button id="cv-all">全部えらぶ</button><button id="cv-none">全部はずす</button></div>
+ <p class="note">OpenStreetMap のお店の登録を使います。町の様子が見えるくらいまで拡大したとき（縮尺14以上）に表示します。登録されていないお店もあります。</p></div></div>
 <div class="sheet" id="sh-mnt" hidden><div class="shin"><header><b>手入れ</b><button data-close>閉じる</button></header>
  <h3>今の走行距離（オドメーター）</h3><div class="rrow"><input id="m-odo" type="number" inputmode="numeric" placeholder="例：12345" style="min-height:44px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="走行距離"><span>km</span><button id="m-odo-save">設定</button></div><p class="note">一度入れると、あとはGPSの走行距離を足して推定します。ずれたら入れ直してね。</p>
  <h3>メンテナンス</h3><div class="rrow"><input id="m-cost" type="number" inputmode="numeric" placeholder="費用（円）" style="min-height:44px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="費用"><input id="m-memo" placeholder="メモ（店・銘柄など）" style="min-height:44px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="メモ"></div><p class="note">費用・メモを入れて、項目の「記録」を押すと今日の日付で記録します。</p><div id="m-items"></div>
@@ -2779,6 +2784,34 @@ $('c-add').addEventListener('click',()=>{const n=$('c-nname').value.trim();if(!n
 $('m-odo-save').addEventListener('click',()=>{const v=+$('m-odo').value;if(v>0){mnt.odo={km:v,at:Date.now()};mSave();msg('走行距離を'+v+'kmにしました（以後はGPSで加算）')}});
 $('m-exp').addEventListener('click',()=>shareOut('cockpit-nav-maintenance-'+ymd(Date.now())+'.csv','﻿日付,項目,走行距離km,費用円,メモ\n'+mnt.log.slice().sort((a,b)=>a.at-b.at).map(l=>{const it=mnt.items.find(x=>x.id===l.item);return[ymd(l.at),it?it.name:'',l.odo??'',l.cost||'',l.memo||''].map(csvq).join(',')}).join('\n')+'\n','text/csv'));
 $('b-mnt').addEventListener('click',()=>{mntRender();$('sh-mnt').hidden=false});
+/* ---------- コンビニ（OpenStreetMap・2026-12-03 総司令の希望）：大地図（と小地図）に表示。表示するチェーンは「コンビニ」画面で選ぶ ---------- */
+const CVS=[['7','セブン-イレブン',/セブン|7-?eleven|seven.?eleven/i,'#f58220'],['F','ファミリーマート',/ファミリーマート|ファミマ|family ?mart/i,'#0a8f3c'],['L','ローソン',/ローソン|lawson/i,'#1e74c6'],['M','ミニストップ',/ミニストップ|mini ?stop/i,'#d4b000'],['D','デイリーヤマザキ',/デイリー|daily ?yamazaki|ヤマザキ/i,'#d32f2f'],['S','セイコーマート',/セイコーマート|seico ?mart/i,'#ef6c00'],['N','NewDays',/new ?days|ニューデイズ/i,'#2e7d32'],['P','ポプラ',/ポプラ|poplar|生活彩家/i,'#c2185b'],['C','その他',null,'#607d8b']];
+pref.cv=Object.assign({on:false,mini:false,ch:CVS.map(c=>c[0])},pref.cv||{});
+const cvCell={},cvG=new Map();let cvBusy=0,cvT=0;const CVZ=14,CVD=0.04;
+const cvKind=t=>{const x=[t.brand,t['brand:ja'],t['brand:en'],t.name,t['name:ja'],t['name:en'],t.operator].filter(Boolean).join(' ');for(const c of CVS)if(c[2]&&c[2].test(x))return c;return CVS[CVS.length-1]};
+const cvViews=()=>VS.filter(v=>v===V.big?pref.cv.on:pref.cv.on&&pref.cv.mini);
+function cvDraw(){for(const v of VS){let g=cvG.get(v);if(!g){g=L.layerGroup().addTo(v.m);cvG.set(v,g)}g.clearLayers()}
+ for(const v of cvViews()){if(v.m.getZoom()<CVZ)continue;const b=v.m.getBounds().pad(0.2),big=v.m.getZoom()>=16,g=cvG.get(v);let n=0;
+  for(const k in cvCell)for(const e of cvCell[k]||[]){if(n>=400)break;const c=cvKind(e.t);if(!pref.cv.ch.includes(c[0])||!b.contains([e.la,e.lo]))continue;n++;
+   g.addLayer(L.marker([e.la,e.lo],{interactive:false,icon:L.divIcon({className:'cvm',iconSize:[20,20],iconAnchor:[10,10],html:`<b style="background:${c[3]}">${c[0]}</b>${big?`<span>${esc(e.t.name||c[1])}</span>`:''}`})}))}}}
+async function cvLoad(){if(!pref.cv.on||cvBusy)return;const need=[];
+ for(const v of cvViews()){if(v.m.getZoom()<CVZ)continue;const b=v.m.getBounds();for(let y=Math.floor(b.getSouth()/CVD);y<=Math.floor(b.getNorth()/CVD);y++)for(let x=Math.floor(b.getWest()/CVD);x<=Math.floor(b.getEast()/CVD);x++){const k=y+','+x;if(!(k in cvCell)&&!need.includes(k))need.push(k)}}
+ if(!need.length){cvDraw();return}cvBusy=1;
+ try{for(const k of need.slice(0,6)){const[y,x]=k.split(',').map(Number),bb=`(${(y*CVD).toFixed(4)},${(x*CVD).toFixed(4)},${((y+1)*CVD).toFixed(4)},${((x+1)*CVD).toFixed(4)})`;
+   const q=`[out:json][timeout:20];(node["shop"="convenience"]${bb};way["shop"="convenience"]${bb};);out center tags;`;
+   try{const j=await(await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q))).json();cvCell[k]=(j.elements||[]).map(e=>({la:e.lat??(e.center&&e.center.lat),lo:e.lon??(e.center&&e.center.lon),t:e.tags||{}})).filter(e=>isFinite(e.la)&&isFinite(e.lo))}catch(e){break}}
+ }finally{cvBusy=0}cvDraw();if(need.length>6)setTimeout(cvLoad,1500)}
+const cvKick=()=>{clearTimeout(cvT);cvT=setTimeout(cvLoad,1200)};
+VS.forEach(v=>v.m.on('moveend zoomend',()=>{if(pref.cv.on)cvKick()}));
+function cvUi(){$('b-cvs').textContent='コンビニ '+(pref.cv.on?'ON':'OFF');$('b-cvs').classList.toggle('on',pref.cv.on);$('cv-on').checked=pref.cv.on;$('cv-mini').checked=pref.cv.mini;
+ $('cv-list').innerHTML=CVS.map(c=>`<label class="chk"><input type="checkbox" data-cv="${c[0]}"${pref.cv.ch.includes(c[0])?' checked':''}><b style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;background:${c[3]};color:#fff;margin-right:6px">${c[0]}</b>${c[1]}</label>`).join('');
+ $('cv-list').querySelectorAll('[data-cv]').forEach(i=>i.addEventListener('change',()=>{const k=i.dataset.cv;pref.cv.ch=pref.cv.ch.filter(x=>x!==k);if(i.checked)pref.cv.ch.push(k);save();cvDraw()}))}
+$('b-cvs').addEventListener('click',()=>{cvUi();openSh('sh-cvs')});
+$('cv-on').addEventListener('change',e=>{pref.cv.on=e.target.checked;save();cvUi();if(pref.cv.on){if(map.getZoom()<CVZ)msg('コンビニは縮尺14以上で表示します（縮尺＋で拡大してね）');cvLoad()}else cvDraw()});
+$('cv-mini').addEventListener('change',e=>{pref.cv.mini=e.target.checked;save();cvLoad()});
+$('cv-all').addEventListener('click',()=>{pref.cv.ch=CVS.map(c=>c[0]);save();cvUi();cvDraw()});$('cv-none').addEventListener('click',()=>{pref.cv.ch=[];save();cvUi();cvDraw()});
+cvUi();if(pref.cv.on)setTimeout(cvLoad,4000);
+
 function mntRemind(){const today=ymd(Date.now());if(pref.mntSaid===today)return;const due=mnt.items.map(it=>[it,dueOf(it)]).filter(([,d])=>d.lv>=2),cd=mnt.coats.map(c=>[c,coatDue(c)]).filter(([,d])=>d.lv>=2);
  if(!due.length&&!cd.length)return;pref.mntSaid=today;save();
  let win='';try{const h=document.createElement('div');h.innerHTML=washHTML();const ch=[...h.querySelectorAll('.chip')];win=ch[2]?ch[2].textContent.replace('コーティングに向く時間',''):''}catch(e){}
@@ -3160,7 +3193,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612030130',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612030230',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
