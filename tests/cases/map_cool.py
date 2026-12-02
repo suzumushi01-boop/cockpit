@@ -31,7 +31,7 @@ async def main():
       {id:'註記',type:'symbol',source:'v','source-layer':'Anno',layout:{}}]};
       const o=vCool(st).layers,f=id=>o.find(l=>l.id===id),rc=f('道路中心線色0').paint['line-color'],T=JSON.stringify(rc),rl=JSON.stringify(f('鉄道中心線0').paint);
       const ids=o.map(l=>l.id),sym=ids.indexOf('註記');
-      return{road:/"国道","#e23b2e"/.test(T)&&/"都道府県道","#2fae4a"/.test(T)&&/"#ffe36b"\]/.test(T),rail:rl.includes('rgb(20,20,20)')&&rl.includes('"JR以外",280'),
+      return{road:/"国道","#e23b2e"/.test(T)&&/"都道府県道","#2fae4a"/.test(T)&&/"#ffe36b"\\]/.test(T),rail:rl.includes('rgb(20,20,20)')&&rl.includes('"JR以外",280'),
         branch:!!f('鉄道中心線0私鉄枝')&&JSON.stringify(f('鉄道中心線0私鉄枝').filter).includes('JR以外')&&!!f('鉄道中心線0私鉄枝').paint['line-dasharray'],
         z17:['JR記号z17','JR記号z17白','私鉄記号z17','私鉄記号z17枝'].every(i=>ids.indexOf(i)>=0&&ids.indexOf(i)<sym),keep17:f('鉄道中心線0').maxzoom===17}})()""")
     print('OK roadColors' if q['road'] else 'NG roadColors %s'%q)
