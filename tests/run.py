@@ -51,6 +51,7 @@ CASES = [
  ('layout_cfg', '渋滞の「オフ」も同じ切り替えで選べる・上の帯のボタン1回で1画面／2画面・1画面と2画面それぞれで縮尺・地図の種類・渋滞の段階を覚えて戻す', [r"OK trafficOff", r"OK headerToggle", r"OK perLayout", r"OK remembered", r"ERR \[\]"]),
  ('land_inset', 'iPhoneアプリの横向き：縦向きの上下余白（安全領域）が残ってずれないよう、横向きでは上下余白を使わない（ブラウザ版は変えない）', [r"OK appPortrait", r"OK appLandscape", r"OK appBack", r"OK webUntouched", r"ERR \[\]"]),
  ('map_cool', '標準の地図：建物などのオレンジをやめて、薄い青・緑の基調にする（水の色などはそのまま）', [r"OK noOrange", r"OK blueGreen", r"OK waterKept", r"OK standardUses", r"ERR \[\]"]),
+ ('walk_mode', '徒歩モード：ボタンで切替・歩く道で道案内・車向けの声は止める・歩いた距離と歩数・縦向きでも歩いた道を残す（紫系）・縦向きでも上の帯に収まる', [r"OK headerFits", r"OK toggleOn", r"OK walkZoom", r"OK voicePortrait", r"OK recPortrait", r"OK walkColor", r"OK footRoute", r"OK carVoiceOff", r"OK backToCar", r"OK remembered", r"ERR \[\]"]),
  ('t22', '風の時刻バーの出し消し', [r"shown True", r"after x False False", r"after on True", r"ERR \[\]"]),
  ('t24', 'TomTom 渋滞込み比較・迂回の提案と切替・通信復旧で失敗回数を戻す', [r"渋滞を評価できたのは\d+本", r"failAfter 0", r"ask この先で渋滞", r"after True", r"ERR \[\]"]),
  ('t47', '飛行機の飛び方の推定（着陸進入・離陸・待機・着陸やり直し・上昇・降下・巡航・旋回）', [r"OK app", r"OK dep", r"OK hold", r"OK ga", r"OK desc", r"OK cruise", r"OK turn", r"OK gnd", r"ERR \[\]"]),
