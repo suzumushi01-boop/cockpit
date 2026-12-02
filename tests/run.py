@@ -50,7 +50,7 @@ CASES = [
  ('past_drive', '過去の走行：大地図・小地図それぞれで ON/OFF・7日以内＝緑の実線／1か月以内＝緑の点線／1年以内＝薄い青・縦向きは残さない・2台分を OneDrive の月別ファイルで合わせる（間引いて送り、古い走行は残す）', [r"OK ageStyles", r"OK toggleBigOnly", r"OK toggleMini", r"OK mergeDevices", r"OK noRecPortrait", r"OK uploadSimplified", r"OK readOthers", r"OK noResend", r"ERR \[\]"]),
  ('layout_cfg', '渋滞の「オフ」も同じ切り替えで選べる・上の帯のボタン1回で1画面／2画面・1画面と2画面それぞれで縮尺・地図の種類・渋滞の段階を覚えて戻す', [r"OK trafficOff", r"OK headerToggle", r"OK perLayout", r"OK remembered", r"ERR \[\]"]),
  ('land_inset', 'iPhoneアプリの横向き：縦向きの上下余白（安全領域）が残ってずれないよう、横向きでは上下余白を使わない（ブラウザ版は変えない）', [r"OK appPortrait", r"OK appLandscape", r"OK appBack", r"OK webUntouched", r"ERR \[\]"]),
- ('map_cool', '標準の地図：建物などのオレンジをやめて薄い青・緑の基調・道路は国道＝赤／県道＝緑／ほか＝黄色・鉄道は JR＝黒白の入れ違い／私鉄＝細い黒線に短い枝', [r"OK noOrange", r"OK blueGreen", r"OK waterKept", r"OK standardUses", r"OK roadColors", r"OK railSymbols", r"ERR \[\]"]),
+ ('map_cool', '標準の地図：建物などのオレンジをやめて薄い青・緑の基調・道路は国道＝赤／県道＝緑／高速＝深緑で太め／有料（自動車専用）＝青／ほか＝黄色・鉄道は JR＝黒白の入れ違い／私鉄＝細い黒線に短い枝', [r"OK noOrange", r"OK blueGreen", r"OK waterKept", r"OK standardUses", r"OK roadColors", r"OK railSymbols", r"ERR \[\]"]),
  ('walk_mode', '徒歩モード：ボタンで切替・歩く道で道案内・車向けの声は止める・歩いた距離と歩数・縦向きでも歩いた道を残す（紫系）・縦向きでも上の帯に収まる', [r"OK headerFits", r"OK toggleOn", r"OK walkZoom", r"OK voicePortrait", r"OK recPortrait", r"OK walkColor", r"OK footRoute", r"OK carVoiceOff", r"OK backToCar", r"OK remembered", r"ERR \[\]"]),
  ('t22', '風の時刻バーの出し消し', [r"shown True", r"after x False False", r"after on True", r"ERR \[\]"]),
  ('t24', 'TomTom 渋滞込み比較・迂回の提案と切替・通信復旧で失敗回数を戻す', [r"渋滞を評価できたのは\d+本", r"failAfter 0", r"ask この先で渋滞", r"after True", r"ERR \[\]"]),

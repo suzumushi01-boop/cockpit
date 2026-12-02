@@ -521,13 +521,16 @@ function vClean(st){const P=(l,k,v)=>{l.paint=l.paint||{};l.paint[k]=v},hide=l=>
 const COOL={'255,230,190':'222,235,245','255,187,153':'206,228,232','255,119,51':'190,214,234','255,135,75':'150,184,212'};
 function vCool(st){const re=/rgba\((255,(?:230,190|187,153|119,51|135,75)),/g;st.layers=JSON.parse(JSON.stringify(st.layers||[]).replace(re,(m,k)=>'rgba('+COOL[k]+','));vRoadRail(st);return st}
 /* 2026-12-02 総司令の希望：道路は 国道＝赤・県道（都道府県道）＝緑・ほか＝黄色。鉄道は JR＝太い黒白の入れ違い、私鉄＝細い黒線に短い枝（目盛り） */
-const RC={kd:'#e23b2e',pd:'#2fae4a',hw:'#f2c200',ot:'#ffe36b'},RCT={kd:'rgba(226,59,46,.5)',pd:'rgba(47,174,74,.5)',ot:'rgba(242,194,0,.5)'};
-function vRoadRail(st){const g=k=>['get',k],out=[],rd=['match',g('vt_rdctg'),'国道',RC.kd,'都道府県道',RC.pd,'高速自動車国道等',RC.hw,RC.ot],
-  rdT=['match',g('vt_rdctg'),'国道',RCT.kd,'都道府県道',RCT.pd,RCT.ot],
+const RC={kd:'#e23b2e',pd:'#2fae4a',hw:'#17663a',tl:'#2f6fd6',ot:'#ffe36b'},RCT={kd:'rgba(226,59,46,.5)',pd:'rgba(47,174,74,.5)',hw:'rgba(23,102,58,.5)',tl:'rgba(47,111,214,.5)',ot:'rgba(242,194,0,.5)'};   // 2026-12-02 追加：高速＝深緑で太め、有料道路（自動車専用道路）＝青で普通の太さ
+function vRoadRail(st){const g=k=>['get',k],out=[],isHw=['==',g('vt_rdctg'),'高速自動車国道等'],isTl=['==',g('vt_motorway'),1],
+  rd=['case',isHw,RC.hw,isTl,RC.tl,['match',g('vt_rdctg'),'国道',RC.kd,'都道府県道',RC.pd,RC.ot]],
+  rdT=['case',isHw,RCT.hw,isTl,RCT.tl,['match',g('vt_rdctg'),'国道',RCT.kd,'都道府県道',RCT.pd,RCT.ot]],
   col=['case',['in',g('vt_code'),['literal',[2704,2714,2724,2734]]],rdT,rd],   // トンネルは薄く
   rl=['case',['==',g('vt_sngldbl'),'駅部分'],'rgb(255,255,255)',['match',g('vt_rtcode'),'地下鉄','rgba(0,155,191,1)','rgb(20,20,20)']];
  for(const l of st.layers||[]){const sl=l['source-layer'],id=String(l.id||'');l.paint=l.paint||{};
   if(sl==='RdCL'&&l.type==='line'&&/^道路中心線(色|ZL4-10)/.test(id))l.paint['line-color']=col;
+  if(sl==='RdCL'&&l.type==='line'&&/^道路中心線(色|ククリ)/.test(id)){const w=l.paint['line-width'];   // 高速は太さ1.6倍（縁取りも合わせる）。let の中の幅だけ変えて、縮尺の式はそのまま
+   if(Array.isArray(w)&&w[0]==='let')for(let i=2;i<w.length-1;i+=2)w[i]=['case',isHw,['*',1.6,w[i]],w[i]]}
   if(sl==='RailTrCL'&&l.type==='line'){l.paint['line-color']='rgba(120,120,120,.45)';l.paint['line-width']=1}   // 拡大したときの線路1本ずつの線は控えめに
   out.push(l);
   if(sl==='RailCL'&&l.type==='line'&&/^鉄道中心線(橋|旗竿|旗竿橋|駅ククリ|橋駅ククリ)?\d$|^鉄道中心線ZL4-10$/.test(id)){
@@ -2924,7 +2927,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612021220',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612021240',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
