@@ -55,6 +55,7 @@ CASES = [
  ('t22', '風の時刻バーの出し消し', [r"shown True", r"after x False False", r"after on True", r"ERR \[\]"]),
  ('t24', 'TomTom 渋滞込み比較・迂回の提案と切替・通信復旧で失敗回数を戻す', [r"渋滞を評価できたのは\d+本", r"failAfter 0", r"ask この先で渋滞", r"after True", r"ERR \[\]"]),
  ('power_save', '節電：止まって3分でGPSを低い精度で間引く（揺れ・移動ですぐ戻す）・裏に回ったらセンサーを止める・充電なしで止まって5分なら画面5%（揺れですぐ戻す）', [r"OK gps3min", r"OK gpsLowAcc", r"OK gpsWake", r"OK bgSensors", r"OK dim5min", r"OK dimWake", r"ERR \[\]"]),
+ ('wx_diary', '気象日誌：過去の日を1日ずつ保存（今日以降は残さない・場所は約1km）・文章で残して検索・よく似た日・年月日で呼び出してグラフ表示・今に戻る', [r"OK savePastOnly", r"OK text", r"OK dewText", r"OK localStore", r"OK placeRounded", r"OK search", r"OK similar", r"OK showDay", r"OK searchUi", r"OK backToNow", r"OK noOverwrite", r"OK oneDrive", r"OK pullOther", r"ERR \[\]"]),
  ('t47', '飛行機の飛び方の推定（着陸進入・離陸・待機・着陸やり直し・上昇・降下・巡航・旋回）。離陸しただけの便を着陸やり直しにしない', [r"OK app", r"OK dep", r"OK hold", r"OK ga", r"OK depTr", r"OK depNoGnd", r"OK desc", r"OK cruise", r"OK turn", r"OK gnd", r"ERR \[\]"]),
 ]
 

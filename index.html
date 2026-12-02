@@ -124,12 +124,13 @@ body.night .pfd,body.night .ann,body.night .bar{filter:brightness(.82)}
 #pin .acts{display:flex;gap:6px;flex-wrap:wrap}#pin .acts button{flex:1 1 auto;padding:10px 8px;font-size:14px}
 #pin select,#pin input{font-size:16px;padding:6px;border-radius:6px;border:1px solid var(--ln);background:#04070a;color:var(--w)}
 .pinm{font-size:30px;line-height:1;text-shadow:0 0 4px #000}
-#wxg{position:fixed;inset:0;z-index:900;background:radial-gradient(120% 90% at 80% 0%,#0c1a26 0%,#04070a 60%);transform:translateX(102%);transition:transform .32s cubic-bezier(.2,.8,.2,1);display:grid;grid-template-rows:auto minmax(0,1fr);padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#wxg{position:fixed;inset:0;z-index:900;background:radial-gradient(120% 90% at 80% 0%,#0c1a26 0%,#04070a 60%);transform:translateX(102%);transition:transform .32s cubic-bezier(.2,.8,.2,1);display:grid;grid-template-rows:auto auto minmax(0,1fr);padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 html.fixins #wxg{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 #wxg.on{transform:none}
 #wxg header{display:flex;align-items:center;gap:10px;padding:2px 2px 8px;font-family:'B612',sans-serif}
 #wxg header b{font-size:15px;letter-spacing:.12em;color:var(--c)}#wxg header .sub{color:#7d8995;font-size:12px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wxg header button{min-height:36px;padding:0 12px}
+#wxd{display:flex;flex-direction:column;gap:6px;padding:0 2px 8px;font:13px 'B612',sans-serif;color:#cfd8e0;max-height:42vh;overflow:auto}#wxd[hidden]{display:none}#wxd .r{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#wxd input{min-height:36px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px;font-size:16px}#wxd input[type=search]{flex:1;min-width:140px}#wxd button{min-height:36px;padding:0 12px}#wxd .nt{color:#7d8995;font-size:12px}#wxd-text{background:#0b1016;border:1px solid #26313d;border-radius:8px;padding:6px 8px;line-height:1.5}#wxd-text:empty,#wxd-list:empty{display:none}#wxd-list{display:flex;flex-direction:column;gap:4px}#wxd-list button{text-align:left;min-height:40px;padding:4px 8px;line-height:1.4;font-size:12px;white-space:normal}#wxd-list b{color:var(--c)}#wxd-list em{color:#3be36a;font-style:normal}#wxg-dia.on{border-color:var(--c);color:var(--c)}
 #wxg .grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:8px;min-height:0;overflow:auto}
 @media (max-aspect-ratio:1/1){#wxg .grid{grid-template-columns:1fr;grid-auto-rows:minmax(210px,auto)}}
 .wc{background:linear-gradient(180deg,#0b141dcc,#070c12cc);border:1px solid #1d2a36;border-radius:12px;padding:8px 10px 4px;display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:150px;box-shadow:inset 0 1px 0 #ffffff08}
@@ -339,7 +340,7 @@ body.nomenu .bar{display:none}body.one .pfd{display:none!important}body.one #t-m
 </div></div>
 <button id="dewal" hidden></button>
 <button id="newver" hidden>新しい版があります ・ タップで更新</button>
-<div id="wxg" aria-hidden="true"><header><b>WX TREND</b><span class="sub" id="wxg-sub"></span><button id="wxg-up">更新</button><button id="wxg-x">計器へ ▸</button></header><div class="grid" id="wxg-grid"></div></div>
+<div id="wxg" aria-hidden="true"><header><b>WX TREND</b><span class="sub" id="wxg-sub"></span><button id="wxg-dia" aria-label="気象日誌（過去の日・検索・似た日）">📅 日誌</button><button id="wxg-up">更新</button><button id="wxg-x">計器へ ▸</button></header><div id="wxd" hidden><div class="r"><input type="date" id="wxd-date" aria-label="見たい日"><button id="wxd-go">表示</button><button id="wxd-now" hidden>今に戻る</button><button id="wxd-sim">似た日</button></div><div class="r"><input type="search" id="wxd-q" placeholder="さがす（例：結露 強風 12月）" aria-label="気象日誌をさがす"><button id="wxd-find">検索</button></div><div id="wxd-text"></div><div id="wxd-list"></div><div class="r nt"><span id="wxd-st"></span><button id="wxd-bf">過去1年を取り込む</button></div></div><div class="grid" id="wxg-grid"></div></div>
 <button id="wxtab" aria-label="気象グラフ">‹ 気象</button>
 <div class="sheet" id="sh-set" hidden><div class="shin"><header><b>設定</b><button data-close>閉じる</button></header>
  <h3>GPS診断</h3>
@@ -2894,10 +2895,11 @@ const WTH={w1:5,w2:10,g1:7,g2:15}; /* 風・突風の注意と警戒（m/s）。
 let tr=null,trAt=0,trBusy=false,wxgPos=null;
 async function fetchTrend(force){if(trBusy||(!force&&tr&&Date.now()-trAt<20*60000))return;trBusy=true;const q={la:st.lat,lo:st.lon};
  try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${st.lat.toFixed(2)}&longitude=${st.lon.toFixed(2)}&hourly=temperature_2m,dew_point_2m,relative_humidity_2m,precipitation_probability,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,is_day,visibility,pressure_msl,shortwave_radiation&past_days=3&forecast_days=3&wind_speed_unit=ms&timezone=Asia%2FTokyo`;
-  const j=await(await fetch(u)).json();if(j&&j.hourly&&j.hourly.time){tr=prepTr(j.hourly);tr._raw=j.hourly;trAt=Date.now();wxAlerts();if(wxgOn)drawWxg();let wid=null;try{wid=wxFromTrend(j,q)}catch(e){}try{dewRun(j.hourly,true,{...q,gla:j.latitude,glo:j.longitude,wx:wid})}catch(e){}}else dewRun(null,false,q)}catch(e){try{dewRun(null,false,q)}catch(e2){}}finally{trBusy=false}}
+  const j=await(await fetch(u)).json();if(j&&j.hourly&&j.hourly.time){tr=prepTr(j.hourly);tr._raw=j.hourly;trAt=Date.now();try{wxdSave(j.hourly,'fc',q.la,q.lo)}catch(e){}wxAlerts();if(wxgOn)drawWxg();let wid=null;try{wid=wxFromTrend(j,q)}catch(e){}try{dewRun(j.hourly,true,{...q,gla:j.latitude,glo:j.longitude,wx:wid})}catch(e){}}else dewRun(null,false,q)}catch(e){try{dewRun(null,false,q)}catch(e2){}}finally{trBusy=false}}
 function prepTr(h){const nowS=new Date(Date.now()+9*3600e3).toISOString().slice(0,13); // 日本時間の今の時刻
  let i0=h.time.findIndex(t=>t.slice(0,13)===nowS);if(i0<0)i0=72;const a=Math.max(0,i0-72),b=Math.min(h.time.length,i0+49),S={};
- for(const k in h)S[k]=h[k].slice(a,b);const A=k=>(S[k]||[]).map(Number),n=S.time.length,o={n,now:i0-a,times:S.time,isDay:A('is_day'),T:A('temperature_2m'),D:A('dew_point_2m'),RH:A('relative_humidity_2m'),
+ for(const k in h)S[k]=h[k].slice(a,b);return prepS(S,i0-a)}
+function prepS(S,now){const A=k=>(S[k]||[]).map(v=>v==null?NaN:+v),n=S.time.length,o={n,now,times:S.time,isDay:A('is_day'),T:A('temperature_2m'),D:A('dew_point_2m'),RH:A('relative_humidity_2m'),
   W:A('wind_speed_10m'),G:A('wind_gusts_10m'),PP:A('precipitation_probability'),PR:A('precipitation'),VI:A('visibility').map(v=>v/1000),PS:A('pressure_msl')};
  o.BT=S.time.map((_,i)=>bodyT(S,i));o.dr=S.time.map((_,i)=>dewRisk(S,i));
  o.lv={dew:o.dr.map(r=>r>=2?2:r),hum:S.time.map((_,i)=>Math.max(o.RH[i]>=90?2:o.RH[i]>=80?1:0,o.VI[i]<1?2:o.VI[i]<5?1:0)),
@@ -2908,7 +2910,7 @@ function wchart(box,o,D){const el=box,H=Math.max(90,el.clientHeight),L=32,R=o.y2
   ys=(v,ax)=>{const[a,b]=ax===2?o.y2:o.y;return T+ph*(1-(Math.max(a,Math.min(b,v))-a)/(b-a))};let g='',ax='',ax2='';
  for(let i=0;i<n-1;i++){if(!D.isDay[i])g+=`<rect x="${xs(i)}" y="${T}" width="${PXH+.5}" height="${ph}" fill="#fff" opacity=".035"/>`;
   const lv=o.band?o.band[i]:0;if(lv)g+=`<rect x="${xs(i)}" y="${T}" width="${PXH+.5}" height="${ph}" fill="${WLC[lv]}" opacity="${lv===2?.17:.10}"/>`}
- g+=`<rect x="0" y="${T}" width="${xs(D.now)}" height="${ph}" fill="#000" opacity=".28"/>`; // 過去は少し暗く
+ if(!D.hist)g+=`<rect x="0" y="${T}" width="${xs(D.now)}" height="${ph}" fill="#000" opacity=".28"/>`; // 過去は少し暗く（日誌で過去の日を見ているときは出さない）
  for(let k=0;k<=4;k++){const v=o.y[0]+(o.y[1]-o.y[0])*k/4,y=ys(v);g+=`<line x1="0" x2="${pw+16}" y1="${y}" y2="${y}" stroke="#fff" opacity=".06"/>`;
   ax+=`<text x="${L-3}" y="${y+3}" text-anchor="end" fill="#6c7884" font-size="9">${o.fmt(v)}</text>`;
   if(o.y2)ax2+=`<text x="3" y="${y+3}" fill="#6c7884" font-size="9">${o.fmt2(o.y2[0]+(o.y2[1]-o.y2[0])*k/4)}</text>`}
@@ -2923,10 +2925,10 @@ function wchart(box,o,D){const el=box,H=Math.max(90,el.clientHeight),L=32,R=o.y2
   g+=`<path d="${p}" fill="none" stroke="${l.c}" stroke-width="${l.w||2}" ${l.dash?`stroke-dasharray="${l.dash}"`:''} stroke-linejoin="round" stroke-linecap="round"/>`;
   if(l.lv)for(const k of[1,2]){let q='';for(let i=0;i<n-1;i++)if(Math.max(l.lv[i]|0,l.lv[i+1]|0)===k&&isFinite(l.v[i])&&isFinite(l.v[i+1]))q+=`M${xs(i).toFixed(1)},${ys(l.v[i],l.axis).toFixed(1)}L${xs(i+1).toFixed(1)},${ys(l.v[i+1],l.axis).toFixed(1)}`; /* 注意は黄・警戒は赤で線を塗り替える */
    if(q)g+=`<path class="lv${k}" d="${q}" fill="none" stroke="${WLC[k]}" stroke-width="${(l.w||2)+.6}" ${l.dash?`stroke-dasharray="${l.dash}"`:''} stroke-linecap="round"/>`}}
- const x0=xs(D.now+new Date().getMinutes()/60);g+=`<line x1="${x0}" x2="${x0}" y1="${T}" y2="${T+ph}" stroke="#ff4fd8" stroke-width="1.4"/><text x="${x0-4}" y="${T+10}" text-anchor="end" fill="#9aa6b2" font-size="9">◀ 実績</text><text x="${x0+4}" y="${T+10}" fill="#ff4fd8" font-size="9">予報 ▶</text>`;
+ const x0=xs(D.now+new Date().getMinutes()/60);if(!D.hist)g+=`<line x1="${x0}" x2="${x0}" y1="${T}" y2="${T+ph}" stroke="#ff4fd8" stroke-width="1.4"/><text x="${x0-4}" y="${T+10}" text-anchor="end" fill="#9aa6b2" font-size="9">◀ 実績</text><text x="${x0+4}" y="${T+10}" fill="#ff4fd8" font-size="9">予報 ▶</text>`;
  el.innerHTML=`<svg class="ax" style="left:0;width:${L}px" font-family="B612 Mono,monospace">${ax}</svg><div class="scr" style="left:${L}px;right:${R}px"><svg style="width:${pw+16}px;height:100%" font-family="B612 Mono,monospace">${g}</svg></div>`+(o.y2?`<svg class="ax" style="right:0;width:${R}px" font-family="B612 Mono,monospace">${ax2}</svg>`:'')}
-function drawWxg(){const G=$('wxg-grid');if(!wxgOn)return;if(!tr){G.innerHTML='<p class="note">気象データを取得中…</p>';fetchTrend();return}
- const D=tr,n=D.n,f0=D.now,fut=a=>a.slice(f0),mm=(a,p)=>{const f=a.filter(isFinite);return[Math.floor(Math.min(...f)-p),Math.ceil(Math.max(...f)+p)]},hmT=i=>D.times[i].slice(11,16),
+function drawWxg(){const G=$('wxg-grid');if(!wxgOn)return;if(!tr&&!wxdView){G.innerHTML='<p class="note">気象データを取得中…</p>';fetchTrend();return}
+ const D=wxdView?wxdView.D:tr,n=D.n,f0=D.now,fut=a=>a.slice(f0),mm=(a,p)=>{const f=a.filter(isFinite);return[Math.floor(Math.min(...f)-p),Math.ceil(Math.max(...f)+p)]},hmT=i=>D.times[i].slice(11,16),
   dayT=i=>{const d=D.times[i];return(d.slice(0,10)===D.times[f0].slice(0,10)?'':(+d.slice(8,10))+'日')+hmT(i)},
   span=(lv,f)=>{let i=lv.findIndex((v,k)=>k>=f0&&f(v));if(i<0)return'';let j=i;while(j+1<n&&f(lv[j+1]))j++;return dayT(i)+'〜'+dayT(Math.min(n-1,j+1))},
   mx=a=>Math.max(0,...fut(a)),
@@ -2935,8 +2937,8 @@ function drawWxg(){const G=$('wxg-grid');if(!wxgOn)return;if(!tr){G.innerHTML='<
  const dLv=mx(D.lv.dew),hLv=mx(D.lv.hum),rLv=mx(D.lv.rain),pLv=mx(D.lv.pres);
  const worst=Math.min(...fut(D.BT).map((b,i)=>b-D.D[f0+i])),wet=Math.max(...fut(D.dr));
  G.innerHTML=card('wc-dew','結露 ・ 気温 / 露点 / ボディ',dLv,dLv?(wet===3?'びっしょり ':'結露 ')+span(D.dr,r=>r>=2)+` 最悪 ${worst.toFixed(1)}℃差`:(wet?'注意 '+span(D.dr,r=>r>=1):''),chip('#ffb02e','気温',D.T[c].toFixed(1)+'℃')+chip('#39d0ff','露点',D.D[c].toFixed(1)+'℃')+chip('#eef3f6','ボディ推定',D.BT[c].toFixed(1)+'℃'))
-  +card('wc-hum','湿度 ・ 視程',hLv,hLv?(fut(D.RH).some(v=>v>=90)?'湿度90%↑ '+span(D.RH,v=>v>=90)+' ':'')+(fut(D.VI).some(v=>v<5)?'視界'+(fut(D.VI).some(v=>v<1)?'1km未満':'5km未満')+' '+span(D.VI,v=>v<5):''):'',chip('#5aa8ff','湿度',Math.round(D.RH[c])+'%')+chip('#3be36a','視程',(D.VI[c]>=20?'20+':D.VI[c].toFixed(1))+'km'))
-  +card('wc-rain','雨 ・ 風',rLv,rLv?(fut(D.PP).some(v=>v>=50)?'雨 '+span(D.PP,v=>v>=50)+' ':'')+(mx(D.G)>=WTH.g1?'突風 '+mx(D.G).toFixed(0)+'m/s':''):'',chip('#2a86e8','降水確率',Math.round(D.PP[c])+'%')+chip('#c9f06b','風',D.W[c].toFixed(1)+'m/s')+chip('#ff8a20','突風',D.G[c].toFixed(0)+'m/s'))
+  +card('wc-hum','湿度 ・ 視程',hLv,hLv?(fut(D.RH).some(v=>v>=90)?'湿度90%↑ '+span(D.RH,v=>v>=90)+' ':'')+(fut(D.VI).some(v=>v<5)?'視界'+(fut(D.VI).some(v=>v<1)?'1km未満':'5km未満')+' '+span(D.VI,v=>v<5):''):'',chip('#5aa8ff','湿度',Math.round(D.RH[c])+'%')+(isFinite(D.VI[c])?chip('#3be36a','視程',(D.VI[c]>=20?'20+':D.VI[c].toFixed(1))+'km'):''))
+  +card('wc-rain','雨 ・ 風',rLv,rLv?(fut(D.PP).some(v=>v>=50)?'雨 '+span(D.PP,v=>v>=50)+' ':'')+(mx(D.G)>=WTH.g1?'突風 '+mx(D.G).toFixed(0)+'m/s':''):'',(isFinite(D.PP[c])?chip('#2a86e8','降水確率',Math.round(D.PP[c])+'%'):chip('#2a86e8','降水量',(D.PR[c]||0).toFixed(1)+'mm'))+chip('#c9f06b','風',D.W[c].toFixed(1)+'m/s')+chip('#ff8a20','突風',D.G[c].toFixed(0)+'m/s'))
   +card('wc-pres','気圧',pLv,pLv?'3時間で'+(pLv===2?'5':'3')+'hPa以上低下 '+span(D.lv.pres,v=>v>=1):'',chip('#c38bff','気圧',Math.round(D.PS[c])+'hPa')+chip('#7d8995','この先24h',(D.PS[Math.min(n-1,c+24)]-D.PS[c]>=0?'+':'')+(D.PS[Math.min(n-1,c+24)]-D.PS[c]).toFixed(1)));
  wchart($('wc-dew'),{y:mm([...D.T,...D.D,...D.BT],1.5),fmt:v=>v.toFixed(0)+'°',band:D.lv.dew,fill:{a:D.BT,b:D.D,c:'#ff3b3b'},lines:[{v:D.T,c:'#ffb02e',w:2,glow:1,lv:D.lv.temp},{v:D.D,c:'#39d0ff',w:2,glow:1},{v:D.BT,c:'#eef3f6',w:1.5,dash:'4 3',lv:D.lv.dew}]},D);
  wchart($('wc-hum'),{y:[0,100],y2:[0,20],fmt:v=>v.toFixed(0)+'%',fmt2:v=>v.toFixed(0)+'k',band:D.lv.hum,hlines:[{y:80,c:'#ffd23a'},{y:90,c:'#ff4d4d'}],lines:[{v:D.RH,c:'#5aa8ff',w:2,glow:1,lv:D.RH.map(v=>v>=90?2:v>=80?1:0)},{v:D.VI.map(v=>Math.min(20,v)),c:'#3be36a',w:1.6,axis:2,lv:D.VI.map(v=>v<1?2:v<5?1:0)}]},D);
@@ -2944,9 +2946,96 @@ function drawWxg(){const G=$('wxg-grid');if(!wxgOn)return;if(!tr){G.innerHTML='<
  wchart($('wc-rain'),{y:[0,100],y2:[0,wmax],fmt:v=>v.toFixed(0)+'%',fmt2:v=>v.toFixed(0),band:D.lv.rain,bars:[{v:D.PP,c:v=>v>=80?'#ff4d4d':v>=50?'#ffd23a':'#2a86e8'}],lines:[{v:D.W,c:'#c9f06b',w:2,axis:2,glow:1,lv:D.W.map(v=>v>=WTH.w2?2:v>=WTH.w1?1:0)},{v:D.G,c:'#ff8a20',w:1.3,dash:'3 3',axis:2,lv:D.G.map(v=>v>=WTH.g2?2:v>=WTH.g1?1:0)}]},D);
  wchart($('wc-pres'),{y:mm(D.PS,1),fmt:v=>v.toFixed(0),band:D.lv.pres,lines:[{v:D.PS,c:'#c38bff',w:2,glow:1,lv:D.lv.pres}]},D);
  // 横スクロールは4枚そろえて動かす。最初は「今」が左から1/4の位置
- const scs=[...G.querySelectorAll('.scr')];let lock=false;const vw=scs[0]?scs[0].clientWidth:300,want=wxgPos!=null?wxgPos:8+f0*PXH-vw*.25;
+ const scs=[...G.querySelectorAll('.scr')];let lock=false;const vw=scs[0]?scs[0].clientWidth:300,want=D.hist?0:wxgPos!=null?wxgPos:8+f0*PXH-vw*.25;
  scs.forEach(sc=>{sc.scrollLeft=want;sc.addEventListener('scroll',()=>{if(lock)return;lock=true;wxgPos=sc.scrollLeft;scs.forEach(o=>{if(o!==sc)o.scrollLeft=sc.scrollLeft});lock=false},{passive:true})});
- $('wxg-sub').textContent=(trAt?'取得 '+fmtT(trAt):'')+' ・ 左へずらすと過去3日の実績、右へ2日先の予報 ・ 白点線＝車のボディ推定温度 ・ 線の黄＝注意、赤＝警戒';}
+ $('wxg-sub').textContent=D.hist?`${wxdJp(wxdView.date)} の記録（${WXD_SRC[wxdView.src]||wxdView.src}）・ 白点線＝車のボディ推定温度 ・ 線の黄＝注意、赤＝警戒`:(trAt?'取得 '+fmtT(trAt):'')+' ・ 左へずらすと過去3日の実績、右へ2日先の予報 ・ 白点線＝車のボディ推定温度 ・ 線の黄＝注意、赤＝警戒';}
+/* ---------- 気象日誌（2026-12-02 総司令の希望）：過去の気象を1日ずつ OneDrive に残し、年月日で呼び出す・文章で検索・よく似た日を出す
+   OneDrive：/Apps/CockpitNav/wx/diary/YYYY-MM-<端末>.json（1時間ごとの値・文章・似た日を探すための数値）と、同じ名前の .txt（文章だけ。OneDrive でも検索できる）
+   iPhone の中にも13か月分を持つ（OneDrive につないでいなくても使える）。場所は約1km（小数2けた）に丸める */
+const WXD_DIR='/Apps/CockpitNav/wx/diary/',WXDK='wxdIdx',WXD_SRC={fc:'予報モデルの解析値',era5:'再解析（ERA5）'};
+const WXDH=['temperature_2m','dew_point_2m','relative_humidity_2m','precipitation_probability','precipitation','wind_speed_10m','wind_direction_10m','wind_gusts_10m','cloud_cover','is_day','visibility','pressure_msl','shortwave_radiation'];
+let wxdIdx={},wxdView=null,wxdBusy=false,wxdPT=0;try{wxdIdx=JSON.parse(localStorage.getItem(WXDK)||'{}')||{}}catch(e){}
+const wxdJp=d=>{const t=new Date(d+'T12:00:00+09:00');return`${+d.slice(0,4)}年${+d.slice(5,7)}月${+d.slice(8,10)}日(${WD[t.getUTCDay()]})`};
+const wxdToday=()=>jst(Date.now()).slice(0,10);
+const wxdMoGet=m=>{try{return JSON.parse(localStorage.getItem('wxdM:'+m)||'null')}catch(e){return null}};
+function wxdMoPut(m,days){try{localStorage.setItem('wxdM:'+m,JSON.stringify(days))}catch(e){}
+ const lim=jst(Date.now()-400*DAY).slice(0,7);for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('wxdM:')&&k.slice(5)<lim)localStorage.removeItem(k)}}   // iPhone の中は13か月分だけ（全部は OneDrive に残る）
+/* Open-Meteo の1時間ごとの値を日ごとに分ける（0〜23時がそろった日だけ） */
+function wxdDays(h){const by={},out={};h.time.forEach((t,i)=>{(by[t.slice(0,10)]=by[t.slice(0,10)]||[]).push(i)});
+ for(const d in by){const ix=by[d];if(ix.length<24)continue;const o={time:ix.map(i=>h.time[i])};for(const k of WXDH)if(Array.isArray(h[k]))o[k]=ix.map(i=>h[k][i]==null||!isFinite(+h[k][i])?null:Math.round(+h[k][i]*100)/100);
+  if(!Array.isArray(o.temperature_2m)||o.temperature_2m.every(v=>v==null))continue;out[d]=o}return out}
+/* 1日の要約（文章・タグ・似た日を探すための数値） */
+function wxdSum(d,o,pl){const A=k=>(o[k]||[]).filter(v=>v!=null&&isFinite(v)).map(Number),mx=a=>a.length?Math.max(...a):null,mn=a=>a.length?Math.min(...a):null,av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,f1=v=>v==null?'—':v.toFixed(1),f0=v=>v==null?'—':Math.round(v);
+ const T=A('temperature_2m'),Dp=A('dew_point_2m'),RH=A('relative_humidity_2m'),PR=A('precipitation'),PP=A('precipitation_probability'),W=A('wind_speed_10m'),G=A('wind_gusts_10m'),PS=A('pressure_msl'),CC=A('cloud_cover'),VI=A('visibility').map(v=>v/1000);
+ const pr=PR.reduce((x,y)=>x+y,0),cc=av(CC),g=mx(G),tx=mx(T),tn=mn(T),rh=av(RH),viN=mn(VI);
+ let dr=[];try{const S={...o};for(const k of WXDH)if(!S[k])S[k]=o.time.map(()=>null);dr=o.time.map((_,i)=>{try{return dewRisk(S,i)}catch(e){return 0}})}catch(e){}
+ const wet=dr.map((r,i)=>r>=2?i:-1).filter(i=>i>=0),dewH=wet.length;
+ let drop=0;for(let i=3;i<(o.pressure_msl||[]).length;i++){const a=o.pressure_msl[i-3],b=o.pressure_msl[i];if(a!=null&&b!=null)drop=Math.min(drop,b-a)}
+ const sky=viN!=null&&viN<1?'霧':pr>=10?'雨':pr>=1?(cc!=null&&cc>=70?'くもり時々雨':'晴れ時々雨'):cc==null?'—':cc>=80?'くもり':cc>=50?'くもり時々晴れ':cc>=20?'晴れ時々くもり':'晴れ';
+ const tags=[sky];if(dewH)tags.push('結露');if(g!=null&&g>=15)tags.push('強風');else if(g!=null&&g>=7)tags.push('風強め');if(drop<=-5)tags.push('気圧急低下');if(tx!=null&&tx>=30)tags.push('暑い');if(tn!=null&&tn<=3)tags.push('冷え込み');if(rh!=null&&rh<40)tags.push('乾燥');if(rh!=null&&rh>=85)tags.push('多湿');if(pr>=1&&!sky.includes('雨'))tags.push('雨');
+ const ps0=(o.pressure_msl||[]).find(v=>v!=null),ps1=[...(o.pressure_msl||[])].reverse().find(v=>v!=null),dps=ps0!=null&&ps1!=null?ps1-ps0:null;
+ const t=`${wxdJp(d)}${pl?' '+pl:''} ${sky}。気温 ${f1(tn)}〜${f1(tx)}℃、露点 ${f1(mn(Dp))}〜${f1(mx(Dp))}℃。湿度 平均${f0(rh)}%（最高${f0(mx(RH))}%）。降水 ${pr.toFixed(1)}mm${PP.length?`（降水確率 最大${f0(mx(PP))}%）`:''}。風 平均${f1(av(W))}m/s・突風 最大${f0(g)}m/s。`
+  +(dps!=null?`気圧 ${f0(ps0)}→${f0(ps1)}hPa（${dps>=2?'上昇':dps<=-2?'低下':'横ばい'}）。`:'')+(viN!=null?`視程 最低${viN>=20?'20km以上':viN.toFixed(1)+'km'}。`:'')
+  +(dewH?`結露 ${dewH}時間（${o.time[wet[0]].slice(11,16)}〜${o.time[wet[wet.length-1]].slice(11,16)}）。`:'結露なし。')+` 【${tags.join('・')}】`;
+ const r2=v=>v==null?null:Math.round(v*10)/10;
+ return{t,tags,f:[r2(tx),r2(tn),r2(rh),r2(Math.log1p(pr)),r2(g),r2(av(PS)),r2(dps),r2(cc),dewH]}}
+const WXDS=[3,3,10,0.8,4,6,4,25,3];   // 似た日：最高・最低気温3℃、湿度10%、雨（対数）、突風4m/s、気圧6hPa、気圧の変化4hPa、雲25%、結露3時間を同じ重みとみなす
+function wxdDist(a,b){let s=0,n=0;for(let i=0;i<WXDS.length;i++){if(a[i]==null||b[i]==null)continue;const x=(a[i]-b[i])/WXDS[i];s+=x*x;n++}return n>=4?Math.sqrt(s/n*WXDS.length):Infinity}
+function wxdSimilar(f,skip,k){return Object.entries(wxdIdx).filter(([d,x])=>d!==skip&&x.f).map(([d,x])=>({d,x,dist:wxdDist(f,x.f)})).filter(r=>isFinite(r.dist)).sort((a,b)=>a.dist-b.dist).slice(0,k||5).map(r=>({...r,score:Math.round(100*Math.exp(-r.dist/3))}))}
+function wxdSearch(q){const w=String(q||'').trim().split(/[\s　]+/).filter(Boolean).map(x=>x.replace(/^(\d{4})-(\d{1,2})$/,(m,y,mo)=>`${+y}年${+mo}月`));if(!w.length)return[];
+ const TG=['晴れ','くもり','雨','霧','結露','強風','風強め','気圧急低下','暑い','冷え込み','乾燥','多湿'];   // 「結露なし」で「結露」が当たらないよう、天気の言葉は【】の中で探す
+ return Object.entries(wxdIdx).filter(([d,x])=>w.every(t=>{const tx=x.t||'',tg=tx.slice(tx.lastIndexOf('【'));return TG.includes(t)?tg.includes(t):(tx.includes(t)||d.startsWith(t))})).sort((a,b)=>a[0]<b[0]?1:-1).slice(0,60).map(([d,x])=>({d,x}))}
+function wxdPlace(){try{if(typeof warnNow!=='undefined'&&warnNow&&warnNow.place)return warnNow.place}catch(e){}return''}
+/* 日ごとに保存（今日より前の日だけ。すでにある日は書き換えない。ただし予報モデルの値しかない日は、再解析が来たら入れ替える） */
+async function wxdSave(h,src,la,lo){if(!h||!h.time||st.demo)return 0;const today=wxdToday(),days=wxdDays(h),pl=wxdPlace(),by={};let n=0;
+ for(const d in days){if(d>=today)continue;const old=wxdIdx[d];if(old&&!(old.src==='fc'&&src==='era5'))continue;
+  const sm=wxdSum(d,days[d],pl),rec={la:Math.round(la*100)/100,lo:Math.round(lo*100)/100,pl,src,saved:Math.round(Date.now()/1000),h:days[d],t:sm.t,f:sm.f};
+  (by[d.slice(0,7)]=by[d.slice(0,7)]||{})[d]=rec;wxdIdx[d]={t:sm.t,f:sm.f,src,pl};n++}
+ if(!n)return 0;for(const m in by){const L=wxdMoGet(m)||{};Object.assign(L,by[m]);wxdMoPut(m,L)}
+ try{localStorage.setItem(WXDK,JSON.stringify(wxdIdx))}catch(e){}pref.wxdUp=Object.assign(pref.wxdUp||{},Object.fromEntries(Object.keys(by).map(m=>[m,1])));save();clearTimeout(wxdPT);wxdPT=setTimeout(wxdPush,45000);wxdStat();return n}   // OneDrive へはまとめて少し後に送る
+/* OneDrive へ送る（月ごと・端末ごとの1ファイル。OneDrive にある日は消さずに足す） */
+async function wxdPush(){if(wxdBusy||typeof odAcct==='undefined'||!odAcct||odNeed)return;const ms=Object.keys(pref.wxdUp||{});if(!ms.length)return;wxdBusy=true;
+ try{const tk=await odToken(),H={Authorization:'Bearer '+tk};
+  for(const m of ms){const L=wxdMoGet(m)||{},path=WXD_DIR+m+'-'+pref.devId;let F={app:'cockpit-nav-wxd',ver:1,dev:pref.devId,month:m,tz:'Asia/Tokyo',days:{}};
+   const g=await fetch(GR+path+'.json:/content',{headers:H,cache:'no-store'});if(g.ok){try{const j=await g.json();if(j&&j.days)F.days=j.days}catch(e){}}else if(g.status!==404)continue;
+   for(const d in L){const o=F.days[d];if(!o||(o.src==='fc'&&L[d].src==='era5'))F.days[d]=L[d]}
+   const r=await fetch(GR+path+'.json:/content',{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(F)});if(!r.ok)continue;
+   const txt=Object.keys(F.days).sort().map(d=>F.days[d].t).join('\n')+'\n';await fetch(GR+path+'.txt:/content',{method:'PUT',headers:{...H,'Content-Type':'text/plain; charset=utf-8'},body:txt}).catch(()=>{});
+   delete pref.wxdUp[m];save()}}catch(e){}finally{wxdBusy=false}}
+/* OneDrive にある日誌（もう1台の iPhone の分も）を読んで、検索・似た日の対象にする */
+async function wxdPull(){if(typeof odAcct==='undefined'||!odAcct||odNeed)return;try{const tk=await odToken(),H={Authorization:'Bearer '+tk};
+  const L0=await fetch(GR+WXD_DIR.replace(/\/$/,'')+':/children?$select=name,eTag&$top=999',{headers:H,cache:'no-store'});if(!L0.ok)return;const kids=(await L0.json()).value||[];pref.wxdTag=pref.wxdTag||{};let ch=0;
+  for(const k of kids){if(!/^\d{4}-\d{2}-[A-Za-z0-9]+\.json$/.test(k.name)||pref.wxdTag[k.name]===k.eTag)continue;
+   try{const r=await fetch(GR+WXD_DIR+k.name+':/content',{headers:H,cache:'no-store'});if(!r.ok)continue;const j=await r.json();
+    for(const d in j.days||{}){const x=j.days[d],o=wxdIdx[d];if(!x||!x.t)continue;if(!o||(o.src==='fc'&&x.src==='era5')){wxdIdx[d]={t:x.t,f:x.f,src:x.src,pl:x.pl};ch++}}pref.wxdTag[k.name]=k.eTag}catch(e){}}
+  if(ch){try{localStorage.setItem(WXDK,JSON.stringify(wxdIdx))}catch(e){}}save();wxdStat()}catch(e){}}
+/* 1日分の1時間ごとの値を取り出す（iPhone の中 → なければ OneDrive） */
+async function wxdLoad(d){const m=d.slice(0,7),L=wxdMoGet(m);if(L&&L[d])return L[d];
+ if(typeof odAcct!=='undefined'&&odAcct&&!odNeed){try{const tk=await odToken(),H={Authorization:'Bearer '+tk};const L0=await fetch(GR+WXD_DIR.replace(/\/$/,'')+':/children?$select=name&$top=999',{headers:H,cache:'no-store'});
+  const kids=L0.ok?((await L0.json()).value||[]).filter(k=>k.name.startsWith(m+'-')&&k.name.endsWith('.json')):[];
+  for(const k of kids){const r=await fetch(GR+WXD_DIR+k.name+':/content',{headers:H,cache:'no-store'});if(!r.ok)continue;const j=await r.json();if(j.days&&j.days[d])return j.days[d]}}catch(e){}}
+ return null}
+async function wxdShow(d){const x=await wxdLoad(d);if(!x||!x.h){$('wxd-text').textContent=`${wxdJp(d)} の記録はありません`+(wxdIdx[d]?'（OneDrive から読めませんでした）':'');return false}
+ const D=prepS(x.h,0);D.hist=true;wxdView={date:d,src:x.src,D,f:x.f};$('wxd-text').textContent=x.t||'';$('wxd-now').hidden=false;$('wxd-date').value=d;wxgPos=null;drawWxg();return true}
+function wxdBack(){wxdView=null;$('wxd-now').hidden=true;$('wxd-text').textContent='';if(!tr)$('wxg-sub').textContent='';wxgPos=null;drawWxg()}
+function wxdList(rows,head){const L=$('wxd-list');L.innerHTML=(head?`<div class="nt">${esc(head)}</div>`:'')+rows.map(r=>`<button data-d="${r.d}">${r.score!=null?`<em>${r.score}%</em> `:''}<b>${esc(wxdJp(r.d))}</b> ${esc((r.x.t||'').replace(/^\S+\s/,'').slice(0,90))}</button>`).join('')||'<div class="nt">見つかりませんでした</div>';
+ L.querySelectorAll('button[data-d]').forEach(b=>b.addEventListener('click',()=>wxdShow(b.dataset.d)))}
+function wxdTodayF(){try{if(!tr||!tr._raw)return null;const dd=wxdDays(tr._raw),d=wxdToday();return dd[d]?{d,f:wxdSum(d,dd[d],'').f}:null}catch(e){return null}}
+function wxdSimUi(){const base=wxdView?{d:wxdView.date,f:wxdView.f}:wxdTodayF();if(!base||!base.f){wxdList([],'くらべる日の値がありません');return}
+ wxdList(wxdSimilar(base.f,base.d,5),`${wxdJp(base.d)}${wxdView?'':'（今日・予報込み）'} に似た日`)}
+function wxdStat(){const n=Object.keys(wxdIdx).length,ds=Object.keys(wxdIdx).sort();$('wxd-st').textContent=n?`保存 ${n}日（${ds[0]}〜${ds[n-1]}）${typeof odAcct!=='undefined'&&odAcct?'・OneDrive':'・この iPhone だけ（OneDrive 未接続）'}`:'まだ記録がありません';$('wxd-bf').hidden=!!pref.wxdBf}
+/* 過去1年を取り込む（再解析 ERA5。5日ほど遅れて出るので、直近の1週間は予報モデルの値で埋める） */
+async function wxdBackfill(){if(st.lat==null){msg('現在地が分かってから取り込みます');return}const la=st.lat,lo=st.lon,t=Date.now(),s=jst(t-365*DAY).slice(0,10),e=jst(t-6*DAY).slice(0,10),q=`latitude=${la.toFixed(2)}&longitude=${lo.toFixed(2)}&timezone=Asia%2FTokyo&wind_speed_unit=ms`;
+ $('wxd-bf').disabled=true;$('wxd-st').textContent='過去1年を取り込み中…';let n=0;
+ try{const j=await(await fetch(`https://archive-api.open-meteo.com/v1/archive?${q}&start_date=${s}&end_date=${e}&hourly=${WXDH.filter(k=>k!=='precipitation_probability'&&k!=='visibility').join(',')}`)).json();if(j&&j.hourly)n+=await wxdSave(j.hourly,'era5',la,lo)}catch(err){}
+ try{const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?${q}&past_days=7&forecast_days=1&hourly=${WXDH.join(',')}`)).json();if(j&&j.hourly)n+=await wxdSave(j.hourly,'fc',la,lo)}catch(err){}
+ $('wxd-bf').disabled=false;if(n){pref.wxdBf=wxdToday();save()}wxdStat();msg(n?`気象日誌：${n}日分を取り込みました`:'気象日誌：取り込めませんでした（電波を確かめてください）')}
+$('wxg-dia').addEventListener('click',()=>{const P=$('wxd'),on=P.hidden;P.hidden=!on;$('wxg-dia').classList.toggle('on',on);if(on){if(!$('wxd-date').value)$('wxd-date').value=jst(Date.now()-DAY).slice(0,10);$('wxd-date').max=jst(Date.now()-DAY).slice(0,10);wxdStat();wxdPull()}else if(wxdView)wxdBack()});
+$('wxd-go').addEventListener('click',()=>{const d=$('wxd-date').value;if(d)wxdShow(d)});$('wxd-date').addEventListener('change',()=>{const d=$('wxd-date').value;if(d)wxdShow(d)});
+$('wxd-now').addEventListener('click',wxdBack);$('wxd-sim').addEventListener('click',wxdSimUi);$('wxd-bf').addEventListener('click',wxdBackfill);
+$('wxd-find').addEventListener('click',()=>{const q=$('wxd-q').value;wxdList(wxdSearch(q).map(r=>r),`「${q}」 ${wxdSearch(q).length}日`)});$('wxd-q').addEventListener('keydown',e=>{if(e.key==='Enter')$('wxd-find').click()});
+setTimeout(wxdPush,90000);setInterval(wxdPush,30*60000);
+
 /* ---------- 注意・警戒を画面に出す（上の数字の色・結露アラート） ---------- */
 function wxAlerts(){if(!tr)return;const D=tr,c=D.now,nx=(a,h)=>Math.max(0,...a.slice(c,c+h)),col=lv=>lv===2?'#ff4d4d':lv===1?'#ffd23a':'';
  const set=(id,lv)=>{const e=$(id);if(e)e.style.color=col(lv)};
@@ -2964,7 +3053,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612021930',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612022300',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -3535,7 +3624,7 @@ $('pb-root').value=pref.pbRoot||'';$('pb-root').addEventListener('change',e=>{pr
 $('pb-osm').checked=pref.pbOsm===true;$('pb-osm').addEventListener('change',e=>{pref.pbOsm=!!e.target.checked;if(pref.pbOsm)pref.pbOsmAt=Date.now();save()});
 $('pb-go').addEventListener('click',async()=>{$('pb-st').textContent='搬送先を探しています…';const r=await pbScan(true);if(!r.length&&!/受入/.test($('pb-st').textContent))$('pb-st').textContent='Photo Bridge のフォルダ（VEZEL_PhotoBridge_…）が見つかりません。場所を確かめてね'});
 let pbAutoAt=0;setInterval(()=>{if(!odAcct||odNeed||Date.now()-pbAutoAt<30*60e3||Date.now()-PB_T0<90000)return;if(!pbAutoOk())return;pbAutoAt=Date.now();pbScan(false)},60000);const PB_T0=Date.now();   // 起動から90秒以降、停車中に30分ごと：新しい・変わった・未完了の搬送だけ照合
-/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,bigZ:()=>V.big.m.getZoom(),vOn,tripsNow:()=>trips,walkDist,pastStyle,osrm,sayEnAuto,carSay,sayAuto,drawPast,pastAll,dpSimp,arcSync,setTrips:T=>{trips=T;cur=null;drawPast()},setArc:A=>{arcT=A;drawPast()},pastCount:()=>[pastL.getLayers().length,pastLm.getLayers().length],pastStyles:()=>[pastL,pastLm].map(g=>g.getLayers().map(l=>[l.options.color,l.options.dashArray||'',l.options.weight])),acPhase,acTrSet:(id,t)=>{acTr[id]=t},acAge:ms=>{for(const k in acSaid)acSaid[k]-=ms;for(const k in acPhSaid)acPhSaid[k].t-=ms},getSt:()=>({trk:st.trk,spd:st.spd,rec:st.rec,trkShow:st.trkShow,trkN:VS.map(v=>v.track.getLatLngs().length),trkOn:VS.map(v=>v.m.hasLayer(v.track)&&v.m.hasLayer(v.dots))}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,bigCfg:()=>V.big.cfg,setBig:o=>{Object.assign(V.big.cfg,o);save();applyView(V.big);syncBar()},trLayers:()=>VS.map(v=>Object.values(v.trLs||{}).filter(Boolean).length),hAdd,vClean,vNavy,acTest:L=>{VS.forEach(v=>v.cfg.wx.ac=true);acList=L;drawAc()},accTick,mvState:()=>mvSt,qaRun,qaCheck,pbRun,pbScan,pbVerify,pbAutoOk,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
+/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,wxdPush,wxdPull,wxdDays,wxdSum,wxdSave,wxdSearch,wxdSimilar,wxdShow,wxdBack,wxdIdx:()=>wxdIdx,wxdMoGet,bigZ:()=>V.big.m.getZoom(),vOn,tripsNow:()=>trips,walkDist,pastStyle,osrm,sayEnAuto,carSay,sayAuto,drawPast,pastAll,dpSimp,arcSync,setTrips:T=>{trips=T;cur=null;drawPast()},setArc:A=>{arcT=A;drawPast()},pastCount:()=>[pastL.getLayers().length,pastLm.getLayers().length],pastStyles:()=>[pastL,pastLm].map(g=>g.getLayers().map(l=>[l.options.color,l.options.dashArray||'',l.options.weight])),acPhase,acTrSet:(id,t)=>{acTr[id]=t},acAge:ms=>{for(const k in acSaid)acSaid[k]-=ms;for(const k in acPhSaid)acPhSaid[k].t-=ms},getSt:()=>({trk:st.trk,spd:st.spd,rec:st.rec,trkShow:st.trkShow,trkN:VS.map(v=>v.track.getLatLngs().length),trkOn:VS.map(v=>v.m.hasLayer(v.track)&&v.m.hasLayer(v.dots))}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,bigCfg:()=>V.big.cfg,setBig:o=>{Object.assign(V.big.cfg,o);save();applyView(V.big);syncBar()},trLayers:()=>VS.map(v=>Object.values(v.trLs||{}).filter(Boolean).length),hAdd,vClean,vNavy,acTest:L=>{VS.forEach(v=>v.cfg.wx.ac=true);acList=L;drawAc()},accTick,mvState:()=>mvSt,qaRun,qaCheck,pbRun,pbScan,pbVerify,pbAutoOk,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
 function edgeApply(){const c=$('ck');if(!c)return;const on=pref.edge!==false,a=scr(),land=innerWidth>innerHeight;document.documentElement.classList.toggle('capL',CAP&&land); /* iPhoneアプリの横向き：縦向きの上下の余白（安全領域）が残る不具合の対策。横向きでは上下の余白を使わない */c.classList.toggle('edge',on);c.classList.toggle('ntL',on&&land&&(a===90));c.classList.toggle('ntR',on&&land&&(a===-90||a===270));setTimeout(()=>{try{size()}catch(e){}},60)}
 /* APIキーの共有：初期はオフ。チェックを入れた（承認した）ときだけ送受信する。共有をやめても OneDrive上のキーは消さない（消すのは「OneDrive上のキーを削除」） */
 function keyShareUi(){$('key-share').checked=keyShareOn();$('key-share-st').textContent=keyShareOn()?'共有中（承認 '+(pref.keyShareAt?fmtD(pref.keyShareAt)+' '+fmtT(pref.keyShareAt):'済み')+'）。やめても OneDrive上のキーは消えません':'共有していません。この端末のキーは送らず、ほかの端末のキーも受け取りません'}
