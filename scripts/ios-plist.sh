@@ -11,6 +11,8 @@ setkey NSLocationAlwaysUsageDescription "現在地を地図に表示し、ナビ
 setkey NSMotionUsageDescription "ジャイロコンパスと姿勢指示器（傾き）の表示に使います。" string
 setkey NSMicrophoneUsageDescription "「ナビ、〜」などの声の指示と、洗車記録の音声入力に使います。" string
 setkey NSSpeechRecognitionUsageDescription "声の指示を文字にして操作するために使います。" string
+setkey NSCameraUsageDescription "行き先の案内状や車の汚れを撮って、住所の読み取りと汚れの解析に使います（写真は端末の中で処理します）。" string
+setkey NSPhotoLibraryUsageDescription "選んだ写真から住所を読み取ったり、車の汚れを解析したりするために使います（写真は端末の中で処理します）。" string
 setkey ITSAppUsesNonExemptEncryption false bool
 setkey UIStatusBarHidden true bool
 setkey UIViewControllerBasedStatusBarAppearance false bool
