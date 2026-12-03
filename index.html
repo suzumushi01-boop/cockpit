@@ -207,6 +207,7 @@ body.nomenu .bar{display:none}body.one .pfd{display:none!important}body.one #t-m
 @media (prefers-reduced-motion:no-preference){#go{animation:pulse 2.4s ease-in-out infinite}}
 @media (max-height:520px){.card h1{font-size:30px}.card p{margin:4px 0;font-size:13px}#go{width:112px;height:112px;margin:10px auto 6px;font-size:15px}} /* 横向きのスマホでは開始画面を詰めて、スクロールなしで押せるように */
 @keyframes pulse{50%{box-shadow:0 0 50px #3be36a88}}
+table.dhow{width:100%;border-collapse:collapse;font-size:13px}table.dhow th{white-space:nowrap;text-align:left;padding:6px 4px;vertical-align:top}table.dhow td{padding:6px 4px;border-top:1px solid #1c2530;vertical-align:top}table.dhow input{width:3.4em;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:6px;font-size:15px}a.lk{display:inline-block;margin:2px 4px 2px 0;padding:6px 10px;border:1px solid var(--c);border-radius:8px;color:var(--c);text-decoration:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -330,6 +331,7 @@ body.nomenu .bar{display:none}body.one .pfd{display:none!important}body.one #t-m
  <div id="rp-list"></div></div></div>
 <div class="sheet" id="sh-dest" hidden><div class="shin"><header><b>目的地・お気に入り</b><button data-close>閉じる</button></header>
  <form class="rrow" id="d-form"><input id="d-q" placeholder="施設名・住所・郵便番号（例：273-0005）" enterkeyhint="search" autocomplete="off" style="flex:1;min-width:180px;min-height:44px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="目的地を検索"><button type="button" id="d-mic" aria-label="声で入力">🎤</button><button type="submit">検索</button></form>
+ <div class="rrow"><label class="fbtn" style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--c);border-radius:8px;color:var(--c)">📷 写真から行き先<input type="file" id="d-img" accept="image/*" hidden></label><button type="button" id="d-img-paste">文字を貼り付け</button><span id="d-img-st" class="note"></span></div><div id="d-ocr" hidden><textarea id="d-ocr-t" rows="4" placeholder="読み取った文字（直せます）" style="width:100%;font:15px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:6px" aria-label="写真の文字"></textarea><button type="button" id="d-ocr-go">この文字で探す</button></div><div id="d-img-res"></div><div id="d-how"></div>
  <div class="bands" id="poi-row"><button data-poi="コンビニ">コンビニ</button><button data-poi="トイレ">トイレ</button><button data-poi="ガソリン">ガソリン</button><button data-poi="充電">充電</button><button data-poi="駐車場">駐車場</button><button data-poi="道の駅">道の駅</button><button data-poi="洗車場">洗車場</button></div>
  <div id="d-res"></div><div id="d-reg"></div>
  <label class="chk"><input type="checkbox" id="d-ura">登録した裏道が使えるときは裏道経由で案内（通常より早いか、1分以内の差のとき）</label>
@@ -2615,6 +2617,69 @@ async function poiSearch(kind){const me=[st.lat,st.lon],tag=POI[kind];if(!tag)re
  const j=await(await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q))).json();
  return(j.elements||[]).map(e=>{const la=e.lat??(e.center&&e.center.lat),lo=e.lon??(e.center&&e.center.lon),d=map.distance(me,[la,lo]),front=st.spd>5&&angD(brg(me,[la,lo]),st.hdg)<60;
   return{name:String((e.tags&&(e.tags.name||e.tags.brand))||kind).slice(0,40),addr:kind+(front?'・進行方向':''),lat:la,lon:lo,d,w:d*(st.spd>5?(front?0.7:1.4):1)}}).filter(p=>isFinite(p.lat)).sort((a,b)=>a.w-b.w).slice(0,12)}
+/* ---------- 写真から行き先（2026-12-03 総司令の希望）：スクショや案内状の写真の文字を iPhone 本体の文字認識で読み、住所・店名から行き先にする。
+   行き方は 徒歩／電車／バス／クルマ。交通費の目安（電車は距離からの目安、クルマはガソリン代）。クルマは目的地の近くの駐車場を出す。
+   写真は端末の中で読むだけで、送らない・残さない。電車・バスの正確な運賃と時刻は乗換アプリ（Yahoo!乗換案内・Googleマップ）に渡す */
+const TR=NP('TextReader');
+async function diOcr(file){const bmp=await createImageBitmap(file,{imageOrientation:'from-image'}).catch(()=>createImageBitmap(file)),k=Math.min(1,2000/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+ c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+ if(!TR||!TR.recognize)return{ok:false,why:'native'};const b64=c.toDataURL('image/jpeg',.9).split(',')[1];
+ try{const r=await TR.recognize({base64:b64});const L=(r&&r.lines||[]).filter(x=>x&&x.text).sort((a,b)=>Math.abs(a.y-b.y)<.012?a.x-b.x:a.y-b.y);return{ok:true,text:L.map(x=>x.text).join('\n')}}
+ catch(e){const m=String(e&&e.message||e);return{ok:false,why:/not implemented|UNIMPLEMENTED|not available/i.test(m)?'native':m}}}
+const PREF_RE='(?:北海道|東京都|(?:京都|大阪)府|[^\\s　]{2,3}県)';
+/* 文字から住所・名前・電話の候補を取り出す */
+function diParse(text){const T=String(text||'').replace(/\r/g,''),Z=s=>s.replace(/[０-９Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[−－‐―ー](?=\d)/g,'-'),lines=T.split('\n').map(s=>Z(s).trim()).filter(Boolean);
+ const addr=[],names=[],tel=[];const reA=new RegExp(PREF_RE+'?[^\\s　,、。()（）]{1,12}?[市区町村郡][^\\s　,、。()（）]{0,16}?\\d+(?:(?:丁目|番地?|号|-|の)\\d+)*(?:丁目|番地?|号)?','g');
+ for(const l of lines){const s=l.replace(/^\[?(?:住所|所在地|会場|場所|ところ)\]?[:：\s]*/,'');for(const m of s.match(reA)||[])if(!addr.includes(m))addr.push(m);
+  const t=l.match(/(?:TEL|Tel|電話|☎)?[:：\s]*(0\d{1,4}-\d{1,4}-\d{3,4})/);if(t&&!tel.includes(t[1]))tel.push(t[1]);
+  const n=l.match(/^\[?(?:店名|会場|名称|お店|場所)\]?[:：\s]*(.{2,30})$/);if(n)names.push(n[1].trim());
+  if(/(料理|食堂|ホテル|会館|会場|店|ホール|センター|カフェ|珈琲|寿司|ラーメン|焼肉|居酒屋|病院|クリニック|神社|寺|公園|駅|ビル)/.test(l)&&l.length<=24&&!/[:：]/.test(l)&&!reA.test(l)&&!names.includes(l))names.push(l);reA.lastIndex=0}
+ return{addr:addr.slice(0,5),names:names.slice(0,5),tel:tel.slice(0,3)}}
+async function diGeo(q){try{const j=await(await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(q))).json();const x=Array.isArray(j)&&j[0];const c=x&&x.geometry&&x.geometry.coordinates;return c?{lat:+c[1],lon:+c[0],title:String(x.properties&&x.properties.title||q)}:null}catch(e){return null}}
+let diRes=[];
+async function diFind(text){const P=diParse(text),me=[st.lat,st.lon],out=[];$('d-img-st').textContent='住所を地図で探しています…';
+ for(const a of P.addr){const g=await diGeo(a);if(g)out.push({name:(P.names[0]||a).slice(0,40),addr:a+(P.tel[0]?'・☎'+P.tel[0]:''),lat:g.lat,lon:g.lon,d:map.distance(me,[g.lat,g.lon])})}
+ if(!out.length)for(const n of P.names.slice(0,2)){try{const L=await searchPlace(n);L.slice(0,3).forEach(p=>out.push({...p,addr:(p.addr||'')+'（名前で検索）'}))}catch(e){}}
+ diRes=out;$('d-img-st').textContent=out.length?`${out.length}件見つかりました`:'住所が読み取れませんでした。文字を直して「この文字で探す」を押してね';
+ $('d-img-res').innerHTML=out.map((p,i)=>`<div class="trip"><div><div class="t">${esc(p.name)}</div><div class="d">${esc(p.addr)}・${fmtM(p.d)}</div></div><div class="acts"><button data-dhow="${i}" class="on">行き方を見る</button></div></div>`).join('');return out}
+/* 交通費の目安 */
+const JRF=[[3,150],[6,190],[10,200],[15,240],[20,330],[25,420],[30,510],[35,590],[40,680],[45,770],[50,860],[60,990],[70,1170],[80,1340],[90,1520],[100,1690]];
+const diRail=km=>{for(const [k,y] of JRF)if(km<=k)return y;return Math.round((1690+(km-100)*16.2)/10)*10};   // JR の幹線の距離制運賃をもとにした目安（乗換・私鉄・特急は含まない）
+const diFuel=m=>{const kmpl=+pref.kmpl>0?+pref.kmpl:22,yen=+pref.yenL>0?+pref.yenL:175;return Math.round(m/1000/kmpl*yen)};
+async function diNear(la,lo,tag,R,n){const q=`[out:json][timeout:15];(node(around:${R},${la.toFixed(5)},${lo.toFixed(5)})${tag};way(around:${R},${la.toFixed(5)},${lo.toFixed(5)})${tag};);out center tags ${n||20};`;
+ const j=await(await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q))).json();
+ return(j.elements||[]).map(e=>{const a=e.lat??(e.center&&e.center.lat),b=e.lon??(e.center&&e.center.lon);return{tags:e.tags||{},lat:a,lon:b,d:map.distance([la,lo],[a,b])}}).filter(x=>isFinite(x.lat)).sort((x,y)=>x.d-y.d)}
+const diStaName=t=>String(t.name||'').replace(/駅$/,'')+(t.operator&&!/JR|東日本旅客鉄道/.test(t.operator)?'':'');
+async function diFoot(a,b){const u=`${WALK_OSRM}${a[1].toFixed(5)},${a[0].toFixed(5)};${b[1].toFixed(5)},${b[0].toFixed(5)}?overview=false`;const j=await(await fetch(u)).json();return j.routes&&j.routes[0]}
+async function diCar(a,b){const u=`https://router.project-osrm.org/route/v1/driving/${a[1].toFixed(5)},${a[0].toFixed(5)};${b[1].toFixed(5)},${b[0].toFixed(5)}?overview=false`;const j=await(await fetch(u)).json();return j.routes&&j.routes[0]}
+let diDest=null,diPark=[];
+async function diHow(p){diDest=p;const H=$('d-how'),me=[st.lat,st.lon],to=[p.lat,p.lon];H.innerHTML=`<h3>行き方：${esc(p.name)}</h3><p class="note">調べています…</p>`;
+ const [wk,car,s0,s1,pk]=await Promise.allSettled([diFoot(me,to),diCar(me,to),diNear(me[0],me[1],'["railway"="station"]',1500,8),diNear(p.lat,p.lon,'["railway"="station"]',1500,8),diNear(p.lat,p.lon,'["amenity"="parking"]',800,30)]);
+ const V=x=>x.status==='fulfilled'?x.value:null,W=V(wk),C=V(car),A=(V(s0)||[])[0],B=(V(s1)||[])[0];diPark=(V(pk)||[]).filter(x=>x.tags.access!=='private'&&x.tags.access!=='customers').slice(0,5);
+ const mm=s=>s<3600?Math.round(s/60)+'分':Math.floor(s/3600)+'時間'+Math.round(s%3600/60)+'分',km=m=>(m/1000).toFixed(1)+'km',ll=q=>q[0].toFixed(5)+','+q[1].toFixed(5);
+ const gm=mode=>`https://www.google.com/maps/dir/?api=1&origin=${ll(me)}&destination=${ll(to)}&travelmode=${mode}`;
+ let h=`<h3>行き方：${esc(p.name)}</h3><table class="dhow"><tr><th>🚶 徒歩</th><td>${W?`${km(W.distance)}・${mm(W.duration)}・0円`:'計算できませんでした'}</td><td><button data-dmode="walk">徒歩で案内</button></td></tr>`;
+ const rail=A&&B&&A.tags.name!==B.tags.name?map.distance([A.lat,A.lon],[B.lat,B.lon])*1.25:null;
+ h+=`<tr><th>🚃 電車</th><td>${A&&B?`${esc(A.tags.name)}（徒歩${Math.round(A.d/80)}分）→ ${esc(B.tags.name)}（徒歩${Math.round(B.d/80)}分）`+(rail?`<br>運賃の目安 約${diRail(rail/1000)}円（距離から・乗換や私鉄は含まない）`:'<br>同じ駅か近すぎます'):'近くの駅が見つかりませんでした'}</td><td>`
+  +(A&&B?`<a class="lk" href="https://transit.yahoo.co.jp/search/result?from=${encodeURIComponent(String(A.tags.name).replace(/駅$/,''))}&to=${encodeURIComponent(String(B.tags.name).replace(/駅$/,''))}" target="_blank" rel="noopener">Yahoo!乗換</a>`:'')+`<a class="lk" href="${gm('transit')}" target="_blank" rel="noopener">Googleマップ</a></td></tr>`;
+ h+=`<tr><th>🚌 バス</th><td>運賃の目安 1回 約210〜260円（路線で違う）</td><td><a class="lk" href="${gm('transit')}&transit_mode=bus" target="_blank" rel="noopener">Googleマップ（バス）</a></td></tr>`;
+ h+=`<tr><th>🚗 クルマ</th><td>${C?`${km(C.distance)}・${mm(C.duration)}・ガソリン代 約${diFuel(C.distance)}円`:'計算できませんでした'}<br><small>燃費 <input id="d-kmpl" inputmode="decimal" value="${+pref.kmpl>0?pref.kmpl:22}" size="3">km/L・<input id="d-yen" inputmode="numeric" value="${+pref.yenL>0?pref.yenL:175}" size="3">円/L・有料道路の料金は含まない</small></td><td><button data-dmode="car">クルマで案内</button></td></tr></table>`;
+ h+=`<h3>近くの駐車場（目的地から800m以内）</h3>`+(diPark.length?diPark.map((x,i)=>{const t=x.tags,fee=t.fee==='no'?'無料':t.fee==='yes'?'有料':'料金不明',cap=t.capacity?`・${t.capacity}台`:'';
+  return`<div class="trip"><div><div class="t">${esc(String(t.name||t.operator||'駐車場').slice(0,30))}</div><div class="d">目的地まで徒歩${Math.max(1,Math.round(x.d/80))}分（${Math.round(x.d)}m）・${fee}${cap}${t.charge?'・'+esc(String(t.charge).slice(0,30)):''}</div></div><div class="acts"><button data-dpark="${i}" class="on">ここに停める</button></div></div>`}).join(''):'<p class="note">地図データに駐車場が見つかりませんでした</p>')
+  +'<p class="note">駐車場は OpenStreetMap の情報（空き・料金の最新は現地で確認）。電車・バスの正確な運賃と時刻は乗換アプリで。</p>';
+ H.innerHTML=h;
+ const sv=()=>{pref.kmpl=+$('d-kmpl').value||22;pref.yenL=+$('d-yen').value||175;save();if(C)H.querySelector('tr:last-child td').firstChild.textContent=`${km(C.distance)}・${mm(C.duration)}・ガソリン代 約${diFuel(C.distance)}円`};
+ $('d-kmpl').addEventListener('change',sv);$('d-yen').addEventListener('change',sv)}
+$('d-how').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!diDest)return;
+ if(b.dataset.dmode){if(typeof setWalk==='function')setWalk(b.dataset.dmode==='walk');b.textContent='ルート検索中…';navTo({name:diDest.name,lat:diDest.lat,lon:diDest.lon}).then(ok=>{if(ok)$('sh-dest').hidden=true;else b.textContent='もう一度'})}
+ if(b.dataset.dpark){const x=diPark[+b.dataset.dpark];if(!x)return;if(typeof setWalk==='function')setWalk(false);b.textContent='ルート検索中…';navTo({name:String(x.tags.name||'駐車場')+'（'+diDest.name+'）',lat:x.lat,lon:x.lon}).then(ok=>{if(ok)$('sh-dest').hidden=true;else b.textContent='もう一度'})}});
+$('d-img-res').addEventListener('click',e=>{const b=e.target.closest('button[data-dhow]');if(b){const p=diRes[+b.dataset.dhow];if(p)diHow(p)}});
+$('d-img').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;$('d-ocr').hidden=false;$('d-img-st').textContent='写真の文字を読んでいます…';$('d-img-res').innerHTML='';$('d-how').innerHTML='';
+ const r=await diOcr(f).catch(()=>({ok:false,why:'read'}));
+ if(!r.ok){$('d-ocr-t').value='';$('d-img-st').textContent=r.why==='native'?'このアプリの版では文字の自動読み取りができません（次のアプリ更新から）。写真の文字を長押しでコピーして、下に貼り付けてね':'文字を読めませんでした（'+String(r.why).slice(0,40)+'）。下に貼り付けてね';return}
+ $('d-ocr-t').value=r.text;if(!r.text.trim()){$('d-img-st').textContent='文字が見つかりませんでした';return}diFind(r.text)});
+$('d-ocr-go').addEventListener('click',()=>{const t=$('d-ocr-t').value;if(t.trim())diFind(t)});
+$('d-img-paste').addEventListener('click',()=>{$('d-ocr').hidden=false;$('d-ocr-t').focus()});
 document.querySelectorAll('[data-poi]').forEach(b=>b.addEventListener('click',async()=>{$('d-res').innerHTML='<p class="note">'+b.dataset.poi+'を探しています…</p>';try{dRes=await poiSearch(b.dataset.poi)}catch(e){dRes=[]}
  $('d-res').innerHTML=dRes.length?destRows(dRes,'r'):'<p class="note">近くに見つかりませんでした。</p>'}));
 $('b-poi').addEventListener('click',()=>{renderDest();$('sh-dest').hidden=false;$('poi-row').scrollIntoView({block:'nearest'})});
@@ -3217,7 +3282,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612030240',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612031230',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -3788,7 +3853,7 @@ $('pb-root').value=pref.pbRoot||'';$('pb-root').addEventListener('change',e=>{pr
 $('pb-osm').checked=pref.pbOsm===true;$('pb-osm').addEventListener('change',e=>{pref.pbOsm=!!e.target.checked;if(pref.pbOsm)pref.pbOsmAt=Date.now();save()});
 $('pb-go').addEventListener('click',async()=>{$('pb-st').textContent='搬送先を探しています…';const r=await pbScan(true);if(!r.length&&!/受入/.test($('pb-st').textContent))$('pb-st').textContent='Photo Bridge のフォルダ（VEZEL_PhotoBridge_…）が見つかりません。場所を確かめてね'});
 let pbAutoAt=0;setInterval(()=>{if(!odAcct||odNeed||Date.now()-pbAutoAt<30*60e3||Date.now()-PB_T0<90000)return;if(!pbAutoOk())return;pbAutoAt=Date.now();pbScan(false)},60000);const PB_T0=Date.now();   // 起動から90秒以降、停車中に30分ごと：新しい・変わった・未完了の搬送だけ照合
-/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,dtFeat,dtIndex,dtExifTime,dtLoad,dtRun,dtWx,dtAdvice,dtPush,dtObs:()=>dtObs,dtSetRoi:r=>{if(dtCur)dtCur.roi=r},dtOpen,wxdPush,wxdPull,wxdDays,wxdSum,wxdSave,wxdSearch,wxdSimilar,wxdShow,wxdBack,wxdIdx:()=>wxdIdx,wxdMoGet,bigZ:()=>V.big.m.getZoom(),vOn,tripsNow:()=>trips,walkDist,pastStyle,osrm,sayEnAuto,carSay,sayAuto,drawPast,pastAll,dpSimp,arcSync,setTrips:T=>{trips=T;cur=null;drawPast()},setArc:A=>{arcT=A;drawPast()},pastCount:()=>[pastL.getLayers().length,pastLm.getLayers().length],pastStyles:()=>[pastL,pastLm].map(g=>g.getLayers().map(l=>[l.options.color,l.options.dashArray||'',l.options.weight])),acPhase,acTrSet:(id,t)=>{acTr[id]=t},acAge:ms=>{for(const k in acSaid)acSaid[k]-=ms;for(const k in acPhSaid)acPhSaid[k].t-=ms},getSt:()=>({trk:st.trk,spd:st.spd,rec:st.rec,trkShow:st.trkShow,trkN:VS.map(v=>v.track.getLatLngs().length),trkOn:VS.map(v=>v.m.hasLayer(v.track)&&v.m.hasLayer(v.dots))}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,bigCfg:()=>V.big.cfg,setBig:o=>{Object.assign(V.big.cfg,o);save();applyView(V.big);syncBar()},trLayers:()=>VS.map(v=>Object.values(v.trLs||{}).filter(Boolean).length),hAdd,vClean,vNavy,acTest:L=>{VS.forEach(v=>v.cfg.wx.ac=true);acList=L;drawAc()},accTick,mvState:()=>mvSt,qaRun,qaCheck,pbRun,pbScan,pbVerify,pbAutoOk,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
+/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,diParse,diFind,diHow,diRail,diFuel,dtFeat,dtIndex,dtExifTime,dtLoad,dtRun,dtWx,dtAdvice,dtPush,dtObs:()=>dtObs,dtSetRoi:r=>{if(dtCur)dtCur.roi=r},dtOpen,wxdPush,wxdPull,wxdDays,wxdSum,wxdSave,wxdSearch,wxdSimilar,wxdShow,wxdBack,wxdIdx:()=>wxdIdx,wxdMoGet,bigZ:()=>V.big.m.getZoom(),vOn,tripsNow:()=>trips,walkDist,pastStyle,osrm,sayEnAuto,carSay,sayAuto,drawPast,pastAll,dpSimp,arcSync,setTrips:T=>{trips=T;cur=null;drawPast()},setArc:A=>{arcT=A;drawPast()},pastCount:()=>[pastL.getLayers().length,pastLm.getLayers().length],pastStyles:()=>[pastL,pastLm].map(g=>g.getLayers().map(l=>[l.options.color,l.options.dashArray||'',l.options.weight])),acPhase,acTrSet:(id,t)=>{acTr[id]=t},acAge:ms=>{for(const k in acSaid)acSaid[k]-=ms;for(const k in acPhSaid)acPhSaid[k].t-=ms},getSt:()=>({trk:st.trk,spd:st.spd,rec:st.rec,trkShow:st.trkShow,trkN:VS.map(v=>v.track.getLatLngs().length),trkOn:VS.map(v=>v.m.hasLayer(v.track)&&v.m.hasLayer(v.dots))}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,bigCfg:()=>V.big.cfg,setBig:o=>{Object.assign(V.big.cfg,o);save();applyView(V.big);syncBar()},trLayers:()=>VS.map(v=>Object.values(v.trLs||{}).filter(Boolean).length),hAdd,vClean,vNavy,acTest:L=>{VS.forEach(v=>v.cfg.wx.ac=true);acList=L;drawAc()},accTick,mvState:()=>mvSt,qaRun,qaCheck,pbRun,pbScan,pbVerify,pbAutoOk,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
 function edgeApply(){const c=$('ck');if(!c)return;const on=pref.edge!==false,a=scr(),land=innerWidth>innerHeight;document.documentElement.classList.toggle('capL',CAP&&land); /* iPhoneアプリの横向き：縦向きの上下の余白（安全領域）が残る不具合の対策。横向きでは上下の余白を使わない */c.classList.toggle('edge',on);c.classList.toggle('ntL',on&&land&&(a===90));c.classList.toggle('ntR',on&&land&&(a===-90||a===270));setTimeout(()=>{try{size()}catch(e){}},60)}
 /* APIキーの共有：初期はオフ。チェックを入れた（承認した）ときだけ送受信する。共有をやめても OneDrive上のキーは消さない（消すのは「OneDrive上のキーを削除」） */
 function keyShareUi(){$('key-share').checked=keyShareOn();$('key-share-st').textContent=keyShareOn()?'共有中（承認 '+(pref.keyShareAt?fmtD(pref.keyShareAt)+' '+fmtT(pref.keyShareAt):'済み')+'）。やめても OneDrive上のキーは消えません':'共有していません。この端末のキーは送らず、ほかの端末のキーも受け取りません'}
