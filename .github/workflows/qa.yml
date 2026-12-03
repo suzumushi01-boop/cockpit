@@ -15,7 +15,6 @@ on:
       - 'scripts/ios-plist.sh'
       - '.gitignore'
       - '.github/workflows/soramame.yml'
-  workflow_dispatch:   # 手動でもう一度検査できるように（くろちゃんがマージしたときは自動で動かないため。2026-12-03）
   push:
     branches: [main]
     paths-ignore:   # 公開にも本番用の組み立てにも関係しないファイルだけ（pages.yml の ALLOW と同じ。そのほかの変更はすべて検査する）
