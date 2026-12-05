@@ -41,7 +41,7 @@ CASES = [
  ('move_call', '止まった＝GPSの速度0km/hで「Stopped」（加速度では言わない）・動き出し＝加速度で「Moved」・同じ言葉は10秒以内に繰り返さない', [r"OK noStopByAccel", r"OK stoppedByGps", r"OK movedByAccel", r"OK noRepeat10s", r"OK after10s", r"ERR \[\]"]),
  ('stop_nospeed', '回帰：iPhoneが止まって速度を-1で返しても、ほとんど動いていなければ0km/h（Stoppedが言える）・動いていれば移動から計算', [r"OK zeroWhenStill", r"OK fromMove", r"OK useReported", r"ERR \[\]"]),
  ('ac_call', '飛行機のアナウンス：10km以内なら高度に関係なく、便名・航路・機種・見える方向を1便1回（12kmより離れたらまた言う・地上の機は言わない）', [r"OK says10km", r"OK notFarNotGround", r"OK once", r"OK againAfterLeave", r"OK anyAltCompass", r"ERR \[\]"]),
- ('ac_phase_say', '飛び方の読み上げ：近づいた便は飛び方も添え、着陸進入・離陸・待機・やり直しに変わったら一言（くり返さない・小さな変化は読まない）', [r"OK firstWithPhase", r"OK noRepeat", r"OK change", r"OK quietMinor", r"ERR \[\]"]),
+ ('ac_phase_say', '飛び方の読み上げ：近づいた便は飛び方も添え、着陸進入・離陸・待機・やり直しに変わったら一言（くり返さない・小さな変化は読まない）', [r"OK firstWithPhase", r"OK noRepeat", r"OK change", r"OK quietMinor", r"OK introRoute", r"OK changeRoute", r"ERR \[\]"]),
  ('ac_voice_levels', '飛行機の声の3段階（詳細・普通・最小）とボタンでの切り替え', [r"OK detailIntro", r"OK detailMinor", r"OK detailAgain", r"OK minNoIntro", r"OK minHold", r"OK button", r"ERR \[\]"]),
  ('mini_align', '回帰：横向きで小地図をパネルいっぱいに敷いても、ベクトル地図と航跡・目印（Leaflet）の中心がずれない（走行履歴が海に浮かない）', [r"OK landscapeAligned", r"OK portraitAligned", r"ERR \[\]"]),
  ('map_bases', '地図の種類の追加（航空写真・地形〔色別標高＋陰影〕・夜〔黒地〕・明治の低湿地）：順に切り替えて正しいタイルを読み、出典を出す', [r"OK cycleAll", r"OK tiles", r"OK attribution", r"OK darkClass", r"ERR \[\]"]),

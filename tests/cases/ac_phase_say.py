@@ -29,5 +29,15 @@ async def main():
     B2="{id:'b1',cs:'ANA618',ty:'A21N',lat:35.6254,lon:139.873,alt:1500,trk:120,gs:280,vr:0}"   # 旋回・水平：読まない
     for _ in range(2):await E("__qa.acTest([%s])"%B2)
     print('OK quietMinor' if len(await E("__sayLog.slice()"))==3 else 'NG quietMinor %s'%(await E("__sayLog.slice()")))
+    # 2026-12-05 総司令：飛び方が変わったときも、便名の次に出発地と行き先を言う
+    await E("__qa.acRtSet('SKY101',{s:'CTS-HND',ok:true,t:Date.now()})")
+    C0="{id:'c1',cs:'SKY101',ty:'B738',lat:35.6254,lon:139.873,alt:2500,trk:225,gs:300,vr:-400}"
+    for _ in range(3):await E("__qa.acTest([%s])"%C0)
+    L=await E("__sayLog.slice()");n0=len(L)
+    print('OK introRoute' if n0>=4 and '新千歳発 羽田行き' in L[-1] else 'NG introRoute %s'%L[3:])
+    C1="{id:'c1',cs:'SKY101',ty:'B738',lat:35.6254,lon:139.873,alt:1500,trk:225,gs:280,vr:-300}"
+    await E("__qa.acTest([%s])"%C1)
+    L=await E("__sayLog.slice()")
+    print('OK changeRoute' if len(L)==n0+1 and '新千歳発 羽田行き、羽田へ着陸進入' in L[-1] else 'NG changeRoute %s'%L[n0:])
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
