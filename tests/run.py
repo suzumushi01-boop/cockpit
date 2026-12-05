@@ -58,6 +58,7 @@ CASES = [
  ('wx_diary', '気象日誌：過去の日を1日ずつ保存（今日以降は残さない・場所は約1km）・文章で残して検索・よく似た日・年月日で呼び出してグラフ表示・今に戻る', [r"OK savePastOnly", r"OK text", r"OK dewText", r"OK localStore", r"OK placeRounded", r"OK search", r"OK similar", r"OK showDay", r"OK searchUi", r"OK backToNow", r"OK noOverwrite", r"OK oneDrive", r"OK pullOther", r"ERR \[\]"]),
  ('dirt_lab', '汚れの画像解析（試験）：EXIF の撮影日時だけ読む・清浄基準からの画像差分指数・基準なし/ピンぼけ/反射/濡れは保留・走行中は解析しない・写真のあいだの天気・OneDrive には数値と文章だけ', [r"OK exifTime", r"OK baseOnlyDry", r"OK holdNoBase", r"OK baseline", r"OK cleanLow", r"OK dirtyHigh", r"OK holdBlur", r"OK holdGlare", r"OK holdWet", r"OK noImage", r"OK noWhileMoving", r"OK intervalWx", r"OK oneDrive", r"OK screen", r"ERR \[\]"]),
  ('dest_photo', '写真から行き先：文字から住所・店名・電話を取り出す・住所で地図を探す・徒歩/電車/バス/クルマの行き方と交通費の目安・乗換アプリへのリンク・駐車場の候補（私有は除く）・燃費とガソリン単価を覚える', [r"OK parse", r"OK parse2", r"OK found", r"OK howTable", r"OK noPrivatePark", r"OK transitLinks", r"OK fuelEdit", r"OK railTable", r"ERR \[\]"]),
+ ('pin_fav', '地点の★お気に入り登録：縦画面で、押した直後の同じタップが書きかわった選択欄・ボタンに届かない（選択の窓が何十回も開く不具合）・登録できる', [r"OK noGhost", r"OK saved", r"ERR \[\]"]),
  ('t47', '飛行機の飛び方の推定（着陸進入・離陸・待機・着陸やり直し・上昇・降下・巡航・旋回）。離陸しただけの便を着陸やり直しにしない', [r"OK app", r"OK dep", r"OK hold", r"OK ga", r"OK depTr", r"OK depNoGnd", r"OK desc", r"OK cruise", r"OK turn", r"OK gnd", r"ERR \[\]"]),
 ]
 
