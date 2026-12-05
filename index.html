@@ -2982,16 +2982,19 @@ async function pinOpen(ll){brwOn();pinP={name:'選んだ地点',lat:ll.lat,lon:l
  try{const r=await(await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=ja&lat=${ll.lat.toFixed(6)}&lon=${ll.lng.toFixed(6)}`)).json();
   if(pinP&&r){const a=r.address||{},nm=r.name||[a.road,a.house_number].filter(Boolean).join(' ');
    pinP.addr=[a.province||a.state,a.city||a.town||a.village,a.suburb||a.quarter||a.neighbourhood].filter(Boolean).join('');pinP.name=(nm||pinP.addr||'選んだ地点').slice(0,30);pinRender()}}catch(e){}}
-function pinRender(reg){const p=pinP;if(!p){$('pin').hidden=true;return}const d=map.distance([st.lat,st.lon],[p.lat,p.lon]);
+/* 2026-12-05 総司令の報告：縦画面で★お気に入りを押すと、同じタップが書きかわった後の選択欄・ボタンにも届いて、選択の窓が何十回も開いた。書きかえた直後0.45秒はタップを受けず、選択欄は少し遅れて使えるようにする */
+let pinT=0;
+function pinRender(reg){const p=pinP;if(!p){$('pin').hidden=true;return}pinT=Date.now();const pe=$('pin');pe.style.pointerEvents='none';setTimeout(()=>{if(pe)pe.style.pointerEvents=''},450);const d=map.distance([st.lat,st.lon],[p.lat,p.lon]);
  $('pin').innerHTML=`<div class="pt">${esc(p.name)}</div><div class="pd">${esc(p.addr||'')} ・ 現在地から${fmtM(d)}</div>`+(p.sw?`<div class="pd" id="pin-sw">${swHTML(p.sw)}</div>`:'')+(reg?
   `<div class="acts" style="margin-bottom:6px"><select id="pin-cat">${pref.cats.map((c,i)=>`<option value="${i}">${esc(c)}</option>`).join('')}</select><input id="pin-name" value="${esc(p.name)}" maxlength="30" style="flex:1 1 120px"></div><div class="acts"><button id="pin-save" class="on">登録する</button><button id="pin-back">戻る</button></div>`:
   `<div class="acts"><button id="pin-go" class="on">ここへ案内</button><button id="pin-rpb">ここへのルート比較</button><button id="pin-rpa">ここから出発</button><button id="pin-fav">★お気に入り</button><button id="pin-x">閉じる</button></div>`);$('pin').hidden=false}
-$('pin').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b||!pinP)return;
+$('pin').addEventListener('click',e=>{e.stopPropagation();if(Date.now()-pinT<450){e.preventDefault();return}const b=e.target.closest('button');if(!b||!pinP)return;
  if(b.id==='pin-go'){const p=pinP;b.textContent='ルート検索中…';navTo({name:p.name,lat:p.lat,lon:p.lon}).then(ok=>{if(ok){pinClose();brwOff()}else b.textContent='ここへ案内'})}
  else if(b.id==='pin-rpb'||b.id==='pin-rpa'){const o={name:pinP.name,lat:pinP.lat,lon:pinP.lon};if(b.id==='pin-rpa')rp.A=o;else rp.B=o;pinClose();rpShow()}
- else if(b.id==='pin-fav')pinRender(true);else if(b.id==='pin-back')pinRender();
+ else if(b.id==='pin-fav'){b.blur();setTimeout(()=>pinRender(true),60)}else if(b.id==='pin-back')pinRender();
  else if(b.id==='pin-save'){const f=addFav(pinP,+$('pin-cat').value,$('pin-name').value.trim());try{drawFav()}catch(_){}msg('★「'+f.name+'」を登録しました');say('お気に入りに登録しました');pinClose()}
  else if(b.id==='pin-x')pinClose()});
+$('pin').addEventListener('touchstart',e=>{e.stopPropagation()},{passive:true});   // 案内板の上のタップで、下の地図の長押し（地点の選び直し）を始めない
 function pinClose(){pinP=null;$('pin').hidden=true;if(pinMk){map.removeLayer(pinMk);pinMk=null}brwKick()}
 
 /* ---------- パソコン：マウスで地図を動かす・ホイールで拡大縮小・キー操作 ---------- */
@@ -3282,7 +3285,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612050930',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612051400',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
