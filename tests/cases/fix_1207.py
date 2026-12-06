@@ -41,5 +41,8 @@ async def main():
     print('OK acRoute2' if rt==['HND-SGN',''] and len(DB)==2 else 'NG acRoute2 %s %s'%(rt,DB))
     await E("__qa.acRoutes2()");await pg.wait_for_timeout(200)
     print('OK acNoRepeat' if len(DB)==2 else 'NG acNoRepeat %s'%DB)
+    # ⑥飛行機のコーナーを「空」に分ける（ほかのタブは今のまま）
+    sk=await E("(()=>{document.querySelector('.tabs [data-pg=sky]').click();const p=document.querySelector('.pg[data-p=sky]');return{on:p.classList.contains('on'),ac:!!p.querySelector('[data-wx=ac]'),acv:!!p.querySelector('#b-acv'),run:!!document.querySelector('.pg[data-p=run] [data-wx=ac],.pg[data-p=run] #b-acv'),tabs:[...document.querySelectorAll('.tabs button')].map(b=>b.textContent).join(',')}})()")
+    print('OK skyTab' if sk['on'] and sk['ac'] and sk['acv'] and not sk['run'] and sk['tabs']=='ナビ,地図,天気,走行,空,設定' else 'NG skyTab %s'%sk)
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
