@@ -28,7 +28,7 @@ body{margin:0;background:#000;color:var(--w);font:15px/1.4 'B612',system-ui,sans
 #ck{display:grid;position:fixed;inset:0;width:100%;height:100vh;height:100dvh;overflow:hidden;gap:6px;grid-template:"ann ann" auto "pfd nd" minmax(0,1fr) "bar bar" auto/minmax(300px,40%) minmax(0,1fr);
  padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
 html.capL #ck{padding-top:4px!important;padding-bottom:4px!important}html.capL #ck.edge{padding-top:2px!important;padding-bottom:2px!important}html.capL .sheet,html.capL .ov,html.capL #wxg{padding-top:8px!important;padding-bottom:8px!important}   /* iPhoneアプリ横向き：古い上下余白を無視 */
-#ck.edge{height:auto;bottom:0;gap:3px;padding:max(2px,env(safe-area-inset-top)) 2px 2px 2px}#ck.edge.ntL{padding-left:30px}#ck.edge.ntR{padding-right:30px}   /* 画面のふちまで使う：切り欠き（ノッチ）の側だけ少し空ける */
+#ck.edge{height:auto;bottom:0;gap:3px;padding:max(2px,env(safe-area-inset-top)) 2px 2px 2px}#ck.edge.ntL{padding-left:30px}#ck.edge.ntR{padding-right:30px}html.adjL #ck{top:var(--adt,0px);right:var(--adr,0px);bottom:var(--adb,0px);left:var(--adl,0px);width:auto;height:auto}   /* 画面のふちまで使う：切り欠き（ノッチ）の側だけ少し空ける */
 html.fixins #ck{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 @media (max-aspect-ratio:1/1){.bar{flex-wrap:wrap}.bfix{gap:3px}.bfix button{padding:0 8px!important;min-width:0!important;font-size:13px}.bfix{flex:1 1 100%;overflow-x:auto;scrollbar-width:none}.bsc{flex:1 1 100%;border-left:0;padding-left:0}.bscw{flex:1 1 100%}#ck{grid-template:"ann" auto "nd" minmax(0,1.25fr) "pfd" minmax(0,1fr) "bar" auto/minmax(0,1fr)}}
 .ann{grid-area:ann;display:flex;gap:10px;align-items:center;min-width:0;overflow:hidden}
@@ -208,6 +208,8 @@ body.nomenu .bar{display:none}body.one .pfd{display:none!important}body.one #t-m
 @media (max-height:520px){.card h1{font-size:30px}.card p{margin:4px 0;font-size:13px}#go{width:112px;height:112px;margin:10px auto 6px;font-size:15px}} /* 横向きのスマホでは開始画面を詰めて、スクロールなしで押せるように */
 @keyframes pulse{50%{box-shadow:0 0 50px #3be36a88}}
 table.dhow{width:100%;border-collapse:collapse;font-size:13px}table.dhow th{white-space:nowrap;text-align:left;padding:6px 4px;vertical-align:top}table.dhow td{padding:6px 4px;border-top:1px solid #1c2530;vertical-align:top}table.dhow input{width:3.4em;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:6px;font-size:15px}a.lk{display:inline-block;margin:2px 4px 2px 0;padding:6px 10px;border:1px solid var(--c);border-radius:8px;color:var(--c);text-decoration:none;white-space:nowrap}
+/* 2026-12-07 上の帯：入りきらないときは日時の欄を縮めて、ボタンを必ず画面に残す（縦・横とも） */
+.ann>button{flex-shrink:0}.ann .tinfo{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap}.ann .tinfo>span.fitoff{display:none}
 </style>
 </head>
 <body>
@@ -404,7 +406,8 @@ table.dhow{width:100%;border-collapse:collapse;font-size:13px}table.dhow th{whit
  <p class="note">複数の情報を重ねると、片方にしかない渋滞も見落としにくくなります。重ねる順番は下から HERE → TomTom の流れ → 事故・工事。</p>
  <h3>自動検査（起動時）</h3><p class="note">アプリを開いて約45秒後に、版・GPS・OneDrive・未送信・気象・結露・渋滞・上限・原本の保護を自動で確かめます。正常なら何も言わず、異常のときだけ上に知らせます。結果は OneDrive の Apps/CockpitNav/qa/ に保存します（位置・キーは入れません）。</p><div class="rrow"><button id="qa-go">今すぐ検査</button></div><pre id="qa-st" class="note" style="white-space:pre-wrap;margin:4px 0"></pre>
  <h3>写真の照合（Photo Bridge）</h3><p class="note">Photo Bridge が OneDrive に送った写真を読み戻して SHA-256 とバイト数を確かめ、撮影時刻を起点に、直前の走行・駐車・過去72時間の気象・路面を関連付けます（撮影文脈）。写真と manifest は読むだけ。結果は qa/photo/ と research/ctx/ に新しく書きます。停車中に、新しい搬送・変わった搬送・保存が終わっていない搬送を自動で照合します（案内中や停車か分からないときは保留）。受入合格は必須の検査がすべて合格のときだけです。</p><div class="rrow"><input id="pb-root" placeholder="搬送先の親フォルダ（例：洗車ラボデータ/Test）" style="flex:1;min-width:220px;min-height:44px;font-size:15px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="Photo Bridge の搬送先"><button id="pb-go">照合と撮影文脈</button></div><label class="chk"><input type="checkbox" id="pb-osm">未舗装路の判定のため、走った範囲を約1km四方に丸めた枠だけを OpenStreetMap（Overpass）に送ることを承認する（初期はオフ。経路そのものは送りません）</label><pre id="pb-st" class="note" style="white-space:pre-wrap;margin:4px 0"></pre>
- <h3>画面</h3><div class="rrow"><button id="scr-diag">画面の診断</button></div><pre id="scr-out" class="note" style="white-space:pre-wrap;margin:4px 0"></pre><label class="chk"><input type="checkbox" id="set-edge">画面のふちの黒い余白をなくして、地図を画面いっぱいに広げる（横向きでは切り欠きの側だけ少し空けます）</label>
+ <h3>画面</h3><div class="rrow"><button id="scr-diag">画面の診断</button></div><pre id="scr-out" class="note" style="white-space:pre-wrap;margin:4px 0"></pre><div class="note" style="margin:6px 0 2px">横向きの位置の調整（この iPhone だけ・切れる／黒い帯が出るときに）</div><div class="rrow" id="adj-row"><span style="white-space:nowrap">左<button data-adj="l" data-d="-4">−</button><b id="adj-l" style="display:inline-block;min-width:2.6em;text-align:center">0</b><button data-adj="l" data-d="4">＋</button></span><span style="white-space:nowrap">右<button data-adj="r" data-d="-4">−</button><b id="adj-r" style="display:inline-block;min-width:2.6em;text-align:center">0</b><button data-adj="r" data-d="4">＋</button></span><span style="white-space:nowrap">上<button data-adj="t" data-d="-4">−</button><b id="adj-t" style="display:inline-block;min-width:2.6em;text-align:center">0</b><button data-adj="t" data-d="4">＋</button></span><span style="white-space:nowrap">下<button data-adj="b" data-d="-4">−</button><b id="adj-b" style="display:inline-block;min-width:2.6em;text-align:center">0</b><button data-adj="b" data-d="4">＋</button></span><button id="adj-0">元に戻す</button></div>
+ <label class="chk"><input type="checkbox" id="set-edge">画面のふちの黒い余白をなくして、地図を画面いっぱいに広げる（横向きでは切り欠きの側だけ少し空けます）</label>
  <h3>画面の分け方</h3><p class="note">縦向き・横向きそれぞれで、大地図と小地図の2画面にするか、大地図だけの1画面にするかを選べます（地図のメニューの「画面」ボタンでも、今の向きの分け方を切り替えられます）。</p><div class="rrow"><label>縦向き <select id="lay-p" aria-label="縦向きの画面の分け方"><option value="2">2画面（大地図＋小地図）</option><option value="1">1画面（大地図だけ）</option></select></label><label>横向き <select id="lay-l" aria-label="横向きの画面の分け方"><option value="2">2画面（小地図＋大地図）</option><option value="1">1画面（大地図だけ）</option></select></label></div>
  <h3>メニュー</h3><label class="chk"><input type="checkbox" id="set-menu">下の操作メニューを表示する（上の MENU ボタンでも切り替え）</label>
 </div></div>
@@ -1092,7 +1095,14 @@ function pastAll(){const now=Date.now(),seen=new Set(),out=[];
  for(const a of arcT){if(seen.has(a.k)||!a.p||a.p.length<2)continue;seen.add(a.k);out.push({e:a.e,p:a.p,w:!!a.w})}
  return out.filter(x=>now-x.e<=365*DAY).sort((a,b)=>a.e-b.e)}   // 古いものから描き、新しいものを上に
 function drawPast(){pastL.clearLayers();pastLm.clearLayers();const now=Date.now(),A=pastAll();
- for(const[g,mini]of[[pastL,false],[pastLm,true]]){if(!pastOn(mini?'mini':'big'))continue;for(const t of A){const o=pastStyle(now-t.e,mini,t.w);if(o)g.addLayer(L.polyline(t.p,{...o,interactive:false}))}}}
+ /* 2026-12-07 総司令：家の近くは同じ道を何十回も通った線が重なって、地図が見えなくなる。新しい走行から順に描き、もう描いた道（約15m四方）は古い走行では描かない＝同じ道は1本にまとめる */
+ const segs=pastDedup(A).reverse();   // 古い走行から描いて、新しい走行を上に
+ for(const[g,mini]of[[pastL,false],[pastLm,true]]){if(!pastOn(mini?'mini':'big'))continue;for(const t of segs){const o=pastStyle(now-t.e,mini,t.w);if(o)g.addLayer(L.polyline(t.p,{...o,opacity:o.opacity*.85,interactive:false}))}}}
+function pastDedup(A){const C=new Set(),out=[],key=q=>Math.round(q[0]/1.4e-4)+':'+Math.round(q[1]/1.7e-4);
+ for(const t of A.slice().sort((x,y)=>y.e-x.e)){let run=[],mine=new Set();const flush=()=>{if(run.length>1)out.push({e:t.e,w:t.w,p:run});run=[]};
+  for(const q of t.p){const k=key(q);if(C.has(k)&&!mine.has(k)){if(run.length){run.push(q);flush()}continue}mine.add(k);run.push(q)}
+  flush();mine.forEach(k=>C.add(k))}
+ return out}
 function dpSimp(P,tol){if(P.length<3)return P.slice();const k=Math.cos(P[0][0]*D2R)*111320,X=q=>[q[1]*k,q[0]*110540],keep=new Uint8Array(P.length);keep[0]=keep[P.length-1]=1;const st2=[[0,P.length-1]];
  while(st2.length){const[a,b]=st2.pop(),A=X(P[a]),B=X(P[b]),dx=B[0]-A[0],dy=B[1]-A[1],L2=dx*dx+dy*dy;let mi=-1,md=0;
   for(let i=a+1;i<b;i++){const C=X(P[i]);let t=L2?((C[0]-A[0])*dx+(C[1]-A[1])*dy)/L2:0;t=Math.max(0,Math.min(1,t));const d=Math.hypot(A[0]+t*dx-C[0],A[1]+t*dy-C[1]);if(d>md){md=d;mi=i}}
@@ -1551,7 +1561,18 @@ async function acRoutes(){const now=Date.now();if(now-acRtAt<30000)return;const 
  try{const r=await fetch('https://api.adsb.lol/api/0/routeset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({planes})});if(!r.ok)return;const j=await r.json();if(!Array.isArray(j))return;
   for(const c of need)acRt[c]={t:now,s:'',ok:true};
   for(const x of j){const c=String(x.callsign||'').toUpperCase().trim(),s=String(x._airport_codes_iata||'');if(!c)continue;acRt[c]={t:now,s:/^[A-Z0-9]{3}(-[A-Z0-9]{3})+$/.test(s)?s:'',ok:x.plausible!==false}}
-  drawAc()}catch(e){}}
+  drawAc()}catch(e){}
+ acRoutes2()}
+/* 2026-12-07 総司令（案A）：adsb.lol の表に無い便は、adsbdb.com（無料・登録不要）の便名→航路でも探す。1回に5便まで・6時間覚える */
+const APX={SGN:'ホーチミン',HAN:'ハノイ',DAD:'ダナン',DMK:'ドンムアン',KUL:'クアラルンプール',CGK:'ジャカルタ',DPS:'デンパサール',CEB:'セブ',CRK:'クラーク',RMQ:'台中',KHH:'高雄',CJU:'済州',TAE:'大邱',CAN:'広州',SZX:'深圳',TAO:'青島',DLC:'大連',XMN:'厦門',MFM:'マカオ',ULN:'ウランバートル',DEL:'デリー',BOM:'ムンバイ',YVR:'バンクーバー',ORD:'シカゴ',DFW:'ダラス',IAH:'ヒューストン',ATL:'アトランタ',DTW:'デトロイト',BOS:'ボストン',IAD:'ワシントン',KOA:'コナ',SPN:'サイパン',MEL:'メルボルン',BNE:'ブリスベン',CNS:'ケアンズ',AKL:'オークランド',AMS:'アムステルダム',MUC:'ミュンヘン',ZRH:'チューリッヒ',VIE:'ウィーン',FCO:'ローマ',MXP:'ミラノ',CPH:'コペンハーゲン',IST:'イスタンブール',AUH:'アブダビ',ADD:'アディスアベバ'};
+for(const k in APX)if(!APJ[k])APJ[k]=APX[k];
+let acRt2At=0;
+async function acRoutes2(){const now=Date.now();if(now-acRt2At<20000)return;acRt2At=now;
+ const need=Object.keys(acRt).filter(c=>acRt[c]&&!acRt[c].s&&!acRt[c].db&&acList.some(a=>(a.cs||'').toUpperCase().trim()===c)).slice(0,5);let ch=0;
+ for(const c of need){acRt[c].db=now;try{const r=await fetch('https://api.adsbdb.com/v0/callsign/'+encodeURIComponent(c));if(!r.ok)continue;const j=await r.json(),f=j&&j.response&&j.response.flightroute;
+  const o=f&&f.origin&&f.origin.iata_code,d=f&&f.destination&&f.destination.iata_code;if(/^[A-Z0-9]{3}$/.test(o||'')&&/^[A-Z0-9]{3}$/.test(d||'')){acRt[c].s=o+'-'+d;acRt[c].ok=true;acRt[c].src='adsbdb';ch++}}catch(e){}}
+ if(ch)try{drawAc()}catch(e){}}
+setInterval(()=>{if(acList.length)acRoutes2()},20000);
 function acRoute(a){const r=acRt[(a.cs||'').toUpperCase().trim()];if(!r||!r.s)return'';const p=r.s.split('-');return p.map(c=>APJ[c]||c).join(' → ')+(r.ok?'':'？')}
 /* 飛んできた航跡（この端末が受け取った位置を最大20分つなぐ） */
 function acTrail(){const now=Date.now(),seen={};for(const a of acList){if(!a.id||!(a.alt>0))continue;seen[a.id]=1;const t=acTr[a.id]||(acTr[a.id]=[]),l=t[t.length-1];if(!l||l[0]!==a.lat||l[1]!==a.lon)t.push([a.lat,a.lon,now,a.alt,a.trk]);while(t.length&&now-t[0][2]>20*60e3)t.shift();if(t.length>80)t.shift()}
@@ -3048,7 +3069,7 @@ const PXH=14; // 1時間の横幅
 function wchart(box,o,D){const el=box,H=Math.max(90,el.clientHeight),L=32,R=o.y2?32:6,T=14,B=16,ph=H-T-B,n=D.n,pw=(n-1)*PXH,xs=i=>8+i*PXH,
   ys=(v,ax)=>{const[a,b]=ax===2?o.y2:o.y;return T+ph*(1-(Math.max(a,Math.min(b,v))-a)/(b-a))};let g='',ax='',ax2='';
  for(let i=0;i<n-1;i++){if(!D.isDay[i])g+=`<rect x="${xs(i)}" y="${T}" width="${PXH+.5}" height="${ph}" fill="#fff" opacity=".035"/>`;
-  const lv=o.band?o.band[i]:0;if(lv)g+=`<rect x="${xs(i)}" y="${T}" width="${PXH+.5}" height="${ph}" fill="${WLC[lv]}" opacity="${lv===2?.17:.10}"/>`}
+  const lv=o.band&&wIn(D,i)?o.band[i]:0;if(lv)g+=`<rect x="${xs(i)}" y="${T}" width="${PXH+.5}" height="${ph}" fill="${WLC[lv]}" opacity="${lv===2?.17:.10}"/>`}
  if(!D.hist)g+=`<rect x="0" y="${T}" width="${xs(D.now)}" height="${ph}" fill="#000" opacity=".28"/>`; // 過去は少し暗く（日誌で過去の日を見ているときは出さない）
  for(let k=0;k<=4;k++){const v=o.y[0]+(o.y[1]-o.y[0])*k/4,y=ys(v);g+=`<line x1="0" x2="${pw+16}" y1="${y}" y2="${y}" stroke="#fff" opacity=".06"/>`;
   ax+=`<text x="${L-3}" y="${y+3}" text-anchor="end" fill="#6c7884" font-size="9">${o.fmt(v)}</text>`;
@@ -3062,14 +3083,16 @@ function wchart(box,o,D){const el=box,H=Math.max(90,el.clientHeight),L=32,R=o.y2
  for(const l of o.lines){const p=l.v.map((v,i)=>`${i?'L':'M'}${xs(i).toFixed(1)},${ys(v,l.axis).toFixed(1)}`).join('');
   if(l.glow)g+=`<path d="${p}" fill="none" stroke="${l.c}" stroke-width="${(l.w||2)+4}" opacity=".12" stroke-linejoin="round"/>`;
   g+=`<path d="${p}" fill="none" stroke="${l.c}" stroke-width="${l.w||2}" ${l.dash?`stroke-dasharray="${l.dash}"`:''} stroke-linejoin="round" stroke-linecap="round"/>`;
-  if(l.lv)for(const k of[1,2]){let q='';for(let i=0;i<n-1;i++)if(Math.max(l.lv[i]|0,l.lv[i+1]|0)===k&&isFinite(l.v[i])&&isFinite(l.v[i+1]))q+=`M${xs(i).toFixed(1)},${ys(l.v[i],l.axis).toFixed(1)}L${xs(i+1).toFixed(1)},${ys(l.v[i+1],l.axis).toFixed(1)}`; /* 注意は黄・警戒は赤で線を塗り替える */
+  if(l.lv)for(const k of[1,2]){let q='';for(let i=0;i<n-1;i++)if(Math.max(l.lv[i]|0,l.lv[i+1]|0)===k&&wIn(D,i)&&isFinite(l.v[i])&&isFinite(l.v[i+1]))q+=`M${xs(i).toFixed(1)},${ys(l.v[i],l.axis).toFixed(1)}L${xs(i+1).toFixed(1)},${ys(l.v[i+1],l.axis).toFixed(1)}`; /* 注意は黄・警戒は赤で線を塗り替える */
    if(q)g+=`<path class="lv${k}" d="${q}" fill="none" stroke="${WLC[k]}" stroke-width="${(l.w||2)+.6}" ${l.dash?`stroke-dasharray="${l.dash}"`:''} stroke-linecap="round"/>`}}
  const x0=xs(D.now+new Date().getMinutes()/60);if(!D.hist)g+=`<line x1="${x0}" x2="${x0}" y1="${T}" y2="${T+ph}" stroke="#ff4fd8" stroke-width="1.4"/><text x="${x0-4}" y="${T+10}" text-anchor="end" fill="#9aa6b2" font-size="9">◀ 実績</text><text x="${x0+4}" y="${T+10}" fill="#ff4fd8" font-size="9">予報 ▶</text>`;
  el.innerHTML=`<svg class="ax" style="left:0;width:${L}px" font-family="B612 Mono,monospace">${ax}</svg><div class="scr" style="left:${L}px;right:${R}px"><svg style="width:${pw+16}px;height:100%" font-family="B612 Mono,monospace">${g}</svg></div>`+(o.y2?`<svg class="ax" style="right:0;width:${R}px" font-family="B612 Mono,monospace">${ax2}</svg>`:'')}
+/* 2026-12-07 総司令：「警戒」「注意」を点けるのは、これから6時間以内（今の1時間を含む）だけ。過去と6時間より先は色を付けない（日誌で過去の日を見るときは全部） */
+const WWIN=6,wIn=(D,i)=>D.hist||(i>=D.now&&i<=D.now+WWIN);
 function drawWxg(){const G=$('wxg-grid');if(!wxgOn)return;if(!tr&&!wxdView){G.innerHTML='<p class="note">気象データを取得中…</p>';fetchTrend();return}
- const D=wxdView?wxdView.D:tr,n=D.n,f0=D.now,fut=a=>a.slice(f0),mm=(a,p)=>{const f=a.filter(isFinite);return[Math.floor(Math.min(...f)-p),Math.ceil(Math.max(...f)+p)]},hmT=i=>D.times[i].slice(11,16),
+ const D=wxdView?wxdView.D:tr,n=D.n,f0=D.now,fut=a=>D.hist?a.slice(f0):a.slice(f0,f0+WWIN+1),mm=(a,p)=>{const f=a.filter(isFinite);return[Math.floor(Math.min(...f)-p),Math.ceil(Math.max(...f)+p)]},hmT=i=>D.times[i].slice(11,16),
   dayT=i=>{const d=D.times[i];return(d.slice(0,10)===D.times[f0].slice(0,10)?'':(+d.slice(8,10))+'日')+hmT(i)},
-  span=(lv,f)=>{let i=lv.findIndex((v,k)=>k>=f0&&f(v));if(i<0)return'';let j=i;while(j+1<n&&f(lv[j+1]))j++;return dayT(i)+'〜'+dayT(Math.min(n-1,j+1))},
+  span=(lv,f)=>{let i=lv.findIndex((v,k)=>k>=f0&&(D.hist||k<=f0+WWIN)&&f(v));if(i<0)return'';let j=i;while(j+1<n&&f(lv[j+1]))j++;return dayT(i)+'〜'+dayT(Math.min(n-1,j+1))},
   mx=a=>Math.max(0,...fut(a)),
   card=(id,title,lv,txt,leg)=>`<div class="wc"><div class="hd"><b>${title}</b><span class="lv" style="color:${WLC[lv]}">${WLN[lv]}</span></div><div class="wlg">${leg}${txt?`<span style="color:${WLC[lv]}">${txt}</span>`:''}</div><div class="wcv" id="${id}"></div></div>`,
   chip=(c,name,val)=>`<span><i style="background:${c}"></i>${name} <em>${val}</em></span>`,c=f0;
@@ -3087,7 +3110,7 @@ function drawWxg(){const G=$('wxg-grid');if(!wxgOn)return;if(!tr&&!wxdView){G.in
  // 横スクロールは4枚そろえて動かす。最初は「今」が左から1/4の位置
  const scs=[...G.querySelectorAll('.scr')];let lock=false;const vw=scs[0]?scs[0].clientWidth:300,want=D.hist?0:wxgPos!=null?wxgPos:8+f0*PXH-vw*.25;
  scs.forEach(sc=>{sc.scrollLeft=want;sc.addEventListener('scroll',()=>{if(lock)return;lock=true;wxgPos=sc.scrollLeft;scs.forEach(o=>{if(o!==sc)o.scrollLeft=sc.scrollLeft});lock=false},{passive:true})});
- $('wxg-sub').textContent=D.hist?`${wxdJp(wxdView.date)} の記録（${WXD_SRC[wxdView.src]||wxdView.src}）・ 白点線＝車のボディ推定温度 ・ 線の黄＝注意、赤＝警戒`:(trAt?'取得 '+fmtT(trAt):'')+' ・ 左へずらすと過去3日の実績、右へ2日先の予報 ・ 白点線＝車のボディ推定温度 ・ 線の黄＝注意、赤＝警戒';}
+ $('wxg-sub').textContent=D.hist?`${wxdJp(wxdView.date)} の記録（${WXD_SRC[wxdView.src]||wxdView.src}）・ 白点線＝車のボディ推定温度 ・ 線の黄＝注意、赤＝警戒`:(trAt?'取得 '+fmtT(trAt):'')+' ・ 左へずらすと過去3日の実績、右へ2日先の予報 ・ 白点線＝車のボディ推定温度 ・ 黄＝注意、赤＝警戒（これから6時間）';}
 /* ---------- 気象日誌（2026-12-02 総司令の希望）：過去の気象を1日ずつ OneDrive に残し、年月日で呼び出す・文章で検索・よく似た日を出す
    OneDrive：/Apps/CockpitNav/wx/diary/YYYY-MM-<端末>.json（1時間ごとの値・文章・似た日を探すための数値）と、同じ名前の .txt（文章だけ。OneDrive でも検索できる）
    iPhone の中にも13か月分を持つ（OneDrive につないでいなくても使える）。場所は約1km（小数2けた）に丸める */
@@ -3285,7 +3308,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612051400',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612070430',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -3856,7 +3879,19 @@ $('pb-root').value=pref.pbRoot||'';$('pb-root').addEventListener('change',e=>{pr
 $('pb-osm').checked=pref.pbOsm===true;$('pb-osm').addEventListener('change',e=>{pref.pbOsm=!!e.target.checked;if(pref.pbOsm)pref.pbOsmAt=Date.now();save()});
 $('pb-go').addEventListener('click',async()=>{$('pb-st').textContent='搬送先を探しています…';const r=await pbScan(true);if(!r.length&&!/受入/.test($('pb-st').textContent))$('pb-st').textContent='Photo Bridge のフォルダ（VEZEL_PhotoBridge_…）が見つかりません。場所を確かめてね'});
 let pbAutoAt=0;setInterval(()=>{if(!odAcct||odNeed||Date.now()-pbAutoAt<30*60e3||Date.now()-PB_T0<90000)return;if(!pbAutoOk())return;pbAutoAt=Date.now();pbScan(false)},60000);const PB_T0=Date.now();   // 起動から90秒以降、停車中に30分ごと：新しい・変わった・未完了の搬送だけ照合
-/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,acRtSet:(c,v)=>{acRt[c]=v},diParse,diFind,diHow,diRail,diFuel,dtFeat,dtIndex,dtExifTime,dtLoad,dtRun,dtWx,dtAdvice,dtPush,dtObs:()=>dtObs,dtSetRoi:r=>{if(dtCur)dtCur.roi=r},dtOpen,wxdPush,wxdPull,wxdDays,wxdSum,wxdSave,wxdSearch,wxdSimilar,wxdShow,wxdBack,wxdIdx:()=>wxdIdx,wxdMoGet,bigZ:()=>V.big.m.getZoom(),vOn,tripsNow:()=>trips,walkDist,pastStyle,osrm,sayEnAuto,carSay,sayAuto,drawPast,pastAll,dpSimp,arcSync,setTrips:T=>{trips=T;cur=null;drawPast()},setArc:A=>{arcT=A;drawPast()},pastCount:()=>[pastL.getLayers().length,pastLm.getLayers().length],pastStyles:()=>[pastL,pastLm].map(g=>g.getLayers().map(l=>[l.options.color,l.options.dashArray||'',l.options.weight])),acPhase,acTrSet:(id,t)=>{acTr[id]=t},acAge:ms=>{for(const k in acSaid)acSaid[k]-=ms;for(const k in acPhSaid)acPhSaid[k].t-=ms},getSt:()=>({trk:st.trk,spd:st.spd,rec:st.rec,trkShow:st.trkShow,trkN:VS.map(v=>v.track.getLatLngs().length),trkOn:VS.map(v=>v.m.hasLayer(v.track)&&v.m.hasLayer(v.dots))}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,bigCfg:()=>V.big.cfg,setBig:o=>{Object.assign(V.big.cfg,o);save();applyView(V.big);syncBar()},trLayers:()=>VS.map(v=>Object.values(v.trLs||{}).filter(Boolean).length),hAdd,vClean,vNavy,acTest:L=>{VS.forEach(v=>v.cfg.wx.ac=true);acList=L;drawAc()},accTick,mvState:()=>mvSt,qaRun,qaCheck,pbRun,pbScan,pbVerify,pbAutoOk,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
+/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,wInT:(now,i,h)=>wIn({now,hist:h},i),acRoutes2,acRtGet:c=>acRt[c],acListSet:L=>{acList=L},pastDedup,annFit,adjApply,acRtSet:(c,v)=>{acRt[c]=v},diParse,diFind,diHow,diRail,diFuel,dtFeat,dtIndex,dtExifTime,dtLoad,dtRun,dtWx,dtAdvice,dtPush,dtObs:()=>dtObs,dtSetRoi:r=>{if(dtCur)dtCur.roi=r},dtOpen,wxdPush,wxdPull,wxdDays,wxdSum,wxdSave,wxdSearch,wxdSimilar,wxdShow,wxdBack,wxdIdx:()=>wxdIdx,wxdMoGet,bigZ:()=>V.big.m.getZoom(),vOn,tripsNow:()=>trips,walkDist,pastStyle,osrm,sayEnAuto,carSay,sayAuto,drawPast,pastAll,dpSimp,arcSync,setTrips:T=>{trips=T;cur=null;drawPast()},setArc:A=>{arcT=A;drawPast()},pastCount:()=>[pastL.getLayers().length,pastLm.getLayers().length],pastStyles:()=>[pastL,pastLm].map(g=>g.getLayers().map(l=>[l.options.color,l.options.dashArray||'',l.options.weight])),acPhase,acTrSet:(id,t)=>{acTr[id]=t},acAge:ms=>{for(const k in acSaid)acSaid[k]-=ms;for(const k in acPhSaid)acPhSaid[k].t-=ms},getSt:()=>({trk:st.trk,spd:st.spd,rec:st.rec,trkShow:st.trkShow,trkN:VS.map(v=>v.track.getLatLngs().length),trkOn:VS.map(v=>v.m.hasLayer(v.track)&&v.m.hasLayer(v.dots))}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,bigCfg:()=>V.big.cfg,setBig:o=>{Object.assign(V.big.cfg,o);save();applyView(V.big);syncBar()},trLayers:()=>VS.map(v=>Object.values(v.trLs||{}).filter(Boolean).length),hAdd,vClean,vNavy,acTest:L=>{VS.forEach(v=>v.cfg.wx.ac=true);acList=L;drawAc()},accTick,mvState:()=>mvSt,qaRun,qaCheck,pbRun,pbScan,pbVerify,pbAutoOk,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
+/* 2026-12-07 総司令：横向きで MENU が画面の外に出る（11 Pro）・右端が切れて左に黒い帯（16 Pro）。
+   ①上の帯は、入りきらないときに湿度→気温→気圧→日没→日の出の順に隠して、ボタンを必ず画面に残す
+   ②横向きの位置を iPhone ごとに手で調整できる（＋で内側へ、−で外側へ。この iPhone の中だけに覚える） */
+const ADJK='cnAdj';let adj={};try{adj=JSON.parse(localStorage.getItem(ADJK)||'{}')||{}}catch(e){}
+function adjApply(){const land=innerWidth>innerHeight,on=land&&['l','r','t','b'].some(k=>adj[k]),R=document.documentElement;R.classList.toggle('adjL',on);
+ for(const k of['l','r','t','b']){R.style.setProperty('--ad'+k,(adj[k]||0)+'px');const e=$('adj-'+k);if(e)e.textContent=(adj[k]||0)>0?'+'+adj[k]:String(adj[k]||0)}}
+function annFit(){const a=document.querySelector('.ann'),t=a&&a.querySelector('.tinfo');if(!t)return;const sp=[...t.children].filter(e=>e.tagName==='SPAN');sp.forEach(e=>e.classList.remove('fitoff'));
+ const btn=[...a.querySelectorAll(':scope>button')],over=()=>btn.some(b=>b.getBoundingClientRect().right>innerWidth+1)||a.scrollWidth>a.clientWidth+1||t.scrollWidth>t.clientWidth+1;
+ for(let i=sp.length-1;i>=2&&over();i--)sp[i].classList.add('fitoff')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(b){const k=b.dataset.adj;adj[k]=Math.max(-60,Math.min(80,(adj[k]||0)+(+b.dataset.d)));try{localStorage.setItem(ADJK,JSON.stringify(adj))}catch(_){}adjApply();setTimeout(()=>{try{size();annFit()}catch(_){}},60)}
+ else if(e.target.id==='adj-0'){adj={};try{localStorage.removeItem(ADJK)}catch(_){}adjApply();setTimeout(()=>{try{size();annFit()}catch(_){}},60)}});
+addEventListener('resize',()=>{adjApply();setTimeout(annFit,80)});setInterval(annFit,5000);setTimeout(()=>{adjApply();annFit()},300);
 function edgeApply(){const c=$('ck');if(!c)return;const on=pref.edge!==false,a=scr(),land=innerWidth>innerHeight;document.documentElement.classList.toggle('capL',CAP&&land); /* iPhoneアプリの横向き：縦向きの上下の余白（安全領域）が残る不具合の対策。横向きでは上下の余白を使わない */c.classList.toggle('edge',on);c.classList.toggle('ntL',on&&land&&(a===90));c.classList.toggle('ntR',on&&land&&(a===-90||a===270));setTimeout(()=>{try{size()}catch(e){}},60)}
 /* APIキーの共有：初期はオフ。チェックを入れた（承認した）ときだけ送受信する。共有をやめても OneDrive上のキーは消さない（消すのは「OneDrive上のキーを削除」） */
 function keyShareUi(){$('key-share').checked=keyShareOn();$('key-share-st').textContent=keyShareOn()?'共有中（承認 '+(pref.keyShareAt?fmtD(pref.keyShareAt)+' '+fmtT(pref.keyShareAt):'済み')+'）。やめても OneDrive上のキーは消えません':'共有していません。この端末のキーは送らず、ほかの端末のキーも受け取りません'}
