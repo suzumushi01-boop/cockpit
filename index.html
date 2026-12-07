@@ -217,6 +217,7 @@ table.dhow{width:100%;border-collapse:collapse;font-size:13px}table.dhow th{whit
 #trn:not(.big){max-width:min(60%,300px);padding:4px 8px}#trn .trr{float:right;min-width:34px;min-height:30px;margin:-2px -4px 0 6px;background:#13202b;color:#6fe3ff;border:1px solid #2d4a60;border-radius:8px;font-size:16px}#trn .nx{font-size:14px}#trn .nx b{color:#6fe3ff}#trn .seq{font-size:12px;margin-top:4px;line-height:1.7}#trn .seq span.past{color:#6b7682}#trn .seq span.now{color:#3be36a;font-weight:700}#trn .seq span.nxt{color:#6fe3ff;font-weight:700}#trn .seq i{color:#55606b;margin:0 3px;font-style:normal}
 #undo{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:950;display:flex;gap:12px;align-items:center;background:#0e1a24f2;border:1px solid #39d0ff;border-radius:12px;padding:8px 10px 8px 14px;color:#eef3f6;font-size:15px;box-shadow:0 6px 20px #0008}#undo[hidden]{display:none}#undo button{min-height:40px;padding:0 14px;border-radius:9px;background:#13202b;color:#6fe3ff;border:1px solid #39d0ff;font-weight:700}
 #trp-body .trf{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:14px;color:#cfd8e0}#trp-body .trf input,#trp-name{flex:1;min-height:40px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #33414e;border-radius:8px;padding:0 8px}#trp-body select{min-height:40px;font-size:15px;background:#0b1016;color:#eef3f6;border:1px solid #33414e;border-radius:8px}#trp-body .trf>input:first-child{margin-left:0}#trp-body h4{margin:10px 0 4px;color:#9aa6b2}#trp-body .trp{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0;border-top:1px solid #1d2a36}#trp-body .trp small{flex:1;color:#9aa6b2;min-width:120px}#trn .alt{margin-top:4px;padding:6px 8px;border:1px solid #ff4d4d;border-radius:8px;background:#2a0d10;font-size:13px;line-height:1.6}#trn .alt b{color:#ff6b6b}#trn .altb{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}#trn .altb a{color:#6fe3ff;border:1px solid #39d0ff;border-radius:8px;padding:4px 8px;text-decoration:none}
+#prev{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:940;max-width:min(94vw,560px);background:#0e1a24f2;border:1px solid #ff7ad9;border-radius:12px;padding:8px 10px;color:#eef3f6;box-shadow:0 6px 20px #0008;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#prev[hidden]{display:none}#prev b{display:block;font-size:15px}#prev small{color:#cfd8e0;font-size:14px}#prev .pb{display:flex;gap:6px;flex-wrap:wrap}#prev .pb a,#prev .pb button{min-height:38px;padding:0 10px;border-radius:9px;background:#13202b;color:#6fe3ff;border:1px solid #39d0ff;font-size:14px;display:inline-flex;align-items:center;text-decoration:none}.orow{align-items:center;gap:8px;font-size:15px}.orow b{color:#ff7ad9}.orow select{min-height:40px;font-size:15px;background:#0b1016;color:#eef3f6;border:1px solid #33414e;border-radius:8px}
 </style>
 </head>
 <body>
@@ -342,12 +343,14 @@ table.dhow{width:100%;border-collapse:collapse;font-size:13px}table.dhow th{whit
  <div class="rrow"><button id="rp-go" class="on">7つのルートを計算</button><button id="rp-map">全部を地図で見る</button><button id="rp-clr">地図の表示を消す</button><span class="note" id="rp-st"></span></div>
  <div id="rp-list"></div></div></div>
 <div class="sheet" id="sh-dest" hidden><div class="shin"><header><b>目的地・お気に入り</b><button data-close>閉じる</button></header>
+ <div class="rrow orow">出発地 <b id="o-name">今いる場所</b><select id="o-mode" hidden><option value="car">クルマ</option><option value="walk">徒歩</option><option value="train">電車</option></select><button type="button" id="o-pick">変える</button><button type="button" id="o-clr" hidden>今いる場所に戻す</button></div>
  <form class="rrow" id="d-form"><input id="d-q" placeholder="施設名・住所・郵便番号（例：273-0005）" enterkeyhint="search" autocomplete="off" style="flex:1;min-width:180px;min-height:44px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="目的地を検索"><button type="button" id="d-mic" aria-label="声で入力">🎤</button><button type="submit">検索</button></form>
  <div class="rrow"><label class="fbtn" style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--c);border-radius:8px;color:var(--c)">📷 写真から行き先<input type="file" id="d-img" accept="image/*" hidden></label><button type="button" id="d-img-paste">文字を貼り付け</button><span id="d-img-st" class="note"></span></div><div id="d-ocr" hidden><textarea id="d-ocr-t" rows="4" placeholder="読み取った文字（直せます）" style="width:100%;font:15px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:6px" aria-label="写真の文字"></textarea><button type="button" id="d-ocr-go">この文字で探す</button></div><div id="d-img-res"></div><div id="d-how"></div>
  <div class="bands" id="poi-row"><button data-poi="コンビニ">コンビニ</button><button data-poi="トイレ">トイレ</button><button data-poi="ガソリン">ガソリン</button><button data-poi="充電">充電</button><button data-poi="駐車場">駐車場</button><button data-poi="道の駅">道の駅</button><button data-poi="洗車場">洗車場</button></div>
  <div id="d-res"></div><div id="d-reg"></div>
  <label class="chk"><input type="checkbox" id="d-ura">登録した裏道が使えるときは裏道経由で案内（通常より早いか、1分以内の差のとき）</label>
  <h3>電車モード</h3>
+ <label class="chk"><input type="checkbox" id="tr-eco">電車モードの節電（駅が遠い間はGPSを20秒ごと・充電していなければ画面を暗く）</label>
  <label class="chk"><input type="checkbox" id="tr-on">電車モード（車の読み上げを止め、速度・最高速度・距離と遅延情報を表示）</label>
  <div class="rrow"><input id="tr-lines" placeholder="よく乗る路線（例：総武線, 京成本線, 東西線）" autocomplete="off" style="flex:1;min-width:220px;min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px"></div>
  <p class="note">遅延情報は「鉄道遅延情報のjson」（鉄道comの情報）を約3分ごとに取得。路線を登録すると、その路線だけ表示します。</p>
@@ -368,6 +371,7 @@ table.dhow{width:100%;border-collapse:collapse;font-size:13px}table.dhow th{whit
 <div class="r"><button id="dt-go" disabled>解析して保存</button><span id="dt-st" class="nt"></span></div></section>
 <section><h4>汚れやすさ（この先3日・決まりによる注意）</h4><div id="dt-adv" class="nt"></div></section>
 <section><h4>記録</h4><div id="dt-list"></div></section></div></div>
+<div id="prev" hidden></div>
 <div id="undo" hidden><span></span><button id="undo-b">取り消す</button></div>
 <div id="wxg" aria-hidden="true"><header><b>WX TREND</b><span class="sub" id="wxg-sub"></span><button id="wxg-dirt" aria-label="汚れの画像解析（試験）">🚗 汚れ</button><button id="wxg-dia" aria-label="気象日誌（過去の日・検索・似た日）">📅 日誌</button><button id="wxg-pick" aria-label="表示するグラフを選ぶ">表示</button><button id="wxg-up">更新</button><button id="wxg-x">計器へ ▸</button></header><div id="wxg-sel" hidden></div><div id="wxg-wday"></div><div id="wxd" hidden><div class="r"><input type="date" id="wxd-date" aria-label="見たい日"><button id="wxd-go">表示</button><button id="wxd-now" hidden>今に戻る</button><button id="wxd-sim">似た日</button></div><div class="r"><input type="search" id="wxd-q" placeholder="さがす（例：結露 強風 12月）" aria-label="気象日誌をさがす"><button id="wxd-find">検索</button></div><div id="wxd-text"></div><div id="wxd-list"></div><div class="r nt"><span id="wxd-st"></span><button id="wxd-bf">過去1年を取り込む</button></div></div><div class="grid" id="wxg-grid"></div></div>
 <button id="wxtab" aria-label="気象グラフ">‹ 気象</button>
@@ -1775,6 +1779,7 @@ function runCmd(t){
  if(has('警報','注意報'))return say(warnNow.length?`${warnNow.place}に、${warnNow.map(x=>x.name).join('、')}が出ています`:'警報や注意報は出ていません'),1;
  if(has('制限速度'))return say(lim?`制限速度は時速${lim}キロです`:'制限速度の情報がありません'),1;
  if(has('手入れ','メンテナンス')){mntRender();$('sh-mnt').hidden=false;return say('手入れの画面を開きます'),1}
+ {const m=t.match(/^(.+?)から(.+?)(?:まで|へ)(?:の)?(?:ルート|道|行き方|経路|下見|を?調べ|を?探し)/);if(m){const md=has('電車')?'train':has('歩い','徒歩')?'walk':'car';(async()=>{try{const [a,b]=await Promise.all([findAny(m[1]),findAny(m[2])]);if(!a.length||!b.length)return say('場所が見つかりませんでした');pref.oMode=md;$('o-mode').value=md;origSet(a[0]);await prevRoute(b[0]);say(`${a[0].name}から${b[0].name}までのルートです`)}catch(e){say('探せませんでした')}})();return 1}}   // 「船橋から東京までのルート」など：出発地を決めて下見
  {const P=(pref.trPat||[]).filter(p=>p.name&&t.includes(p.name)).sort((a,b)=>b.name.length-a.name.length)[0];if(P&&!has('保存','消して')){if(!pref.train)$('b-train').click();trLoad(P,has('帰り','復路','戻り'));return 1}}   // 「通勤の帰り」など、電車のパターンを声で呼び出す
  if(fxOn('vpoi')&&has('近く','探して','どこ','一番近い','いちばん近い','行きたい')&&!Object.keys(POI).some(x=>t.includes(x))){const f=vpoiFind(t);if(f){say((f.c?f.c[1]:PSUB[f.sid].n)+'を探します');vpoiGo(f).catch(()=>say('探せませんでした'));return 1}}
  {const k=Object.keys(POI).find(x=>t.includes(x)||(x==='ガソリン'&&t.includes('スタンド')));if(k&&has('近く','この先','探して','どこ')){say(k+'を探します');poiSearch(k).then(L2=>{if(!L2.length)return say('近くに見つかりませんでした');dRes=L2;say(`${L2[0].name}が${sayM(L2[0].d)}先にあります。案内します`);navTo({name:L2[0].name,lat:L2[0].lat,lon:L2[0].lon})}).catch(()=>say('探せませんでした'));return 1}}
@@ -1963,7 +1968,7 @@ function drawFav(){VS.forEach(v=>v.favL.clearLayers());for(const f of favs){cons
 let fFilter=-1,fEdit=null,dReg=null;
 function favRows(){const me=[st.lat,st.lon],L2=favs.filter(f=>fFilter<0||f.cat===fFilter).map(f=>Object.assign({d:map.distance(me,[f.lat,f.lon])},f)).sort((a,b)=>a.d-b.d);
  return L2.length?L2.map(f=>`<div class="trip"><div><div class="t"><span style="color:${CCOL[f.cat]}">●</span> ${esc(f.name)}</div><div class="d">${esc(pref.cats[f.cat])}・${fmtM(f.d)}${f.addr?'・'+esc(f.addr):''}</div></div>
- <div class="acts"><button data-fgo="${f.id}" class="on">案内</button><button data-fed="${f.id}">編集</button><button data-fdel="${f.id}">削除</button></div>
+ <div class="acts"><button data-fgo="${f.id}" class="on">案内</button><button data-ffrom="${f.id}">出発地に</button><button data-fed="${f.id}">編集</button><button data-fdel="${f.id}">削除</button></div>
  ${fEdit===f.id?`<div class="medit"><input data-fname value="${esc(f.name)}" maxlength="30" aria-label="名前" style="min-height:44px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px"><select data-fcat aria-label="カテゴリー">${pref.cats.map((c,i)=>`<option value="${i}"${i===f.cat?' selected':''}>${esc(c)}</option>`).join('')}</select><div class="bands"><button data-fsave="${f.id}" class="on">保存</button><button data-fclose>閉じる</button></div></div>`:''}</div>`).join(''):'<p class="note">まだありません。検索結果の「★登録」や「今いる場所を登録」から追加できます。</p>'}
 function regBox(p){return `<div class="medit" style="border-top:1px solid var(--ln)"><b>★お気に入りに登録</b><input data-rname value="${esc(p.name)}" maxlength="30" aria-label="名前" style="min-height:44px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px"><select data-rcat aria-label="カテゴリー">${pref.cats.map((c,i)=>`<option value="${i}"${i===9?' selected':''}>${esc(c)}</option>`).join('')}</select><div class="bands"><button data-rok class="on">登録</button><button data-rno>やめる</button></div></div>`}
 function renderDest(){
@@ -1972,7 +1977,7 @@ function renderDest(){
  $('c-edit').innerHTML=pref.cats.map((c,i)=>`<label class="rrow" style="margin:4px 0"><span style="color:${CCOL[i]};width:1.2em">●</span><input data-cname="${i}" value="${esc(c)}" maxlength="10" style="flex:1;min-height:40px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="カテゴリー${i+1}の名前"></label>`).join('');
  const me=[st.lat,st.lon],R=pref.dests.map(p=>Object.assign({},p,{d:map.distance(me,[p.lat,p.lon]),addr:'最近'}));$('d-recent').innerHTML=R.length?destRows(R,'h'):'<p class="note">まだありません。</p>';
  $('d-ura').checked=pref.preferUra!==false}
-function destRows(L2,btn){return L2.map((p,i)=>`<div class="trip"><div><div class="t">${esc(p.name)}</div><div class="d">${esc(p.addr||'')}${p.d!=null?'・'+fmtM(p.d):''}</div></div><div class="acts"><button data-dgo="${btn}${i}" class="on">ここへ案内</button><button data-dreg="${btn}${i}">★登録</button></div></div>`).join('')}
+function destRows(L2,btn){return L2.map((p,i)=>`<div class="trip"><div><div class="t">${esc(p.name)}</div><div class="d">${esc(p.addr||'')}${p.d!=null?'・'+fmtM(p.d):''}</div></div><div class="acts"><button data-dgo="${btn}${i}" class="on">ここへ案内</button><button data-dreg="${btn}${i}">★登録</button><button data-dfrom="${btn}${i}">出発地に</button></div></div>`).join('')}
 
 /* ---------- 検索（施設・住所・郵便番号・お気に入り） ---------- */
 function jsonp(url,param){return new Promise((ok,ng)=>{const cb='__jp'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script');const t=setTimeout(()=>{clean();ng(0)},8000);
@@ -1997,12 +2002,16 @@ $('d-mic').addEventListener('click',()=>{if(!SR){msg('このブラウザは音�
   r.onend=()=>{$('d-mic').classList.remove('on')};r.start();$('d-mic').classList.add('on');$('d-q').value='';$('d-q').placeholder='どうぞ、話してください…'}catch(e){}});
 $('sh-dest').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
  const pick=k=>k[0]==='r'?dRes[+k.slice(1)]:pref.dests[+k.slice(1)];
+ if(ds.dfrom){const p=pick(ds.dfrom);if(p){origSet(p);$('sh-dest').scrollTop=0}return}
+ if(ds.ffrom){const f=favs.find(x=>String(x.id)===ds.ffrom);if(f){origSet(f);$('sh-dest').scrollTop=0}return}
+ if(ds.dgo&&orig){const p=pick(ds.dgo);if(p)prevRoute(p).then(ok=>{if(ok)$('sh-dest').hidden=true});return}
  if(ds.dgo){const p=pick(ds.dgo);if(!p)return;b.textContent='ルート検索中…';navTo({name:p.name,lat:p.lat,lon:p.lon}).then(ok=>{if(ok)$('sh-dest').hidden=true;else b.textContent='ここへ案内'});return}
  if(ds.dreg){dReg=pick(ds.dreg);renderDest();$('d-reg').scrollIntoView({block:'nearest'});return}
  if('rok' in ds&&dReg){addFav(dReg,+document.querySelector('[data-rcat]').value,document.querySelector('[data-rname]').value.trim());dReg=null;msg('お気に入りに登録しました');renderDest();return}
  if('rno' in ds){dReg=null;renderDest();return}
  if(ds.fcf!=null){fFilter=+ds.fcf;renderDest();return}
  const f=favs.find(x=>String(x.id)===(ds.fgo||ds.fed||ds.fdel||ds.fsave));
+ if(ds.fgo&&f&&orig){prevRoute(f).then(ok=>{if(ok)$('sh-dest').hidden=true});return}
  if(ds.fgo&&f){b.textContent='ルート検索中…';navTo({name:f.name,lat:f.lat,lon:f.lon}).then(ok=>{if(ok)$('sh-dest').hidden=true;else b.textContent='案内'});return}
  if(ds.fed&&f){fEdit=fEdit===f.id?null:f.id;renderDest();return}
  if(ds.fsave&&f){const n=document.querySelector('[data-fname]').value.trim();if(n)f.name=n.slice(0,30);f.cat=+document.querySelector('[data-fcat]').value;fEdit=null;fSave();renderDest();return}
@@ -3204,8 +3213,11 @@ function pinRender(reg){const p=pinP;if(!p){$('pin').hidden=true;return}pinT=Dat
   `<div class="acts" style="margin-bottom:6px"><select id="pin-cat">${pref.cats.map((c,i)=>`<option value="${i}">${esc(c)}</option>`).join('')}</select><input id="pin-name" value="${esc(p.name)}" maxlength="30" style="flex:1 1 120px"></div><div class="acts"><button id="pin-save" class="on">登録する</button><button id="pin-back">戻る</button></div>`:
   `<div class="acts"><button id="pin-go" class="on">ここへ案内</button><button id="pin-rpb">ここへのルート比較</button><button id="pin-rpa">ここから出発</button><button id="pin-fav">★お気に入り</button><button id="pin-x">閉じる</button></div>`);$('pin').hidden=false}
 $('pin').addEventListener('click',e=>{e.stopPropagation();if(Date.now()-pinT<450){e.preventDefault();return}const b=e.target.closest('button');if(!b||!pinP)return;
+ if(b.id==='pin-go'&&orig){const p=pinP;prevRoute({name:p.name,lat:p.lat,lon:p.lon}).then(ok=>{if(ok)pinClose()});return}
  if(b.id==='pin-go'){const p=pinP;b.textContent='ルート検索中…';navTo({name:p.name,lat:p.lat,lon:p.lon}).then(ok=>{if(ok){pinClose();brwOff()}else b.textContent='ここへ案内'})}
- else if(b.id==='pin-rpb'||b.id==='pin-rpa'){const o={name:pinP.name,lat:pinP.lat,lon:pinP.lon};if(b.id==='pin-rpa')rp.A=o;else rp.B=o;pinClose();rpShow()}
+ else if(b.id==='pin-rpa'){origSet({name:pinP.name,lat:pinP.lat,lon:pinP.lon});pinClose();renderDest&&renderDest();openSh('sh-dest')}
+ else if(b.id==='pin-go'&&false){}
+ else if(b.id==='pin-rpb'){const o={name:pinP.name,lat:pinP.lat,lon:pinP.lon};if(b.id==='pin-rpa')rp.A=o;else rp.B=o;pinClose();rpShow()}
  else if(b.id==='pin-fav'){b.blur();setTimeout(()=>pinRender(true),60)}else if(b.id==='pin-back')pinRender();
  else if(b.id==='pin-save'){const f=addFav(pinP,+$('pin-cat').value,$('pin-name').value.trim());try{drawFav()}catch(_){}msg('★「'+f.name+'」を登録しました');say('お気に入りに登録しました');pinClose()}
  else if(b.id==='pin-x')pinClose()});
@@ -3526,7 +3538,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612071700',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612080930',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -3629,6 +3641,7 @@ function trDraw(err){err=err||dlErr;const e=$('trn');document.body.classList.tog
  if(u)h+=`<div class="rw">📡 GPSなし（地下）・約${(u.run/1000).toFixed(1)}km進んだ推定${u.nx?`・次 ${esc(u.nx.name)}まで約${Math.max(0,(u.nx.d-u.run)/1000).toFixed(1)}km`:u.past?`・${esc(u.past)}を過ぎたあたり`:''}</div>`;
  else if(rlD&&rlMe&&rlMe.rels.length){const m=rlMe;h+=`<div class="rw">📍 ${rlUniq(m.rels).slice(0,2).map(rlTag).join('・')}</div><div class="nx">${m.at?`<b>${esc(m.at.name)}</b>駅付近`:''}${m.nx&&!m.at?`次 <b>${esc(m.nx.name)}</b> あと${(m.nx.d/1000).toFixed(1)}km ${trEta(m.nx.d)}`:''}</div>`}
  h+=trRouteHtml()+trAltHtml();
+ {const bt=trBattTxt();if(bt||trE.on)h+=`<div class="ok">${bt||'🔋 節電中（駅が遠い間はGPSを20秒ごと）'}</div>`}
  if(big){
   h+=dlData?(dl.slice(0,8).map(d=>`<div class="dl">⚠ ${esc(d.name)}${d.company?` <small>${esc(d.company)}</small>`:''}</div>`).join('')||`<div class="ok">${ln.length?'登録した路線に遅延なし':auto?'乗っている路線・乗換の路線に遅延なし':'遅延の情報なし'}（${fmtT(dlAt)}）</div>`)
    :`<div class="ok">${err?'遅延情報を取得できません（↻でやり直し）':'遅延情報を取得中…'}</div>`;
@@ -4204,7 +4217,52 @@ function trNames(){const s=new Set();if(rlD)rlD.S.slice().sort((a,b)=>map.distan
   else if(b.dataset.tpx){pref.trPat=pref.trPat.filter(x=>x.id!==+b.dataset.tpx);if(r.pid===+b.dataset.tpx)r.pid=null;save();trpUi()}})}
 $('b-trp').addEventListener('click',()=>{trpUi();openSh('sh-trp')});
 trpUi();
-/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,mockRail:(d,od)=>{rlD=d;odInfo=od},setSpd:v=>{st.spd=v},setGps:v=>{st.gps=v},parkUndo,undoShow,fxParkTest:()=>{parkPrev=pref.park?{...pref.park}:null},acDispM,acDAltOk,trSet:(me,last)=>{rlMe=me;if(last!==undefined)rlLast=last;rlD=rlD||{R:{},W:{},S:[],seq:0};trDraw()},trUnder,trGoalReset:()=>{trSaid={}},trLoad,trSuggest,trAlt,trAltHtml,trTargets,pat:()=>pref.trPat,route:()=>pref.trRoute,trSugReset:()=>{trSugAt=0},fxOn,vpoiFind,fxRainNext,fxWashPick,poiAlong,setGuideP:P=>{guide=P?{P}:null},isHeli,acNearM,acAltOk,despike,onVoice,vNorm,vSessOn,poiMap:()=>map,poiLoad,poiDraw,poiMatch,poiChain,PSUB:()=>PSUB,wInT:(now,i,h)=>wIn({now,hist:h},i),acRoutes2,acRtGet:c=>acRt[c],acListSet:L=>{acList=L},pastDedup,annFit,adjApply,acRtSet:(c,v)=>{acRt[c]=v},diParse,diFind,diHow,diRail,diFuel,dtFeat,dtIndex,dtExifTime,dtLoad,dtRun,dtWx,dtAdvice,dtPush,dtObs:()=>dtObs,dtSetRoi:r=>{if(dtCur)dtCur.roi=r},dtOpen,wxdPush,wxdPull,wxdDays,wxdSum,wxdSave,wxdSearch,wxdSimilar,wxdShow,wxdBack,wxdIdx:()=>wxdIdx,wxdMoGet,bigZ:()=>V.big.m.getZoom(),vOn,tripsNow:()=>trips,walkDist,pastStyle,osrm,sayEnAuto,carSay,sayAuto,drawPast,pastAll,dpSimp,arcSync,setTrips:T=>{trips=T;cur=null;drawPast()},setArc:A=>{arcT=A;drawPast()},pastCount:()=>[pastL.getLayers().length,pastLm.getLayers().length],pastStyles:()=>[pastL,pastLm].map(g=>g.getLayers().map(l=>[l.options.color,l.options.dashArray||'',l.options.weight])),acPhase,acTrSet:(id,t)=>{acTr[id]=t},acAge:ms=>{for(const k in acSaid)acSaid[k]-=ms;for(const k in acPhSaid)acPhSaid[k].t-=ms},getSt:()=>({trk:st.trk,spd:st.spd,rec:st.rec,trkShow:st.trkShow,trkN:VS.map(v=>v.track.getLatLngs().length),trkOn:VS.map(v=>v.m.hasLayer(v.track)&&v.m.hasLayer(v.dots))}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,bigCfg:()=>V.big.cfg,setBig:o=>{Object.assign(V.big.cfg,o);save();applyView(V.big);syncBar()},trLayers:()=>VS.map(v=>Object.values(v.trLs||{}).filter(Boolean).length),hAdd,vClean,vNavy,acTest:L=>{VS.forEach(v=>v.cfg.wx.ac=true);acList=L;drawAc()},accTick,mvState:()=>mvSt,qaRun,qaCheck,pbRun,pbScan,pbVerify,pbAutoOk,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
+/* ---------- 出発地を選んでルートを下見（2026-12-08 総司令「実際にいない場所を起点にして、ナビルート検索。クルマも電車も徒歩も」）----------
+   目的地の画面の「出発地」で、今いる場所の代わりに別の場所から探す。地図の長押し「ここから出発」・検索結果・お気に入りから選べる。
+   クルマ・徒歩：その場所からのルートを地図に描き、距離と時間を出す（下見なので声の案内・外れたときの再計算はしない）。
+   電車：出発駅→行き先を乗換アプリで開く。電車の経路（降りる駅）にも入れられる */
+let orig=null,prevL=null;
+function origUi(){const on=!!orig;$('o-name').textContent=on?orig.name:'今いる場所';$('o-clr').hidden=!on;$('o-mode').hidden=!on;document.body.classList.toggle('origon',on);
+ document.querySelectorAll('#sh-dest [data-dgo],#sh-dest [data-fgo]').forEach(b=>{if(!b.dataset.busy)b.textContent=on?'ここまで下見':(b.dataset.fgo?'案内':'ここへ案内')})}
+function origSet(p){orig={name:p.name||'指定した地点',lat:+p.lat,lon:+p.lon};pref.oMode=pref.oMode||'car';origUi();msg(`出発地：${orig.name}（行き先を選ぶと、そこからのルートを下見します）`)}
+function origClr(){orig=null;origUi();prevClose()}
+function prevClose(){if(prevL){map.removeLayer(prevL);prevL=null}$('prev').hidden=true}
+async function prevRoute(dest){const mode=pref.oMode||'car',A=orig,B={name:dest.name,lat:+dest.lat,lon:+dest.lon};
+ if(mode==='train'){const a=stn(A.name),b=stn(B.name);prevShow(`🚃 ${esc(A.name)} → ${esc(B.name)}`,'電車の時刻・運賃は乗換アプリで',[`<a href="https://transit.yahoo.co.jp/search/result?from=${encodeURIComponent(a)}&to=${encodeURIComponent(b)}" target="_blank" rel="noopener">乗換アプリで探す</a>`,`<button id="prev-tr">電車の経路に入れる</button>`]);
+  $('prev-tr').onclick=()=>{pref.trRoute={from:a,via:[],to:b,pid:null,rev:false,i:0,start:0};trSaid={};save();trpUi&&trpUi();msg(`電車の経路：${a} → ${b}`)};return true}
+ const base=mode==='walk'?WALK_OSRM:'https://router.project-osrm.org/route/v1/driving/';
+ const u=`${base}${A.lon.toFixed(5)},${A.lat.toFixed(5)};${B.lon.toFixed(5)},${B.lat.toFixed(5)}?overview=full&geometries=geojson`;
+ try{const j=await(await fetchTO(u,{},20000)).json(),r=j.routes&&j.routes[0];if(!r)throw 0;const P=r.geometry.coordinates.map(c=>[c[1],c[0]]);
+  if(prevL)map.removeLayer(prevL);prevL=L.layerGroup([L.polyline(P,{color:'#0b1016',weight:9,opacity:.55,interactive:false}),L.polyline(P,{color:mode==='walk'?'#3be36a':'#ff7ad9',weight:5,opacity:.95,dashArray:mode==='walk'?'2 8':null,interactive:false}),
+   L.circleMarker([A.lat,A.lon],{radius:8,color:'#fff',weight:2,fillColor:'#2a86e8',fillOpacity:1,interactive:false}),L.circleMarker([B.lat,B.lon],{radius:8,color:'#fff',weight:2,fillColor:'#ff4d4d',fillOpacity:1,interactive:false})]).addTo(map);
+  map.fitBounds(L.latLngBounds(P).pad(0.12),{animate:false});brwOn();
+  const km=(r.distance/1000).toFixed(1),min=Math.round(r.duration/60*(mode==='walk'?1:1.15));   // クルマは信号・混み具合を見込んで少し長めに
+  prevShow(`${mode==='walk'?'🚶':'🚗'} ${esc(A.name)} → ${esc(B.name)}`,`${km}km・約${min>=60?Math.floor(min/60)+'時間'+(min%60)+'分':min+'分'}（下見）`,[`<button id="prev-go">今いる場所から案内</button>`]);
+  $('prev-go').onclick=()=>{prevClose();navTo(B)};return true}catch(e){msg('ルートが見つかりませんでした');return false}}
+function prevShow(t,sub,btns){const e=$('prev');e.innerHTML=`<div><b>${t}</b><small>${sub}</small></div><div class="pb">${btns.join('')}<button id="prev-x">閉じる</button></div>`;e.hidden=false;$('prev-x').onclick=prevClose}
+$('o-clr').addEventListener('click',origClr);
+$('o-mode').value=pref.oMode||'car';$('o-mode').addEventListener('change',e=>{pref.oMode=e.target.value;save()});
+$('o-pick').addEventListener('click',()=>msg('地図を長押しして「ここから出発」、または下の検索結果・お気に入りの「出発地に」を押してね'));
+origUi();
+/* ---------- 電車モードの節電（2026-12-08 総司令「バッテリーが怖くてオンにできなかった」）----------
+   次の駅や知らせる駅が遠い間（2.5km超・時速20km以上で走行中）は、GPSを出しっぱなしにせず20秒ごとに位置を取る。
+   充電していなければ画面も15%に暗くする。駅に近づく・止まる・画面にさわると、すぐ元に戻す。電池の減り方（%/時）も出す */
+const trE={on:false,t:0,lv:[]};
+function trFar(){if(!rlMe)return false;const nx=rlMe.nx;if(rlMe.at||!nx||nx.d<2500)return false;const T=trTargets()[trR().i];if(T&&nx.name===T.n&&nx.d<8000)return false;return true}
+const trEcoWant=()=>pref.train&&pref.trEco!==false&&!bgS.on&&st.gps&&!st.demo&&(st.spd||0)>20&&trFar();
+$('tr-eco').checked=pref.trEco!==false;$('tr-eco').addEventListener('change',e=>{pref.trEco=e.target.checked;save()});
+function trEcoStart(){if(trE.on)return;trE.on=true;clearTimeout(gpsWait);gpsClear();gpsW=null;trEcoPoll();if(dimS.chg===false)trDim(true)}
+function trEcoStop(){if(!trE.on)return;trE.on=false;clearTimeout(trE.t);trDim(false);if(bgS.on||pkS.on)return;gpsTry=0;startGPS()}
+function trDim(on){const B=NP('ScreenBrightness');if(!B||dimS.on)return;try{B.setBrightness({brightness:on?0.15:(nBriLast?0.65:1)}).catch(()=>{})}catch(e){}}
+function trEcoPoll(){clearTimeout(trE.t);if(!trE.on)return;const next=()=>{if(trE.on)trE.t=setTimeout(trEcoPoll,20000)};
+ const got=p=>{if(!trE.on)return;gpsOk(p);if(!trEcoWant())trEcoStop();else next()};
+ const G=NP('Geolocation');try{if(G)G.getCurrentPosition({enableHighAccuracy:true,timeout:15000,maximumAge:3000}).then(got,next);else navigator.geolocation.getCurrentPosition(got,next,{enableHighAccuracy:true,timeout:15000,maximumAge:3000})}catch(e){next()}}
+setInterval(()=>{if(trE.on){if(!pref.train||pref.trEco===false)trEcoStop();return}if(trEcoWant())trEcoStart()},3000);
+['pointerdown','keydown'].forEach(n=>addEventListener(n,()=>{if(trE.on)trDim(false)},{passive:true}));
+async function trBatt(){if(!pref.train)return trE.lv=[];const D=NP('Device');if(!D)return;try{const b=await D.getBatteryInfo();if(b.isCharging){trE.lv=[];return}if(isFinite(b.batteryLevel)){trE.lv.push([Date.now(),b.batteryLevel]);if(trE.lv.length>40)trE.lv.shift()}}catch(e){}}
+if(CAP)setInterval(trBatt,60000);
+function trBattTxt(){const a=trE.lv;if(a.length<2)return'';const[t0,l0]=a[0],[t1,l1]=a[a.length-1],h=(t1-t0)/3600e3;if(h<1/6)return'';const r=(l0-l1)*100/h;return r>0?`🔋 約${r.toFixed(0)}%/時${trE.on?'（節電中）':''}`:''}
+/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,trFar,trEcoWant,trE:()=>trE,trBattTxt,setBattLv:a=>{trE.lv=a},origSet,origClr,prevRoute,orig:()=>orig,mockRail:(d,od)=>{rlD=d;odInfo=od},setSpd:v=>{st.spd=v},setGps:v=>{st.gps=v},parkUndo,undoShow,fxParkTest:()=>{parkPrev=pref.park?{...pref.park}:null},acDispM,acDAltOk,trSet:(me,last)=>{rlMe=me;if(last!==undefined)rlLast=last;rlD=rlD||{R:{},W:{},S:[],seq:0};trDraw()},trUnder,trGoalReset:()=>{trSaid={}},trLoad,trSuggest,trAlt,trAltHtml,trTargets,pat:()=>pref.trPat,route:()=>pref.trRoute,trSugReset:()=>{trSugAt=0},fxOn,vpoiFind,fxRainNext,fxWashPick,poiAlong,setGuideP:P=>{guide=P?{P}:null},isHeli,acNearM,acAltOk,despike,onVoice,vNorm,vSessOn,poiMap:()=>map,poiLoad,poiDraw,poiMatch,poiChain,PSUB:()=>PSUB,wInT:(now,i,h)=>wIn({now,hist:h},i),acRoutes2,acRtGet:c=>acRt[c],acListSet:L=>{acList=L},pastDedup,annFit,adjApply,acRtSet:(c,v)=>{acRt[c]=v},diParse,diFind,diHow,diRail,diFuel,dtFeat,dtIndex,dtExifTime,dtLoad,dtRun,dtWx,dtAdvice,dtPush,dtObs:()=>dtObs,dtSetRoi:r=>{if(dtCur)dtCur.roi=r},dtOpen,wxdPush,wxdPull,wxdDays,wxdSum,wxdSave,wxdSearch,wxdSimilar,wxdShow,wxdBack,wxdIdx:()=>wxdIdx,wxdMoGet,bigZ:()=>V.big.m.getZoom(),vOn,tripsNow:()=>trips,walkDist,pastStyle,osrm,sayEnAuto,carSay,sayAuto,drawPast,pastAll,dpSimp,arcSync,setTrips:T=>{trips=T;cur=null;drawPast()},setArc:A=>{arcT=A;drawPast()},pastCount:()=>[pastL.getLayers().length,pastLm.getLayers().length],pastStyles:()=>[pastL,pastLm].map(g=>g.getLayers().map(l=>[l.options.color,l.options.dashArray||'',l.options.weight])),acPhase,acTrSet:(id,t)=>{acTr[id]=t},acAge:ms=>{for(const k in acSaid)acSaid[k]-=ms;for(const k in acPhSaid)acPhSaid[k].t-=ms},getSt:()=>({trk:st.trk,spd:st.spd,rec:st.rec,trkShow:st.trkShow,trkN:VS.map(v=>v.track.getLatLngs().length),trkOn:VS.map(v=>v.m.hasLayer(v.track)&&v.m.hasLayer(v.dots))}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,bigCfg:()=>V.big.cfg,setBig:o=>{Object.assign(V.big.cfg,o);save();applyView(V.big);syncBar()},trLayers:()=>VS.map(v=>Object.values(v.trLs||{}).filter(Boolean).length),hAdd,vClean,vNavy,acTest:L=>{VS.forEach(v=>v.cfg.wx.ac=true);acList=L;drawAc()},accTick,mvState:()=>mvSt,qaRun,qaCheck,pbRun,pbScan,pbVerify,pbAutoOk,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
 /* 2026-12-07 総司令：横向きで MENU が画面の外に出る（11 Pro）・右端が切れて左に黒い帯（16 Pro）。
    ①上の帯は、入りきらないときに湿度→気温→気圧→日没→日の出の順に隠して、ボタンを必ず画面に残す
    ②横向きの位置を iPhone ごとに手で調整できる（＋で内側へ、−で外側へ。この iPhone の中だけに覚える） */
