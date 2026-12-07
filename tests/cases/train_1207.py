@@ -21,7 +21,7 @@ async def main():
     c=await E("""(()=>{const e=document.getElementById('trn');const a=e.classList.contains('big');e.querySelector('.ok').click();const b=e.classList.contains('big');e.click();return[a,b,e.classList.contains('big')]})()""")
     print('OK compact' if c==[False,True,False] else 'NG compact %s'%c)
     # 次の駅・到着予想・停車駅の並び・降りる駅のお知らせ
-    g=await E("""(async()=>{window.__vLog=[];const q=window.__qa;const i=document.getElementById('tr-goal');i.value='西船橋駅';i.dispatchEvent(new Event('change'));
+    g=await E("""(async()=>{window.__vLog=[];const q=window.__qa;const i=document.getElementById('tr-goal');i.value='西船橋駅';i.dispatchEvent(new Event('change',{bubbles:true}));
       q.trSet({rels:[],nx:{name:'西船橋',d:3000},at:null,pv:{name:'船橋',d:1500},tr:[],near:[],seq:[{name:'船橋',x:-1500},{name:'西船橋',x:3000},{name:'市川',x:7000}]},null);
       const a=document.getElementById('trn').textContent,s1=__vLog.slice();
       q.trSet({rels:[],nx:{name:'西船橋',d:500},at:null,pv:null,tr:[],near:[],seq:[]});const s2=__vLog.slice();
