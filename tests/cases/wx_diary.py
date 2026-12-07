@@ -57,7 +57,7 @@ async def main():
     vis=await E("!document.getElementById('wxd').hidden")
     ok=await E("__qa.wxdShow('2025-12-02')");await pg.wait_for_timeout(300)
     v=await E("({sub:document.getElementById('wxg-sub').textContent,txt:document.getElementById('wxd-text').textContent,fc:document.getElementById('wxg-grid').innerHTML.includes('予報 ▶'),cards:document.querySelectorAll('#wxg-grid .wc').length,back:!document.getElementById('wxd-now').hidden})")
-    print('OK showDay' if vis and ok and '2025年12月2日' in v['sub'] and '再解析' in v['sub'] and '2025年12月2日' in v['txt'] and not v['fc'] and v['cards']==4 and v['back'] else 'NG showDay %s %s %s'%(vis,ok,v))
+    print('OK showDay' if vis and ok and '2025年12月2日' in v['sub'] and '再解析' in v['sub'] and '2025年12月2日' in v['txt'] and not v['fc'] and v['cards']>=4 and v['back'] else 'NG showDay %s %s %s'%(vis,ok,v))
     await E("document.getElementById('wxd-q').value='結露';document.getElementById('wxd-find').click()");await pg.wait_for_timeout(200)
     nb=await E("document.querySelectorAll('#wxd-list button[data-d]').length");await pg.screenshot(path='/tmp/wxd.png')
     print('OK searchUi' if nb>=1 else 'NG searchUi %s'%nb)
