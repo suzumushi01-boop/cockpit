@@ -30,7 +30,7 @@ async def main():
       if 'odpt:TrainInformation' in u:return await r.fulfill(body=json.dumps([{'odpt:railway':'odpt.Railway:X.Keisei','odpt:trainInformationStatus':{'ja':'運転見合わせ'},'odpt:trainInformationText':{'ja':'人身事故のため'}}]),content_type='application/json')
       return await r.abort()
     await pg.route('**/*',route)
-    await pg.add_init_script("localStorage.setItem('cockpitnav',JSON.stringify({odKey:'ODK'}))")
+    await pg.add_init_script("localStorage.setItem('cockpitnav',JSON.stringify({odKey:'ODK',trBig:true}))")
     await pg.goto('https://app/?qa=1');await pg.wait_for_timeout(800)
     await pg.evaluate("__qa.setSt({gps:true,lat:35.7001,lon:139.975,trk:270,hdg:270,spd:60})")
     await pg.evaluate("document.getElementById('b-train').click()");await pg.wait_for_timeout(2500)

@@ -53,6 +53,6 @@ async def main():
       R.value='15';R.dispatchEvent(new Event('change'));const m2=__qa.acNearM();A.value='3000';A.dispatchEvent(new Event('change'));
       const hi=__qa.acAltOk({alt:5000}),lo=__qa.acAltOk({alt:2000});A.value='';A.dispatchEvent(new Event('change'));
       return{r1,m1,m2,hi,lo,any:__qa.acAltOk({alt:9000}),h1:__qa.isHeli({ty:'EC35'}),h2:__qa.isHeli({cat:'A7'}),h3:__qa.isHeli({ty:'B738'})}})()""")
-    print('OK acRange' if a['r1']=='100' and a['m1']==100000 and a['m2']==15000 and not a['hi'] and a['lo'] and a['any'] and a['h1'] and a['h2'] and not a['h3'] else 'NG acRange %s'%a)
+    print('OK acRange' if a['r1']=='46' and a['m1']==46000 and a['m2']==15000 and not a['hi'] and a['lo'] and a['any'] and a['h1'] and a['h2'] and not a['h3'] else 'NG acRange %s'%a)
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
