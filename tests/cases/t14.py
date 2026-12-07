@@ -17,7 +17,7 @@ def om(u):
     T=[(base-dt.timedelta(hours=72)+dt.timedelta(hours=i)).strftime('%Y-%m-%dT%H:00') for i in range(144)]
   else:
     T=[(base-dt.timedelta(hours=24)+dt.timedelta(hours=i)).strftime('%Y-%m-%dT%H:00') for i in range(96)]
-  n=len(T);hv={k:[5.0+(i%7) for i in range(n)] for k in q['hourly'][0].split(',')}
+  n=len(T);hv={k:[5.0+(i%7) for i in range(n)] for k in q.get('hourly',['temperature_2m'])[0].split(',')}
   hv['time']=T
   if model=='jma_seamless':hv['wind_gusts_10m']=[None]*n;hv['visibility']=[None]*n
   hv['is_day']=[1]*n
