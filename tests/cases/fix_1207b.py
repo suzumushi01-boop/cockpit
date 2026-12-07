@@ -44,7 +44,7 @@ async def main():
     await E("document.getElementById('b-wxg').click()");await pg.wait_for_timeout(2500)
     g=await E("""(()=>{const ids=[...document.querySelectorAll('#wxg-grid .wcv')].map(e=>e.id);const leg=document.querySelector('#wc-rain').closest('.wc').querySelector('.wlg');
       return{ids,bar:!!leg.querySelector('i.k-bar'),dash:!!leg.querySelector('i.k-dash'),arrow:!!leg.querySelector('i.k-arrow'),arrows:document.querySelectorAll('#wc-rain g[transform*=rotate]').length}})()""")
-    want=['wc-rain','wc-dew','wc-hum','wc-sky','wc-uv','wc-cape','wc-air','wc-pres']
+    want=['wc-rain','wc-dew','wc-hum','wc-pres']   # 12/7 以降：最初は4枚（ほかはチェックで表示）
     print('OK wxOrder' if g['ids']==want else 'NG wxOrder %s'%g['ids'])
     print('OK wxLegend' if g['bar'] and g['dash'] and g['arrow'] and g['arrows']>5 else 'NG wxLegend %s'%g)
     await E("document.getElementById('b-wxg').click()")
