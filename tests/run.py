@@ -62,6 +62,7 @@ CASES = [
  ('pin_fav', '地点の★お気に入り登録：縦画面で、押した直後の同じタップが書きかわった選択欄・ボタンに届かない（選択の窓が何十回も開く不具合）・登録できる', [r"OK noGhost", r"OK saved", r"ERR \[\]"]),
  ('fix_1207b', '12/7のまとめ2：天気ボタンを消す・Hey Cockpitで会話開始／終わりで終了・聞き取りゆれ・走行線のぶれ除去・メニューをクルマ／徒歩／電車に・WXの順番と凡例・飛行機の範囲と高度・ヘリ判定', [r"OK wxBtnGone", r"OK voiceSession", r"OK despike", r"OK menuSplit", r"OK wxOrder", r"OK wxLegend", r"OK acRange", r"ERR \[\]"]),
  ('fx_1207', 'おすすめ機能：ON/OFFボタン・声で施設を探す（チェーン名/種類名）・雨雲接近の判定・洗車おすすめ日・ルート沿いの施設だけ・施設タップで案内', [r"OK toggle", r"OK vpoiFind", r"OK rainNext", r"OK washPick", r"OK along", r"OK tap", r"ERR \[\]"]),
+ ('ac_label_1208', '飛行機の文字：白で読みやすく・高度は数字だけ（5000m以上は緑、2000m以上はオレンジ）', [r"OK acLabel", r"ERR \[\]"]),
  ('orig_1208', '出発地を選んでルートを下見（クルマ・徒歩・電車）・今いる場所に戻す／電車モードの節電（駅が遠い間だけ）と電池の減り方', [r"OK origSet", r"OK prevCar", r"OK prevWalk", r"OK prevTrain", r"OK origClr", r"OK trEco", r"ERR \[\]"]),
  ('trp_1207', '電車の経路とパターン：乗換駅の欄が増える・保存と帰り・乗換/寄り道の知らせ・寝過ごし・パターンの提案・見合わせの代わりの行き方・Pの取り消し・WXの表示選択', [r"OK routeSheet", r"OK notify", r"OK missed", r"OK suggest", r"OK alt", r"OK parkUndo", r"OK wxPick", r"ERR \[\]"]),
  ('train_1207', '電車モード：遅延情報が止まらない・小さい枠↔詳しい枠・降りる駅のお知らせ・地下の推定／飛行機の地図範囲と読み上げ範囲', [r"OK delayTimeout", r"OK compact", r"OK goal", r"OK underground", r"OK acDisp", r"ERR \[\]"]),

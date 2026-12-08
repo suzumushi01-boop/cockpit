@@ -173,8 +173,8 @@ html.fixins #wxg{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 #trn b{color:#3be36a;font-size:12px;letter-spacing:.08em}#trn .ts{font:700 30px 'B612 Mono',monospace;color:#fff}#trn .dl{color:#ff6b6b}#trn .dy{color:#ffd400}#trn .rw{font-size:12px;margin-top:2px}#trn .ok{color:#9aa6b2;font-size:12px}
 #mic{position:absolute;right:10px;bottom:26px;width:60px;height:60px;border-radius:50%;border:2px solid var(--ln);background:#0b1016dd;color:var(--w);z-index:650;display:grid;place-items:center;cursor:pointer}
 #mic svg{width:28px;height:28px}#mic.listen{border-color:#ff4d4d;box-shadow:0 0 0 4px #ff4d4d55}#mic.wait{border-color:var(--c)}#mic[hidden]{display:none}
-.acm{background:none;border:0}.acm svg{width:34px;height:34px;display:block;overflow:visible}.acm span{position:absolute;left:30px;top:-4px;font:700 11px/1.15 'B612 Mono',monospace;color:#39d0ff;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000}
-.acm.near span{color:#ffb02e}.acm .acl{position:absolute;left:17px;top:17px;width:0;height:0;transform:rotate(var(--cr,0deg))}.acm .acl span{left:13px;top:-21px}.acm.nol .acl{display:none}
+.acm{background:none;border:0}.acm svg{width:34px;height:34px;display:block;overflow:visible}.acm span{position:absolute;left:30px;top:-4px;font:700 11px/1.2 'B612 Mono',monospace;color:#eef3f6;white-space:nowrap;text-shadow:0 0 2px #000,0 0 3px #000,0 0 4px #000;background:#0b1016b8;border-radius:4px;padding:1px 4px}
+.acm.near span{color:#fff3a0;outline:1px solid #ffb02e88}.acm .acl{position:absolute;left:17px;top:17px;width:0;height:0;transform:rotate(var(--cr,0deg))}.acm .acl span{left:13px;top:-21px}.acm.nol .acl{display:none}
 .fr svg{width:100%;display:block;background:#05080b;border:1px solid var(--ln);border-radius:8px}
 .fr input[type=range]{width:100%;accent-color:var(--c);height:32px}
 .frv{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin:8px 0}
@@ -1662,7 +1662,7 @@ function acAnnounce(){if(!(st.gps||st.demo)||!anyWx('ac'))return;const V=acvOf()
   if(d>=acNearM()||!acAltOk(a))continue;
   const ph=acPhase(a,acTr[a.id]),o=acPhSaid[a.id],phNew=ph&&V.say.test(ph)&&!(o&&o.p===ph&&now-o.t<V.same);
   const due=!acSaid[a.id]||(V.again&&now-acSaid[a.id]>=V.again);
-  if(V.intro&&due){const cs=(a.cs||'').toUpperCase().trim();if(!acSaid[a.id]&&/^[A-Z]{3}\d/.test(cs)&&!(acRt[cs]&&(acRt[cs].s||acRt[cs].dbDone))&&(acWait[a.id]=(acWait[a.id]||0)+1)<=3){if(!acRt[cs]||!acRt[cs].db)acRoutes2();continue}   // 航路がまだ届いていなければ、次の更新まで少し待つ（2回まで）
+  if(V.intro&&due){const cs=(a.cs||'').toUpperCase().trim();if(!acSaid[a.id]&&/^[A-Z]{3}\d/.test(cs)&&!(acRt[cs]&&(acRt[cs].s||acRt[cs].dbDone))&&(acWait[a.id]=(acWait[a.id]||0)+1)<=2){if(!acRt[cs]||!acRt[cs].db)acRoutes2();continue}   // 航路がまだ届いていなければ、次の更新まで少し待つ（2回まで）
    acSaid[a.id]=now;nw.push([d,a,ph&&V.say.test(ph)?ph:''])}
   else{if(!acSaid[a.id])acSaid[a.id]=now;if(phNew)chg.push([d,a,ph])}}
  for(const k in acSaid)if(!seen[k]&&now-acSaid[k]>10*60e3){delete acSaid[k];delete acPhSaid[k]}
@@ -1676,7 +1676,7 @@ function acvUi(){const b=$('b-acv');if(b)b.textContent='飛行機の声 '+acvOf(
 function drawAc(){VS.forEach(v=>{v.acL.clearLayers();v.acBox=[];if(v.cfg.wx.ac&&(st.gps||st.demo)){v.acL.addLayer(L.circle([st.lat,st.lon],{radius:acDispM(),color:'#5a6470',weight:1.3,opacity:.35,dashArray:'6 6',fill:false,interactive:false}));v.acL.addLayer(L.circle([st.lat,st.lon],{radius:acNearM(),color:'#000',weight:1.6,opacity:.32,fill:false,interactive:false}))}});let near=0;const myAlt=st.alt||0;
  const pri=a=>{const d=map.distance([st.lat,st.lon],[a.lat,a.lon]);return(d<acNearM()&&a.alt>0?0:a.alt>0?1e6:2e6)+d};
  for(const a of [...acList].sort((x,y)=>pri(x)-pri(y))){const d=map.distance([st.lat,st.lon],[a.lat,a.lon]),rel=Math.round(((a.alt||0)-myAlt)/30.48),nr=d<acNearM()&&a.alt>0&&acAltOk(a);if(d>acDispM()||!acDAltOk(a))continue;if(nr)near++;
-  const ph=acPhase(a,acTr[a.id]),al=a.mil?{f:'#4b5d23',t:'#b5d36b'}:acLine(a.cs),hl=isHeli(a),html=`<svg viewBox="-17 -17 34 34" style="transform:rotate(${isFinite(a.trk)?a.trk:0}deg)">${a.alt>0?(hl?heliSvg(al.f,nr):acSvg(al.f,nr)):'<rect x="-5" y="-5" width="10" height="10" fill="none" stroke="#9aa6b2" stroke-width="2" transform="rotate(45)"/>'}</svg><div class="acl"><span style="color:${nr?'#ffb02e':al.t}">${a.mil?'軍用 ':''}${hl?'🚁':''}${esc(acLabel(a,al.f!=='#111418'))}${acRoute(a)?'<br>'+esc(acRoute(a)):''}<br>${a.alt>0?Math.round(a.alt).toLocaleString()+'m':'GND'}${isFinite(a.gs)&&a.gs>0?' '+Math.round(a.gs)+'km/h':''}${ph?'・'+esc(ph):''}</span></div>`;
+  const ph=acPhase(a,acTr[a.id]),al=a.mil?{f:'#4b5d23',t:'#b5d36b'}:acLine(a.cs),hl=isHeli(a),html=`<svg viewBox="-17 -17 34 34" style="transform:rotate(${isFinite(a.trk)?a.trk:0}deg)">${a.alt>0?(hl?heliSvg(al.f,nr):acSvg(al.f,nr)):'<rect x="-5" y="-5" width="10" height="10" fill="none" stroke="#9aa6b2" stroke-width="2" transform="rotate(45)"/>'}</svg><div class="acl"><span style="color:${nr?'#fff3a0':'#eef3f6'}">${a.mil?'軍用 ':''}${hl?'🚁':''}${esc(acLabel(a,al.f!=='#111418'))}${acRoute(a)?'<br>'+esc(acRoute(a)):''}<br>${a.alt>0?`<b style="color:${a.alt>=5000?'#3be36a':a.alt>=2000?'#ff9f2e':'inherit'}">${Math.round(a.alt).toLocaleString()}</b>`:'GND'}${isFinite(a.gs)&&a.gs>0?' '+Math.round(a.gs)+'km/h':''}${ph?'・'+esc(ph):''}</span></div>`;
   const tr=acTr[a.id];for(const v of VS)if(v.cfg.wx.ac){const sm=v.m.getZoom()<10;if(tr&&tr.length>1)v.acL.addLayer(L.polyline(tr.map(q=>[q[0],q[1]]),{color:al.f==='#111418'?'#cfd8e3':al.t,weight:2,opacity:.7,dashArray:'4 4',interactive:false}));const hide=!sm&&acHit(v,a,html);v.acL.addLayer(L.marker([a.lat,a.lon],{interactive:false,icon:L.divIcon({className:'acm'+(nr?' near':'')+(sm?' sm':'')+(hide?' nol':''),iconSize:sm?[18,18]:[34,34],iconAnchor:sm?[9,9]:[17,17],html})}))}}
  $('a-tfc').className='an'+(near?' warn':acList.length&&anyWx('ac')?' on':'');
  acAnnounce()}
@@ -3538,7 +3538,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612081510',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612081940',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
