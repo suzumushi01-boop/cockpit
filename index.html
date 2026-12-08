@@ -3538,7 +3538,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612080930',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612081510',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -4207,7 +4207,9 @@ function trNames(){const s=new Set();if(rlD)rlD.S.slice().sort((a,b)=>map.distan
   if(i.dataset.trf)r.from=stn(i.value);else if(i.id==='tr-goal'){r.to=stn(i.value);msg(r.to?`降りる駅：${r.to}（手前と到着前に知らせます）`:'降りる駅を消しました')}
   else if(i.dataset.trv!=null){const k=+i.dataset.trv;r.via[k]=r.via[k]||{n:'',k:'tr'};r.via[k].n=stn(i.value);r.via=r.via.filter(v=>v.n)}
   else if(i.dataset.trk!=null){const k=+i.dataset.trk;if(r.via[k])r.via[k].k=i.value}
-  r.i=0;r.start=0;trSaid={};save();trDraw();trpUi()});
+  else return;   // 2026-12-08 総司令「パターンに登録できない」：名前の欄の入力確定でも画面を作り直していて、名前が消え、押した「保存」ボタンも消えていた
+  r.i=0;r.start=0;trSaid={};save();trDraw();
+  if(i.dataset.trv!=null){const nm=$('trp-name').value;trpUi();$('trp-name').value=nm}});   // 作り直すのは、乗換の欄を1つ増やすときだけ（名前は残す）
  B.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=trR();
   if(b.id==='trp-rev'){r.via=r.via.slice().reverse();[r.from,r.to]=[r.to,r.from];r.rev=!r.rev;r.i=0;r.start=0;trSaid={};save();trDraw();trpUi();msg('帰りの向きにしました')}
   else if(b.id==='trp-clr'){pref.trRoute={from:'',via:[],to:'',pid:null,rev:false,i:0,start:0};trSaid={};save();trDraw();trpUi()}
