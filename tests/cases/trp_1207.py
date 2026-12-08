@@ -16,7 +16,7 @@ async def main():
     v=await E("""(()=>{document.getElementById('b-train').click();document.getElementById('b-trp').click();const B=document.getElementById('trp-body'),ch=(el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}))};
       const n0=B.querySelectorAll('[data-trv]').length;ch(B.querySelector('[data-trf=from]'),'船橋');ch(B.querySelector('[data-trv="0"]'),'西船橋');const n1=B.querySelectorAll('[data-trv]').length;
       ch(B.querySelector('[data-trv="1"]'),'秋葉原');const s1=B.querySelector('[data-trk="1"]');s1.value='stop';s1.dispatchEvent(new Event('change',{bubbles:true}));ch(document.getElementById('tr-goal'),'東京駅');
-      document.getElementById('trp-name').value='通勤';document.getElementById('trp-save').click();const pat=__qa.pat()[0];
+      const nmI=document.getElementById('trp-name');nmI.value='通勤';nmI.dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('trp-save').click();const pat=__qa.pat()[0];
       document.getElementById('trp-rev').click();const r=__qa.route();return{n0,n1,pat:pat&&[pat.from,pat.via.map(x=>x.n+':'+x.k).join(','),pat.to].join('|'),rev:[r.from,r.via.map(x=>x.n).join(','),r.to].join('|'),t:__qa.trTargets().map(x=>x.n+':'+x.k).join(',')}})()""")
     print('OK routeSheet' if v['n0']==1 and v['n1']==2 and v['pat']=='船橋|西船橋:tr,秋葉原:stop|東京' and v['rev']=='東京|秋葉原,西船橋|船橋' and v['t']=='秋葉原:stop,西船橋:tr,船橋:goal' else 'NG routeSheet %s'%v)
     # 呼び出し（行き）→ 乗換の駅の手前・着いたら次へ・寝過ごし
