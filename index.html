@@ -1646,7 +1646,10 @@ const acNearM=()=>Math.min(acDispM(),Math.min(100,Math.max(1,+pref.acR||10))*100
 const isHeli=a=>a.cat==='A7'||/^(EC\d\d|AS\d\d|AS3|H1\d\d|H[46]\d|B0[56]|B4\d\d|R[24][24]|R66|S76|S92|A1[0-9][0-9]|BK17|EH10|UH1|MD[56]\d|NH90|K32|MI\d)/.test((a.ty||'').toUpperCase());
 function acSpokenName(a){return(a.mil?'軍用機、':'')+(isHeli(a)?'ヘリコプター、':'')+acSpokenName0(a)}
 function acSpokenName0(a){const cs=(a.cs||'').toUpperCase().trim(),m=/^([A-Z]{3})(\d+)[A-Z]?$/.exec(cs);if(m)return(ACNM[m[1]]||m[1].split('').join(' '))+' '+(+m[2])+'便';return cs||a.reg||'便名不明の機'}
-function acSpokenRoute(a){const r=acRt[(a.cs||'').toUpperCase().trim()];if(!r||!r.s)return'';const p=r.s.split('-').map(c=>APJ[c]||c);if(p.length<2)return'';return p[0]+'発 '+p[p.length-1]+'行き'+(r.ok?'':'（未確認）')}
+/* 2026-12-08 総司令「新千歳行きのときは『羽田発』を『はたはつ』と読んでいる」：読み上げでは、読み間違えやすい空港名をひらがなで渡す */
+const APY={'羽田':'はねだ','成田':'なりた','伊丹':'いたみ','丘珠':'おかだま','女満別':'めまんべつ','中標津':'なかしべつ','稚内':'わっかない','紋別':'もんべつ','根室中標津':'ねむろなかしべつ','三沢':'みさわ','花巻':'はなまき','庄内':'しょうない','大館能代':'おおだてのしろ','山口宇部':'やまぐちうべ','下地島':'しもじしま','与那国':'よなぐに','奄美':'あまみ','八丈島':'はちじょうじま','三宅島':'みやけじま','能登':'のと','小松':'こまつ','出雲':'いずも','米子':'よなご','岩国':'いわくに','対馬':'つしま','壱岐':'いき','五島福江':'ごとうふくえ','種子島':'たねがしま','屋久島':'やくしま','徳之島':'とくのしま','金浦':'きんぽ','仁川':'いんちょん','桃園':'とうえん'};
+const apSay=n=>APY[n]||n,APYK=Object.keys(APY).sort((a,b)=>b.length-a.length),apFix=t=>APYK.reduce((x,k)=>x.split(k).join(APY[k]),t);   // 便の紹介・飛び方（「羽田へ着陸進入」など）も含めて、読み上げる文全体をひらがなに
+function acSpokenRoute(a){const r=acRt[(a.cs||'').toUpperCase().trim()];if(!r||!r.s)return'';const p=r.s.split('-').map(c=>apSay(APJ[c]||c));if(p.length<2)return'';return p[0]+'発 '+p[p.length-1]+'行き'+(r.ok?'':'（未確認）')}
 function acSpokenDir(a){const b=pbBrg0([st.lat,st.lon],[a.lat,a.lon]),h=isFinite(st.hdg)?st.hdg:(isFinite(st.trk)?st.trk:null);
  if(h!=null){let c=Math.round(((b-h)%360+360)%360/30)%12;return(c||12)+'時の方向'}return['北','北東','東','南東','南','南西','西','北西'][Math.round(b/45)%8]+'の方向'}
 function pbBrg0(a,b){const r=D2R,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return(Math.atan2(y,x)/D2R+360)%360}
@@ -1671,7 +1674,7 @@ function acAnnounce(){if(!(st.gps||st.demo)||!anyWx('ac'))return;const V=acvOf()
  for(const [d,a,ph] of [...N,...C])if(ph)acPhSaid[a.id]={p:ph,t:now};
  const t=[...N.map(([d,a,ph])=>{const ty=a.ty?(ACTY[a.ty.toUpperCase()]||a.ty):'';return[acSpokenName(a),acSpokenRoute(a),ty,acSpokenDir(a),ph].filter(Boolean).join('、')}),
   ...C.map(([d,a,ph])=>[acSpokenName(a),acSpokenRoute(a),ph].filter(Boolean).join('、'))].join('。')+'。';   // 2026-12-05 総司令：飛び方が変わったときも、便名の次に出発地と行き先を言う   // 同時に入った便は1回の読み上げにまとめる（途中で切れないように）
- if(window.__sayLog)__sayLog.push(t);carSay(t,'tfc')}
+ const ts=apFix(t);if(window.__sayLog)__sayLog.push(ts);carSay(ts,'tfc')}
 function acvUi(){const b=$('b-acv');if(b)b.textContent='飛行機の声 '+acvOf().name;const s=$('acv-sel');if(s)s.value=pref.acVoice||'normal'}
 function drawAc(){VS.forEach(v=>{v.acL.clearLayers();v.acBox=[];if(v.cfg.wx.ac&&(st.gps||st.demo)){v.acL.addLayer(L.circle([st.lat,st.lon],{radius:acDispM(),color:'#5a6470',weight:1.3,opacity:.35,dashArray:'6 6',fill:false,interactive:false}));v.acL.addLayer(L.circle([st.lat,st.lon],{radius:acNearM(),color:'#000',weight:1.6,opacity:.32,fill:false,interactive:false}))}});let near=0;const myAlt=st.alt||0;
  const pri=a=>{const d=map.distance([st.lat,st.lon],[a.lat,a.lon]);return(d<acNearM()&&a.alt>0?0:a.alt>0?1e6:2e6)+d};
@@ -3538,7 +3541,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612081940',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612081950',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
