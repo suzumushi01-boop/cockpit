@@ -18,14 +18,14 @@ async def main():
     await E("__qa.setSt({gps:true,lat:35.62,lon:139.87,hdg:0,trk:0})")   # 羽田の北東約12km
     A="{id:'a1',cs:'JAL920',ty:'A359',lat:35.6254,lon:139.873,alt:900,trk:225,gs:230,vr:-240}"   # 羽田へ降りていく便
     for _ in range(3):await E("__qa.acTest([%s])"%A)
-    L=await E("__sayLog.slice()");print('OK firstWithPhase' if len(L)==1 and '羽田へ着陸進入' in L[0] else 'NG firstWithPhase %s'%L)
+    L=await E("__sayLog.slice()");print('OK firstWithPhase' if len(L)==1 and 'はねだへ着陸進入' in L[0] else 'NG firstWithPhase %s'%L)
     for _ in range(3):await E("__qa.acTest([%s])"%A)
     print('OK noRepeat' if len(await E("__sayLog.slice()"))==1 else 'NG noRepeat')
     B0="{id:'b1',cs:'ANA618',ty:'A21N',lat:35.6254,lon:139.873,alt:2500,trk:225,gs:300,vr:-400}"   # まだ高い：降下中
     for _ in range(3):await E("__qa.acTest([%s])"%B0)
     B1="{id:'b1',cs:'ANA618',ty:'A21N',lat:35.6254,lon:139.873,alt:1500,trk:225,gs:280,vr:-300}"   # 1,800m未満になった：着陸進入へ変化
     await E("__qa.acTest([%s])"%B1)
-    L=await E("__sayLog.slice()");print('OK change' if len(L)==3 and 'ANA' not in L[2] and '羽田へ着陸進入' in L[2] and L[2].count('、')==1 else 'NG change %s'%L)
+    L=await E("__sayLog.slice()");print('OK change' if len(L)==3 and 'ANA' not in L[2] and 'はねだへ着陸進入' in L[2] and L[2].count('、')==1 else 'NG change %s'%L)
     B2="{id:'b1',cs:'ANA618',ty:'A21N',lat:35.6254,lon:139.873,alt:1500,trk:120,gs:280,vr:0}"   # 旋回・水平：読まない
     for _ in range(2):await E("__qa.acTest([%s])"%B2)
     print('OK quietMinor' if len(await E("__sayLog.slice()"))==3 else 'NG quietMinor %s'%(await E("__sayLog.slice()")))
@@ -34,10 +34,10 @@ async def main():
     C0="{id:'c1',cs:'SKY101',ty:'B738',lat:35.6254,lon:139.873,alt:2500,trk:225,gs:300,vr:-400}"
     for _ in range(3):await E("__qa.acTest([%s])"%C0)
     L=await E("__sayLog.slice()");n0=len(L)
-    print('OK introRoute' if n0>=4 and '新千歳発 羽田行き' in L[-1] else 'NG introRoute %s'%L[3:])
+    print('OK introRoute' if n0>=4 and '新千歳発 はねだ行き' in L[-1] else 'NG introRoute %s'%L[3:])
     C1="{id:'c1',cs:'SKY101',ty:'B738',lat:35.6254,lon:139.873,alt:1500,trk:225,gs:280,vr:-300}"
     await E("__qa.acTest([%s])"%C1)
     L=await E("__sayLog.slice()")
-    print('OK changeRoute' if len(L)==n0+1 and '新千歳発 羽田行き、羽田へ着陸進入' in L[-1] else 'NG changeRoute %s'%L[n0:])
+    print('OK changeRoute' if len(L)==n0+1 and '新千歳発 はねだ行き、はねだへ着陸進入' in L[-1] else 'NG changeRoute %s'%L[n0:])
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
