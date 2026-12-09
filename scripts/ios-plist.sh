@@ -17,4 +17,8 @@ setkey ITSAppUsesNonExemptEncryption false bool
 setkey UIStatusBarHidden true bool
 setkey UIViewControllerBasedStatusBarAppearance false bool
 setkey UIRequiresFullScreen true bool
+# 飛行機ラジオ（2026-12-09）：画面を消しても読み上げを続けるため、裏での音の再生を許可する
+$PB -c "Delete :UIBackgroundModes" "$P" 2>/dev/null || true
+$PB -c "Add :UIBackgroundModes array" "$P"
+$PB -c "Add :UIBackgroundModes: string audio" "$P"
 echo "Info.plist updated"
