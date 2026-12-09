@@ -23,5 +23,8 @@ async def main():
     a,b2,c=f('298'),f('872'),f('436')
     ok=a and b2 and c and a['b'][0]=='6,000' and 'm' not in a['b'][0] and a['b'][1] in ('rgb(59, 227, 106)','#3be36a') and b2['b'][1] in ('rgb(255, 159, 46)','#ff9f2e') and c['b'][1]=='inherit' and all(x['c']!='rgb(57, 208, 255)' and 'rgb(42' not in x['c'] for x in r)
     print('OK acLabel' if ok else 'NG acLabel %s'%r)
+    # 帯なし（地図が見える）・行き先が分からない便も飛び方から片方を出す
+    g=await E("""(()=>{const s=document.querySelector('.acm .acl span');const c=getComputedStyle(s);return{bg:c.backgroundColor,g1:__qa.acRouteGuess('羽田を離陸・上昇'),g2:__qa.acRouteGuess('成田へ着陸進入'),g3:__qa.acRouteGuess('上昇中')}})()""")
+    print('OK noBand' if g['bg'] in ('rgba(0, 0, 0, 0)','transparent') and g['g1']=='羽田 → ？' and g['g2']=='？ → 成田' and g['g3']=='' else 'NG noBand %s'%g)
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
