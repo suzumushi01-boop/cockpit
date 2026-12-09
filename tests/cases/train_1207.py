@@ -34,7 +34,7 @@ async def main():
     # 飛行機：地図に出す範囲・高度と読み上げを別々に（読み上げは地図を超えない）
     a=await E("""(()=>{const s=(id,v)=>{const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('change'))};const q=window.__qa;
       s('ac-dr','20');s('ac-r','30');const r1=q.acNearM(),d1=q.acDispM();s('ac-dalt','4000');const da=q.acDAltOk({alt:5000}),an=q.acAltOk({alt:4500}),alt=document.getElementById('ac-alt').value;
-      s('ac-dalt','');s('ac-alt','');s('ac-dr','46');s('ac-r','10');return{r1,d1,da,an,alt,r2:q.acNearM()}})()""")
-    print('OK acDisp' if a['r1']==20000 and a['d1']==20000 and not a['da'] and not a['an'] and a['alt']=='4000' and a['r2']==10000 else 'NG acDisp %s'%a)
+      s('ac-dalt','');s('ac-alt','');s('ac-dr','46');s('ac-r','10');s('ac-dmin','500');const mn=[q.acDAltOk({alt:300}),q.acDAltOk({alt:0}),q.acDAltOk({alt:800})];s('ac-dmin','');return{r1,d1,da,an,alt,r2:q.acNearM(),mn,mn0:q.acDAltOk({alt:0})}})()""")
+    print('OK acDisp' if a['r1']==20000 and a['d1']==20000 and not a['da'] and not a['an'] and a['alt']=='4000' and a['r2']==10000 and a['mn']==[False,False,True] and a['mn0'] else 'NG acDisp %s'%a)
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
