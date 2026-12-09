@@ -36,5 +36,10 @@ async def main():
       s('ac-dr','20');s('ac-r','30');const r1=q.acNearM(),d1=q.acDispM();s('ac-dalt','4000');const da=q.acDAltOk({alt:5000}),an=q.acAltOk({alt:4500}),alt=document.getElementById('ac-alt').value;
       s('ac-dalt','');s('ac-alt','');s('ac-dr','46');s('ac-r','10');s('ac-dmin','500');const mn=[q.acDAltOk({alt:300}),q.acDAltOk({alt:0}),q.acDAltOk({alt:800})];s('ac-dmin','');return{r1,d1,da,an,alt,r2:q.acNearM(),mn,mn0:q.acDAltOk({alt:0})}})()""")
     print('OK acDisp' if a['r1']==20000 and a['d1']==20000 and not a['da'] and not a['an'] and a['alt']=='4000' and a['r2']==10000 and a['mn']==[False,False,True] and a['mn0'] else 'NG acDisp %s'%a)
+    # 座る向き：進行方向が左なら、iPhone の向き−90°を地図の上に（止まっていても）
+    sd=await E("""(()=>{const q=window.__qa;q.setCmp(90);const vis=!document.getElementById('seat').hidden;document.getElementById('seat-b').click();const open=!document.getElementById('seat-x').hidden;
+      document.querySelector('[data-seat=l]').click();const l=q.target();document.getElementById('seat-b').click();document.querySelector('[data-seat=b]').click();const b=q.target();
+      document.getElementById('seat-b').click();document.querySelector('[data-seat=auto]').click();const a=q.seatOff();return{vis,open,l,b,a,lbl:document.getElementById('seat-b').textContent}})()""")
+    print('OK seat' if sd['vis'] and sd['open'] and sd['l']==0 and sd['b']==270 and sd['a'] is None and sd['lbl']=='向き 自動' else 'NG seat %s'%sd)
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
