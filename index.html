@@ -221,6 +221,20 @@ table.dhow{width:100%;border-collapse:collapse;font-size:13px}table.dhow th{whit
 
 #trn .seatrow{display:flex;align-items:center;gap:3px;margin:4px 0 2px}#trn .seatrow span{font-size:12px;color:#9aa6b2;margin-right:2px;white-space:nowrap;flex:none}#trn .seatrow button{flex:none}#trn .seatrow button{min-width:36px;min-height:36px;padding:0 4px;border-radius:9px;background:#13202b;color:#eef3f6;border:1px solid #2d4a60;font-size:18px;font-weight:700}#trn .seatrow button[data-seat=auto]{font-size:12px}#trn .seatrow button.on{color:#0b1016;background:#6fe3ff;border-color:#6fe3ff}
 body.trnon #back{top:auto!important;bottom:14px!important;transform:none!important}body.trnon #vback{top:auto!important;bottom:14px!important;left:104px!important}
+
+/* 2026-12-10 総司令「地図が見えない」：速さと運行情報は地図のいちばん上（それぞれ表示・非表示）、向きの矢印はいちばん下。消音ボタンも */
+#trn{top:4px!important;left:6px!important;right:6px;max-width:none!important;min-width:0}
+#trn.big{max-height:48%!important}
+body.trnon.trtop #nd .ndc.tl,body.trnon.trtop #nd .ndc.tr{display:none}
+#trbar{position:absolute;left:8px;bottom:8px;z-index:647;background:#0b1016e6;border:1px solid #2d4a60;border-radius:10px;padding:4px 6px}
+#trbar .tgl{display:flex;gap:4px;margin-bottom:4px}
+#trbar .tgl button{min-height:36px;padding:0 8px;border-radius:9px;background:#13202b;color:#9aa6b2;border:1px solid #2d4a60;font-size:13px;font-weight:700;white-space:nowrap}
+#trbar .tgl button.on{color:#0b1016;background:#3be36a;border-color:#3be36a}
+#trbar .tgl button.mute{color:#fff;background:#b3261e;border-color:#ff6b6b}
+#trbar .seatrow{margin:0;display:flex;align-items:center;gap:4px}#trbar .seatrow span{font-size:12px;color:#9aa6b2;margin-right:2px}#trbar .seatrow button{min-width:40px;min-height:40px;padding:0 4px;border-radius:9px;background:#13202b;color:#eef3f6;border:1px solid #2d4a60;font-size:20px;font-weight:700}#trbar .seatrow button[data-seat=auto]{font-size:13px}#trbar .seatrow button.on{color:#0b1016;background:#6fe3ff;border-color:#6fe3ff}
+body.trnon #nd #back{bottom:112px!important}
+body.trnon #nd #vback{bottom:112px!important}
+body.trnon #nd>.tgtb{bottom:96px!important}
 </style>
 </head>
 <body>
@@ -263,7 +277,7 @@ body.trnon #back{top:auto!important;bottom:14px!important;transform:none!importa
   <div id="lgchip" hidden><button id="lgc-p" aria-label="再生・停止">▶</button><span id="lgc-t"></span><button id="lgc-open" aria-label="枠を出す">▴</button></div>
   <div id="lgbox" hidden><div class="r"><span id="lgb-t"></span><span><button id="lgb-p">▶ 再生</button> <button id="lgb-sp">×1</button> <button id="lgb-x">消す</button> <button id="lgb-hide" aria-label="枠をしまう">▾</button></span></div><input type="range" id="lgb-r" min="0" max="0" value="0" aria-label="時刻"><div id="lgb-w" class="note"></div><div class="r" style="justify-content:flex-start;margin-top:4px"><button id="lgb-rain" class="on">雨</button><button id="lgb-wind" class="on">風</button><span id="lgb-gs" class="note"></span></div><div id="lgb-leg" class="lgrl"></div></div>
   <div id="wft" hidden><button id="wft-x" aria-label="風の時刻バーを隠す">✕</button><span id="wft-l">風 現在</span><input type="range" id="wft-r" min="0" max="72" step="1" value="0" aria-label="風の予報の時刻"><div class="wfts"><span>現在</span><span>24</span><span>48</span><span>72h</span></div></div>
-  <div id="trn" hidden></div>
+  <div id="trn" hidden></div><div id="trbar" hidden></div>
   <div id="pin" hidden></div>
   <button id="mic" aria-label="声で操作"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <div class="sg" id="sg" hidden><span id="sg-t"></span><button class="go" id="sg-go">案内する</button><button id="sg-no">あとで</button></div>
@@ -3578,7 +3592,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612100035',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612101130',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -3674,9 +3688,10 @@ function trDelays(){const ln=myLines();let dl=dlData||[];
  if(ln.length)return dl.filter(d=>ln.some(k=>(d.name||'').includes(k)||(d.company||'').includes(k)));
  if(rlD&&rlMe){const ids=[...(rlMe.rels||[]),...(rlMe.tr||[])],nm=ids.map(id=>rlD.R[id]&&rlD.R[id].name).filter(Boolean);if(nm.length)return dl.filter(d=>nm.some(n=>rlMatch(d.name,n)))}
  return dl}
-function trDraw(err){err=err||dlErr;const e=$('trn');document.body.classList.toggle('trnon',!!pref.train);if(!pref.train){e.hidden=true;return}e.hidden=false;const big=!!pref.trBig,ln=myLines(),dl=trDelays();
+function trDraw(err){err=err||dlErr;const e=$('trn');document.body.classList.toggle('trnon',!!pref.train);if(!pref.train){e.hidden=true;$('trbar').hidden=true;document.body.classList.remove('trtop');return}e.hidden=false;const big=!!pref.trBig,ln=myLines(),dl=trDelays();
  const auto=!ln.length&&rlMe&&rlMe.rels&&rlMe.rels.length;
- let h=`<b>TRAIN</b> <span class="ts">${Math.round(st.spd||0)}</span><small> km/h ・ 最高 ${Math.round(trMax)} ・ ${(trDist/1000).toFixed(1)}km</small><button class="trr" aria-label="取り直す">↻</button>`+seatRow();
+ const shS=pref.trSpd!==false,shI=pref.trInfo!==false;trBar();document.body.classList.toggle('trtop',shS||shI);if(!shS&&!shI){e.hidden=true;return}
+ let h=shS?`<b>TRAIN</b> <span class="ts">${Math.round(st.spd||0)}</span><small> km/h ・ 最高 ${Math.round(trMax)} ・ ${(trDist/1000).toFixed(1)}km</small>`:'';const h0=h;h='';
  const u=trUnder();
  if(u)h+=`<div class="rw">📡 GPSなし（地下）・約${(u.run/1000).toFixed(1)}km進んだ推定${u.nx?`・次 ${esc(u.nx.name)}まで約${Math.max(0,(u.nx.d-u.run)/1000).toFixed(1)}km`:u.past?`・${esc(u.past)}を過ぎたあたり`:''}</div>`;
  else if(rlD&&rlMe&&rlMe.rels.length){const m=rlMe;h+=`<div class="rw">📍 ${rlUniq(m.rels).slice(0,2).map(rlTag).join('・')}</div><div class="nx">${m.at?`<b>${esc(m.at.name)}</b>駅付近`:''}${m.nx&&!m.at?`次 <b>${esc(m.nx.name)}</b> あと${(m.nx.d/1000).toFixed(1)}km ${trEta(m.nx.d)}`:''}</div>`}
@@ -3689,16 +3704,27 @@ function trDraw(err){err=err||dlErr;const e=$('trn');document.body.classList.tog
   if(rlMe&&rlMe.seq&&rlMe.seq.length>1){const nxn=rlMe.nx&&rlMe.nx.name,atn=rlMe.at&&rlMe.at.name;h+=`<div class="seq">${rlMe.seq.filter(x=>x.x>-4000&&x.x<8000).map(x=>`<span class="${x.name===atn?'now':x.name===nxn?'nxt':x.x<0?'past':''}">${x.name===atn?'●':x.name===nxn?'▶':''}${esc(x.name)}</span>`).join('<i>›</i>')}</div>`}
   h+=`<div class="ok">枠を押すと小さく</div>`}
  else{const bad=dl.length;h+=`<div class="ok">${dlData?(bad?`⚠ 遅延 ${bad}路線`:'遅延なし'):err?'遅延情報を取得できません':'遅延情報を取得中…'}${!rlD&&rlOn()?' ・ '+(!st.gps?'GPS待ち':rlFail?'路線図やり直し中':'路線図を読み込み中'):''} ・ 押すと詳しく</div>`}
- e.innerHTML=h;e.classList.toggle('big',big);trGoalCheck()}
+ e.innerHTML=h0+(shI?h:'');e.classList.toggle('big',big&&shI);trGoalCheck()}
 setInterval(()=>{if(!pref.train)return;const s=st.spd||0;if(s>trMax)trMax=s;if(trLast&&st.gps){const d=map.distance(trLast,[st.lat,st.lon]);if(d<500)trDist+=d}trLast=[st.lat,st.lon];trDraw()},1000);
 setInterval(()=>{if(pref.train&&!document.hidden)fetchDelay()},3*60000);
 function setTrain(on){pref.train=on;save();$('b-train').classList.toggle('on',on);$('tr-on').checked=on;if(on){trMax=0;trDist=0;trLast=null;if(!pref.rlInit&&!rlOn()){pref.rlInit=1;V.mini.cfg.wx.rail=true;save();applyView(V.mini);syncBar()}fetchDelay();rlLoad(true);odFetch().then(()=>{rlDraw();trDraw()})}trDraw();msg(on?'電車モード：車の読み上げを止めて、速度と遅延情報を表示します':'電車モードを終了しました')}
 /* 2026-12-09 総司令「頻繁に変わるから、やりやすい場所に」：座る向きのボタンは TRAIN の枠の中に1列（← ↑ 自動 ↓ →）。1回押すだけで切り替わる */
 function seatRow(){const k=pref.seat||'auto',B=(v,t,l)=>`<button data-seat="${v}" class="${k===v?'on':''}" aria-label="${l}">${t}</button>`;return`<div class="seatrow"><span>向き</span>${B('l','←','進行方向は左')}${B('f','↑','前向き')}${B('auto','自動','自動')}${B('b','↓','後ろ向き')}${B('r','→','進行方向は右')}</div>`}
+/* 2026-12-10 総司令：下のバー。上の段＝音（一斉に消す・出す）・速度・運行・取り直し、下の段＝向きの矢印 */
+function trBar(){const b=$('trbar');b.hidden=false;const on=!!pref.voice,T=(k,t,c)=>`<button data-tb="${k}" class="${c}">${t}</button>`;
+ const h=`<div class="tgl">${T('snd',on?'🔊 音あり':'🔇 消音',on?'on':'mute')}${T('spd','速度',pref.trSpd!==false?'on':'')}${T('info','運行',pref.trInfo!==false?'on':'')}${T('re','↻','')}</div>`+seatRow();
+ if(b.innerHTML!==h)b.innerHTML=h}
+function sndAll(on){pref.voice=on;save();if(!on){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{const T=NP('TextToSpeech');T&&T.stop&&T.stop().catch(()=>{})}catch(e){}}
+ try{setV()}catch(e){}trBar();if(on)say('音を出します');else msg('🔇 すべての音を消しました（読み上げ・効果音）')}
+$('trbar').addEventListener('click',e=>{e.stopPropagation();const sb=e.target.closest('[data-seat]');if(sb){seatSet(sb.dataset.seat);return}const t=e.target.closest('[data-tb]');if(!t)return;const k=t.dataset.tb;
+ if(k==='snd')sndAll(!pref.voice);
+ else if(k==='spd'){pref.trSpd=pref.trSpd===false;save();trDraw();msg(pref.trSpd?'速度を表示します':'速度を隠しました')}
+ else if(k==='info'){pref.trInfo=pref.trInfo===false;save();trDraw();msg(pref.trInfo?'運行情報を表示します':'運行情報を隠しました')}
+ else if(k==='re'){fetchDelay();rlFail=0;rlLoad(true);odFetch().then(()=>{rlDraw();trDraw()});msg('電車の情報を取り直します')}});
 function seatSet(v){pref.seat=v==='auto'?null:v;save();hdgSnap=true;trDraw();msg(pref.seat?`座る向き：${SEAT[pref.seat].n}（進行方向を地図の上に）`:'座る向き：自動（動いている向きを上に）')}
 $('b-train').addEventListener('click',()=>setTrain(!pref.train));$('tr-on').addEventListener('change',e=>setTrain(e.target.checked));
 $('tr-lines').value=pref.trLines||'';$('tr-lines').addEventListener('change',e=>{pref.trLines=e.target.value;save();trDraw()});
-$('trn').addEventListener('click',e=>{e.stopPropagation();{const sb=e.target.closest('[data-seat]');if(sb){seatSet(sb.dataset.seat);return}}if(e.target.closest('.trr')){fetchDelay();rlFail=0;rlLoad(true);odFetch().then(()=>{rlDraw();trDraw()});msg('電車の情報を取り直します');return}pref.trBig=!pref.trBig;save();trDraw()});
+$('trn').addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('.trr')){fetchDelay();rlFail=0;rlLoad(true);odFetch().then(()=>{rlDraw();trDraw()});msg('電車の情報を取り直します');return}pref.trBig=!pref.trBig;save();trDraw()});
 $('od-key').value=pref.odKey||'';$('od-key').addEventListener('change',e=>{pref.odKey=e.target.value.trim();odTitle=null;save();odFetch().then(()=>{rlDraw();trDraw()})});
 if(pref.train){$('b-train').classList.add('on');$('tr-on').checked=true;setTimeout(fetchDelay,3000)}
 if(pref.train||rlOn())setTimeout(()=>{rlLoad();odFetch().then(()=>{rlDraw();trDraw()})},4000);
