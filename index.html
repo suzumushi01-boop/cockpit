@@ -235,6 +235,7 @@ body.trnon.trtop #nd .ndc.tl,body.trnon.trtop #nd .ndc.tr{display:none}
 body.trnon #nd #back{bottom:112px!important}
 body.trnon #nd #vback{bottom:112px!important}
 body.trnon #nd>.tgtb{bottom:96px!important}
+#trn .rlsw{margin-left:6px;min-height:28px;padding:0 8px;border-radius:8px;background:#13202b;color:#6fe3ff;border:1px solid #2d4a60;font-size:12px}
 </style>
 </head>
 <body>
@@ -3592,7 +3593,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612101130',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612101200',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -3625,12 +3626,21 @@ async function rlLoad(force){if(rlBusy||!st.gps&&!force)return;const c=[st.lat,s
 function rlParse(j){const R={},W={},S=[];let cur=null,geomDone=false;
  for(const e of j.elements||[]){
   if(e.type==='relation'&&e.tags){R[e.id]={id:e.id,name:e.tags['name:ja']||e.tags.name||e.tags.ref||'',op:e.tags.operator||'',ways:[]};continue}
-  if(e.type==='node'&&e.tags){S.push({name:(e.tags['name:ja']||e.tags.name||'').replace(/駅$/,''),lat:e.lat,lon:e.lon});continue}
+  if(e.type==='node'&&e.tags){S.push({name:(e.tags['name:ja']||e.tags.name||'').replace(/駅$/,''),op:e.tags.operator||'',lat:e.lat,lon:e.lon});continue}
   if(e.type==='way'&&e.geometry){const g=e.geometry.map(p=>[p.lat,p.lon]);let a=90,b=180,c=-90,d=-180;for(const q of g){if(q[0]<a)a=q[0];if(q[0]>c)c=q[0];if(q[1]<b)b=q[1];if(q[1]>d)d=q[1]}W[e.id]={id:e.id,g,bb:[a,b,c,d],rels:[]};continue}
   if(e.type==='way'){cur=W[e.id]||null;continue}
   if(e.type==='relation'&&cur&&R[e.id]&&!cur.rels.includes(e.id)){cur.rels.push(e.id);R[e.id].ways.push(cur.id)}}
  const seen={};rlSeq++;return{R,W,S:S.filter(s=>s.name&&!seen[s.name]&&(seen[s.name]=1)),seq:rlSeq}}
-function rlName(r){return r.name.replace(/^(JR|ＪＲ)\s*/,'JR ')}
+function rlName(r){return rlNoDir(r.name).replace(/^(JR|ＪＲ)\s*/,'JR ')}
+/* 2026-12-10 総司令（総武線各駅停車・中野行きで、快速線・逆向き・京成船橋と出た）
+   ・路線名の（千葉→三鷹）のような向きは、地図データの向きで実際の進む向きと合わないことがあるので出さない
+   ・並んで走る線（快速と各駅停車など）は、線路が近すぎてGPSでは分けられない。候補にして、①自分で選んだ線 ②登録した路線 ③さっきまでの線 ④いちばん近い線 の順に決める
+   ・「しおさい」など列車の名前（「線」が付かない）は、線の名前があればそちらを出す
+   ・次の駅・いまの駅は、同じ会社の駅だけ（京成船橋をJRの次の駅にしない） */
+const rlNoDir=n=>String(n||'').replace(/\s*[（(][^（）()]*(→|⇒|->|方面|上り|下り)[^（）()]*[)）]/g,'').trim();
+const rlKey=n=>rlNorm(rlNoDir(n)).replace(/[（(）)]/g,'');
+const rlOpN=o=>{o=String(o||'').normalize('NFKC');return /東日本旅客鉄道|JR東日本|^JR/.test(o)?'JRE':/東海旅客|JR東海/.test(o)?'JRC':/西日本旅客|JR西日本/.test(o)?'JRW':o.replace(/株式会社|\s/g,'')};
+let rlPrev=null;
 function rlWayStat(w){let s=0;for(const id of w.rels){const r=rlD.R[id];if(r)s=Math.max(s,rlStat(r.name).s)}return s}
 function rlDraw(force){if(!rlD)return;const mine=new Set(rlMe?rlMe.rels:[]),ws=Object.values(rlD.W),stv=ws.map(rlWayStat);
  const key=rlD.seq+'|'+stv.join('')+'|'+[...mine].sort().join(',');
@@ -3646,19 +3656,25 @@ function rlDist(p,g){const k=Math.cos(p[0]*D2R)*111320,kk=110540;let b=1e9;
 function rlFar(p,w,lim){const bb=w.bb;if(!bb)return false;const dl=lim/110540,dn=lim/(Math.cos(p[0]*D2R)*111320);return p[0]<bb[0]-dl||p[0]>bb[2]+dl||p[1]<bb[1]-dn||p[1]>bb[3]+dn}
 function rlRelDist(p,rid,lim){const r=rlD.R[rid];let b=1e9;lim=lim||3000;if(r)for(const wid of r.ways){const w=rlD.W[wid];if(w&&!rlFar(p,w,Math.min(b,lim)))b=Math.min(b,rlDist(p,w.g))}return b}
 let rlMs=0;function rlWhere(){const t0=performance.now();try{rlWhere0()}finally{rlMs=Math.round(performance.now()-t0)}}
-function rlWhere0(){if(!rlD||!st.gps){rlMe=null;return}const p=[st.lat,st.lon];let best=null,bd=80;
- for(const w of Object.values(rlD.W)){if(!w.rels.length||rlFar(p,w,bd))continue;const d=rlDist(p,w.g);if(d<bd){bd=d;best=w}}
+function rlWhere0(){if(!rlD||!st.gps){rlMe=null;return}const p=[st.lat,st.lon];let best=null,bd=80;const wd=[];
+ for(const w of Object.values(rlD.W)){if(!w.rels.length||rlFar(p,w,80))continue;const d=rlDist(p,w.g);if(d<80)wd.push([d,w]);if(d<bd){bd=d;best=w}}
  if(!best){const near=Object.values(rlD.R).map(r=>({r,d:rlRelDist(p,r.id,2000)})).filter(x=>x.d<2000).sort((a,b)=>a.d-b.d).slice(0,6).map(x=>x.r.id);rlMe={rels:[],near,st:null};rlDraw();return}
- const rels=[...best.rels],crs=(isFinite(st.trk)&&st.trk>=0)?st.trk:st.hdg,ss=rlD.S.map(s=>({...s,d:map.distance(p,[s.lat,s.lon])})).filter(s=>s.d<6000).map(s=>({...s,onL:Math.min(...rels.map(id=>rlRelDist([s.lat,s.lon],id,300)))})).filter(s=>s.onL<300);
+ let rels=[...best.rels],cands=[];
+ {const G={};for(const[d,w]of wd){if(d>bd+30)continue;for(const id of w.rels){const r=rlD.R[id];if(!r)continue;const k=rlKey(r.name);(G[k]=G[k]||{k,d:1e9,ids:[],name:r.name,line:/線/.test(r.name),op:rlOpN(r.op)});G[k].d=Math.min(G[k].d,d);if(!G[k].ids.includes(id))G[k].ids.push(id)}}
+  cands=Object.values(G);if(cands.some(c=>c.line))cands=cands.filter(c=>c.line);cands.sort((a,b)=>a.d-b.d);
+  const ln=myLines(),pick=cands.find(c=>pref.trPick&&c.k===pref.trPick)||cands.find(c=>ln.some(x=>rlMatch(c.name,x)||rlKey(c.name).includes(rlKey(x))))||cands.find(c=>c.k===rlPrev)||cands[0];
+  if(pick){rels=pick.ids;rlPrev=pick.k}}
+ const myOp=new Set(rels.map(id=>rlD.R[id]&&rlOpN(rlD.R[id].op)).filter(Boolean)),opOk=s=>!s.op||!myOp.size||myOp.has(rlOpN(s.op));
+ const crs=(isFinite(st.trk)&&st.trk>=0)?st.trk:st.hdg,ss=rlD.S.map(s=>({...s,d:map.distance(p,[s.lat,s.lon])})).filter(s=>s.d<6000&&opOk(s)).map(s=>({...s,onL:Math.min(...rels.map(id=>rlRelDist([s.lat,s.lon],id,300)))})).filter(s=>s.onL<(s.op?300:150));
  const brg=s=>{const y=Math.sin((s.lon-p[1])*D2R)*Math.cos(s.lat*D2R),x=Math.cos(p[0]*D2R)*Math.sin(s.lat*D2R)-Math.sin(p[0]*D2R)*Math.cos(s.lat*D2R)*Math.cos((s.lon-p[1])*D2R);return(Math.atan2(y,x)/D2R+360)%360};
  const ahead=s=>{const d=Math.abs(((brg(s)-crs)%360+540)%360-180);return d<75};
  const at=ss.filter(s=>s.d<250).sort((a,b)=>a.d-b.d)[0]||null,nx=ss.filter(s=>s!==at&&ahead(s)).sort((a,b)=>a.d-b.d)[0]||null,pv=ss.filter(s=>s!==at&&!ahead(s)).sort((a,b)=>a.d-b.d)[0]||null;
  const tgt=at||nx,tr=tgt?Object.values(rlD.R).filter(r=>!rels.includes(r.id)&&rlRelDist([tgt.lat,tgt.lon],r.id,400)<400).map(r=>r.id):[];
  const near=Object.values(rlD.R).filter(r=>!rels.includes(r.id)&&!tr.includes(r.id)).map(r=>({r,d:rlRelDist(p,r.id,2000)})).filter(x=>x.d<2000).sort((a,b)=>a.d-b.d).slice(0,5).map(x=>x.r.id);
  const seq=ss.map(s=>({name:s.name,d:s.d,x:s.d*Math.cos((brg(s)-crs)*D2R)})).sort((a,b)=>a.x-b.x);   // 停車駅の並び（進む向きに沿って）
- rlMe={rels,at,nx,pv,tgt,tr,near,seq};rlLast={rels,nx,pv,at:Date.now(),spd:st.spd||0,p};rlDraw()}
+ rlMe={rels,at,nx,pv,tgt,tr,near,seq,cands:cands.map(c=>({k:c.k,name:rlName({name:c.name})}))};rlLast={rels,nx,pv,at:Date.now(),spd:st.spd||0,p};rlDraw()}
 function rlTag(id){const r=rlD.R[id];if(!r)return'';const s=rlStat(r.name),c=s.s===2?' class="dl"':s.s===1?' class="dy"':'';return`<span${c}>${esc(rlName(r))}${s.s===2?' ⛔運転見合わせ':s.s===1?' ⚠遅延':''}</span>`}
-function rlUniq(ids){const seen={},o=[];for(const id of ids){const r=rlD.R[id];if(!r)continue;const k=rlSplit(r.name).b+'|'+rlSplit(r.name).q;if(seen[k])continue;seen[k]=1;o.push(id)}return o}
+function rlUniq(ids){const seen={},o=[];for(const id of ids){const r=rlD.R[id];if(!r)continue;const k=rlKey(r.name);if(seen[k])continue;seen[k]=1;o.push(id)}return o}
 function rlHtml(){if(!rlOn())return'';if(!rlD)return`<div class="ok">${!st.gps?'路線図：GPSの受信を待っています':rlFail?`路線図を読み込めません（自動でやり直し中・${rlFail}回目）`:'路線図を読み込み中…'}</div>`;if(!rlMe)return'';const m=rlMe;let h='';
  if(m.rels.length){h+=`<div class="rw">📍 ${rlUniq(m.rels).slice(0,3).map(rlTag).join('・')}</div>`;
   h+=`<div class="ok">${m.at?`${esc(m.at.name)}駅付近`:m.pv&&m.nx?`${esc(m.pv.name)} → ${esc(m.nx.name)} 間`:''}${m.nx&&!m.at?`（次 ${esc(m.nx.name)}・あと${(m.nx.d/1000).toFixed(1)}km）`:''}</div>`;
@@ -3694,7 +3710,7 @@ function trDraw(err){err=err||dlErr;const e=$('trn');document.body.classList.tog
  let h=shS?`<b>TRAIN</b> <span class="ts">${Math.round(st.spd||0)}</span><small> km/h ・ 最高 ${Math.round(trMax)} ・ ${(trDist/1000).toFixed(1)}km</small>`:'';const h0=h;h='';
  const u=trUnder();
  if(u)h+=`<div class="rw">📡 GPSなし（地下）・約${(u.run/1000).toFixed(1)}km進んだ推定${u.nx?`・次 ${esc(u.nx.name)}まで約${Math.max(0,(u.nx.d-u.run)/1000).toFixed(1)}km`:u.past?`・${esc(u.past)}を過ぎたあたり`:''}</div>`;
- else if(rlD&&rlMe&&rlMe.rels.length){const m=rlMe;h+=`<div class="rw">📍 ${rlUniq(m.rels).slice(0,2).map(rlTag).join('・')}</div><div class="nx">${m.at?`<b>${esc(m.at.name)}</b>駅付近`:''}${m.nx&&!m.at?`次 <b>${esc(m.nx.name)}</b> あと${(m.nx.d/1000).toFixed(1)}km ${trEta(m.nx.d)}`:''}</div>`}
+ else if(rlD&&rlMe&&rlMe.rels.length){const m=rlMe;h+=`<div class="rw">📍 ${rlUniq(m.rels).slice(0,1).map(rlTag).join('・')}${m.cands&&m.cands.length>1?` <button class="rlsw" data-rlsw="1">⇄ ${esc(m.cands.find(c=>!m.rels.some(id=>rlD.R[id]&&rlKey(rlD.R[id].name)===c.k))?.name||'')}</button>`:''}</div><div class="nx">${m.at?`<b>${esc(m.at.name)}</b>駅付近`:''}${m.nx&&!m.at?`次 <b>${esc(m.nx.name)}</b> あと${(m.nx.d/1000).toFixed(1)}km ${trEta(m.nx.d)}`:''}</div>`}
  h+=trRouteHtml()+trAltHtml();
  {const bt=trBattTxt();if(bt||trE.on)h+=`<div class="ok">${bt||'🔋 節電中（駅が遠い間はGPSを20秒ごと）'}</div>`}
  if(big){
@@ -3724,7 +3740,7 @@ $('trbar').addEventListener('click',e=>{e.stopPropagation();const sb=e.target.cl
 function seatSet(v){pref.seat=v==='auto'?null:v;save();hdgSnap=true;trDraw();msg(pref.seat?`座る向き：${SEAT[pref.seat].n}（進行方向を地図の上に）`:'座る向き：自動（動いている向きを上に）')}
 $('b-train').addEventListener('click',()=>setTrain(!pref.train));$('tr-on').addEventListener('change',e=>setTrain(e.target.checked));
 $('tr-lines').value=pref.trLines||'';$('tr-lines').addEventListener('change',e=>{pref.trLines=e.target.value;save();trDraw()});
-$('trn').addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('.trr')){fetchDelay();rlFail=0;rlLoad(true);odFetch().then(()=>{rlDraw();trDraw()});msg('電車の情報を取り直します');return}pref.trBig=!pref.trBig;save();trDraw()});
+$('trn').addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('[data-rlsw]')){const m=rlMe;if(m&&m.cands&&m.cands.length>1){const cur=rlPrev,i=m.cands.findIndex(c=>c.k===cur),nx=m.cands[(i+1)%m.cands.length];pref.trPick=nx.k;save();rlWhere();trDraw();msg('乗っている線：'+nx.name+'（次からもこの線を優先）')}return}if(e.target.closest('.trr')){fetchDelay();rlFail=0;rlLoad(true);odFetch().then(()=>{rlDraw();trDraw()});msg('電車の情報を取り直します');return}pref.trBig=!pref.trBig;save();trDraw()});
 $('od-key').value=pref.odKey||'';$('od-key').addEventListener('change',e=>{pref.odKey=e.target.value.trim();odTitle=null;save();odFetch().then(()=>{rlDraw();trDraw()})});
 if(pref.train){$('b-train').classList.add('on');$('tr-on').checked=true;setTimeout(fetchDelay,3000)}
 if(pref.train||rlOn())setTimeout(()=>{rlLoad();odFetch().then(()=>{rlDraw();trDraw()})},4000);
