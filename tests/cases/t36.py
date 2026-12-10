@@ -29,7 +29,7 @@ async def main():
     print('OK nearFirst' if r['near'] else 'NG nearFirst')
     # 電車モードでは現在地ボタンがパネルと重ならない
     await pg.evaluate("document.getElementById('b-train').click()");await pg.wait_for_timeout(800)
-    o=await pg.evaluate("(()=>{const a=document.getElementById('trn').getBoundingClientRect(),b=document.getElementById('back').getBoundingClientRect();return !(a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom)})()")
+    o=await pg.evaluate("(()=>{const b=document.getElementById('back').getBoundingClientRect();return ['trn','trbar'].every(id=>{const a=document.getElementById(id).getBoundingClientRect();return !(a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom)})})()")
     print('OK backClear' if o else 'NG backClear')
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())

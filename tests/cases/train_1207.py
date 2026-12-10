@@ -37,7 +37,7 @@ async def main():
       s('ac-dalt','');s('ac-alt','');s('ac-dr','46');s('ac-r','10');s('ac-dmin','500');const mn=[q.acDAltOk({alt:300}),q.acDAltOk({alt:0}),q.acDAltOk({alt:800})];s('ac-dmin','');return{r1,d1,da,an,alt,r2:q.acNearM(),mn,mn0:q.acDAltOk({alt:0})}})()""")
     print('OK acDisp' if a['r1']==20000 and a['d1']==20000 and not a['da'] and not a['an'] and a['alt']=='4000' and a['r2']==10000 and a['mn']==[False,False,True] and a['mn0'] else 'NG acDisp %s'%a)
     # 座る向き：TRAIN の枠の中の1列。進行方向が左なら、iPhone の向き−90°を地図の上に（止まっていても）
-    sd=await E("""(()=>{const q=window.__qa;q.setCmp(90);const c=s=>document.querySelector('#trn [data-seat='+s+']');const n=document.querySelectorAll('#trn .seatrow button').length;
+    sd=await E("""(()=>{const q=window.__qa;q.setCmp(90);const c=s=>document.querySelector('#trbar [data-seat='+s+']');const n=document.querySelectorAll('#trbar .seatrow button').length;
       c('l').click();const l=q.target(),on=c('l').classList.contains('on');c('b').click();const b=q.target();c('auto').click();return{n,on,l,b,a:q.seatOff(),big:document.getElementById('trn').classList.contains('big')}})()""")
     print('OK seat' if sd['n']==5 and sd['on'] and sd['l']==0 and sd['b']==270 and sd['a'] is None and not sd['big'] else 'NG seat %s'%sd)
     print('ERR',errs[:2]);await b.close()
