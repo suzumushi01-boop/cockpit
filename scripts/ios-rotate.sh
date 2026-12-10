@@ -13,7 +13,7 @@ cat >> "$AD" <<'SWIFT'
 // Cockpit Nav：回転したときに縦向きの余白が残らないようにする
 class CockpitViewController: CAPBridgeViewController {
     // 写真の文字の読み取り（TextReader）をこのアプリの中だけの部品として登録する
-    override open func capacitorDidLoad() { bridge?.registerPluginInstance(TextReaderPlugin()) }
+    override open func capacitorDidLoad() { bridge?.registerPluginInstance(TextReaderPlugin()); bridge?.registerPluginInstance(BgTrackPlugin()) }
     override func viewDidLoad() { super.viewDidLoad(); fitWebView() }
     override func viewDidLayoutSubviews() { super.viewDidLayoutSubviews(); fitWebView() }
     override func viewSafeAreaInsetsDidChange() { super.viewSafeAreaInsetsDidChange(); fitWebView() }
@@ -69,8 +69,85 @@ public class TextReaderPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 }
+// Cockpit Nav：アプリを起動している間は、裏に回っても・画面を消しても位置を記録する（2026-12-10 総司令の指定）
+// 裏にいる間の点は iPhone の中にためておき、アプリが表に戻ったときに JS が drain で受け取って走行履歴に入れる
+@objc(BgTrackPlugin)
+public class BgTrackPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDelegate {
+    public let identifier = "BgTrackPlugin"
+    public let jsName = "BgTrack"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "drain", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise)]
+    private var lm: CLLocationManager?
+    private var buf: [[String: Any]] = []
+    private let key = "cockpitBgTrack"
+    private var on = false
+    private func mgr() -> CLLocationManager {
+        if let m = lm { return m }
+        let m = CLLocationManager()
+        m.delegate = self
+        m.desiredAccuracy = kCLLocationAccuracyBest
+        m.distanceFilter = 15
+        m.activityType = .otherNavigation
+        m.pausesLocationUpdatesAutomatically = false
+        lm = m
+        if let a = UserDefaults.standard.array(forKey: key) as? [[String: Any]] { buf = a }
+        return m
+    }
+    @objc func start(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let m = self.mgr()
+            m.requestAlwaysAuthorization()
+            m.allowsBackgroundLocationUpdates = true
+            m.showsBackgroundLocationIndicator = true
+            m.startUpdatingLocation()
+            m.startMonitoringSignificantLocationChanges()
+            self.on = true
+            call.resolve(["auth": self.authName(m.authorizationStatus)])
+        }
+    }
+    @objc func stop(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            if let m = self.lm { m.stopUpdatingLocation(); m.stopMonitoringSignificantLocationChanges(); m.allowsBackgroundLocationUpdates = false }
+            self.on = false
+            call.resolve()
+        }
+    }
+    @objc func drain(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            _ = self.mgr()
+            let out = self.buf
+            self.buf = []
+            UserDefaults.standard.removeObject(forKey: self.key)
+            call.resolve(["points": out])
+        }
+    }
+    @objc func status(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { call.resolve(["on": self.on, "auth": self.authName(self.mgr().authorizationStatus), "buffered": self.buf.count]) }
+    }
+    private func authName(_ s: CLAuthorizationStatus) -> String {
+        switch s { case .authorizedAlways: return "always"; case .authorizedWhenInUse: return "whenInUse"; case .denied: return "denied"; case .restricted: return "restricted"; default: return "notDetermined" }
+    }
+    public func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        // 表に出ているときは JS の GPS が記録するので、裏にいる間（画面オフを含む）だけためる
+        if UIApplication.shared.applicationState == .active { return }
+        for l in locations {
+            if l.horizontalAccuracy < 0 || l.horizontalAccuracy > 100 { continue }
+            buf.append(["t": l.timestamp.timeIntervalSince1970 * 1000, "la": l.coordinate.latitude, "lo": l.coordinate.longitude,
+                        "spd": l.speed >= 0 ? l.speed * 3.6 : -1, "hdg": l.course >= 0 ? l.course : -1, "alt": l.altitude, "acc": l.horizontalAccuracy])
+        }
+        if buf.count > 30000 { buf.removeFirst(buf.count - 30000) }
+        UserDefaults.standard.set(buf, forKey: key)
+    }
+    public func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        notifyListeners("auth", data: ["auth": authName(manager.authorizationStatus)])
+    }
+}
 SWIFT
 fi
+grep -q "^import CoreLocation" "$AD" || sed -i '' '1s/^/import CoreLocation\n/' "$AD"
 grep -q "^import Vision" "$AD" || sed -i '' '1s/^/import Vision\n/' "$AD"
 grep -q "^import Capacitor" "$AD" || sed -i '' '1s/^/import Capacitor\n/' "$AD"
 # 画面の土台を上のクラスに差し替える
