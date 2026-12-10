@@ -6,8 +6,8 @@ PB=/usr/libexec/PlistBuddy
 setkey(){ $PB -c "Set :$1 $2" "$P" 2>/dev/null || $PB -c "Add :$1 $3 $2" "$P"; }
 setkey CFBundleDisplayName "Cockpit" string
 setkey NSLocationWhenInUseUsageDescription "現在地を地図に表示し、速度・進路の計算とナビの案内に使います。" string
-setkey NSLocationAlwaysAndWhenInUseUsageDescription "現在地を地図に表示し、速度・進路の計算とナビの案内に使います。アプリを開いている間だけ使います。" string
-setkey NSLocationAlwaysUsageDescription "現在地を地図に表示し、ナビの案内に使います。アプリを開いている間だけ使います。" string
+setkey NSLocationAlwaysAndWhenInUseUsageDescription "アプリを起動している間は、裏に回っても画面を消しても移動の記録（走行履歴）を残すために使います。アプリを終了すると止まります。" string
+setkey NSLocationAlwaysUsageDescription "アプリを起動している間は、裏に回っても画面を消しても移動の記録（走行履歴）を残すために使います。アプリを終了すると止まります。" string
 setkey NSMotionUsageDescription "ジャイロコンパスと姿勢指示器（傾き）の表示に使います。" string
 setkey NSMicrophoneUsageDescription "「ナビ、〜」などの声の指示と、洗車記録の音声入力に使います。" string
 setkey NSSpeechRecognitionUsageDescription "声の指示を文字にして操作するために使います。" string
@@ -21,4 +21,5 @@ setkey UIRequiresFullScreen true bool
 $PB -c "Delete :UIBackgroundModes" "$P" 2>/dev/null || true
 $PB -c "Add :UIBackgroundModes array" "$P"
 $PB -c "Add :UIBackgroundModes: string audio" "$P"
+$PB -c "Add :UIBackgroundModes: string location" "$P"   # 2026-12-10：裏・画面オフでも移動の記録
 echo "Info.plist updated"
