@@ -43,6 +43,7 @@ CASES = [
  ('ac_call', '飛行機のアナウンス：10km以内なら高度に関係なく、便名・航路・機種・見える方向を1便1回（12kmより離れたらまた言う・地上の機は言わない）', [r"OK says10km", r"OK notFarNotGround", r"OK once", r"OK againAfterLeave", r"OK anyAltCompass", r"ERR \[\]"]),
  ('ac_phase_say', '飛び方の読み上げ：近づいた便は飛び方も添え、着陸進入・離陸・待機・やり直しに変わったら一言（くり返さない・小さな変化は読まない）', [r"OK firstWithPhase", r"OK noRepeat", r"OK change", r"OK quietMinor", r"OK introRoute", r"OK changeRoute", r"ERR \[\]"]),
  ('train_line_pick', '電車：並んで走る線は ⇄ で選んで覚える・列車名より線名・向き（A→B）は出さない・次の駅は同じ会社だけ', [r"OK noTrainName", r"OK noDir", r"OK sw", r"OK sameOp", r"OK picked", r"OK sticky", r"OK saved", r"ERR \[\]"]),
+ ('signals', '信号：地図に🚦と信号のある横断歩道🚶（拡大時）・歩くときは進む向きの信号までの距離・ON/OFF', [r"OK markers", r"OK ped", r"OK next", r"OK off", r"ERR \[\]"]),
  ('bg_track', '裏・画面オフの間の移動：iPhone でためた点を走行履歴と OneDrive の記録に入れる（精度の悪い点・止まっている間のぶれは落とす）', [r"OK ingest", r"OK dist", r"OK saved", r"OK odLog", r"OK empty", r"OK setting", r"ERR \[\]"]),
  ('train_bar', '電車モード：速さと運行は地図のいちばん上（それぞれ表示/非表示）・向きの矢印はいちばん下・一斉に音を消す/出す', [r"OK layout", r"OK spdOff", r"OK bothOff", r"OK bothOn", r"OK mute", r"OK unmute", r"ERR \[\]"]),
  ('ac_radio', '飛行機ラジオ：縦向き・徒歩モードでも飛行機を声で読む・止めると縦向きの自動オフに戻る', [r"OK offSilent", r"OK label", r"OK portraitSays", r"OK playback", r"OK off", r"ERR \[\]"]),
