@@ -1,0 +1,32 @@
+import os,json,asyncio
+from playwright.async_api import async_playwright
+H=open(os.environ['QA_INDEX'],encoding='utf-8').read()
+# 2026-12-11 総司令「信号がわかるといいな」：地図に信号（🚦）と信号のある横断歩道（🚶）。拡大したときだけ。歩いているときは進む向きの信号までの距離
+OV={'elements':[{'type':'node','id':1,'lat':35.6950,'lon':139.9830,'tags':{'highway':'traffic_signals'}},
+ {'type':'node','id':2,'lat':35.6945,'lon':139.9832,'tags':{'highway':'crossing','crossing':'traffic_signals','traffic_signals:sound':'yes'}},
+ {'type':'node','id':3,'lat':35.6900,'lon':139.9830,'tags':{'highway':'traffic_signals'}}]}
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(executable_path=os.environ.get('QA_CHROME') or None,args=['--no-sandbox'])
+    pg=await (await b.new_context(viewport={'width':390,'height':844})).new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    async def route(r):
+      u=r.request.url
+      if u.startswith('https://app/'):return await r.fulfill(body=H,content_type='text/html')
+      if 'leaflet.js' in u:return await r.fulfill(path=os.environ['QA_NM']+'/leaflet/dist/leaflet.js',content_type='application/javascript')
+      if 'overpass-api.de' in u and 'traffic_signals' in u:return await r.fulfill(body=json.dumps(OV),content_type='application/json')
+      return await r.abort()
+    await pg.route('**/*',route)
+    await pg.add_init_script("localStorage.setItem('cockpitnav',JSON.stringify({walk:true}))")
+    await pg.goto('https://app/?qa=1');await pg.wait_for_timeout(800)
+    G="__qa.gpsOk({timestamp:Date.now(),coords:{latitude:35.6940,longitude:139.9831,accuracy:5,altitude:5,speed:1.3,heading:0}});__qa.setSt({trk:0,hdg:0,spd:5})"
+    await pg.evaluate(G);await pg.wait_for_timeout(7000);await pg.evaluate(G);await pg.wait_for_timeout(6000)
+    n=await pg.evaluate("document.querySelectorAll('#map .sigm').length")
+    print('OK markers' if n>=2 else 'NG markers %s'%n)
+    print('OK ped' if await pg.evaluate("document.querySelectorAll('#map .sigm.ped').length")>=1 else 'NG ped')
+    t=await pg.evaluate("document.getElementById('signx').hidden?'':document.getElementById('signx').textContent")
+    print('OK next' if '横断歩道' in t and '音響' in t else 'NG next %s'%t)
+    await pg.evaluate("document.getElementById('b-sig').click()");await pg.wait_for_timeout(400)
+    n2=await pg.evaluate("document.querySelectorAll('#map .sigm').length");lab=await pg.evaluate("document.getElementById('b-sig').textContent")
+    print('OK off' if n2==0 and lab=='信号 OFF' and await pg.evaluate("document.getElementById('signx').hidden") else 'NG off %s %s'%(n2,lab))
+    print('ERR',errs[:2]);await b.close()
+asyncio.run(main())

@@ -236,6 +236,11 @@ body.trnon #nd #back{bottom:112px!important}
 body.trnon #nd #vback{bottom:112px!important}
 body.trnon #nd>.tgtb{bottom:96px!important}
 #trn .rlsw{margin-left:6px;min-height:28px;padding:0 8px;border-radius:8px;background:#13202b;color:#6fe3ff;border:1px solid #2d4a60;font-size:12px}
+
+/* 信号（2026-12-11） */
+.sigm{display:flex;align-items:center;justify-content:center;font-size:inherit;line-height:1;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 1px 2px #0008)}
+.sigm.ped span{background:#fff;border-radius:50%;padding:1px}
+#signx{position:absolute;left:50%;transform:translateX(-50%);top:150px;z-index:646;background:#0b1016e6;color:#ffd84a;border:1px solid #6b5a1e;border-radius:14px;padding:4px 12px;font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none}
 </style>
 </head>
 <body>
@@ -278,7 +283,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
   <div id="lgchip" hidden><button id="lgc-p" aria-label="再生・停止">▶</button><span id="lgc-t"></span><button id="lgc-open" aria-label="枠を出す">▴</button></div>
   <div id="lgbox" hidden><div class="r"><span id="lgb-t"></span><span><button id="lgb-p">▶ 再生</button> <button id="lgb-sp">×1</button> <button id="lgb-x">消す</button> <button id="lgb-hide" aria-label="枠をしまう">▾</button></span></div><input type="range" id="lgb-r" min="0" max="0" value="0" aria-label="時刻"><div id="lgb-w" class="note"></div><div class="r" style="justify-content:flex-start;margin-top:4px"><button id="lgb-rain" class="on">雨</button><button id="lgb-wind" class="on">風</button><span id="lgb-gs" class="note"></span></div><div id="lgb-leg" class="lgrl"></div></div>
   <div id="wft" hidden><button id="wft-x" aria-label="風の時刻バーを隠す">✕</button><span id="wft-l">風 現在</span><input type="range" id="wft-r" min="0" max="72" step="1" value="0" aria-label="風の予報の時刻"><div class="wfts"><span>現在</span><span>24</span><span>48</span><span>72h</span></div></div>
-  <div id="trn" hidden></div><div id="trbar" hidden></div>
+  <div id="trn" hidden></div><div id="signx" hidden></div><div id="trbar" hidden></div>
   <div id="pin" hidden></div>
   <button id="mic" aria-label="声で操作"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <div class="sg" id="sg" hidden><span id="sg-t"></span><button class="go" id="sg-go">案内する</button><button id="sg-no">あとで</button></div>
@@ -289,7 +294,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
   <span class="seg" id="segw"><button id="t-big">右 大地図</button><button id="t-mini">左下 小地図</button></span></div>
   <div class="bscw"><button class="bsa" id="bsl" aria-label="メニューを左へ">◀</button><button class="bsa" id="bsr" aria-label="メニューを右へ">▶</button><div class="bsc">
   <div class="pg" data-p="nav"><button id="b-dest">目的地・★</button><button id="b-rp">ルート比較</button><button id="b-route">裏道</button><button id="b-trlv">渋滞 全部</button><button id="b-stop">案内中止</button><button id="b-poi">施設</button><button id="b-park">駐車</button><button id="b-ck">チェック</button><button id="b-cal2">水平器リセット</button><button id="b-zo2" aria-label="広域">縮尺 −</button><button id="b-zi2" aria-label="詳細">縮尺 ＋</button><button id="b-voice">音声 ON</button><button id="b-vol">音量 100%</button></div>
-  <div class="pg" data-p="walk"><button id="b-walk">歩き道</button><button id="b-car">車へ</button><button id="b-exit">駅の出口</button><button data-px="b-dest">目的地・★</button><button data-px="b-poi">施設</button><button data-px="b-stop">案内中止</button></div>
+  <div class="pg" data-p="walk"><button id="b-sig">信号</button><button id="b-walk">歩き道</button><button id="b-car">車へ</button><button id="b-exit">駅の出口</button><button data-px="b-dest">目的地・★</button><button data-px="b-poi">施設</button><button data-px="b-stop">案内中止</button></div>
   <div class="pg" data-p="train"><button id="b-train">電車</button><button id="b-trp">🚃 経路・パターン</button><button data-px="b-exit">駅の出口</button><button data-px="b-dest">目的地・★</button><button data-px="b-stop">案内中止</button></div>
   <div class="pg" data-p="map"><button id="b-up">HDG UP</button><button id="b-zo" aria-label="広域">縮尺 −</button><button id="b-zi" aria-label="詳細">縮尺 ＋</button><button id="b-base">地図 道路</button><button id="b-lay">画面 2</button><button id="b-day">明るさ AUTO</button><button id="b-cvs">施設 OFF</button><button id="b-ow">一方通行</button><button data-wx="fav">お気に入り</button><button data-wx="rail">路線図</button><button data-hz="flood">洪水</button><button data-hz="dosha">土砂</button><button data-hz="tsunami">津波</button><button data-hz="takashio">高潮</button><label>濃さ<input id="op" type="range" min="0.3" max="1" step="0.05" value="0.55"></label></div>
   <div class="pg" data-p="wx"><button id="b-wxp">気象</button><button id="b-wxg">グラフ</button><button data-wx="wind">風</button><button data-wx="rain">雨</button><button id="b-rt">雨雲 今</button><button data-wx="pm">PM2.5</button></div>
@@ -2826,6 +2831,27 @@ setInterval(()=>{const e=$('n-lim');if(!pref.lim||!lim){e.parentNode.style.displ
  if(ovN>=3&&Date.now()-ovSaid>60000){ovSaid=Date.now();sayEnAuto('Speed limit, '+lim,'warn')}},1000);
 const lmB=$('b-lim');const setLm=()=>{lmB.textContent='制限速度 '+(pref.lim?'ON':'OFF');lmB.classList.toggle('on',pref.lim)};setLm();lmB.addEventListener('click',()=>{pref.lim=!pref.lim;save();setLm()});
 
+/* ---------- 信号（2026-12-11 総司令「信号がわかるといいな」） ----------
+   OpenStreetMap の信号機（車の信号）と、信号のある横断歩道を地図に出す。拡大したとき（ズーム15以上）だけ。
+   歩いているときは、進む向きの近くの信号までの距離を地図の上に小さく出す。※赤・青の今の色は、公開されたデータがないので出せない */
+const SIG={pts:[],c:null,t:0,busy:false,fail:0,Ls:VS.map(v=>L.layerGroup().addTo(v.m))};
+const sigOn=()=>pref.sig!==false;
+async function sigLoad(force){if(!sigOn()||SIG.busy||!st.gps)return;const me=[st.lat,st.lon],now=Date.now();
+ if(!force&&SIG.c&&map.distance(SIG.c,me)<500&&now-SIG.t<30*60000)return;if(!force&&now-SIG.t<(SIG.fail?60000*Math.min(10,SIG.fail):20000))return;
+ SIG.busy=true;SIG.t=now;const a=`(around:1200,${me[0].toFixed(5)},${me[1].toFixed(5)})`,q=`[out:json][timeout:20];(node${a}["highway"="traffic_signals"];node${a}["crossing"="traffic_signals"];node${a}["crossing:signals"="yes"];);out 400;`;
+ try{const j=await(await fetchTO('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q),{},25000)).json();
+  SIG.pts=(j.elements||[]).filter(e=>isFinite(e.lat)&&isFinite(e.lon)).map(e=>({la:e.lat,lo:e.lon,ped:!!(e.tags&&(e.tags.highway!=='traffic_signals')),snd:!!(e.tags&&(e.tags['traffic_signals:sound']==='yes'))}));SIG.c=me;SIG.fail=0;sigDraw()}
+ catch(e){SIG.fail++}finally{SIG.busy=false}}
+function sigDraw(){VS.forEach((v,i)=>{const g=SIG.Ls[i];g.clearLayers();if(!sigOn()||v.m.getZoom()<15)return;const b=v.m.getBounds().pad(0.2),big=v.m.getZoom()>=17;
+ for(const p of SIG.pts){if(!b.contains([p.la,p.lo]))continue;const sz=big?(p.ped?22:26):(p.ped?14:17);
+  g.addLayer(L.marker([p.la,p.lo],{interactive:false,keyboard:false,icon:L.divIcon({className:'sigm'+(p.ped?' ped':''),iconSize:[sz,sz],iconAnchor:[sz/2,sz/2],html:`<span style="font-size:${sz-4}px">${p.ped?'🚶':'🚦'}</span>`})}))}});sigNext()}
+function sigNext(){const e=$('signx');if(!e)return;if(!sigOn()||!pref.walk||!SIG.pts.length||!st.gps){e.hidden=true;return}const me=[st.lat,st.lon],h=st.spd>1?(st.trk??st.hdg):st.hdg;let best=null,bd=1e9;
+ for(const p of SIG.pts){const d=map.distance(me,[p.la,p.lo]);if(d>300||d<5)continue;if(h!=null&&angD(brg(me,[p.la,p.lo]),h)>45)continue;if(d<bd){bd=d;best=p}}
+ if(!best){e.hidden=true;return}e.hidden=false;e.textContent=`${best.ped?'🚶 信号のある横断歩道':'🚦 信号'}まで ${Math.round(bd/10)*10}m${best.snd?'・音響あり':''}`}
+VS.forEach(v=>v.m.on('zoomend moveend',()=>{clearTimeout(v._sigT);v._sigT=setTimeout(sigDraw,200)}));
+setInterval(()=>{sigLoad();sigNext()},5000);
+const sgB=$('b-sig'),setSg=()=>{sgB.textContent='信号 '+(sigOn()?'ON':'OFF');sgB.classList.toggle('on',sigOn())};setSg();
+sgB.addEventListener('click',()=>{pref.sig=!sigOn();save();setSg();if(sigOn()){sigLoad(true);msg('信号を地図に出します（拡大すると見えます）')}else{sigDraw();msg('信号を隠しました')}});
 /* ---------- 近くの施設（OpenStreetMap） ---------- */
 const POI={'コンビニ':'["shop"="convenience"]','トイレ':'["amenity"="toilets"]','ガソリン':'["amenity"="fuel"]','充電':'["amenity"="charging_station"]','駐車場':'["amenity"="parking"]','道の駅':'["name"~"道の駅"]','洗車場':'["amenity"="car_wash"]'};
 async function poiSearch(kind){const me=[st.lat,st.lon],tag=POI[kind];if(!tag)return[];const R=kind==='道の駅'?20000:3000;
@@ -3613,7 +3639,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612101215',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612111310',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
