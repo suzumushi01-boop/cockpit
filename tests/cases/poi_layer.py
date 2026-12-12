@@ -7,6 +7,7 @@ EL=[{'type':'node','id':1,'lat':35.68121,'lon':139.76711,'tags':{'shop':'conveni
  {'type':'node','id':3,'lat':35.68123,'lon':139.76713,'tags':{'amenity':'fast_food','cuisine':'burger','brand':'マクドナルド','name':'マクドナルド 丸の内店'}},
  {'type':'node','id':4,'lat':35.68124,'lon':139.76714,'tags':{'amenity':'fuel','brand':'ENEOS','name':'ENEOS 丸の内SS'}},
  {'type':'node','id':5,'lat':35.68125,'lon':139.76715,'tags':{'amenity':'dentist','name':'丸の内歯科'}},
+ {'type':'node','id':7,'lat':35.68127,'lon':139.76717,'tags':{'highway':'traffic_signals'}},
  {'type':'way','id':6,'center':{'lat':35.68126,'lon':139.76716},'tags':{'amenity':'parking','access':'private'}}]
 async def main():
   async with async_playwright() as p:
@@ -44,5 +45,12 @@ async def main():
     await E("(()=>{const i=document.getElementById('cv-on');i.checked=false;i.dispatchEvent(new Event('change'))})()");await pg.wait_for_timeout(200)
     n=await E("document.querySelectorAll('#map .cvm').length");lbl=await E("document.getElementById('b-cvs').textContent")
     print('OK off' if n==0 and lbl=='施設 OFF' else 'NG off %s %s'%(n,lbl))
+    # 信号：地図タブのボタンで ON/OFF（名前は出さない）
+    await E("(()=>{const i=document.getElementById('cv-on');i.checked=true;i.dispatchEvent(new Event('change'))})()")
+    await E("document.getElementById('b-sig').click()");await pg.wait_for_timeout(2500)
+    sg=await E("(()=>({lbl:document.getElementById('b-sig').textContent,n:[...document.querySelectorAll('#map .cvm')].filter(e=>e.textContent.includes('🚦')).length,t:[...document.querySelectorAll('#map .cvm')].filter(e=>e.textContent.includes('🚦')).map(e=>e.textContent)}))()")
+    await E("document.getElementById('b-sig').click()");await pg.wait_for_timeout(300)
+    so=await E("({lbl:document.getElementById('b-sig').textContent,n:[...document.querySelectorAll('#map .cvm')].filter(e=>e.textContent.includes('🚦')).length})")
+    print('OK signal' if sg['lbl']=='🚦 信号 ON' and sg['n']==1 and sg['t']==['🚦'] and so['lbl']=='🚦 信号 OFF' and so['n']==0 else 'NG signal %s %s'%(sg,so))
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
