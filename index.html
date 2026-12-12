@@ -529,10 +529,11 @@ let pref={};try{pref=JSON.parse(localStorage.getItem('cockpitnav')||'{}')}catch(
 const OVP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
 /* 2026-12-13 総司令「信号はまだ出ない」：順番待ちの列で、時間切れの無い問い合わせ（施設・バス停など）が止まると、後ろの信号がいつまでも待たされていた。
    → どの問い合わせも1回30秒で打ち切って次のサーバーへ。信号は列の先頭に割り込む */
+/* 2026-12-13 総司令のスクショ「The string did not match the expected pattern」：返事が JSON ではない（混雑時のお知らせページなど）のに読もうとしていた → 中身を確かめて、JSON でなければ次のサーバーへ */
 {const F=window.fetch.bind(window),Q=[];let run=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const tryAll=async(u,o)=>{const errs=[],cs=o&&o.signal;for(const base of OVP){const url=u.replace(OVP[0],base),h=base.split('/')[2];for(let k=0;k<2;k++){if(cs&&cs.aborted)throw new DOMException('aborted','AbortError');
    const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),(o&&o.ovpTO)||30000),ab=()=>ac.abort();if(cs)cs.addEventListener('abort',ab,{once:true});   // 時間切れは「順番待ち」ではなく実際に問い合わせてからの時間で数える
-   try{const r=await F(url,{signal:ac.signal}).finally(()=>{clearTimeout(tm);if(cs)cs.removeEventListener('abort',ab)});if(r.status===429||r.status===504){errs.push(h+' '+r.status);await wait(2500*(k+1));continue}if(!r.ok){errs.push(h+' '+r.status);break}window.__ovpErr='';return r}
+   try{const r=await F(url,{signal:ac.signal}).finally(()=>{clearTimeout(tm);if(cs)cs.removeEventListener('abort',ab)});if(r.status===429||r.status===504){errs.push(h+' '+r.status);await wait(2500*(k+1));continue}if(!r.ok){errs.push(h+' '+r.status);break}const tx=await r.text();if(!/^\s*[\[{]/.test(tx)){errs.push(h+' 中身がJSONでない「'+tx.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,40)+'」');break}window.__ovpErr='';return new Response(tx,{status:200,headers:{'Content-Type':'application/json'}})}
    catch(e){if(cs&&cs.aborted)throw e;errs.push(h+' '+(ac.signal.aborted?'時間切れ':((e&&e.name)||'通信エラー')));break}}}window.__ovpErr=errs.join('、');throw new Error(window.__ovpErr)};
  const pump=()=>{while(run<1&&Q.length){const j=Q.shift();run++;tryAll(j.u,j.o).then(j.res,j.rej).finally(()=>{run--;pump()})}};
  window.fetch=function(u,o){if(typeof u==='string'&&u.startsWith(OVP[0]))return new Promise((res,rej)=>{const j={u,o,res,rej};if(o&&o.ovpPri)Q.unshift(j);else Q.push(j);pump()});return F(u,o)}}
@@ -3817,7 +3818,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612130520',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612130900',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}

@@ -9,13 +9,14 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=os.environ.get('QA_CHROME') or None,args=['--no-sandbox'])
     pg=await (await b.new_context(viewport={'width':390,'height':844})).new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-    SQ=[];KQ=[];FAIL1=[0];RM=[0]
+    SQ=[];KQ=[];FAIL1=[0];RM=[0];HT=[0]
     async def route(r):
       u=r.request.url
       if u.startswith('https://app/'):return await r.fulfill(body=H,content_type='text/html')
       if 'leaflet.js' in u:return await r.fulfill(path=os.environ['QA_NM']+'/leaflet/dist/leaflet.js',content_type='application/javascript')
       if 'overpass-api.de' in u and 'traffic_signals' in u:
         if FAIL1[0]:FAIL1[0]-=1;return await r.fulfill(status=429,body='busy')
+        if HT[0]:return await r.fulfill(body='<html><body>Too busy, try later</body></html>',content_type='text/html')
         if RM[0]:return await r.fulfill(body=json.dumps({'elements':[],'remark':'runtime error: Query timed out in "query" at line 1 after 26 seconds.'}),content_type='application/json')
         SQ.append(u);return await r.fulfill(body=json.dumps(OV),content_type='application/json')
       if 'overpass.kumi.systems' in u and 'traffic_signals' in u:KQ.append(u);return await r.fulfill(body=json.dumps(OV),content_type='application/json')
@@ -51,5 +52,10 @@ async def main():
     await pg.evaluate("(()=>{const b=document.getElementById('b-sig');b.click();b.click()})()");await pg.wait_for_timeout(3000)
     st=await pg.evaluate("[document.getElementById('b-sig').textContent,Object.keys(JSON.parse(localStorage.getItem('cnsig2')||'{}')).length]")
     print('OK sigRemark' if '✕' in st[0] and st[1]==0 else 'NG sigRemark %s'%st)
+    # 12/13：JSON でない返事（お知らせページ）なら次のサーバーへ
+    RM[0]=0;HT[0]=1;k0=len(KQ);await pg.evaluate("localStorage.removeItem('cnsig2');__qa.poiMap().panTo([35.8500,139.8500],{animate:false})");await pg.wait_for_timeout(200)
+    await pg.evaluate("(()=>{const b=document.getElementById('b-sig');b.click();b.click()})()");await pg.wait_for_timeout(3000)
+    lb=await pg.evaluate("document.getElementById('b-sig').textContent")
+    print('OK sigHtml' if len(KQ)>k0 and '✕' not in lb else 'NG sigHtml %s %s'%(lb,len(KQ)-k0))
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
