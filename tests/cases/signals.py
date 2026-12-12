@@ -40,6 +40,10 @@ async def main():
     FAIL1[0]=2;await pg.evaluate("__qa.poiMap().setView([35.7300,139.9000],16,{animate:false});__qa.brwOn()");await pg.wait_for_timeout(200)
     await pg.evaluate("(()=>{const b=document.getElementById('b-sig');if(b.textContent.includes('OFF'))b.click();else{b.click();b.click()}})()");await pg.wait_for_timeout(14000)
     q=' '.join(up.unquote(x) for x in SQ+KQ)
-    print('OK sigCenter' if '35.73000,139.90000' in q and KQ else 'NG sigCenter %s'%q[:200])
+    print('OK sigCenter' if '(35.7' in q and ',139.9' in q and KQ else 'NG sigCenter %s'%q[:200])
+    # 12/13：取ったマスは端末にしまう（同じ場所は取り直さない）
+    n0=len(SQ)+len(KQ);await pg.evaluate("(()=>{const b=document.getElementById('b-sig');b.click();b.click()})()");await pg.wait_for_timeout(1500)
+    ck=await pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('cnsig')||'{}')).length")
+    print('OK sigCache' if len(SQ)+len(KQ)==n0 and ck>0 else 'NG sigCache %s %s %s'%(n0,len(SQ)+len(KQ),ck))
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
