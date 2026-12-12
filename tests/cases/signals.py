@@ -9,13 +9,14 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=os.environ.get('QA_CHROME') or None,args=['--no-sandbox'])
     pg=await (await b.new_context(viewport={'width':390,'height':844})).new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-    SQ=[];KQ=[];FAIL1=[0]
+    SQ=[];KQ=[];FAIL1=[0];RM=[0]
     async def route(r):
       u=r.request.url
       if u.startswith('https://app/'):return await r.fulfill(body=H,content_type='text/html')
       if 'leaflet.js' in u:return await r.fulfill(path=os.environ['QA_NM']+'/leaflet/dist/leaflet.js',content_type='application/javascript')
       if 'overpass-api.de' in u and 'traffic_signals' in u:
         if FAIL1[0]:FAIL1[0]-=1;return await r.fulfill(status=429,body='busy')
+        if RM[0]:return await r.fulfill(body=json.dumps({'elements':[],'remark':'runtime error: Query timed out in "query" at line 1 after 26 seconds.'}),content_type='application/json')
         SQ.append(u);return await r.fulfill(body=json.dumps(OV),content_type='application/json')
       if 'overpass.kumi.systems' in u and 'traffic_signals' in u:KQ.append(u);return await r.fulfill(body=json.dumps(OV),content_type='application/json')
       return await r.abort()
@@ -43,7 +44,12 @@ async def main():
     print('OK sigCenter' if '(35.7' in q and ',139.9' in q and KQ else 'NG sigCenter %s'%q[:200])
     # 12/13：取ったマスは端末にしまう（同じ場所は取り直さない）
     n0=len(SQ)+len(KQ);await pg.evaluate("(()=>{const b=document.getElementById('b-sig');b.click();b.click()})()");await pg.wait_for_timeout(1500)
-    ck=await pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('cnsig')||'{}')).length")
+    ck=await pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('cnsig2')||'{}')).length")
     print('OK sigCache' if len(SQ)+len(KQ)==n0 and ck>0 else 'NG sigCache %s %s %s'%(n0,len(SQ)+len(KQ),ck))
+    # 12/13：「打ち切り」の注意書き付きの空っぽの返事は、しまわない
+    RM[0]=1;await pg.evaluate("localStorage.removeItem('cnsig2');__qa.poiMap().panTo([35.8000,139.8000],{animate:false})");await pg.wait_for_timeout(200)
+    await pg.evaluate("(()=>{const b=document.getElementById('b-sig');b.click();b.click()})()");await pg.wait_for_timeout(3000)
+    st=await pg.evaluate("[document.getElementById('b-sig').textContent,Object.keys(JSON.parse(localStorage.getItem('cnsig2')||'{}')).length]")
+    print('OK sigRemark' if '✕' in st[0] and st[1]==0 else 'NG sigRemark %s'%st)
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
