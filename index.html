@@ -64,6 +64,7 @@ body.night .pfd,body.night .ann,body.night .bar{filter:brightness(.82)}
 #map{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);touch-action:none}
 .mapnight .base{filter:brightness(.62) contrast(1.15) saturate(1.2)}
 .mapnight .base.pale{filter:invert(1) hue-rotate(180deg) brightness(.78) contrast(1.15) saturate(.45)}.base.dark,.mapnight .base.dark{filter:invert(1) hue-rotate(180deg) brightness(.72) contrast(1.15) saturate(.4)}.base.hs{mix-blend-mode:multiply}.mapnight.basenavy .vbase{filter:none}.mapnight .base.photo{filter:brightness(.7) contrast(1.05)}
+#boot{position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;transition:opacity .6s;animation:bootout .6s 5s forwards}@keyframes bootout{to{opacity:0;visibility:hidden}}#boot img{width:96px;height:96px;border-radius:22px}#boot b{font:700 22px 'B612',sans-serif;letter-spacing:.2em;color:#eef3f6}#boot span{font:700 14px 'B612 Mono',monospace;color:#39d0ff}#boot.out{opacity:0}
 #rose{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;overflow:visible}#mrose{position:absolute;left:50%;top:calc(50% + var(--moff,0px));transform:translate(-50%,-50%);pointer-events:none;overflow:visible;z-index:450}body.norose #rose,body.noroseM #mrose{display:none}
 .ndc{position:absolute;font:700 15px/1.25 'B612 Mono',monospace;text-shadow:0 0 3px #000,0 0 6px #000,0 0 10px #000;pointer-events:none}
 .ndc small{font-size:11px;color:#9aa6b2}
@@ -253,6 +254,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
 </style>
 </head>
 <body>
+<div id="boot" aria-hidden="true"><img src="icon-192.png" alt=""><b>COCKPIT NAV</b><span id="bootv"></span></div>
 <div id="ck">
  <header class="ann">
   <div class="anns"><span class="an" id="a-gps">GPS</span><span class="an" id="a-hdg">HDG</span><span class="an" id="a-att">ATT</span>
@@ -3809,7 +3811,8 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612130110',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612130230',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+{const b=$('boot');if(b){$('bootv').textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),700)},1500)}}   // 2026-12-13 総司令「起動時のロゴにバージョンも」：開いたときに版を1.5秒だけ出す（触っても下の操作のじゃまをしない）
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
