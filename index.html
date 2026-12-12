@@ -64,7 +64,8 @@ body.night .pfd,body.night .ann,body.night .bar{filter:brightness(.82)}
 #map{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);touch-action:none}
 .mapnight .base{filter:brightness(.62) contrast(1.15) saturate(1.2)}
 .mapnight .base.pale{filter:invert(1) hue-rotate(180deg) brightness(.78) contrast(1.15) saturate(.45)}.base.dark,.mapnight .base.dark{filter:invert(1) hue-rotate(180deg) brightness(.72) contrast(1.15) saturate(.4)}.base.hs{mix-blend-mode:multiply}.mapnight.basenavy .vbase{filter:none}.mapnight .base.photo{filter:brightness(.7) contrast(1.05)}
-#rose{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;overflow:visible}#mrose{position:absolute;left:50%;top:calc(50% + var(--moff,0px));transform:translate(-50%,-50%);pointer-events:none;overflow:visible;z-index:450}body.norose #rose,body.noroseM #mrose{display:none}
+#rose{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;overflow:visible}#nctr{position:absolute;left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%);pointer-events:none;z-index:455;overflow:visible}#nctr .cx{display:none}#nd.browse #nctr circle{fill:#ff8a3d55;stroke:#ff8a3d}#nd.browse #nctr circle+circle{fill:#ff8a3d}#nd.browse #nctr .cx{display:inline}body.norose #nctr{display:none}
+#mrose{position:absolute;left:50%;top:calc(50% + var(--moff,0px));transform:translate(-50%,-50%);pointer-events:none;overflow:visible;z-index:450}body.norose #rose,body.noroseM #mrose{display:none}
 .ndc{position:absolute;font:700 15px/1.25 'B612 Mono',monospace;text-shadow:0 0 3px #000,0 0 6px #000,0 0 10px #000;pointer-events:none}
 .ndc small{font-size:11px;color:#9aa6b2}
 .tl{top:8px;left:10px}
@@ -272,6 +273,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
  <section class="nd mapw" id="nd" aria-label="ナビゲーションディスプレイ"><button class="tgtb" data-v="big" aria-label="大地図を設定対象にする">設定</button>
   <div id="map"></div>
   <svg id="rose" viewBox="-100 -100 200 200"></svg>
+  <svg id="nctr" viewBox="-20 -20 40 40" aria-hidden="true"><circle r="15" fill="#39d0ff33" stroke="#39d0ff" stroke-width="2"/><circle r="6.5" fill="#39d0ff" stroke="#fff" stroke-width="2.5"/><path d="M0-19V-12M0 12V19M-19 0H-12M12 0H19" stroke="#000" stroke-width="3"/><path d="M0-19V-12M0 12V19M-19 0H-12M12 0H19" stroke="#ff8a3d" stroke-width="1.6" class="cx"/></svg>
   <div class="ndc tl"><span id="n-gs" class="gsbig">0</span><small> km/h</small><br><small>海抜</small> <span id="n-alt" class="mid">---</span><small> m</small><span id="n-walk" hidden><br><small>徒歩</small> <span id="n-wd" class="mid">0.00</span><small> km</small><br><small>約</small> <span id="n-ws" class="mid">0</span><small> 歩</small></span><span style="display:none"><br><small>制限</small> <span id="n-lim" class="mid">--</span><small> km/h</small></span></div>
   <div class="ndc tr"><small>HDG</small> <span id="n-hdg">000</span>°<br><small>TRK</small> <span id="n-trk" style="color:var(--g)">---</span>°<br><small>RNG</small> <span id="n-rng" style="color:var(--c)">—</span></div>
   <div class="lg" id="lg" hidden></div>
@@ -3001,8 +3003,8 @@ async function sigLoad(force){if(!sigOn()||!(st.gps||force))return;if(SIG.busy){
   for(let i=mi0;i<=mi1;i++)for(let k=mj0;k<=mj1;k++)got[sigKey(i,k)]={t:now,p:[]};
   for(const e of (j.elements||[])){if(!isFinite(e.lat)||!isFinite(e.lon))continue;const g=got[sigKey(Math.floor(e.lat/SIG_CS),Math.floor(e.lon/SIG_CS))];if(!g)continue;const tg=e.tags||{};
    g.p.push([+e.lat.toFixed(6),+e.lon.toFixed(6),tg.highway!=='traffic_signals'?1:0,tg['traffic_signals:sound']==='yes'?1:0])}
-  Object.assign(SIGC.m,got);sigSave();sigPts();SIG.fail=0;SIG.err='';sigDraw();if(force)sigMsg()}
- catch(e){SIG.fail++;SIG.err=window.__ovpErr||(e&&e.message)||'理由不明';sigDraw();if(force)msg('信号のデータを取得できませんでした'+(window.__ovpErr?`（${window.__ovpErr}）`:`（${(e&&e.message)||'理由不明'}）`))}finally{SIG.busy=false;if(SIG.pend){SIG.pend=false;setTimeout(()=>sigLoad(true),0)}}}
+  Object.assign(SIGC.m,got);sigSave();sigPts();SIG.fail=0;SIG.err='';sigDraw();try{riDraw()}catch(_){};if(force)sigMsg()}
+ catch(e){SIG.fail++;SIG.err=window.__ovpErr||(e&&e.message)||'理由不明';sigDraw();try{riDraw()}catch(_){};if(force)msg('信号のデータを取得できませんでした'+(window.__ovpErr?`（${window.__ovpErr}）`:`（${(e&&e.message)||'理由不明'}）`))}finally{SIG.busy=false;if(SIG.pend){SIG.pend=false;setTimeout(()=>sigLoad(true),0)}}}
 function sigMsg(){const n=SIG.vis||0;msg(V.big.m.getZoom()<15?`信号：この辺り ${SIG.pts.length}個を取得（縮尺15以上に拡大すると見えます）`:n?`信号：この画面に ${n}個`:'この画面に信号の登録がありません（OpenStreetMap）')}
 function sigDraw(){SIG.vis=0;VS.forEach((v,i)=>{const g=SIG.Ls[i];g.clearLayers();if(!sigOn()||v.m.getZoom()<15)return;const b=v.m.getBounds().pad(0.2),big=v.m.getZoom()>=17;
  for(const p of SIG.pts){if(!b.contains([p.la,p.lo]))continue;const sz=big?(p.ped?22:26):(p.ped?14:17);
@@ -3814,7 +3816,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612130400',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612130420',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
@@ -4580,11 +4582,14 @@ pref.rinfo=Object.assign({addr:true,road:true,lane:true},pref.rinfo||{});
 const RI={addr:'',road:'',aAt:0,aP:null,rAt:0,rP:null,ways:[],said:{},busy:false,muni:null};
 function riUi(){$('b-addr').textContent='住所 '+(pref.rinfo.addr?'ON':'OFF');$('b-addr').classList.toggle('on',pref.rinfo.addr);$('b-road').textContent='道路名 '+(pref.rinfo.road?'ON':'OFF');$('b-road').classList.toggle('on',pref.rinfo.road);
  $('b-lane').textContent='車線の知らせ '+(pref.rinfo.lane?'ON':'OFF');$('b-lane').classList.toggle('on',pref.rinfo.lane);riDraw()}
-function riDraw(){const e=$('rinfo'),t=[];if(pref.rinfo.lane&&RI.lane&&RI.lane.length)t.push(...RI.lane.slice(0,2).map(x=>`<span class="ln">${esc(x)}</span>`));if(pref.rinfo.road&&RI.road)t.push('🛣 '+esc(RI.road));if(pref.rinfo.addr&&RI.addr)t.push('📍 '+esc(RI.addr));e.innerHTML=t.join('<br>');e.hidden=!t.length}
+function riDraw(){const e=$('rinfo'),t=[];if(pref.rinfo.lane&&RI.lane&&RI.lane.length)t.push(...RI.lane.slice(0,2).map(x=>`<span class="ln">${esc(x)}</span>`));if(pref.rinfo.road&&RI.road)t.push('🛣 '+esc(RI.road));if(pref.rinfo.addr&&RI.addr)t.push((RI.aB?'🎯 ':'📍 ')+esc(RI.addr));if(sigOn()&&SIG.err)t.push(`<span class="ln">🚦 信号を取得できません：${esc(String(SIG.err).slice(0,80))}</span>`);e.innerHTML=t.join('<br>');e.hidden=!t.length}
 function riMuni(){if(RI.muni)return Promise.resolve(RI.muni);return new Promise(ok=>{if(window.GSI&&window.GSI.MUNI_ARRAY){RI.muni=window.GSI.MUNI_ARRAY;return ok(RI.muni)}window.GSI=window.GSI||{};const s=document.createElement('script');s.src='https://maps.gsi.go.jp/js/muni.js';s.onload=()=>{RI.muni=(window.GSI&&window.GSI.MUNI_ARRAY)||{};ok(RI.muni)};s.onerror=()=>ok({});document.head.appendChild(s)})}
-async function riAddr(){if(!pref.rinfo.addr||!st.gps||st.demo)return;const me=[st.lat,st.lon],now=Date.now();if(RI.aP&&map.distance(RI.aP,me)<60&&now-RI.aAt<120000)return;if(now-RI.aAt<15000)return;RI.aAt=now;RI.aP=me;
+/* 2026-12-13 総司令「方向板の真ん中に現在地アイコン。地図を動かしたら、そのアイコンの場所の住所を」：地図を動かしている間は大地図の真ん中（🎯）の住所を出す */
+async function riAddr(){const B=brw.on;if(!pref.rinfo.addr||st.demo||!(st.gps||B))return;const c=map.getCenter(),me=B?[c.lat,c.lng]:[st.lat,st.lon],now=Date.now();if(B!==RI.aB){RI.aP=null;RI.aAt=0}
+ if(RI.aP&&map.distance(RI.aP,me)<(B?15:60)&&now-RI.aAt<120000)return;if(now-RI.aAt<(B?1200:15000))return;RI.aAt=now;RI.aP=me;RI.aB=B;
  try{const j=await(await fetchTO(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${me[0].toFixed(4)}&lon=${me[1].toFixed(4)}`,{},10000)).json(),r=j&&j.results;if(!r)return;
-  const M=await riMuni(),m=(M[String(+r.muniCd)]||M[r.muniCd]||'').split(','),pref0=m[1]||'',city=(m[3]||'').replace(/　/g,'');RI.addr=(pref0+city+(r.lv01Nm&&r.lv01Nm!=='－'?r.lv01Nm:''))||'';riDraw()}catch(e){}}
+  const M=await riMuni(),m=(M[String(+r.muniCd)]||M[r.muniCd]||'').split(','),pref0=m[1]||'',city=(m[3]||'').replace(/　/g,'');if(RI.aB!==brw.on)return;RI.addr=(pref0+city+(r.lv01Nm&&r.lv01Nm!=='－'?r.lv01Nm:''))||'';riDraw()}catch(e){}}
+map.on('moveend',()=>{if(!brw.on&&RI.aB===false)return;clearTimeout(RI.mvT);RI.mvT=setTimeout(()=>{if(brw.on!==RI.aB){RI.addr=''}riAddr()},500)});   // 動かし終わったら真ん中の住所を取り直す（戻ったら現在地の住所）
 const riName=t=>{const ref=t.ref?String(t.ref).split(';')[0]:'',hw=t.highway||'';let r='';if(ref)r=/motorway/.test(hw)?ref:(/^trunk/.test(hw)&&/^\d+$/.test(ref)?`国道${ref}号`:/^\d+$/.test(ref)?`県道${ref}号`:ref);const n=t.name||'';return n&&r?`${r}（${n}）`:(n||r)};
 const riLanes=t=>{const n=parseInt(t.lanes,10);if(!isFinite(n))return NaN;if(t.oneway==='yes'||/motorway|_link/.test(t.highway||''))return n;const f=parseInt(t['lanes:forward'],10);return isFinite(f)?f:n/2};
 async function riRoad(){if(!(pref.rinfo.road||pref.rinfo.lane)||!st.gps||st.demo||RI.busy)return;const me=[st.lat,st.lon],now=Date.now();   // 2026-12-12 総司令「車線の知らせは停車時に見ないと道交法違反。速度と関係なく表示して」：止まっていても取りに行く

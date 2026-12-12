@@ -13,6 +13,7 @@ async def main():
       if u.startswith('https://app/'):return await r.fulfill(body=H,content_type='text/html')
       if 'leaflet.js' in u:return await r.fulfill(path=os.environ['QA_NM']+'/leaflet/dist/leaflet.js',content_type='application/javascript')
       if 'mreversegeocoder.gsi.go.jp' in u:U.append(u);return await r.fulfill(body=json.dumps(GSI),content_type='application/json')
+      if 'traffic_signals' in u:return await r.fulfill(body='{"elements":[]}',content_type='application/json')
       if 'maps.gsi.go.jp/js/muni.js' in u:return await r.fulfill(body=MUNI,content_type='application/javascript')
       return await r.abort()
     await pg.route('**/*',route);await pg.goto('https://app/?qa=1');await pg.wait_for_timeout(800);E=pg.evaluate
@@ -29,5 +30,9 @@ async def main():
     print('OK lane' if ok else 'NG lane %s'%l)
     o=await E("(()=>{const B=['b-addr','b-road','b-lane'];B.forEach(i=>document.getElementById(i).click());const r=document.getElementById('rinfo').hidden;B.forEach(i=>document.getElementById(i).click());return r})()")
     print('OK toggle' if o else 'NG toggle')
+    # 12/13：地図を動かしたら方向板の真ん中（🎯）の住所
+    n0=len(U);await E("__qa.poiMap().setZoom(17,{animate:false})");await pg.wait_for_timeout(300);await E("__qa.brwOn();__qa.poiMap().panTo([35.7200,139.9600],{animate:false})");await pg.wait_for_timeout(2500)
+    a2=await E("document.getElementById('rinfo').textContent");ic=await E("getComputedStyle(document.getElementById('nctr')).display")
+    print('OK brwAddr' if len(U)>n0 and any('lat=35.7200&lon=139.9600' in x for x in U[n0:]) and '🎯' in a2 and ic!='none' else 'NG brwAddr %s %s %s'%(a2,U[n0:],ic))
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
