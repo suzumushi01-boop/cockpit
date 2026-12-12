@@ -2967,7 +2967,7 @@ function sigNext(){const e=$('signx');if(!e)return;if(!sigOn()||!pref.walk||!SIG
  if(!best){e.hidden=true;return}e.hidden=false;e.textContent=`${best.ped?'🚶 信号のある横断歩道':'🚦 信号'}まで ${Math.round(bd/10)*10}m${best.snd?'・音響あり':''}`}
 VS.forEach(v=>v.m.on('zoomend moveend',()=>{clearTimeout(v._sigT);v._sigT=setTimeout(sigDraw,200)}));
 setInterval(()=>{sigLoad();sigNext()},5000);
-const sgB=$('b-sig'),setSg=()=>{for(const b of [sgB,...document.querySelectorAll('[data-px=b-sig]')]){b.textContent='信号 '+(sigOn()?'ON':'OFF');b.classList.toggle('on',sigOn())}};   // 2026-12-12 総司令「信号をオンオフで」：徒歩タブだけでなく地図タブにも同じボタンsetSg();
+const sgB=$('b-sig'),setSg=()=>{for(const b of [sgB,...document.querySelectorAll('[data-px=b-sig]')]){b.textContent='信号 '+(sigOn()?'ON':'OFF');b.classList.toggle('on',sigOn())}};setSg();   // 2026-12-12 総司令「信号をオンオフで」：徒歩タブだけでなく地図タブにも同じボタン
 sgB.addEventListener('click',()=>{pref.sig=!sigOn();save();setSg();if(sigOn()){sigLoad(true);msg('信号を地図に出します（拡大すると見えます）')}else{sigDraw();msg('信号を隠しました')}});
 /* ---------- 近くの施設（OpenStreetMap） ---------- */
 const POI={'コンビニ':'["shop"="convenience"]','トイレ':'["amenity"="toilets"]','ガソリン':'["amenity"="fuel"]','充電':'["amenity"="charging_station"]','駐車場':'["amenity"="parking"]','道の駅':'["name"~"道の駅"]','洗車場':'["amenity"="car_wash"]'};
