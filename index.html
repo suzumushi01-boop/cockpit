@@ -249,7 +249,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
 #acsp-q{min-height:40px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px;font:15px 'B612',sans-serif}
 .acspr{display:block;width:100%;text-align:left;margin:4px 0;min-height:40px;padding:6px 10px;border-radius:8px;background:#13202b;color:#eef3f6;border:1px solid #2d4a60;font-size:13px}
 .acspn span{display:inline-block;transform:translate(-50%,-130%);background:#2a1740e6;color:#f0d9ff;border:1px solid #c58bff;border-radius:10px;padding:2px 8px;font:700 12px 'B612',sans-serif;white-space:nowrap}
-#rinfo{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);z-index:645;max-width:min(92%,520px);padding:3px 10px;border-radius:9px;background:#0b1016b3;color:#eef3f6;font:700 13px/1.45 'B612',sans-serif;text-align:center;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rinfo[hidden]{display:none}
+#rinfo{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);z-index:645;max-width:min(92%,520px);padding:3px 10px;border-radius:9px;background:#0b1016b3;color:#eef3f6;font:700 13px/1.45 'B612',sans-serif;text-align:center;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rinfo[hidden]{display:none}#rinfo .ln{color:#ffd23a}
 </style>
 </head>
 <body>
@@ -3764,7 +3764,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612121900',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612122010',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
@@ -4529,28 +4529,29 @@ pref.rinfo=Object.assign({addr:true,road:true,lane:true},pref.rinfo||{});
 const RI={addr:'',road:'',aAt:0,aP:null,rAt:0,rP:null,ways:[],said:{},busy:false,muni:null};
 function riUi(){$('b-addr').textContent='住所 '+(pref.rinfo.addr?'ON':'OFF');$('b-addr').classList.toggle('on',pref.rinfo.addr);$('b-road').textContent='道路名 '+(pref.rinfo.road?'ON':'OFF');$('b-road').classList.toggle('on',pref.rinfo.road);
  $('b-lane').textContent='車線の知らせ '+(pref.rinfo.lane?'ON':'OFF');$('b-lane').classList.toggle('on',pref.rinfo.lane);riDraw()}
-function riDraw(){const e=$('rinfo'),t=[];if(pref.rinfo.road&&RI.road)t.push('🛣 '+esc(RI.road));if(pref.rinfo.addr&&RI.addr)t.push('📍 '+esc(RI.addr));e.innerHTML=t.join('<br>');e.hidden=!t.length}
+function riDraw(){const e=$('rinfo'),t=[];if(pref.rinfo.lane&&RI.lane&&RI.lane.length)t.push(...RI.lane.slice(0,2).map(x=>`<span class="ln">${esc(x)}</span>`));if(pref.rinfo.road&&RI.road)t.push('🛣 '+esc(RI.road));if(pref.rinfo.addr&&RI.addr)t.push('📍 '+esc(RI.addr));e.innerHTML=t.join('<br>');e.hidden=!t.length}
 function riMuni(){if(RI.muni)return Promise.resolve(RI.muni);return new Promise(ok=>{if(window.GSI&&window.GSI.MUNI_ARRAY){RI.muni=window.GSI.MUNI_ARRAY;return ok(RI.muni)}window.GSI=window.GSI||{};const s=document.createElement('script');s.src='https://maps.gsi.go.jp/js/muni.js';s.onload=()=>{RI.muni=(window.GSI&&window.GSI.MUNI_ARRAY)||{};ok(RI.muni)};s.onerror=()=>ok({});document.head.appendChild(s)})}
 async function riAddr(){if(!pref.rinfo.addr||!st.gps||st.demo)return;const me=[st.lat,st.lon],now=Date.now();if(RI.aP&&map.distance(RI.aP,me)<60&&now-RI.aAt<120000)return;if(now-RI.aAt<15000)return;RI.aAt=now;RI.aP=me;
  try{const j=await(await fetchTO(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${me[0].toFixed(4)}&lon=${me[1].toFixed(4)}`,{},10000)).json(),r=j&&j.results;if(!r)return;
   const M=await riMuni(),m=(M[String(+r.muniCd)]||M[r.muniCd]||'').split(','),pref0=m[1]||'',city=(m[3]||'').replace(/　/g,'');RI.addr=(pref0+city+(r.lv01Nm&&r.lv01Nm!=='－'?r.lv01Nm:''))||'';riDraw()}catch(e){}}
 const riName=t=>{const ref=t.ref?String(t.ref).split(';')[0]:'',hw=t.highway||'';let r='';if(ref)r=/motorway/.test(hw)?ref:(/^trunk/.test(hw)&&/^\d+$/.test(ref)?`国道${ref}号`:/^\d+$/.test(ref)?`県道${ref}号`:ref);const n=t.name||'';return n&&r?`${r}（${n}）`:(n||r)};
 const riLanes=t=>{const n=parseInt(t.lanes,10);if(!isFinite(n))return NaN;if(t.oneway==='yes'||/motorway|_link/.test(t.highway||''))return n;const f=parseInt(t['lanes:forward'],10);return isFinite(f)?f:n/2};
-async function riRoad(){if(!(pref.rinfo.road||pref.rinfo.lane)||!st.gps||st.demo||RI.busy)return;const me=[st.lat,st.lon],now=Date.now(),v=st.spd||0;if(v<15&&RI.road)return;
+async function riRoad(){if(!(pref.rinfo.road||pref.rinfo.lane)||!st.gps||st.demo||RI.busy)return;const me=[st.lat,st.lon],now=Date.now();   // 2026-12-12 総司令「車線の知らせは停車時に見ないと道交法違反。速度と関係なく表示して」：止まっていても取りに行く
+
  if(RI.rP&&map.distance(RI.rP,me)<250&&now-RI.rAt<60000)return;if(now-RI.rAt<10000)return;RI.busy=true;RI.rAt=now;RI.rP=me;
  const a=`(around:600,${me[0].toFixed(4)},${me[1].toFixed(4)})`,q=`[out:json][timeout:15];way${a}["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|motorway_link|trunk_link|primary_link)$"];out tags geom 300;`;
  try{const j=await ovpFetch(q,20000);RI.ways=(j.elements||[]).filter(w=>w.geometry&&w.geometry.length>1).map(w=>({id:w.id,t:w.tags||{},g:w.geometry.map(p=>[p.lat,p.lon])}));riNow()}catch(e){}finally{RI.busy=false}}
 function riNear(w,p){const k=Math.cos(p[0]*D2R)*111320;let best=1e9,bi=0;for(let i=0;i<w.g.length-1;i++){const a=w.g[i],b=w.g[i+1],ax=(a[1]-p[1])*k,ay=(a[0]-p[0])*110540,bx=(b[1]-p[1])*k,by=(b[0]-p[0])*110540,dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy,t=L2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L2)):0,d=Math.hypot(ax+t*dx,ay+t*dy);if(d<best){best=d;bi=i}}return{d:best,i:bi,b:brg(w.g[bi],w.g[bi+1])}}
 function riNow(){if(!RI.ways.length)return;const me=[st.lat,st.lon],h=st.trk??st.hdg;let cur=null,cd=1e9;
  for(const w of RI.ways){const n=riNear(w,me);if(n.d>30)continue;const ok=h==null||angD(n.b,h)<35||(w.t.oneway!=='yes'&&angD(n.b,h)>145);if(!ok)continue;if(n.d<cd){cd=n.d;cur=w}}
- RI.road=cur?riName(cur.t):'';riDraw();if(!cur||!pref.rinfo.lane||(st.spd||0)<15||h==null)return;
+ RI.road=cur?riName(cur.t):'';RI.lane=[];if(!cur||!pref.rinfo.lane||h==null){riDraw();return}
  const nm=riName(cur.t),L0=riLanes(cur.t);
  for(const w of RI.ways){if(w===cur||riName(w.t)!==nm||!nm)continue;let hit=null;for(const p of w.g){const d=map.distance(me,p);if(d<80||d>500)continue;if(angD(brg(me,p),h)>20)continue;if(!hit||d<hit)hit=d}if(!hit)continue;
   const L1=riLanes(w.t),tl=(w.t['turn:lanes']||w.t['turn:lanes:forward']||'').split('|');
-  if(isFinite(L0)&&isFinite(L1)&&L1<L0&&!RI.said['d'+w.id]){RI.said['d'+w.id]=1;riSay(`この先約${Math.round(hit/50)*50}メートル、車線が減ります`,`⚠ この先 約${Math.round(hit/50)*50}m 車線減少（${L0}→${L1}）`)}
+  if(isFinite(L0)&&isFinite(L1)&&L1<L0){RI.lane.push(`⚠ この先 約${Math.round(hit/50)*50}m 車線減少（${L0}→${L1}）`);if(!RI.said['d'+w.id]){RI.said['d'+w.id]=1;riSay(`この先約${Math.round(hit/50)*50}メートル、車線が減ります`,`⚠ この先 約${Math.round(hit/50)*50}m 車線減少（${L0}→${L1}）`)}}
   const onlyR=tl.some(x=>/right/.test(x)&&!/through|left/.test(x)),onlyL=tl.some(x=>/left/.test(x)&&!/through|right/.test(x));
-  if(onlyR&&!RI.said['r'+w.id]){RI.said['r'+w.id]=1;riSay(`この先約${Math.round(hit/50)*50}メートル、右折専用レーンがあります`,`↱ この先 約${Math.round(hit/50)*50}m 右折専用レーン`)}
-  else if(onlyL&&!RI.said['l'+w.id]){RI.said['l'+w.id]=1;riSay(`この先約${Math.round(hit/50)*50}メートル、左折専用レーンがあります`,`↰ この先 約${Math.round(hit/50)*50}m 左折専用レーン`)}}}
+  if(onlyR){RI.lane.push(`↱ この先 約${Math.round(hit/50)*50}m 右折専用レーン`);if(!RI.said['r'+w.id]){RI.said['r'+w.id]=1;riSay(`この先約${Math.round(hit/50)*50}メートル、右折専用レーンがあります`,`↱ この先 約${Math.round(hit/50)*50}m 右折専用レーン`)}}
+  else if(onlyL){RI.lane.push(`↰ この先 約${Math.round(hit/50)*50}m 左折専用レーン`);if(!RI.said['l'+w.id]){RI.said['l'+w.id]=1;riSay(`この先約${Math.round(hit/50)*50}メートル、左折専用レーンがあります`,`↰ この先 約${Math.round(hit/50)*50}m 左折専用レーン`)}}}riDraw()}
 function riSay(v,t){msg(t);if(!pref.walk&&!pref.train)say(v)}
 ['b-addr','b-road','b-lane'].forEach(id=>$(id).addEventListener('click',()=>{const k={'b-addr':'addr','b-road':'road','b-lane':'lane'}[id];pref.rinfo[k]=!pref.rinfo[k];save();riUi();if(pref.rinfo[k]){RI.aAt=0;RI.rAt=0;riAddr();riRoad()}}));
 setInterval(()=>{riAddr();riRoad();if(RI.ways.length)riNow()},4000);riUi();
