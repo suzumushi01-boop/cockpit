@@ -28,5 +28,8 @@ async def main():
     await pg.evaluate("document.getElementById('b-sig').click()");await pg.wait_for_timeout(400)
     n2=await pg.evaluate("document.querySelectorAll('#map .sigm').length");lab=await pg.evaluate("document.getElementById('b-sig').textContent")
     print('OK off' if n2==0 and lab=='信号 OFF' and await pg.evaluate("document.getElementById('signx').hidden") else 'NG off %s %s'%(n2,lab))
+    # 地図タブにも同じ信号ボタン（押すと両方の表示がそろう）
+    px=await pg.evaluate("""(()=>{const b=document.querySelector('.pg[data-p=map] [data-px=b-sig]');const a=b.textContent;b.click();const r={a,b:b.textContent,w:document.getElementById('b-sig').textContent};b.click();return r})()""")
+    print('OK sigMapTab' if px['a']!=px['b'] and px['b']==px['w'] else 'NG sigMapTab %s'%px)
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
