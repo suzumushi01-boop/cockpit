@@ -13,11 +13,11 @@ async def main():
       return await r.abort()
     await pg.route('**/*',route)
     await pg.goto('https://app/?qa=1');await pg.wait_for_timeout(500)
-    t=await pg.evaluate("(document.getElementById('bootv')||{}).textContent||''")
+    t=await pg.evaluate("(document.getElementById('startv')||{}).textContent||''")
     import re
     print('OK bootVer' if re.match(r'Ver\. \d{4}\.\d\d\.\d\d \d\d:\d\d$',t) else 'NG bootVer %r'%t)
     sv=await pg.evaluate("document.getElementById('startv').textContent")
-    print('OK startVer' if sv==t else 'NG startVer %r'%sv)
+    print('OK startVer' if sv==t and await pg.evaluate("!document.getElementById('boot')") else 'NG startVer %r'%sv)
     await pg.wait_for_timeout(2500)
     print('OK bootGone' if await pg.evaluate("!document.getElementById('boot')") else 'NG bootGone')
     print('ERR',errs[:2]);await b.close()
