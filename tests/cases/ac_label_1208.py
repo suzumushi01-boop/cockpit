@@ -26,5 +26,9 @@ async def main():
     # 帯なし（地図が見える）・行き先が分からない便も飛び方から片方を出す
     g=await E("""(()=>{const s=document.querySelector('.acm .acl span');const c=getComputedStyle(s);return{bg:c.backgroundColor,g1:__qa.acRouteGuess('羽田を離陸・上昇'),g2:__qa.acRouteGuess('成田へ着陸進入'),g3:__qa.acRouteGuess('上昇中')}})()""")
     print('OK noBand' if g['bg'] in ('rgba(0, 0, 0, 0)','transparent') and g['g1']=='羽田 → ？' and g['g2']=='？ → 成田' and g['g3']=='' else 'NG noBand %s'%g)
+    # 12/12：効果音モードでも飛行機は声で読む・字幕は ON/OFF
+    v=await E("""(()=>{window.__vLog=[];const m=[];const om=window.msg;const q=window.__qa;q.acOut('全日空1便、はねだ発 新千歳行き');const a=__vLog.slice(),t1=document.body.innerText.includes('✈ 全日空1便');
+      document.getElementById('b-acsub').click();const lb=document.getElementById('b-acsub').textContent;window.__vLog=[];q.acOut('日本航空2便');const b=__vLog.slice();document.getElementById('b-acsub').click();return{a,t1,lb,b}})()""")
+    print('OK acSpeak' if any('全日空1便' in x for x in v['a']) and v['t1'] and v['lb']=='飛行機の字幕 OFF' and any('日本航空2便' in x for x in v['b']) else 'NG acSpeak %s'%v)
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
