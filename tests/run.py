@@ -46,7 +46,7 @@ CASES = [
  ('fav_import', 'お気に入りの取り込み：ほかのアプリの一覧（名前＋住所）を貼り付けて、分類を選んで登録・見つからない行は残す・重複はとばす', [r"OK parse", r"OK added", r"OK cat", r"OK left", r"OK dup", r"OK saved", r"ERR \[\]"]),
  ('ac_cats', '読み上げる種類：日本航空・全日空・日本のほか・海外・軍用機・国交省の検査機・警察消防ヘリ・軍用ヘリ・そのほかのヘリ・そのほか', [r"OK cats", r"OK filter", r"OK ui", r"OK save", r"ERR \[\]"]),
  ('ac_spots', '飛行機の場所：好きな中心を5か所まで（海外も）・場所ごとの半径と高度・現在地を切って高松だけ読み上げ', [r"OK added", r"OK said", r"OK altFilter", r"OK radius", r"OK dir", r"OK here", r"OK max5", r"ERR \[\]"]),
- ('signals', '信号：地図に🚦と信号のある横断歩道🚶（拡大時）・歩くときは進む向きの信号までの距離・ON/OFF', [r"OK markers", r"OK ped", r"OK next", r"OK off", r"OK sigMapTab", r"ERR \[\]"]),
+ ('signals', '信号：地図に🚦と信号のある横断歩道🚶（拡大時）・歩くときは進む向きの信号までの距離・ON/OFF', [r"OK markers", r"OK ped", r"OK next", r"OK off", r"OK sigMapTab", r"OK sigCenter", r"ERR \[\]"]),
  ('bg_track', '裏・画面オフの間の移動：iPhone でためた点を走行履歴と OneDrive の記録に入れる（精度の悪い点・止まっている間のぶれは落とす）', [r"OK ingest", r"OK dist", r"OK saved", r"OK odLog", r"OK empty", r"OK setting", r"ERR \[\]"]),
  ('train_bar', '電車モード：速さと運行は地図のいちばん上（それぞれ表示/非表示）・向きの矢印はいちばん下・一斉に音を消す/出す', [r"OK layout", r"OK spdOff", r"OK bothOff", r"OK bothOn", r"OK mute", r"OK unmute", r"ERR \[\]"]),
  ('ac_radio', '飛行機ラジオ：縦向き・徒歩モードでも飛行機を声で読む・止めると縦向きの自動オフに戻る', [r"OK offSilent", r"OK label", r"OK portraitSays", r"OK playback", r"OK off", r"ERR \[\]"]),

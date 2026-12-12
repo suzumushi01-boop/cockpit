@@ -2953,22 +2953,27 @@ const lmB=$('b-lim');const setLm=()=>{lmB.textContent='制限速度 '+(pref.lim?
    歩いているときは、進む向きの近くの信号までの距離を地図の上に小さく出す。※赤・青の今の色は、公開されたデータがないので出せない */
 const SIG={pts:[],c:null,t:0,busy:false,fail:0,Ls:VS.map(v=>L.layerGroup().addTo(v.m))};
 const sigOn=()=>pref.sig!==false;
-async function sigLoad(force){if(!sigOn()||SIG.busy||!st.gps)return;const me=[st.lat,st.lon],now=Date.now();
- if(!force&&SIG.c&&map.distance(SIG.c,me)<500&&now-SIG.t<30*60000)return;if(!force&&now-SIG.t<(SIG.fail?60000*Math.min(10,SIG.fail):20000))return;
- SIG.busy=true;SIG.t=now;const a=`(around:1200,${me[0].toFixed(5)},${me[1].toFixed(5)})`,q=`[out:json][timeout:20];(node${a}["highway"="traffic_signals"];node${a}["crossing"="traffic_signals"];node${a}["crossing:signals"="yes"];);out 400;`;
- try{const j=await(await fetchTO('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q),{},25000)).json();
-  SIG.pts=(j.elements||[]).filter(e=>isFinite(e.lat)&&isFinite(e.lon)).map(e=>({la:e.lat,lo:e.lon,ped:!!(e.tags&&(e.tags.highway!=='traffic_signals')),snd:!!(e.tags&&(e.tags['traffic_signals:sound']==='yes'))}));SIG.c=me;SIG.fail=0;sigDraw()}
- catch(e){SIG.fail++}finally{SIG.busy=false}}
+/* 2026-12-12 総司令「信号が表示されていない」：今いる場所（GPS）の周り1.2kmしか取っていなかったので、地図を動かした先や GPS が無いときに出なかった。
+   → 大地図の真ん中の周りを取る（拡大している範囲＋余白、最大2.5km）。動かした先が取った範囲から外れたら取り直す。Overpass が混んでいたら別のサーバーでもう一度 */
+const OVP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+async function ovpFetch(q,ms){let err;for(const u of OVP){try{const r=await fetchTO(u+'?data='+encodeURIComponent(q),{},ms||25000);if(!r.ok)throw new Error(r.status);return await r.json()}catch(e){err=e}}throw err}
+async function sigLoad(force){if(!sigOn()||SIG.busy)return;const m=V.big.m;if(m.getZoom()<14&&!force)return;const c=m.getCenter(),me=[c.lat,c.lng],now=Date.now();
+ const R=Math.min(2500,Math.max(800,map.distance(me,[m.getBounds().getNorth(),m.getBounds().getEast()])*1.3));
+ if(!force&&SIG.c&&map.distance(SIG.c,me)<SIG.r*0.5&&now-SIG.t<30*60000)return;if(!force&&now-SIG.t<(SIG.fail?60000*Math.min(10,SIG.fail):8000))return;
+ SIG.busy=true;SIG.t=now;const a=`(around:${Math.round(R)},${me[0].toFixed(5)},${me[1].toFixed(5)})`,q=`[out:json][timeout:20];(node${a}["highway"="traffic_signals"];node${a}["crossing"="traffic_signals"];node${a}["crossing:signals"="yes"];);out 800;`;
+ try{const j=await ovpFetch(q,25000);
+  SIG.pts=(j.elements||[]).filter(e=>isFinite(e.lat)&&isFinite(e.lon)).map(e=>({la:e.lat,lo:e.lon,ped:!!(e.tags&&(e.tags.highway!=='traffic_signals')),snd:!!(e.tags&&(e.tags['traffic_signals:sound']==='yes'))}));SIG.c=me;SIG.r=R;SIG.fail=0;sigDraw();if(force&&!SIG.pts.length)msg('この辺りに信号の登録がありません（OpenStreetMap）')}
+ catch(e){SIG.fail++;if(force)msg('信号のデータを取得できませんでした（あとでもう一度）')}finally{SIG.busy=false}}
 function sigDraw(){VS.forEach((v,i)=>{const g=SIG.Ls[i];g.clearLayers();if(!sigOn()||v.m.getZoom()<15)return;const b=v.m.getBounds().pad(0.2),big=v.m.getZoom()>=17;
  for(const p of SIG.pts){if(!b.contains([p.la,p.lo]))continue;const sz=big?(p.ped?22:26):(p.ped?14:17);
   g.addLayer(L.marker([p.la,p.lo],{interactive:false,keyboard:false,icon:L.divIcon({className:'sigm'+(p.ped?' ped':''),iconSize:[sz,sz],iconAnchor:[sz/2,sz/2],html:`<span style="font-size:${sz-4}px">${p.ped?'🚶':'🚦'}</span>`})}))}});sigNext()}
 function sigNext(){const e=$('signx');if(!e)return;if(!sigOn()||!pref.walk||!SIG.pts.length||!st.gps){e.hidden=true;return}const me=[st.lat,st.lon],h=st.spd>1?(st.trk??st.hdg):st.hdg;let best=null,bd=1e9;
  for(const p of SIG.pts){const d=map.distance(me,[p.la,p.lo]);if(d>300||d<5)continue;if(h!=null&&angD(brg(me,[p.la,p.lo]),h)>45)continue;if(d<bd){bd=d;best=p}}
  if(!best){e.hidden=true;return}e.hidden=false;e.textContent=`${best.ped?'🚶 信号のある横断歩道':'🚦 信号'}まで ${Math.round(bd/10)*10}m${best.snd?'・音響あり':''}`}
-VS.forEach(v=>v.m.on('zoomend moveend',()=>{clearTimeout(v._sigT);v._sigT=setTimeout(sigDraw,200)}));
+VS.forEach(v=>v.m.on('zoomend moveend',()=>{clearTimeout(v._sigT);v._sigT=setTimeout(()=>{sigDraw();if(v===V.big)sigLoad()},300)}));
 setInterval(()=>{sigLoad();sigNext()},5000);
 const sgB=$('b-sig'),setSg=()=>{for(const b of [sgB,...document.querySelectorAll('[data-px=b-sig]')]){b.textContent='信号 '+(sigOn()?'ON':'OFF');b.classList.toggle('on',sigOn())}};setSg();   // 2026-12-12 総司令「信号をオンオフで」：徒歩タブだけでなく地図タブにも同じボタン
-sgB.addEventListener('click',()=>{pref.sig=!sigOn();save();setSg();if(sigOn()){sigLoad(true);msg('信号を地図に出します（拡大すると見えます）')}else{sigDraw();msg('信号を隠しました')}});
+sgB.addEventListener('click',()=>{pref.sig=!sigOn();save();setSg();if(sigOn()){sigLoad(true);msg(V.big.m.getZoom()<15?'信号を地図に出します（縮尺15以上に拡大すると見えます）':'信号を地図に出します')}else{sigDraw();msg('信号を隠しました')}});
 /* ---------- 近くの施設（OpenStreetMap） ---------- */
 const POI={'コンビニ':'["shop"="convenience"]','トイレ':'["amenity"="toilets"]','ガソリン':'["amenity"="fuel"]','充電':'["amenity"="charging_station"]','駐車場':'["amenity"="parking"]','道の駅':'["name"~"道の駅"]','洗車場':'["amenity"="car_wash"]'};
 async function poiSearch(kind){const me=[st.lat,st.lon],tag=POI[kind];if(!tag)return[];const R=kind==='道の駅'?20000:3000;
@@ -3756,7 +3761,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612121700',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612121820',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
