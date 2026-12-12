@@ -2984,7 +2984,8 @@ const sigOn=()=>pref.sig!==false;
 async function ovpFetch(q,ms,pri){const r=await fetch(OVP[0]+'?data='+encodeURIComponent(q),{ovpTO:ms||30000,ovpPri:pri});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}   // 順番待ち・混雑時の別サーバーは下の「Overpass の窓口」がまとめて面倒を見る
 /* 2026-12-13 総司令「相変わらず信号は出てこない」：広い範囲を1回で取りに行くと Overpass が重くて時間切れになりやすかった（順番待ちの時間まで数えていた）。
    → 約1km四方のマスに分けて、まだ持っていないマスだけを取りに行く。取ったマスは端末の中に7日間しまっておく（次からは通信なしですぐ出る） */
-const SIGC={k:'cnsig',m:{}};try{SIGC.m=JSON.parse(localStorage.getItem(SIGC.k)||'{}')||{}}catch(e){SIGC.m={}}
+const SIGC={k:'cnsig2',m:{}};try{localStorage.removeItem('cnsig')}catch(e){}   // 2026-12-13 前の版で空のまましまった場所を捨てて取り直す
+try{SIGC.m=JSON.parse(localStorage.getItem(SIGC.k)||'{}')||{}}catch(e){SIGC.m={}}
 const sigKey=(i,j)=>i+'_'+j,SIG_CS=0.01;
 function sigSave(){try{const ks=Object.keys(SIGC.m).sort((a,b)=>SIGC.m[b].t-SIGC.m[a].t);for(const k of ks.slice(150))delete SIGC.m[k];localStorage.setItem(SIGC.k,JSON.stringify(SIGC.m))}catch(e){}}
 function sigPts(){const o=[];for(const k in SIGC.m)for(const p of SIGC.m[k].p)o.push({la:p[0],lo:p[1],ped:!!p[2],snd:!!p[3]});SIG.pts=o}
@@ -2994,18 +2995,18 @@ async function sigLoad(force){if(!sigOn()||!(st.gps||force))return;if(SIG.busy){
  let bd=m.getBounds().pad(0.15);const c=m.getCenter();if(m.getZoom()<14)bd=L.latLngBounds([c.lat-0.012,c.lng-0.015],[c.lat+0.012,c.lng+0.015]);
  let i0=Math.floor(bd.getSouth()/SIG_CS),i1=Math.floor(bd.getNorth()/SIG_CS),j0=Math.floor(bd.getWest()/SIG_CS),j1=Math.floor(bd.getEast()/SIG_CS);
  const ci=Math.floor(c.lat/SIG_CS),cj=Math.floor(c.lng/SIG_CS);i0=Math.max(i0,ci-3);i1=Math.min(i1,ci+3);j0=Math.max(j0,cj-3);j1=Math.min(j1,cj+3);   // 広すぎるときは真ん中の7×7マスまで
- const miss=[];for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const e=SIGC.m[sigKey(i,j)];if(!e||now-e.t>7*864e5)miss.push([i,j])}
+ const miss=[];for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const e=SIGC.m[sigKey(i,j)];if(!e||now-e.t>(e.p.length?7*864e5:30*60000))miss.push([i,j])}
  sigPts();if(!miss.length){sigDraw();if(force)sigMsg();return}
  const mi0=Math.min(...miss.map(x=>x[0])),mi1=Math.max(...miss.map(x=>x[0])),mj0=Math.min(...miss.map(x=>x[1])),mj1=Math.max(...miss.map(x=>x[1]));
  const bb=`(${(mi0*SIG_CS).toFixed(5)},${(mj0*SIG_CS).toFixed(5)},${((mi1+1)*SIG_CS).toFixed(5)},${((mj1+1)*SIG_CS).toFixed(5)})`;
  SIG.busy=true;SIG.t=now;const q=`[out:json][timeout:25];(node["highway"="traffic_signals"]${bb};node["crossing"="traffic_signals"]${bb};node["crossing:signals"="yes"]${bb};);out 5000;`;
- try{const j=await ovpFetch(q,30000,true),got={};
+ try{const j=await ovpFetch(q,30000,true),got={};if(j&&j.remark&&/error|timed out|timeout/i.test(j.remark))throw new Error('サーバーが途中で打ち切り：'+String(j.remark).slice(0,60));   // 2026-12-13 総司令「信号ON・0」：混んでいると空っぽの返事に注意書きだけ付けて返すことがある。それを「信号なし」としまっていた
   for(let i=mi0;i<=mi1;i++)for(let k=mj0;k<=mj1;k++)got[sigKey(i,k)]={t:now,p:[]};
   for(const e of (j.elements||[])){if(!isFinite(e.lat)||!isFinite(e.lon))continue;const g=got[sigKey(Math.floor(e.lat/SIG_CS),Math.floor(e.lon/SIG_CS))];if(!g)continue;const tg=e.tags||{};
    g.p.push([+e.lat.toFixed(6),+e.lon.toFixed(6),tg.highway!=='traffic_signals'?1:0,tg['traffic_signals:sound']==='yes'?1:0])}
   Object.assign(SIGC.m,got);sigSave();sigPts();SIG.fail=0;SIG.err='';sigDraw();try{riDraw()}catch(_){};if(force)sigMsg()}
- catch(e){SIG.fail++;SIG.err=window.__ovpErr||(e&&e.message)||'理由不明';sigDraw();try{riDraw()}catch(_){};if(force)msg('信号のデータを取得できませんでした'+(window.__ovpErr?`（${window.__ovpErr}）`:`（${(e&&e.message)||'理由不明'}）`))}finally{SIG.busy=false;if(SIG.pend){SIG.pend=false;setTimeout(()=>sigLoad(true),0)}}}
-function sigMsg(){const n=SIG.vis||0;msg(V.big.m.getZoom()<15?`信号：この辺り ${SIG.pts.length}個を取得（縮尺15以上に拡大すると見えます）`:n?`信号：この画面に ${n}個`:'この画面に信号の登録がありません（OpenStreetMap）')}
+ catch(e){SIG.fail++;SIG.err=(/打ち切り/.test((e&&e.message)||'')?e.message:window.__ovpErr)||(e&&e.message)||'理由不明';sigDraw();try{riDraw()}catch(_){};if(force)msg('信号のデータを取得できませんでした'+(window.__ovpErr&&!/打ち切り/.test((e&&e.message)||'')?`（${window.__ovpErr}）`:`（${(e&&e.message)||'理由不明'}）`))}finally{SIG.busy=false;if(SIG.pend){SIG.pend=false;setTimeout(()=>sigLoad(true),0)}}}
+function sigMsg(){const n=SIG.vis||0;msg(V.big.m.getZoom()<15?`信号：この辺り ${SIG.pts.length}個を取得（縮尺15以上に拡大すると見えます）`:n?`信号：この画面に ${n}個`:`この画面に信号の登録がありません（取得済み ${SIG.pts.length}個・OpenStreetMap）`)}
 function sigDraw(){SIG.vis=0;VS.forEach((v,i)=>{const g=SIG.Ls[i];g.clearLayers();if(!sigOn()||v.m.getZoom()<15)return;const b=v.m.getBounds().pad(0.2),big=v.m.getZoom()>=17;
  for(const p of SIG.pts){if(!b.contains([p.la,p.lo]))continue;const sz=big?(p.ped?22:26):(p.ped?14:17);
   g.addLayer(L.marker([p.la,p.lo],{interactive:false,keyboard:false,icon:L.divIcon({className:'sigm'+(p.ped?' ped':''),iconSize:[sz,sz],iconAnchor:[sz/2,sz/2],html:`<span style="font-size:${sz-4}px">${p.ped?'🚶':'🚦'}</span>`})}));if(v===V.big)SIG.vis++}});sigNext();try{setSg()}catch(e){}}
@@ -3816,7 +3817,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612130420',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612130520',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
