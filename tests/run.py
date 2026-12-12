@@ -43,6 +43,7 @@ CASES = [
  ('ac_call', '飛行機のアナウンス：10km以内なら高度に関係なく、便名・航路・機種・見える方向を1便1回（12kmより離れたらまた言う・地上の機は言わない）', [r"OK says10km", r"OK notFarNotGround", r"OK once", r"OK againAfterLeave", r"OK anyAltCompass", r"ERR \[\]"]),
  ('ac_phase_say', '飛び方の読み上げ：近づいた便は飛び方も添え、着陸進入・離陸・待機・やり直しに変わったら一言（くり返さない・小さな変化は読まない）', [r"OK firstWithPhase", r"OK noRepeat", r"OK change", r"OK quietMinor", r"OK introRoute", r"OK changeRoute", r"ERR \[\]"]),
  ('train_line_pick', '電車：並んで走る線は ⇄ で選んで覚える・列車名より線名・向き（A→B）は出さない・次の駅は同じ会社だけ', [r"OK noTrainName", r"OK noDir", r"OK sw", r"OK sameOp", r"OK picked", r"OK sticky", r"OK saved", r"ERR \[\]"]),
+ ('fav_import', 'お気に入りの取り込み：ほかのアプリの一覧（名前＋住所）を貼り付けて、分類を選んで登録・見つからない行は残す・重複はとばす', [r"OK parse", r"OK added", r"OK cat", r"OK left", r"OK dup", r"OK saved", r"ERR \[\]"]),
  ('ac_cats', '読み上げる種類：日本航空・全日空・日本のほか・海外・軍用機・国交省の検査機・警察消防ヘリ・軍用ヘリ・そのほかのヘリ・そのほか', [r"OK cats", r"OK filter", r"OK ui", r"OK save", r"ERR \[\]"]),
  ('ac_spots', '飛行機の場所：好きな中心を5か所まで（海外も）・場所ごとの半径と高度・現在地を切って高松だけ読み上げ', [r"OK added", r"OK said", r"OK altFilter", r"OK radius", r"OK dir", r"OK here", r"OK max5", r"ERR \[\]"]),
  ('signals', '信号：地図に🚦と信号のある横断歩道🚶（拡大時）・歩くときは進む向きの信号までの距離・ON/OFF', [r"OK markers", r"OK ped", r"OK next", r"OK off", r"ERR \[\]"]),
