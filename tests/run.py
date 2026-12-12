@@ -74,7 +74,7 @@ CASES = [
  ('orig_1208', '出発地を選んでルートを下見（クルマ・徒歩・電車）・今いる場所に戻す／電車モードの節電（駅が遠い間だけ）と電池の減り方', [r"OK origSet", r"OK prevCar", r"OK prevWalk", r"OK prevTrain", r"OK origClr", r"OK trEco", r"ERR \[\]"]),
  ('boot_ver', 'スタート画面に版（Ver. 年.月.日 時:分）を表示（重なるロゴは出さない）', [r"OK bootVer", r"OK startVer", r"OK bootGone", r"ERR \[\]"]),
  ('bus_rose_1213', '方向板を小地図にも・大小それぞれON/OFF／バス停を徒歩（最初ON）とクルマ（最初OFF）で切り替え', [r"OK roseMini", r"OK roseToggle", r"OK busWalk", r"OK busWalkOff", r"OK busCarDefault", r"ERR \[\]"]),
- ('road_1212', '住所と道路名の表示（ON/OFF）・この先の車線減少と右折専用レーンを手前で知らせる（止まっていても表示）', [r"OK addr", r"OK name", r"OK lane", r"OK toggle", r"ERR \[\]"]),
+ ('road_1212', '住所と道路名の表示（ON/OFF）・この先の車線減少と右折専用レーンを手前で知らせる（止まっていても表示）', [r"OK addr", r"OK name", r"OK lane", r"OK toggle", r"OK brwAddr", r"ERR \[\]"]),
  ('trp_1207', '電車の経路とパターン：乗換駅の欄が増える・保存と帰り・乗換/寄り道の知らせ・寝過ごし・パターンの提案・見合わせの代わりの行き方・Pの取り消し・WXの表示選択', [r"OK routeSheet", r"OK notify", r"OK missed", r"OK suggest", r"OK alt", r"OK parkUndo", r"OK wxPick", r"ERR \[\]"]),
  ('train_1207', '電車モード：遅延情報が止まらない・小さい枠↔詳しい枠・降りる駅のお知らせ・地下の推定／飛行機の地図範囲と読み上げ範囲', [r"OK delayTimeout", r"OK compact", r"OK goal", r"OK underground", r"OK acDisp", r"OK seat", r"ERR \[\]"]),
  ('fix_1207', '12/7のまとめ：上の帯が入りきらないときもMENU等のボタンを画面に残す・横向きの位置を手で調整・同じ道の走行線は1本にまとめる・WXの警戒は6時間以内・飛行機の航路をadsbdbでも探す・飛行機のコーナーを「空」タブに', [r"OK menuVisible", r"OK adjust", r"OK adjReset", r"OK pastDedup", r"OK wx6h", r"OK acRoute2", r"OK acNoRepeat", r"OK skyTab", r"ERR \[\]"]),
