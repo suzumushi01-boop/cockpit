@@ -72,7 +72,7 @@ CASES = [
  ('fx_1207', 'おすすめ機能：ON/OFFボタン・声で施設を探す（チェーン名/種類名）・雨雲接近の判定・洗車おすすめ日・ルート沿いの施設だけ・施設タップで案内', [r"OK toggle", r"OK vpoiFind", r"OK rainNext", r"OK washPick", r"OK along", r"OK tap", r"ERR \[\]"]),
  ('ac_label_1208', '飛行機の文字：白で読みやすく・高度は数字だけ（5000m以上は緑、2000m以上はオレンジ）', [r"OK acLabel", r"OK noBand", r"ERR \[\]"]),
  ('orig_1208', '出発地を選んでルートを下見（クルマ・徒歩・電車）・今いる場所に戻す／電車モードの節電（駅が遠い間だけ）と電池の減り方', [r"OK origSet", r"OK prevCar", r"OK prevWalk", r"OK prevTrain", r"OK origClr", r"OK trEco", r"ERR \[\]"]),
- ('road_1212', '住所と道路名の表示（ON/OFF）・この先の車線減少と右折専用レーンを手前で知らせる', [r"OK addr", r"OK name", r"OK lane", r"OK toggle", r"ERR \[\]"]),
+ ('road_1212', '住所と道路名の表示（ON/OFF）・この先の車線減少と右折専用レーンを手前で知らせる（止まっていても表示）', [r"OK addr", r"OK name", r"OK lane", r"OK toggle", r"ERR \[\]"]),
  ('trp_1207', '電車の経路とパターン：乗換駅の欄が増える・保存と帰り・乗換/寄り道の知らせ・寝過ごし・パターンの提案・見合わせの代わりの行き方・Pの取り消し・WXの表示選択', [r"OK routeSheet", r"OK notify", r"OK missed", r"OK suggest", r"OK alt", r"OK parkUndo", r"OK wxPick", r"ERR \[\]"]),
  ('train_1207', '電車モード：遅延情報が止まらない・小さい枠↔詳しい枠・降りる駅のお知らせ・地下の推定／飛行機の地図範囲と読み上げ範囲', [r"OK delayTimeout", r"OK compact", r"OK goal", r"OK underground", r"OK acDisp", r"OK seat", r"ERR \[\]"]),
  ('fix_1207', '12/7のまとめ：上の帯が入りきらないときもMENU等のボタンを画面に残す・横向きの位置を手で調整・同じ道の走行線は1本にまとめる・WXの警戒は6時間以内・飛行機の航路をadsbdbでも探す・飛行機のコーナーを「空」タブに', [r"OK menuVisible", r"OK adjust", r"OK adjReset", r"OK pastDedup", r"OK wx6h", r"OK acRoute2", r"OK acNoRepeat", r"OK skyTab", r"ERR \[\]"]),

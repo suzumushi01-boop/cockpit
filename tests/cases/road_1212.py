@@ -23,10 +23,11 @@ async def main():
     n=await E("[__qa.riName({highway:'trunk',ref:'14',name:'千葉街道'}),__qa.riName({highway:'primary',ref:'8'}),__qa.riName({highway:'residential',name:'本町通り'}),__qa.riLanes({lanes:'4'}),__qa.riLanes({lanes:'2',oneway:'yes'})]")
     print('OK name' if n==['国道14号（千葉街道）','県道8号','本町通り',2,2] else 'NG name %s'%n)
     # 北向きに走行中：今の道は片側3車線、300m先で2車線に・400m先に右折専用レーン
+    await E("__qa.setSt({trk:0,hdg:0,spd:0})")   # 12/12：止まっていても知らせる（停車中に見るため）
     l=await E("""(()=>{window.__vLog=[];const g=(a,b)=>[[a,139.985],[b,139.985]];__qa.riSet([{id:1,t:{highway:'trunk',ref:'14',name:'千葉街道',lanes:'3',oneway:'yes'},g:g(35.6990,35.7015)},{id:2,t:{highway:'trunk',ref:'14',name:'千葉街道',lanes:'2',oneway:'yes'},g:g(35.7027,35.7033)},{id:3,t:{highway:'trunk',ref:'14',name:'千葉街道',lanes:'3',oneway:'yes','turn:lanes':'through|through|right'},g:g(35.7035,35.7040)}]);__qa.riNow();const a=__vLog.slice();__qa.riNow();return{a,b:__vLog.length,road:document.getElementById('rinfo').textContent}})()""")
-    ok='国道14号（千葉街道）' in l['road'] and any('車線が減ります' in x for x in l['a']) and any('右折専用レーン' in x for x in l['a']) and l['b']==len(l['a'])
+    ok='国道14号（千葉街道）' in l['road'] and '車線減少（3→2）' in l['road'] and '右折専用レーン' in l['road'] and any('車線が減ります' in x for x in l['a']) and any('右折専用レーン' in x for x in l['a']) and l['b']==len(l['a'])
     print('OK lane' if ok else 'NG lane %s'%l)
-    o=await E("(()=>{document.getElementById('b-addr').click();document.getElementById('b-road').click();const r=document.getElementById('rinfo').hidden;document.getElementById('b-addr').click();document.getElementById('b-road').click();return r})()")
+    o=await E("(()=>{const B=['b-addr','b-road','b-lane'];B.forEach(i=>document.getElementById(i).click());const r=document.getElementById('rinfo').hidden;B.forEach(i=>document.getElementById(i).click());return r})()")
     print('OK toggle' if o else 'NG toggle')
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
