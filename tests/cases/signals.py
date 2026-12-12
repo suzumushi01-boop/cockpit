@@ -37,9 +37,9 @@ async def main():
     print('OK sigMapTab' if px['a']!=px['b'] and px['b']==px['w'] else 'NG sigMapTab %s'%px)
     # 12/12：GPS の場所ではなく大地図の真ん中の周りを取る／混んでいたら別のサーバー
     import urllib.parse as up
-    FAIL1[0]=1;await pg.evaluate("__qa.poiMap().setView([35.7300,139.9000],16,{animate:false})");await pg.wait_for_timeout(200)
+    FAIL1[0]=1;await pg.evaluate("__qa.poiMap().setView([35.7300,139.9000],16,{animate:false});__qa.brwOn()");await pg.wait_for_timeout(200)
     await pg.evaluate("(()=>{const b=document.getElementById('b-sig');if(b.textContent.includes('OFF'))b.click();else{b.click();b.click()}})()");await pg.wait_for_timeout(1500)
-    q=up.unquote(KQ[-1]) if KQ else ''
-    print('OK sigCenter' if '35.73000,139.90000' in q else 'NG sigCenter %s'%q[:200])
+    q=' '.join(up.unquote(x) for x in SQ[-1:]+KQ[-1:])
+    print('OK sigCenter' if '35.73000,139.90000' in q and KQ else 'NG sigCenter %s'%q[:200])
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
