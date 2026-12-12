@@ -16,6 +16,8 @@ async def main():
     t=await pg.evaluate("(document.getElementById('bootv')||{}).textContent||''")
     import re
     print('OK bootVer' if re.match(r'Ver\. \d{4}\.\d\d\.\d\d \d\d:\d\d$',t) else 'NG bootVer %r'%t)
+    sv=await pg.evaluate("document.getElementById('startv').textContent")
+    print('OK startVer' if sv==t else 'NG startVer %r'%sv)
     await pg.wait_for_timeout(2500)
     print('OK bootGone' if await pg.evaluate("!document.getElementById('boot')") else 'NG bootGone')
     print('ERR',errs[:2]);await b.close()

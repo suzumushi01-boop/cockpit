@@ -507,6 +507,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
   <h1>COCKPIT NAV</h1>
   <p>ジャイロコンパス・姿勢指示器・ハザードマップ付きの<br>コックピット風カーナビ</p>
   <button id="go">SYSTEM<br>START</button>
+  <p id="startv" style="font:700 14px 'B612 Mono',monospace;color:#39d0ff;margin:6px 0 0"></p>
   <p class="warn">走行中は操作しないでください。スマホはホルダーに固定して使います。</p>
   <p style="font-size:13px">GPS・コンパス・地図は HTTPS で開いたブラウザで動きます。使えない環境では自動でデモ表示になります。</p>
  </div>
@@ -526,12 +527,15 @@ let pref={};try{pref=JSON.parse(localStorage.getItem('cockpitnav')||'{}')}catch(
    Overpass は1台から同時に2本までしか受けないため「混んでいます（429）」で断られていた。→ Overpass への問い合わせはすべて1本ずつ順番に。
    429・504 のときは少し待ってもう一度、それでもだめなら別のサーバー（kumi.systems、private.coffee）へ。断られた理由は window.__ovpErr に残す */
 const OVP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
-{const F=window.fetch.bind(window);let q=Promise.resolve();const wait=ms=>new Promise(r=>setTimeout(r,ms));
- const tryAll=async(u,o)=>{const errs=[];for(const base of OVP){const url=u.replace(OVP[0],base),h=base.split('/')[2];for(let k=0;k<2;k++){if(o&&o.signal&&o.signal.aborted)throw new DOMException('aborted','AbortError');
-   const ac=o&&o.ovpTO?new AbortController():null,tm=ac&&setTimeout(()=>ac.abort(),o.ovpTO);   // 時間切れは「順番待ち」ではなく実際に問い合わせてからの時間で数える
-   try{const r=await F(url,ac?{signal:ac.signal}:o).finally(()=>clearTimeout(tm));if(r.status===429||r.status===504){errs.push(h+' '+r.status);await wait(2500*(k+1));continue}if(!r.ok){errs.push(h+' '+r.status);break}window.__ovpErr='';return r}
-   catch(e){if(e&&e.name==='AbortError'&&o&&o.signal&&o.signal.aborted)throw e;errs.push(h+' '+(ac&&ac.signal.aborted?'時間切れ':((e&&e.name)||'通信エラー')));break}}}window.__ovpErr=errs.join('、');throw new Error(window.__ovpErr)};
- window.fetch=function(u,o){if(typeof u==='string'&&u.startsWith(OVP[0])){const job=q.then(()=>tryAll(u,o));q=job.then(()=>{},()=>{});return job}return F(u,o)}}
+/* 2026-12-13 総司令「信号はまだ出ない」：順番待ちの列で、時間切れの無い問い合わせ（施設・バス停など）が止まると、後ろの信号がいつまでも待たされていた。
+   → どの問い合わせも1回30秒で打ち切って次のサーバーへ。信号は列の先頭に割り込む */
+{const F=window.fetch.bind(window),Q=[];let run=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const tryAll=async(u,o)=>{const errs=[],cs=o&&o.signal;for(const base of OVP){const url=u.replace(OVP[0],base),h=base.split('/')[2];for(let k=0;k<2;k++){if(cs&&cs.aborted)throw new DOMException('aborted','AbortError');
+   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),(o&&o.ovpTO)||30000),ab=()=>ac.abort();if(cs)cs.addEventListener('abort',ab,{once:true});   // 時間切れは「順番待ち」ではなく実際に問い合わせてからの時間で数える
+   try{const r=await F(url,{signal:ac.signal}).finally(()=>{clearTimeout(tm);if(cs)cs.removeEventListener('abort',ab)});if(r.status===429||r.status===504){errs.push(h+' '+r.status);await wait(2500*(k+1));continue}if(!r.ok){errs.push(h+' '+r.status);break}window.__ovpErr='';return r}
+   catch(e){if(cs&&cs.aborted)throw e;errs.push(h+' '+(ac.signal.aborted?'時間切れ':((e&&e.name)||'通信エラー')));break}}}window.__ovpErr=errs.join('、');throw new Error(window.__ovpErr)};
+ const pump=()=>{while(run<1&&Q.length){const j=Q.shift();run++;tryAll(j.u,j.o).then(j.res,j.rej).finally(()=>{run--;pump()})}};
+ window.fetch=function(u,o){if(typeof u==='string'&&u.startsWith(OVP[0]))return new Promise((res,rej)=>{const j={u,o,res,rej};if(o&&o.ovpPri)Q.unshift(j);else Q.push(j);pump()});return F(u,o)}}
 const CAP=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
 const NP=n=>{try{return CAP?(Capacitor.Plugins[n]||(Capacitor.registerPlugin&&Capacitor.registerPlugin(n))):null}catch(e){return null}};
 let nVoices=null,nBriLast=null;
@@ -2977,7 +2981,7 @@ const SIG={pts:[],c:null,t:0,busy:false,fail:0,Ls:VS.map(v=>L.layerGroup().addTo
 const sigOn=()=>pref.sig!==false;
 /* 2026-12-12 総司令「信号が表示されていない」：今いる場所（GPS）の周り1.2kmしか取っていなかったので、地図を動かした先や GPS が無いときに出なかった。
    → 大地図の真ん中の周りを取る（拡大している範囲＋余白、最大2.5km）。動かした先が取った範囲から外れたら取り直す。Overpass が混んでいたら別のサーバーでもう一度 */
-async function ovpFetch(q,ms){const r=await fetch(OVP[0]+'?data='+encodeURIComponent(q),{ovpTO:ms||30000});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}   // 順番待ち・混雑時の別サーバーは下の「Overpass の窓口」がまとめて面倒を見る
+async function ovpFetch(q,ms,pri){const r=await fetch(OVP[0]+'?data='+encodeURIComponent(q),{ovpTO:ms||30000,ovpPri:pri});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}   // 順番待ち・混雑時の別サーバーは下の「Overpass の窓口」がまとめて面倒を見る
 /* 2026-12-13 総司令「相変わらず信号は出てこない」：広い範囲を1回で取りに行くと Overpass が重くて時間切れになりやすかった（順番待ちの時間まで数えていた）。
    → 約1km四方のマスに分けて、まだ持っていないマスだけを取りに行く。取ったマスは端末の中に7日間しまっておく（次からは通信なしですぐ出る） */
 const SIGC={k:'cnsig',m:{}};try{SIGC.m=JSON.parse(localStorage.getItem(SIGC.k)||'{}')||{}}catch(e){SIGC.m={}}
@@ -2991,25 +2995,26 @@ async function sigLoad(force){if(!sigOn()||!(st.gps||force))return;if(SIG.busy){
  let i0=Math.floor(bd.getSouth()/SIG_CS),i1=Math.floor(bd.getNorth()/SIG_CS),j0=Math.floor(bd.getWest()/SIG_CS),j1=Math.floor(bd.getEast()/SIG_CS);
  const ci=Math.floor(c.lat/SIG_CS),cj=Math.floor(c.lng/SIG_CS);i0=Math.max(i0,ci-3);i1=Math.min(i1,ci+3);j0=Math.max(j0,cj-3);j1=Math.min(j1,cj+3);   // 広すぎるときは真ん中の7×7マスまで
  const miss=[];for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const e=SIGC.m[sigKey(i,j)];if(!e||now-e.t>7*864e5)miss.push([i,j])}
- sigPts();if(!miss.length){sigDraw();if(force&&!SIG.pts.length)msg('この辺りに信号の登録がありません（OpenStreetMap）');return}
+ sigPts();if(!miss.length){sigDraw();if(force)sigMsg();return}
  const mi0=Math.min(...miss.map(x=>x[0])),mi1=Math.max(...miss.map(x=>x[0])),mj0=Math.min(...miss.map(x=>x[1])),mj1=Math.max(...miss.map(x=>x[1]));
  const bb=`(${(mi0*SIG_CS).toFixed(5)},${(mj0*SIG_CS).toFixed(5)},${((mi1+1)*SIG_CS).toFixed(5)},${((mj1+1)*SIG_CS).toFixed(5)})`;
  SIG.busy=true;SIG.t=now;const q=`[out:json][timeout:25];(node["highway"="traffic_signals"]${bb};node["crossing"="traffic_signals"]${bb};node["crossing:signals"="yes"]${bb};);out 5000;`;
- try{const j=await ovpFetch(q,30000),got={};
+ try{const j=await ovpFetch(q,30000,true),got={};
   for(let i=mi0;i<=mi1;i++)for(let k=mj0;k<=mj1;k++)got[sigKey(i,k)]={t:now,p:[]};
   for(const e of (j.elements||[])){if(!isFinite(e.lat)||!isFinite(e.lon))continue;const g=got[sigKey(Math.floor(e.lat/SIG_CS),Math.floor(e.lon/SIG_CS))];if(!g)continue;const tg=e.tags||{};
    g.p.push([+e.lat.toFixed(6),+e.lon.toFixed(6),tg.highway!=='traffic_signals'?1:0,tg['traffic_signals:sound']==='yes'?1:0])}
-  Object.assign(SIGC.m,got);sigSave();sigPts();SIG.fail=0;sigDraw();if(force&&!SIG.pts.length)msg('この辺りに信号の登録がありません（OpenStreetMap）')}
- catch(e){SIG.fail++;sigDraw();if(force)msg('信号のデータを取得できませんでした'+(window.__ovpErr?`（${window.__ovpErr}）`:`（${(e&&e.message)||'理由不明'}）`))}finally{SIG.busy=false;if(SIG.pend){SIG.pend=false;setTimeout(()=>sigLoad(true),0)}}}
-function sigDraw(){VS.forEach((v,i)=>{const g=SIG.Ls[i];g.clearLayers();if(!sigOn()||v.m.getZoom()<15)return;const b=v.m.getBounds().pad(0.2),big=v.m.getZoom()>=17;
+  Object.assign(SIGC.m,got);sigSave();sigPts();SIG.fail=0;SIG.err='';sigDraw();if(force)sigMsg()}
+ catch(e){SIG.fail++;SIG.err=window.__ovpErr||(e&&e.message)||'理由不明';sigDraw();if(force)msg('信号のデータを取得できませんでした'+(window.__ovpErr?`（${window.__ovpErr}）`:`（${(e&&e.message)||'理由不明'}）`))}finally{SIG.busy=false;if(SIG.pend){SIG.pend=false;setTimeout(()=>sigLoad(true),0)}}}
+function sigMsg(){const n=SIG.vis||0;msg(V.big.m.getZoom()<15?`信号：この辺り ${SIG.pts.length}個を取得（縮尺15以上に拡大すると見えます）`:n?`信号：この画面に ${n}個`:'この画面に信号の登録がありません（OpenStreetMap）')}
+function sigDraw(){SIG.vis=0;VS.forEach((v,i)=>{const g=SIG.Ls[i];g.clearLayers();if(!sigOn()||v.m.getZoom()<15)return;const b=v.m.getBounds().pad(0.2),big=v.m.getZoom()>=17;
  for(const p of SIG.pts){if(!b.contains([p.la,p.lo]))continue;const sz=big?(p.ped?22:26):(p.ped?14:17);
-  g.addLayer(L.marker([p.la,p.lo],{interactive:false,keyboard:false,icon:L.divIcon({className:'sigm'+(p.ped?' ped':''),iconSize:[sz,sz],iconAnchor:[sz/2,sz/2],html:`<span style="font-size:${sz-4}px">${p.ped?'🚶':'🚦'}</span>`})}))}});sigNext()}
+  g.addLayer(L.marker([p.la,p.lo],{interactive:false,keyboard:false,icon:L.divIcon({className:'sigm'+(p.ped?' ped':''),iconSize:[sz,sz],iconAnchor:[sz/2,sz/2],html:`<span style="font-size:${sz-4}px">${p.ped?'🚶':'🚦'}</span>`})}));if(v===V.big)SIG.vis++}});sigNext();try{setSg()}catch(e){}}
 function sigNext(){const e=$('signx');if(!e)return;if(!sigOn()||!pref.walk||!SIG.pts.length||!st.gps){e.hidden=true;return}const me=[st.lat,st.lon],h=st.spd>1?(st.trk??st.hdg):st.hdg;let best=null,bd=1e9;
  for(const p of SIG.pts){const d=map.distance(me,[p.la,p.lo]);if(d>300||d<5)continue;if(h!=null&&angD(brg(me,[p.la,p.lo]),h)>45)continue;if(d<bd){bd=d;best=p}}
  if(!best){e.hidden=true;return}e.hidden=false;e.textContent=`${best.ped?'🚶 信号のある横断歩道':'🚦 信号'}まで ${Math.round(bd/10)*10}m${best.snd?'・音響あり':''}`}
 VS.forEach(v=>v.m.on('zoomend moveend',()=>{clearTimeout(v._sigT);v._sigT=setTimeout(()=>{sigDraw();if(v===V.big)sigLoad()},300)}));
 setInterval(()=>{sigLoad();sigNext()},5000);
-const sgB=$('b-sig'),setSg=()=>{for(const b of [sgB,...document.querySelectorAll('[data-px=b-sig]')]){b.textContent='信号 '+(sigOn()?'ON':'OFF');b.classList.toggle('on',sigOn())}};setSg();   // 2026-12-12 総司令「信号をオンオフで」：徒歩タブだけでなく地図タブにも同じボタン
+const sgB=$('b-sig'),setSg=()=>{for(const b of [sgB,...document.querySelectorAll('[data-px=b-sig]')]){b.textContent='信号 '+(sigOn()?'ON'+(SIG.err?'・✕':V.big.m.getZoom()>=15?'・'+(SIG.vis||0):''):'OFF');b.classList.toggle('on',sigOn())}};setSg();   // 2026-12-12 総司令「信号をオンオフで」：徒歩タブだけでなく地図タブにも同じボタン
 /* 2026-12-13 総司令「方向板はどの地図でも見られるように。表示非表示も」：大地図だけだった方向板を小地図にも。大・小それぞれ ON/OFF */
 function roseUi(){document.body.classList.toggle('norose',pref.rose===false);document.body.classList.toggle('noroseM',pref.roseM===false);
  for(const[id,on]of[['b-rose',pref.rose!==false],['b-rosem',pref.roseM!==false]]){const b=$(id);b.textContent=`方向板（${id==='b-rose'?'大':'小'}） ${on?'ON':'OFF'}`;b.classList.toggle('on',on)}}
@@ -3811,7 +3816,8 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612130230',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612130340',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 {const b=$('boot');if(b){$('bootv').textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),700)},1500)}}   // 2026-12-13 総司令「起動時のロゴにバージョンも」：開いたときに版を1.5秒だけ出す（触っても下の操作のじゃまをしない）
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
