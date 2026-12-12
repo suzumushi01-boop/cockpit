@@ -15,7 +15,7 @@ async def main():
       if u.startswith('https://app/'):return await r.fulfill(body=H,content_type='text/html')
       if 'leaflet.js' in u:return await r.fulfill(path=os.environ['QA_NM']+'/leaflet/dist/leaflet.js',content_type='application/javascript')
       if 'overpass-api.de' in u and 'traffic_signals' in u:
-        if FAIL1[0]:FAIL1[0]=0;return await r.fulfill(status=504,body='busy')
+        if FAIL1[0]:FAIL1[0]-=1;return await r.fulfill(status=429,body='busy')
         SQ.append(u);return await r.fulfill(body=json.dumps(OV),content_type='application/json')
       if 'overpass.kumi.systems' in u and 'traffic_signals' in u:KQ.append(u);return await r.fulfill(body=json.dumps(OV),content_type='application/json')
       return await r.abort()
@@ -37,9 +37,9 @@ async def main():
     print('OK sigMapTab' if px['a']!=px['b'] and px['b']==px['w'] else 'NG sigMapTab %s'%px)
     # 12/12：GPS の場所ではなく大地図の真ん中の周りを取る／混んでいたら別のサーバー
     import urllib.parse as up
-    FAIL1[0]=1;await pg.evaluate("__qa.poiMap().setView([35.7300,139.9000],16,{animate:false});__qa.brwOn()");await pg.wait_for_timeout(200)
-    await pg.evaluate("(()=>{const b=document.getElementById('b-sig');if(b.textContent.includes('OFF'))b.click();else{b.click();b.click()}})()");await pg.wait_for_timeout(1500)
-    q=' '.join(up.unquote(x) for x in SQ[-1:]+KQ[-1:])
+    FAIL1[0]=2;await pg.evaluate("__qa.poiMap().setView([35.7300,139.9000],16,{animate:false});__qa.brwOn()");await pg.wait_for_timeout(200)
+    await pg.evaluate("(()=>{const b=document.getElementById('b-sig');if(b.textContent.includes('OFF'))b.click();else{b.click();b.click()}})()");await pg.wait_for_timeout(14000)
+    q=' '.join(up.unquote(x) for x in SQ+KQ)
     print('OK sigCenter' if '35.73000,139.90000' in q and KQ else 'NG sigCenter %s'%q[:200])
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())

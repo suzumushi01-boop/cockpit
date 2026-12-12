@@ -520,6 +520,15 @@ const $=id=>document.getElementById(id), D2R=Math.PI/180, NS='http://www.w3.org/
 const st={lat:35.6812,lon:139.7671,spd:0,alt:null,acc:null,trk:null,hdg:0,cmpRaw:null,roll:0,pitch:0,gx:0,gy:0,gpk:0,gps:false,cmp:false,att:false,demo:false,wake:false,hup:true,rec:true,src:'AUTO'};
 let pref={};try{pref=JSON.parse(localStorage.getItem('cockpitnav')||'{}')}catch(e){}
 /* ---------- iPhoneアプリ版（Capacitor）でだけ使う部分 ---------- */
+/* 2026-12-12 総司令「相変わらず信号は映らない」：アプリは施設・路線図・信号・道路名で OpenStreetMap（Overpass）に何本も同時に問い合わせていて、
+   Overpass は1台から同時に2本までしか受けないため「混んでいます（429）」で断られていた。→ Overpass への問い合わせはすべて1本ずつ順番に。
+   429・504 のときは少し待ってもう一度、それでもだめなら別のサーバー（kumi.systems、private.coffee）へ。断られた理由は window.__ovpErr に残す */
+const OVP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+{const F=window.fetch.bind(window);let q=Promise.resolve();const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const tryAll=async(u,o)=>{const errs=[];for(const base of OVP){const url=u.replace(OVP[0],base),h=base.split('/')[2];for(let k=0;k<2;k++){if(o&&o.signal&&o.signal.aborted)throw new DOMException('aborted','AbortError');
+   try{const r=await F(url,o);if(r.status===429||r.status===504){errs.push(h+' '+r.status);await wait(2500*(k+1));continue}if(!r.ok){errs.push(h+' '+r.status);break}window.__ovpErr='';return r}
+   catch(e){if(e&&e.name==='AbortError'&&o&&o.signal&&o.signal.aborted)throw e;errs.push(h+' '+((e&&e.name)||'通信エラー'));break}}}window.__ovpErr=errs.join('、');throw new Error(window.__ovpErr)};
+ window.fetch=function(u,o){if(typeof u==='string'&&u.startsWith(OVP[0])){const job=q.then(()=>tryAll(u,o));q=job.then(()=>{},()=>{});return job}return F(u,o)}}
 const CAP=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
 const NP=n=>{try{return CAP?(Capacitor.Plugins[n]||(Capacitor.registerPlugin&&Capacitor.registerPlugin(n))):null}catch(e){return null}};
 let nVoices=null,nBriLast=null;
@@ -2962,16 +2971,15 @@ const SIG={pts:[],c:null,t:0,busy:false,fail:0,Ls:VS.map(v=>L.layerGroup().addTo
 const sigOn=()=>pref.sig!==false;
 /* 2026-12-12 総司令「信号が表示されていない」：今いる場所（GPS）の周り1.2kmしか取っていなかったので、地図を動かした先や GPS が無いときに出なかった。
    → 大地図の真ん中の周りを取る（拡大している範囲＋余白、最大2.5km）。動かした先が取った範囲から外れたら取り直す。Overpass が混んでいたら別のサーバーでもう一度 */
-const OVP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
-async function ovpFetch(q,ms){let err;for(const u of OVP){try{const r=await fetchTO(u+'?data='+encodeURIComponent(q),{},ms||25000);if(!r.ok)throw new Error(r.status);return await r.json()}catch(e){err=e}}throw err}
-async function sigLoad(force){if(!sigOn()||SIG.busy||!(st.gps||force))return;   // 自動で取りに行くのは GPS をつかんでから（外への問い合わせを勝手に増やさない）
+async function ovpFetch(q,ms){const r=await fetchTO(OVP[0]+'?data='+encodeURIComponent(q),{},ms||60000);if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}   // 順番待ち・混雑時の別サーバーは下の「Overpass の窓口」がまとめて面倒を見る
+async function sigLoad(force){if(!sigOn()||!(st.gps||force))return;if(SIG.busy){if(force)SIG.pend=true;return}   // 自動で取りに行くのは GPS をつかんでから（外への問い合わせを勝手に増やさない）
 const m=V.big.m;if(m.getZoom()<14&&!force)return;const c=m.getCenter(),me=[c.lat,c.lng],now=Date.now();
  const R=Math.min(2500,Math.max(800,map.distance(me,[m.getBounds().getNorth(),m.getBounds().getEast()])*1.3));
  if(!force&&SIG.c&&map.distance(SIG.c,me)<SIG.r*0.5&&now-SIG.t<30*60000)return;if(!force&&now-SIG.t<(SIG.fail?60000*Math.min(10,SIG.fail):8000))return;
  SIG.busy=true;SIG.t=now;const a=`(around:${Math.round(R)},${me[0].toFixed(5)},${me[1].toFixed(5)})`,q=`[out:json][timeout:20];(node${a}["highway"="traffic_signals"];node${a}["crossing"="traffic_signals"];node${a}["crossing:signals"="yes"];);out 800;`;
  try{const j=await ovpFetch(q,25000);
   SIG.pts=(j.elements||[]).filter(e=>isFinite(e.lat)&&isFinite(e.lon)).map(e=>({la:e.lat,lo:e.lon,ped:!!(e.tags&&(e.tags.highway!=='traffic_signals')),snd:!!(e.tags&&(e.tags['traffic_signals:sound']==='yes'))}));SIG.c=me;SIG.r=R;SIG.fail=0;sigDraw();if(force&&!SIG.pts.length)msg('この辺りに信号の登録がありません（OpenStreetMap）')}
- catch(e){SIG.fail++;if(force)msg('信号のデータを取得できませんでした（あとでもう一度）')}finally{SIG.busy=false}}
+ catch(e){SIG.fail++;if(force)msg('信号のデータを取得できませんでした'+(window.__ovpErr?`（${window.__ovpErr}）`:`（${(e&&e.message)||'理由不明'}）`))}finally{SIG.busy=false;if(SIG.pend){SIG.pend=false;setTimeout(()=>sigLoad(true),0)}}}
 function sigDraw(){VS.forEach((v,i)=>{const g=SIG.Ls[i];g.clearLayers();if(!sigOn()||v.m.getZoom()<15)return;const b=v.m.getBounds().pad(0.2),big=v.m.getZoom()>=17;
  for(const p of SIG.pts){if(!b.contains([p.la,p.lo]))continue;const sz=big?(p.ped?22:26):(p.ped?14:17);
   g.addLayer(L.marker([p.la,p.lo],{interactive:false,keyboard:false,icon:L.divIcon({className:'sigm'+(p.ped?' ped':''),iconSize:[sz,sz],iconAnchor:[sz/2,sz/2],html:`<span style="font-size:${sz-4}px">${p.ped?'🚶':'🚦'}</span>`})}))}});sigNext()}
@@ -3769,7 +3777,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612122220',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612122310',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
