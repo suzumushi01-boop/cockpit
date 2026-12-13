@@ -1,4 +1,5 @@
-import os,asyncio
+# 2026-12-13 総司令「機種名と何時の方向をまた」：飛び方が変わったときも機種・方向を言う
+import os,asyncio,re
 from playwright.async_api import async_playwright
 H=open(os.environ['QA_INDEX'],encoding='utf-8').read()
 # 飛び方の読み上げ（総司令 2026-12-01）：新しく近づいた便は飛び方も添える。近くの便が着陸進入・離陸・待機・着陸やり直しに変わったら一言。同じ内容はくり返さない。上昇・降下・旋回への変化は読まない
@@ -25,7 +26,7 @@ async def main():
     for _ in range(3):await E("__qa.acTest([%s])"%B0)
     B1="{id:'b1',cs:'ANA618',ty:'A21N',lat:35.6254,lon:139.873,alt:1500,trk:225,gs:280,vr:-300}"   # 1,800m未満になった：着陸進入へ変化
     await E("__qa.acTest([%s])"%B1)
-    L=await E("__sayLog.slice()");print('OK change' if len(L)==3 and 'ANA' not in L[2] and 'はねだへ着陸進入' in L[2] and L[2].count('、')==1 else 'NG change %s'%L)
+    L=await E("__sayLog.slice()");print('OK change' if len(L)==3 and 'ANA' not in L[2] and 'はねだへ着陸進入' in L[2] and 'A321neo' in L[2] and '時の方向' in L[2] else 'NG change %s'%L)
     B2="{id:'b1',cs:'ANA618',ty:'A21N',lat:35.6254,lon:139.873,alt:1500,trk:120,gs:280,vr:0}"   # 旋回・水平：読まない
     for _ in range(2):await E("__qa.acTest([%s])"%B2)
     print('OK quietMinor' if len(await E("__sayLog.slice()"))==3 else 'NG quietMinor %s'%(await E("__sayLog.slice()")))
@@ -38,6 +39,6 @@ async def main():
     C1="{id:'c1',cs:'SKY101',ty:'B738',lat:35.6254,lon:139.873,alt:1500,trk:225,gs:280,vr:-300}"
     await E("__qa.acTest([%s])"%C1)
     L=await E("__sayLog.slice()")
-    print('OK changeRoute' if len(L)==n0+1 and '新千歳発 はねだ行き、はねだへ着陸進入' in L[-1] else 'NG changeRoute %s'%L[n0:])
+    print('OK changeRoute' if len(L)==n0+1 and re.search(r'新千歳発 はねだ行き、737-800、1時の方向、(約\d+キロ|1キロ以内)、はねだへ着陸進入',L[-1]) else 'NG changeRoute %s'%L[n0:])
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())

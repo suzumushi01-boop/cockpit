@@ -1771,8 +1771,15 @@ function acSpokenName0(a){const cs=(a.cs||'').toUpperCase().trim(),m=/^([A-Z]{3}
 const APY={'羽田':'はねだ','成田':'なりた','伊丹':'いたみ','丘珠':'おかだま','女満別':'めまんべつ','中標津':'なかしべつ','稚内':'わっかない','紋別':'もんべつ','根室中標津':'ねむろなかしべつ','三沢':'みさわ','花巻':'はなまき','庄内':'しょうない','大館能代':'おおだてのしろ','山口宇部':'やまぐちうべ','下地島':'しもじしま','与那国':'よなぐに','奄美':'あまみ','八丈島':'はちじょうじま','三宅島':'みやけじま','能登':'のと','小松':'こまつ','出雲':'いずも','米子':'よなご','岩国':'いわくに','対馬':'つしま','壱岐':'いき','五島福江':'ごとうふくえ','種子島':'たねがしま','屋久島':'やくしま','徳之島':'とくのしま','金浦':'きんぽ','仁川':'いんちょん','桃園':'とうえん'};
 const apSay=n=>APY[n]||n,APYK=Object.keys(APY).sort((a,b)=>b.length-a.length),apFix=t=>APYK.reduce((x,k)=>x.split(k).join(APY[k]),t);   // 便の紹介・飛び方（「羽田へ着陸進入」など）も含めて、読み上げる文全体をひらがなに
 function acSpokenRoute(a){const r=acRt[(a.cs||'').toUpperCase().trim()];if(!r||!r.s)return'';const p=r.s.split('-').map(c=>apSay(APJ[c]||c));if(p.length<2)return'';return p[0]+'発 '+p[p.length-1]+'行き'+(r.ok?'':'（未確認）')}
+/* 2026-12-13 総司令「何県何市あたりを飛行中かも読み上げて」：飛行機の真下の市町村を国土地理院の住所検索で調べる（約1km単位でしまう。海の上や国外は言わない） */
+const ACPA={},ACPT={};function acPlaceKick(a){if(!a||!a.id||!isFinite(a.lat)||!isFinite(a.lon)||Date.now()-(ACPT[a.id]||0)<30000)return;ACPT[a.id]=Date.now();   // 読み上げを待たせないように、表示範囲に入った飛行機の場所を先に調べておく（30秒ごと）
+ (async()=>{try{const j=await(await fetchTO(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${a.lat.toFixed(3)}&lon=${a.lon.toFixed(3)}`,{},5000)).json(),r=j&&j.results;if(!r||!r.muniCd){ACPA[a.id]='';return}
+  const M=await riMuni(),m=(M[String(+r.muniCd)]||M[r.muniCd]||'').split(',');ACPA[a.id]=m[1]&&m[3]?m[1]+m[3].replace(/　/g,'')+'あたり':''}catch(e){}})()}
+const acPl=a=>ACPA[a.id]||'';
+const acTySay=a=>a.ty?(ACTY[a.ty.toUpperCase()]||a.ty):'';
 function acSpokenDir(a){const b=pbBrg0([st.lat,st.lon],[a.lat,a.lon]),h=isFinite(st.hdg)?st.hdg:(isFinite(st.trk)?st.trk:null);
- if(h!=null){let c=Math.round(((b-h)%360+360)%360/30)%12;return(c||12)+'時の方向'}return['北','北東','東','南東','南','南西','西','北西'][Math.round(b/45)%8]+'の方向'}
+ const dm=map.distance([st.lat,st.lon],[a.lat,a.lon]),dk=dm<1000?'1キロ以内':'約'+Math.round(dm/1000)+'キロ';   // 2026-12-13 総司令「見える方向の後に、現在地からの距離何キロ」
+ if(h!=null){let c=Math.round(((b-h)%360+360)%360/30)%12;return(c||12)+'時の方向、'+dk}return['北','北東','東','南東','南','南西','西','北西'][Math.round(b/45)%8]+'の方向、'+dk}
 function pbBrg0(a,b){const r=D2R,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return(Math.atan2(y,x)/D2R+360)%360}
 /* 飛行機の声の段階（総司令 2026-12-02）
    詳細：上昇・降下・旋回・巡航を含め飛び方が変わるたびに読む。近くにいる便は5分ごとにくり返し紹介する
@@ -1781,7 +1788,7 @@ function pbBrg0(a,b){const r=D2R,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Ma
 const ACV={detail:{name:'詳細',say:/./,intro:true,again:5*60e3,same:3*60e3},normal:{name:'普通',say:/着陸進入|離陸|待機|着陸やり直し/,intro:true,again:0,same:10*60e3},min:{name:'最小',say:/待機|着陸やり直し/,intro:false,again:0,same:10*60e3}};
 const acvOf=()=>ACV[pref.acVoice]||ACV.normal;let acPhSaid={};
 function acAnnounce(){if(!(st.gps||st.demo)||!anyWx('ac')||pref.acHere===false)return;const V=acvOf(),now=Date.now(),seen={},nw=[],chg=[];
- for(const a of acList){if(!a.id||!(a.alt>0)||!isFinite(a.lat))continue;seen[a.id]=1;const d=map.distance([st.lat,st.lon],[a.lat,a.lon]);
+ for(const a of acList){if(!a.id||!(a.alt>0)||!isFinite(a.lat))continue;seen[a.id]=1;const d=map.distance([st.lat,st.lon],[a.lat,a.lon]);if(d<acNearM()*2)acPlaceKick(a);
   if(d>acNearM()*1.2){delete acSaid[a.id];delete acWait[a.id];delete acPhSaid[a.id];continue}
   if(d>=acNearM()||!acAltOk(a))continue;
   if(acOwnWait(a)&&(acWait['o'+a.id]=(acWait['o'+a.id]||0)+1)<=3)continue;if(!acCatOk(a))continue;   // 読み上げる種類（ヘリは持ち主が分かるまで少し待つ）
@@ -1794,8 +1801,8 @@ function acAnnounce(){if(!(st.gps||st.demo)||!anyWx('ac')||pref.acHere===false)r
  if(!nw.length&&!chg.length)return;nw.sort((x,y)=>x[0]-y[0]);chg.sort((x,y)=>x[0]-y[0]);
  const N=nw.slice(0,3),C=chg.slice(0,V===ACV.detail?3:2);
  for(const [d,a,ph] of [...N,...C])if(ph)acPhSaid[a.id]={p:ph,t:now};
- const t=[...N.map(([d,a,ph])=>{const ty=a.ty?(ACTY[a.ty.toUpperCase()]||a.ty):'';return[acSpokenName(a),acSpokenRoute(a),ty,acSpokenDir(a),ph].filter(Boolean).join('、')}),
-  ...C.map(([d,a,ph])=>[acSpokenName(a),acSpokenRoute(a),ph].filter(Boolean).join('、'))].join('。')+'。';   // 2026-12-05 総司令：飛び方が変わったときも、便名の次に出発地と行き先を言う   // 同時に入った便は1回の読み上げにまとめる（途中で切れないように）
+ const t=[...N.map(([d,a,ph])=>{const ty=a.ty?(ACTY[a.ty.toUpperCase()]||a.ty):'';return[acSpokenName(a),acSpokenRoute(a),ty,acSpokenDir(a),acPl(a),ph].filter(Boolean).join('、')}),
+  ...C.map(([d,a,ph])=>[acSpokenName(a),acSpokenRoute(a),acTySay(a),acSpokenDir(a),acPl(a),ph].filter(Boolean).join('、'))].join('。')+'。';   // 2026-12-13 総司令「機種名と何時の方向をまた」：飛び方が変わったときの知らせにも機種と方向を付ける   // 2026-12-05 総司令：飛び方が変わったときも、便名の次に出発地と行き先を言う   // 同時に入った便は1回の読み上げにまとめる（途中で切れないように）
  const ts=apFix(t);if(window.__sayLog)__sayLog.push(ts);acOut(ts)}
 function acvUi(){const b=$('b-acv');if(b)b.textContent='飛行機の声 '+acvOf().name;const s=$('acv-sel');if(s)s.value=pref.acVoice||'normal'}
 function drawAc(){VS.forEach(v=>{v.acL.clearLayers();v.acBox=[];if(v.cfg.wx.ac&&(st.gps||st.demo)&&pref.acHere!==false){v.acL.addLayer(L.circle([st.lat,st.lon],{radius:acDispM(),color:'#5a6470',weight:1.3,opacity:.35,dashArray:'6 6',fill:false,interactive:false}));v.acL.addLayer(L.circle([st.lat,st.lon],{radius:acNearM(),color:'#000',weight:1.6,opacity:.32,fill:false,interactive:false}))}});let near=0;const myAlt=st.alt||0;
@@ -1832,15 +1839,16 @@ setInterval(acSpTick,3000);
 function acSpDir(sp,a){const b=pbBrg0([sp.lat,sp.lon],[a.lat,a.lon]),d=map.distance([sp.lat,sp.lon],[a.lat,a.lon]);return['北','北東','東','南東','南','南西','西','北西'][Math.round(b/45)%8]+' '+(d<1000?'1キロ以内':Math.round(d/1000)+'キロ')}
 function acSpAnnounce(){if(!anyWx('ac'))return;const V=acvOf(),now=Date.now(),out=[];
  for(const sp of acSpots()){if(!sp.on)continue;const nw=[],chg=[],R=Math.min(200,Math.max(1,+sp.r||20))*1000;
-  for(const a of (acSp[sp.id]||[])){if(!a.id||!(a.alt>0))continue;const k=sp.id+':'+a.id,d=map.distance([sp.lat,sp.lon],[a.lat,a.lon]);
+  for(const a of (acSp[sp.id]||[])){if(!a.id||!(a.alt>0))continue;const k=sp.id+':'+a.id,d=map.distance([sp.lat,sp.lon],[a.lat,a.lon]);if(d<R*1.5)acPlaceKick(a);
    if(d>R*1.2){delete acSpSaid[k];delete acSpPh[k];continue}if(!acSpOk(sp,a))continue;if(acOwnWait(a)&&(acWait['o'+a.id]=(acWait['o'+a.id]||0)+1)<=3)continue;if(!acCatOk(a))continue;
    const ph=acPhase(a,acTr[a.id]),o=acSpPh[k],phNew=ph&&V.say.test(ph)&&!(o&&o.p===ph&&now-o.t<V.same),due=!acSpSaid[k]||(V.again&&now-acSpSaid[k]>=V.again);
    if(V.intro&&due){const cs=(a.cs||'').toUpperCase().trim();if(!acSpSaid[k]&&/^[A-Z]{3}\d/.test(cs)&&!(acRt[cs]&&(acRt[cs].s||acRt[cs].dbDone))&&(acWait[k]=(acWait[k]||0)+1)<=2)continue;acSpSaid[k]=now;nw.push([d,a,ph&&V.say.test(ph)?ph:''])}
    else{if(!acSpSaid[k])acSpSaid[k]=now;if(phNew)chg.push([d,a,ph])}}
   if(!nw.length&&!chg.length)continue;nw.sort((x,y)=>x[0]-y[0]);chg.sort((x,y)=>x[0]-y[0]);const N=nw.slice(0,3),C=chg.slice(0,2);
   for(const [d,a,ph] of [...N,...C])if(ph)acSpPh[sp.id+':'+a.id]={p:ph,t:now};
-  out.push(sp.name+'の近く。'+[...N.map(([d,a,ph])=>{const ty=a.ty?(ACTY[a.ty.toUpperCase()]||a.ty):'';return[acSpokenName(a),acSpokenRoute(a),ty,acSpDir(sp,a),ph].filter(Boolean).join('、')}),...C.map(([d,a,ph])=>[acSpokenName(a),acSpokenRoute(a),ph].filter(Boolean).join('、'))].join('。')+'。')}
- if(!out.length)return;const ts=apFix(out.join(' '));if(window.__sayLog)__sayLog.push(ts);acOut(ts)}
+  out.push([sp,N,C])}
+ if(!out.length)return;const T=out.map(([sp,N,C])=>sp.name+'の近く。'+[...N.map(([d,a,ph])=>{const ty=a.ty?(ACTY[a.ty.toUpperCase()]||a.ty):'';return[acSpokenName(a),acSpokenRoute(a),ty,acSpDir(sp,a),acPl(a),ph].filter(Boolean).join('、')}),...C.map(([d,a,ph])=>[acSpokenName(a),acSpokenRoute(a),acTySay(a),acSpDir(sp,a),acPl(a),ph].filter(Boolean).join('、'))].join('。')+'。');
+ const ts=apFix(T.join(' '));if(window.__sayLog)__sayLog.push(ts);acOut(ts)}
 function acSpDraw(){for(const sp of acSpots()){if(!sp.on)continue;const R=Math.min(200,Math.max(1,+sp.r||20))*1000;
  for(const v of VS)if(v.cfg.wx.ac){v.acL.addLayer(L.circle([sp.lat,sp.lon],{radius:R,color:'#c58bff',weight:1.6,opacity:.5,dashArray:'8 6',fill:false,interactive:false}));
   v.acL.addLayer(L.marker([sp.lat,sp.lon],{interactive:false,icon:L.divIcon({className:'acspn',iconSize:null,iconAnchor:[0,0],html:`<span>📍${esc(sp.name)}</span>`})}))}
@@ -3819,7 +3827,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612131150',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612131210',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}

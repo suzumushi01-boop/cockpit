@@ -72,6 +72,7 @@ CASES = [
  ('fx_1207', 'おすすめ機能：ON/OFFボタン・声で施設を探す（チェーン名/種類名）・雨雲接近の判定・洗車おすすめ日・ルート沿いの施設だけ・施設タップで案内', [r"OK toggle", r"OK vpoiFind", r"OK rainNext", r"OK washPick", r"OK along", r"OK tap", r"ERR \[\]"]),
  ('ac_label_1208', '飛行機の文字：白で読みやすく・高度は数字だけ（5000m以上は緑、2000m以上はオレンジ）', [r"OK acLabel", r"OK noBand", r"OK acSpeak", r"ERR \[\]"]),
  ('orig_1208', '出発地を選んでルートを下見（クルマ・徒歩・電車）・今いる場所に戻す／電車モードの節電（駅が遠い間だけ）と電池の減り方', [r"OK origSet", r"OK prevCar", r"OK prevWalk", r"OK prevTrain", r"OK origClr", r"OK trEco", r"ERR \[\]"]),
+ ('ac_place_1213', '飛行機の読み上げで、真下の市町村（何県何市あたり）も言う', [r"OK acPlace", r"ERR \[\]"]),
  ('boot_ver', 'スタート画面に版（Ver. 年.月.日 時:分）を表示（重なるロゴは出さない）', [r"OK bootVer", r"OK startVer", r"OK bootGone", r"ERR \[\]"]),
  ('bus_rose_1213', '方向板を小地図にも・大小それぞれON/OFF／バス停を徒歩（最初ON）とクルマ（最初OFF）で切り替え', [r"OK roseMini", r"OK roseToggle", r"OK busWalk", r"OK busWalkOff", r"OK busCarDefault", r"ERR \[\]"]),
  ('road_1212', '住所と道路名の表示（ON/OFF）・この先の車線減少と右折専用レーンを手前で知らせる（止まっていても表示）', [r"OK addr", r"OK name", r"OK lane", r"OK toggle", r"OK brwAddr", r"ERR \[\]"]),
