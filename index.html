@@ -3013,7 +3013,9 @@ async function sigLoad(force){if(!sigOn()||!(st.gps||force))return;if(SIG.busy){
  const mi0=Math.min(...miss.map(x=>x[0])),mi1=Math.max(...miss.map(x=>x[0])),mj0=Math.min(...miss.map(x=>x[1])),mj1=Math.max(...miss.map(x=>x[1]));
  const bb=`(${(mi0*SIG_CS).toFixed(5)},${(mj0*SIG_CS).toFixed(5)},${((mi1+1)*SIG_CS).toFixed(5)},${((mj1+1)*SIG_CS).toFixed(5)})`;
  SIG.busy=true;SIG.t=now;const q=`[out:json][timeout:25];(node["highway"="traffic_signals"]${bb};node["crossing"="traffic_signals"]${bb};node["crossing:signals"="yes"]${bb};);out 5000;`;
- try{const j=await ovpFetch(q,20000,true),got={};if(j&&j.remark&&/error|timed out|timeout/i.test(j.remark))throw new Error('サーバーが途中で打ち切り：'+String(j.remark).slice(0,60));   // 2026-12-13 総司令「信号ON・0」：混んでいると空っぽの返事に注意書きだけ付けて返すことがある。それを「信号なし」としまっていた
+ try{let j=null;const px=(pref.acProxy==null?'https://cockpit-ac.suzumushi03.workers.dev':pref.acProxy||'').replace(/\/+$/,'');   // 2026-12-13 まず自前の中継（12時間ためてある）に聞く。だめなら公開サーバーへ
+  if(px){try{const r=await fetchTO(px+'/ovp?data='+encodeURIComponent(q),{},30000);if(r.ok){const x=await r.json();if(x&&Array.isArray(x.elements))j=x}}catch(_){}}
+  if(!j)j=await ovpFetch(q,20000,true);const got={};if(j&&j.remark&&/error|timed out|timeout/i.test(j.remark))throw new Error('サーバーが途中で打ち切り：'+String(j.remark).slice(0,60));   // 2026-12-13 総司令「信号ON・0」：混んでいると空っぽの返事に注意書きだけ付けて返すことがある。それを「信号なし」としまっていた
   for(let i=mi0;i<=mi1;i++)for(let k=mj0;k<=mj1;k++)got[sigKey(i,k)]={t:now,p:[]};
   for(const e of (j.elements||[])){if(!isFinite(e.lat)||!isFinite(e.lon))continue;const g=got[sigKey(Math.floor(e.lat/SIG_CS),Math.floor(e.lon/SIG_CS))];if(!g)continue;const tg=e.tags||{};
    g.p.push([+e.lat.toFixed(6),+e.lon.toFixed(6),tg.highway!=='traffic_signals'?1:0,tg['traffic_signals:sound']==='yes'?1:0])}
@@ -3830,7 +3832,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612131340',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612131440',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}

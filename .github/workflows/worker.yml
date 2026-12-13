@@ -1,0 +1,33 @@
+# 中継サーバー（Cloudflare Workers「cockpit-ac」）の更新
+# 必要な GitHub の Secrets：CLOUDFLARE_API_TOKEN（「Edit Cloudflare Workers」で作ったトークン）・CLOUDFLARE_ACCOUNT_ID
+# main の worker/ が変わったとき（＝総司令がマージしたとき）と、Actions の画面から手動で動かしたときだけ更新する
+name: worker
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 合い言葉（Secrets）があるか確かめる
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$T" ] || [ -z "$A" ]; then echo "::error::CLOUDFLARE_API_TOKEN と CLOUDFLARE_ACCOUNT_ID を GitHub の Secrets に登録してください"; exit 1; fi
+      - name: Cloudflare に送る
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+      - name: 動いているか確かめる
+        run: |
+          sleep 5
+          curl -s -o /dev/null -w '%{http_code}\n' 'https://cockpit-ac.suzumushi03.workers.dev/ovp?data=%5Bout%3Ajson%5D%5Btimeout%3A25%5D%3Bnode%5B%22highway%22%3D%22traffic_signals%22%5D(35.70%2C140.00%2C35.71%2C140.01)%3Bout%2010%3B' | tee /tmp/code
+          grep -qE '^(200|502)$' /tmp/code
