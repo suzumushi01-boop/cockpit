@@ -971,7 +971,7 @@ $('go').addEventListener('click',()=>{
   if('ondeviceorientationabsolute' in window)window.addEventListener('deviceorientationabsolute',onOri);
   window.addEventListener('devicemotion',onMot);
  }).finally(()=>{gpsTry=0;startGPS()}); // 許可の確認が重なるとGPSが拒否されることがあるので、順番に聞く
- $('start').hidden=true;wake();size();actxOn();
+ $('start').hidden=true;wake();size();actxOn();actxIdle(800);
  if(CAP){if(vOn())nSpeak('システム起動','ja-JP',pref.vRate||1.05,true,pref.vJa)}else try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance('システム起動');u.lang='ja-JP';if(vOn())speechSynthesis.speak(u)}}catch(e){} // 音声の許可
  try{const f=document.documentElement.requestFullscreen;f&&f.call(document.documentElement).catch(()=>{})}catch(e){}
 });
@@ -1350,7 +1350,10 @@ const pickV=(name,re)=>{const vs=window.speechSynthesis?speechSynthesis.getVoice
 pref.amode=pref.amode==='voice'?'voice':'mix';let actx=null;
 function aSess(t){if(window.__radioOn===true)t='playback';try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch(e){}}   // 飛行機ラジオ中は playback のまま（ambient だと画面を消すと音が止まる）
 aSess('ambient');
-function actxOn(){try{if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(C)actx=new C()}if(actx&&actx.state==='suspended')actx.resume()}catch(e){}return actx}
+/* 2026-12-13 総司令「CarPlayの音楽が止まってしまう」：効果音用の音の部品（AudioContext）をずっと動かしたままにしていて、iPhoneがほかのアプリの音楽を止めることがあった。
+   → 鳴らすときだけ動かし、鳴り終わって1.5秒たったら休ませる（音楽の邪魔をしない ambient のまま） */
+let actxIdleT=0;function actxIdle(ms){clearTimeout(actxIdleT);actxIdleT=setTimeout(()=>{try{if(actx&&actx.state==='running')actx.suspend()}catch(e){}},ms||1500)}
+function actxOn(){aSess('ambient');try{if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(C)actx=new C()}if(actx&&actx.state==='suspended')actx.resume()}catch(e){}return actx}
 const CUES={r1:[[880,0,.12,.8],[1319,.15,.18,.8]],l1:[[880,0,.12,-.8],[1319,.15,.18,-.8]],c1:[[880,0,.12,0],[1319,.15,.18,0]],
  r2:[[988,0,.09,.9],[1319,.11,.09,.9],[1760,.22,.2,.9]],l2:[[988,0,.09,-.9],[1319,.11,.09,-.9],[1760,.22,.2,-.9]],c2:[[988,0,.09,0],[1319,.11,.09,0],[1760,.22,.2,0]],
  off:[[220,0,.16,0,'triangle'],[196,.22,.22,0,'triangle']],ok:[[784,0,.12,0],[988,.12,.22,0]],arr:[[523,0,.12,0],[659,.13,.12,0],[784,.26,.12,0],[1047,.39,.35,0]],
@@ -1359,7 +1362,8 @@ const CUES={r1:[[880,0,.12,.8],[1319,.15,.18,.8]],l1:[[880,0,.12,-.8],[1319,.15,
 function cue(k){const C=actxOn(),seq=CUES[k];if(!C||!seq||!vOn())return;aSess('ambient');const t0=C.currentTime+0.02;
  for(const[f,dt,dur,pan,type,f2]of seq){const o=C.createOscillator(),g=C.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0+dt);if(f2)o.frequency.linearRampToValueAtTime(f2,t0+dt+dur);
   g.gain.setValueAtTime(0,t0+dt);g.gain.linearRampToValueAtTime((type==='square'?0.08:0.22)*vVol(),t0+dt+0.01);g.gain.exponentialRampToValueAtTime(0.001,t0+dt+dur);
-  let n=o;if(C.createStereoPanner&&pan){const p=C.createStereoPanner();p.pan.value=pan;o.connect(g);g.connect(p);p.connect(C.destination)}else{o.connect(g);g.connect(C.destination)}o.start(t0+dt);o.stop(t0+dt+dur+0.05)}}
+  let n=o;if(C.createStereoPanner&&pan){const p=C.createStereoPanner();p.pan.value=pan;o.connect(g);g.connect(p);p.connect(C.destination)}else{o.connect(g);g.connect(C.destination)}o.start(t0+dt);o.stop(t0+dt+dur+0.05)}
+ actxIdle(Math.max(...seq.map(x=>(x[1]+x[2])*1000))+1500)}
 /* 2026-12-12 総司令「飛行機のアナウンスが字幕になっている。これはこれで悪くないので表示非表示を。声が聞こえないのは困る、音も出して。飛行機ラジオでも字幕を表示非表示」
    飛行機の読み上げは、効果音モードでも声で読む（徒歩モードはラジオのときだけ）。字幕は「飛行機の字幕」ボタンで ON/OFF（ラジオでも同じ） */
 function acOut(ts){if(pref.acSub!==false)msg('✈ '+ts);if(window.__radioOn===true||!pref.walk)say(ts)}
@@ -3845,7 +3849,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612132020',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612132230',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
