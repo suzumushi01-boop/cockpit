@@ -250,7 +250,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
 #acsp-q{min-height:40px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px;font:15px 'B612',sans-serif}
 .acspr{display:block;width:100%;text-align:left;margin:4px 0;min-height:40px;padding:6px 10px;border-radius:8px;background:#13202b;color:#eef3f6;border:1px solid #2d4a60;font-size:13px}
 .acspn span{display:inline-block;transform:translate(-50%,-130%);background:#2a1740e6;color:#f0d9ff;border:1px solid #c58bff;border-radius:10px;padding:2px 8px;font:700 12px 'B612',sans-serif;white-space:nowrap}
-#rinfo{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);z-index:645;max-width:min(92%,520px);padding:3px 10px;border-radius:9px;background:#0b1016b3;color:#eef3f6;font:700 13px/1.45 'B612',sans-serif;text-align:center;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rinfo[hidden]{display:none}#rinfo .ln{color:#ffd23a}
+#rinfo{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);z-index:645;max-width:min(92%,520px);padding:3px 10px;border-radius:9px;background:#0b1016b3;color:#eef3f6;font:700 13px/1.45 'B612',sans-serif;text-align:center;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (min-aspect-ratio:1/1){#rinfo{bottom:6px;left:44%;max-width:min(70%,460px)}}   /* 2026-12-13 総司令「文字が真ん中にくるのは良くない、下にずらして」：横向きは地図の下端・設定中ボタンにかからない位置 */#rinfo[hidden]{display:none}#rinfo .ln{color:#ffd23a}
 </style>
 </head>
 <body>
@@ -3849,7 +3849,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612132230',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612132240',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
