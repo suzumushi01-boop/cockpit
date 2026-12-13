@@ -19,8 +19,18 @@ async def main():
     await E("document.getElementById('go').click()");await pg.wait_for_timeout(500)
     # ①文字が大きい端末（11 Pro など）でも、MENU・2画面・徒歩のボタンは画面の中に残る
     await E("document.querySelector('.ann .tinfo').style.fontSize='22px';__qa.annFit()");await pg.wait_for_timeout(100)
-    r=await E("(()=>{const m=document.getElementById('b-menu').getBoundingClientRect();return{right:m.right,w:innerWidth,hid:document.querySelectorAll('.ann .tinfo>span.fitoff').length,clk:document.getElementById('clk').offsetWidth>0}})()")
+    r=await E("(()=>{const m=document.getElementById('b-menu').getBoundingClientRect();return{right:m.right,w:innerWidth,hid:document.querySelectorAll('.ann .tinfo>span.fitoff').length,clk:document.getElementById('clk').offsetWidth>0,rise:document.getElementById('t-rise').offsetWidth>0}})()")
     print('OK menuVisible' if r['right']<=r['w']+1 and r['hid']>=1 and r['clk'] else 'NG menuVisible %s'%r)
+    print('OK riseKept' if r['rise'] else 'NG riseKept %s'%r)
+    lm=await E("(()=>{const a=document.getElementById('a-tfc');a.click();return[a.textContent,document.getElementById('a-wake').textContent]})()");await pg.wait_for_timeout(200)
+    ms=await E("document.body.innerText")
+    print('OK lampJa' if lm==['飛行機','点灯'] and '飛行機：近くに飛行機' in ms else 'NG lampJa %s'%lm)
+    vis="(i=>{const e=document.getElementById(i);return !!e&&e.offsetWidth>0&&!e.closest('.fitoff')})"
+    await E("__qa.annFit()");L1=await E("['t-date','clk','t-rise','t-set','t-temp','t-pop','t-pres','t-hum'].map(%s)"%vis)
+    await pg.set_viewport_size({'width':390,'height':844});await pg.wait_for_timeout(300);await E("document.querySelector('.ann .tinfo').style.fontSize='';__qa.annFit()")
+    P1=await E("['clk','t-rise','t-set','t-temp','t-pop'].map(%s)"%vis)
+    await pg.set_viewport_size({'width':1280,'height':720});await pg.wait_for_timeout(300)
+    print('OK topbar' if L1[1:6]==[True]*5 and L1[6:]==[False,False] and P1==[True,False,False,True,True] else 'NG topbar %s %s'%(L1,P1))
     # ②横向きの位置を手で調整（この iPhone だけに覚える）
     await E("document.querySelector('[data-adj=r][data-d=\"4\"]').click();document.querySelector('[data-adj=r][data-d=\"4\"]').click();document.querySelector('[data-adj=l][data-d=\"-4\"]').click()");await pg.wait_for_timeout(150)
     a=await E("(()=>{const c=getComputedStyle(document.getElementById('ck'));return{on:document.documentElement.classList.contains('adjL'),right:c.right,left:c.left,ls:localStorage.getItem('cnAdj'),lbl:document.getElementById('adj-r').textContent}})()")

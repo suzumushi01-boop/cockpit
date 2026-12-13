@@ -151,7 +151,7 @@ html.fixins #wxg{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 #dewal{position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:1400;padding:max(0px,env(safe-area-inset-top)) 12px 1px;border-radius:0 0 10px 10px;border-top:0!important;border-width:1.5px!important;font:700 11px/1.35 'B612',sans-serif;white-space:nowrap;box-shadow:0 2px 8px #000a;max-width:70vw;overflow:hidden;text-overflow:ellipsis}#dewal small{opacity:.75;font-size:10px}
 #newver{position:fixed;left:50%;bottom:max(6px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1500;padding:8px 16px;border-radius:18px;border:2px solid #3be36a;background:#0b2014f0;color:#3be36a;font:700 13px 'B612',sans-serif;box-shadow:0 2px 10px #000a}
 #dewal.y{background:#2b2408f0;border:2px solid #ffd23a;color:#ffd23a}#dewal.r{background:#2b0b0bf0;border:2px solid #ff4d4d;color:#ff6b6b;animation:dwp 1.6s ease-in-out infinite}@keyframes dwp{50%{box-shadow:0 0 16px #ff4d4d88}}#dewal.m{animation:none;opacity:.6;padding-left:10px;padding-right:10px;font-size:12px}
-.tinfo{cursor:pointer}
+.tinfo{cursor:pointer}.tinfo .th{display:none!important}@media (max-aspect-ratio:1/1){.tinfo span:has(#t-rise),.tinfo span:has(#t-set){display:none!important}.tinfo .tq>small{display:none}#t-pop::before{content:'☂';font:400 11px sans-serif;color:#9aa6b2;margin-right:1px}}   /* 2026-12-13 総司令：横＝年月日・時刻・日の出・日没・気温・降水確率／縦＝年月日・時刻・気温・降水確率 */
 #exchip{position:absolute;left:8px;top:calc(50% + 24px);z-index:655;padding:4px 10px;border-radius:12px;border:2px solid #ff4fd8;background:#1a0b18ee;color:#ff8be6;font:700 13px 'B612',sans-serif;cursor:pointer;max-width:46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#exchip i{display:inline-block;font-style:normal;color:#fff}.exm{font:700 11px 'B612',sans-serif;color:#fff;white-space:nowrap}.exm b{display:inline-block;padding:1px 5px;border-radius:5px;background:#ff4fd8;border:1.5px solid #fff;box-shadow:0 1px 4px #000a}.exm.sub b{background:#6b2a60;opacity:.85}.exm.dst b{background:#0b1016;color:#ffd27a;border-color:#ffd27a}#ex-hubs button.on{color:var(--c);border-color:var(--c)}
 .lgrg{border:1px solid #1f4d33;border-radius:10px;padding:6px 10px;margin:6px 0;background:#06140c}.lgrg summary{cursor:pointer;padding:4px 0}#rgchip{position:absolute;left:8px;top:calc(50% + 62px);z-index:654;padding:3px 9px;border-radius:10px;border:1.5px solid #3ddc84;background:#06140cee;color:#3ddc84;font:700 11px 'B612',sans-serif;cursor:pointer}.lgtab{margin:4px 0 8px}.lgtab button.on{color:var(--c);border-color:var(--c)}.lgbar rect{cursor:pointer}.lgbar rect:hover{fill:#7fe3ff}
 #lg-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:4px 0 8px}#lg-cal i{font:10px 'B612',sans-serif;color:#7d8995;text-align:center;font-style:normal}#lg-cal button{min-height:38px;border-radius:8px;border:1px solid #1a222b;background:#04070a;color:#56616c;font:700 13px 'B612 Mono',monospace;padding:0}#lg-cal button.has{color:#eef3f6;border-color:#2d5f73;background:#0c2530}#lg-cal button.sel{border:2px solid var(--c);color:var(--c)}#lg-cal button.td{box-shadow:inset 0 -3px 0 #ffd23a}
@@ -256,10 +256,10 @@ body.trnon #nd>.tgtb{bottom:96px!important}
 <body>
 <div id="ck">
  <header class="ann">
-  <div class="anns"><span class="an" id="a-gps">GPS</span><span class="an" id="a-hdg">HDG</span><span class="an" id="a-att">ATT</span>
-  <span class="an" id="a-haz">HAZ</span><span class="an" id="a-rec">REC</span><span class="an" id="a-wake">WAKE</span>
-  <span class="an" id="a-rain" hidden>RAIN</span><span class="an" id="a-dew" hidden>DEW</span><span class="an" id="a-air" hidden>AIR</span><span class="an" id="a-sun" hidden>SUN</span><span class="an" id="a-tfc">TFC</span><span class="an" id="a-warn">WARN</span><span class="an" id="a-spd">SPD</span><span class="an" id="a-demo" hidden>DEMO</span></div>
-  <div class="tinfo"><span id="t-date">----/--/--</span><span id="clk">--:--:--</span><span><small>日の出</small><span id="t-rise">--:--</span></span><span><small>日没</small><span id="t-set">--:--</span></span><span class="opt"><small>気圧</small><span id="t-pres">----</span>hPa</span><span class="opt"><small>気温</small><span id="t-temp">--</span>℃</span><span class="opt"><small>湿度</small><span id="t-hum">--</span>%</span></div><button id="b-wmode" aria-label="徒歩モードの切り替え">🚶 徒歩</button><button id="b-lay2" aria-label="1画面と2画面の切り替え">◫ 2画面</button><button id="b-menu" aria-label="メニューの表示切り替え">MENU</button>
+  <div class="anns"><span class="an" id="a-gps">GPS</span><span class="an" id="a-hdg">方位</span><span class="an" id="a-att">姿勢</span>
+  <span class="an" id="a-haz">災害</span><span class="an" id="a-rec">記録</span><span class="an" id="a-wake">点灯</span>
+  <span class="an" id="a-rain" hidden>雨</span><span class="an" id="a-dew" hidden>結露</span><span class="an" id="a-air" hidden>空気</span><span class="an" id="a-sun" hidden>日差</span><span class="an" id="a-tfc">飛行機</span><span class="an" id="a-warn">警報</span><span class="an" id="a-spd">速度</span><span class="an" id="a-demo" hidden>デモ</span></div>
+  <div class="tinfo"><span id="t-date">----/--/--</span><span id="clk">--:--:--</span><span><small>日の出</small><span id="t-rise">--:--</span></span><span><small>日没</small><span id="t-set">--:--</span></span><span class="tq"><small>気温</small><span id="t-temp">--</span>℃</span><span class="tq"><small>降水</small><span id="t-pop">--</span>%</span><span class="th"><small>気圧</small><span id="t-pres">----</span>hPa</span><span class="th"><small>湿度</small><span id="t-hum">--</span>%</span></div><button id="b-wmode" aria-label="徒歩モードの切り替え">🚶 徒歩</button><button id="b-lay2" aria-label="1画面と2画面の切り替え">◫ 2画面</button><button id="b-menu" aria-label="メニューの表示切り替え">MENU</button>
  </header>
  <section class="pfd" aria-label="PFD">
   <div class="pfdrow">
@@ -1276,6 +1276,7 @@ async function fetchFc(){
  if(a.status==='fulfilled'&&a.value&&a.value.hourly)fc=a.value;if(b.status==='fulfilled'&&b.value&&b.value.current)aq=b.value;
  if(!fc&&!aq)msg('気象データを取得できません');
  if(fc&&fc.current){const c=fc.current;$('t-pres').textContent=Math.round(c.pressure_msl);$('t-temp').textContent=(+c.temperature_2m).toFixed(1);$('t-hum').textContent=Math.round(c.relative_humidity_2m)}
+ try{const h=fc&&fc.hourly,n=Date.now();if(h&&h.time&&h.precipitation_probability){let k=-1;h.time.forEach((t,i)=>{if(new Date(t).getTime()<=n)k=i});if(k>=0&&isFinite(+h.precipitation_probability[k]))$('t-pop').textContent=Math.round(+h.precipitation_probability[k])}}catch(e){}   // 2026-12-13 総司令「上に気温と降水確率」：今の1時間の降水確率
  fcAt=[st.lat,st.lon];fcTime=Date.now();renderWx();try{dewWarn();fetchTrend()}catch(e){}
 }
 /* 車のボディ温度の推定：晴れて風の弱い夜は放射冷却で気温より最大5℃ほど冷える。昼は日射で温まる */
@@ -3818,7 +3819,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612130900',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612131150',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
@@ -4622,7 +4623,10 @@ function adjApply(){const land=innerWidth>innerHeight,on=land&&['l','r','t','b']
  for(const k of['l','r','t','b']){R.style.setProperty('--ad'+k,(adj[k]||0)+'px');const e=$('adj-'+k);if(e)e.textContent=(adj[k]||0)>0?'+'+adj[k]:String(adj[k]||0)}}
 function annFit(){const a=document.querySelector('.ann'),t=a&&a.querySelector('.tinfo');if(!t)return;const sp=[...t.children].filter(e=>e.tagName==='SPAN');sp.forEach(e=>e.classList.remove('fitoff'));
  const btn=[...a.querySelectorAll(':scope>button')],over=()=>btn.some(b=>b.getBoundingClientRect().right>innerWidth+1)||a.scrollWidth>a.clientWidth+1||t.scrollWidth>t.clientWidth+1;
- for(let i=sp.length-1;i>=2&&over();i--)sp[i].classList.add('fitoff')}
+ const ord=[sp[0]].filter(Boolean);for(const e of ord){if(!over())break;e.classList.add('fitoff')}}   // 2026-12-13 総司令「日の出・日没を上に」：横向きでも日の出・日没は残す（先に気圧などと日付を隠す）
+/* 2026-12-13 総司令「左上のランプは内容が分かりにくい」：日本語の短い名前にして、押すと意味と今の状態を出す */
+const ANN_D={gps:'GPS：現在地がとれている',hdg:'方位：向きがわかっている',att:'姿勢：傾きセンサー',haz:'災害：ハザードマップを表示中',rec:'記録：走った道を記録中',wake:'点灯：画面を消さない',rain:'雨：もうすぐ雨',dew:'結露：窓が曇りやすい',air:'空気：空気がよくない',sun:'日差：まぶしい（低い太陽）',tfc:'飛行機：近くに飛行機（オレンジ＝とても近い）',warn:'警報：注意報・警報',spd:'速度：制限速度（オレンジ＝超えている）',demo:'デモ：GPSが無いので見本の動き'};
+document.querySelector('.anns').addEventListener('click',e=>{const a=e.target.closest('.an');if(!a)return;const k=a.id.slice(2),c=a.classList;msg((ANN_D[k]||k)+(c.contains('warn')?'　→ 注意':c.contains('on')?'　→ ON':'　→ OFF'))});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(b){const k=b.dataset.adj;adj[k]=Math.max(-60,Math.min(80,(adj[k]||0)+(+b.dataset.d)));try{localStorage.setItem(ADJK,JSON.stringify(adj))}catch(_){}adjApply();setTimeout(()=>{try{size();annFit()}catch(_){}},60)}
  else if(e.target.id==='adj-0'){adj={};try{localStorage.removeItem(ADJK)}catch(_){}adjApply();setTimeout(()=>{try{size();annFit()}catch(_){}},60)}});
 addEventListener('resize',()=>{adjApply();setTimeout(annFit,80)});setInterval(annFit,5000);setTimeout(()=>{adjApply();annFit()},300);
