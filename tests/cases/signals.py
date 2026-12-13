@@ -9,11 +9,15 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=os.environ.get('QA_CHROME') or None,args=['--no-sandbox'])
     pg=await (await b.new_context(viewport={'width':390,'height':844})).new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-    SQ=[];KQ=[];FAIL1=[0];RM=[0];HT=[0]
+    SQ=[];KQ=[];FAIL1=[0];RM=[0];HT=[0];WK=[0];WQ=[]
     async def route(r):
       u=r.request.url
       if u.startswith('https://app/'):return await r.fulfill(body=H,content_type='text/html')
       if 'leaflet.js' in u:return await r.fulfill(path=os.environ['QA_NM']+'/leaflet/dist/leaflet.js',content_type='application/javascript')
+      if 'workers.dev/ovp' in u:
+        WQ.append(u)
+        if WK[0]:return await r.fulfill(body=json.dumps({'src':'x','elements':OV['elements']}),content_type='application/json')
+        return await r.fulfill(status=502,body='{}',content_type='application/json')
       if 'overpass-api.de' in u and 'traffic_signals' in u:
         if FAIL1[0]:FAIL1[0]-=1;return await r.fulfill(status=429,body='busy')
         if HT[0]:return await r.fulfill(body='<html><body>Too busy, try later</body></html>',content_type='text/html')
@@ -58,5 +62,10 @@ async def main():
     await pg.evaluate("(()=>{const b=document.getElementById('b-sig');b.click();b.click()})()");await pg.wait_for_timeout(3000)
     lb=await pg.evaluate("document.getElementById('b-sig').textContent")
     print('OK sigHtml' if len(KQ)>k0 and '✕' not in lb else 'NG sigHtml %s %s'%(lb,len(KQ)-k0))
+    # 12/13：自前の中継（worker）が返してくれたら公開サーバーには聞かない
+    HT[0]=0;WK[0]=1;n0=len(SQ)+len(KQ);await pg.evaluate("localStorage.removeItem('cnsig2');__qa.poiMap().panTo([35.6940,139.9831],{animate:false})");await pg.wait_for_timeout(200)
+    await pg.evaluate("(()=>{const b=document.getElementById('b-sig');b.click();b.click()})()");await pg.wait_for_timeout(2500)
+    lb=await pg.evaluate("document.getElementById('b-sig').textContent")
+    print('OK sigWorker' if WQ and len(SQ)+len(KQ)==n0 and '✕' not in lb else 'NG sigWorker %s %s %s'%(lb,len(WQ),len(SQ)+len(KQ)-n0))
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())

@@ -1,0 +1,6 @@
+# Cockpit Nav の中継サーバー（Cloudflare Workers）。GitHub Actions の「worker」から更新する
+name = "cockpit-ac"
+main = "worker.js"
+compatibility_date = "2024-09-23"
+workers_dev = true
+keep_vars = true

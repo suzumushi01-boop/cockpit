@@ -1,6 +1,8 @@
 // Cockpit Nav 航空機データ中継（Cloudflare Workers）
 // adsb.lol / airplanes.live の公開航空機位置を、ブラウザのアプリに渡す（10秒キャッシュ）
 // /delay で鉄道の遅延情報も中継する
+// /ovp で信号（OpenStreetMap の Overpass）を中継する（12時間キャッシュ。信号の問い合わせだけ受け付ける）
+const OVP = ['https://overpass-api.de/api/interpreter', 'https://overpass.osm.jp/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 const ORIGIN = '*';
 export default {
   async fetch(req, env, ctx) {
@@ -21,6 +23,37 @@ export default {
         } catch (e) {
           return new Response(JSON.stringify({ error: 'upstream' }), { status: 502, headers: { ...cors, 'Content-Type': 'application/json' } });
         }
+      }
+      const out = new Response(res.body, res);
+      for (const [k, v] of Object.entries(cors)) out.headers.set(k, v);
+      return out;
+    }
+    // 2026-12-13 総司令「信号が出ない」：公開の Overpass が混んでいてアプリから直接取れない → ここで取って12時間ためる
+    if (u.pathname === '/ovp') {
+      const q = u.searchParams.get('data') || '';
+      if (!/^\[out:json\]/.test(q) || !/traffic_signals/.test(q) || q.length > 1500) {
+        return new Response(JSON.stringify({ error: 'bad query' }), { status: 400, headers: { ...cors, 'Content-Type': 'application/json' } });
+      }
+      const key = new Request('https://cache.local/ovp?q=' + encodeURIComponent(q));
+      const cache = caches.default;
+      let res = await cache.match(key);
+      if (!res) {
+        const errs = [];
+        for (const base of OVP) {
+          try {
+            const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 25000);
+            const r = await fetch(base + '?data=' + encodeURIComponent(q), { headers: { 'User-Agent': 'cockpit-nav-relay' }, signal: ac.signal }).finally(() => clearTimeout(tm));
+            if (!r.ok) { errs.push(new URL(base).host + ' ' + r.status); continue; }
+            const tx = await r.text();
+            if (!/^\s*\{/.test(tx)) { errs.push(new URL(base).host + ' not json'); continue; }
+            const j = JSON.parse(tx);
+            if (j.remark && /error|timed out|timeout/i.test(j.remark)) { errs.push(new URL(base).host + ' remark'); continue; }
+            res = new Response(JSON.stringify({ src: new URL(base).host, elements: j.elements || [] }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=43200' } });
+            ctx.waitUntil(cache.put(key, res.clone()));
+            break;
+          } catch (e) { errs.push(new URL(base).host + ' ' + (e && e.name || 'error')); }
+        }
+        if (!res) return new Response(JSON.stringify({ error: 'upstream', detail: errs.join(', ') }), { status: 502, headers: { ...cors, 'Content-Type': 'application/json' } });
       }
       const out = new Response(res.body, res);
       for (const [k, v] of Object.entries(cors)) out.headers.set(k, v);
