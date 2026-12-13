@@ -19,6 +19,7 @@ async def main():
         if HT[0]:return await r.fulfill(body='<html><body>Too busy, try later</body></html>',content_type='text/html')
         if RM[0]:return await r.fulfill(body=json.dumps({'elements':[],'remark':'runtime error: Query timed out in "query" at line 1 after 26 seconds.'}),content_type='application/json')
         SQ.append(u);return await r.fulfill(body=json.dumps(OV),content_type='application/json')
+      if 'overpass.kumi.systems' in u and 'traffic_signals' in u and RM[0]:return await r.fulfill(body=json.dumps({'elements':[],'remark':'runtime error: Query timed out'}),content_type='application/json')
       if 'overpass.kumi.systems' in u and 'traffic_signals' in u:KQ.append(u);return await r.fulfill(body=json.dumps(OV),content_type='application/json')
       return await r.abort()
     await pg.route('**/*',route)

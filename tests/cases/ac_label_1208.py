@@ -30,5 +30,8 @@ async def main():
     v=await E("""(()=>{window.__vLog=[];const m=[];const om=window.msg;const q=window.__qa;q.acOut('全日空1便、はねだ発 新千歳行き');const a=__vLog.slice(),t1=document.body.innerText.includes('✈ 全日空1便');
       document.getElementById('b-acsub').click();const lb=document.getElementById('b-acsub').textContent;window.__vLog=[];q.acOut('日本航空2便');const b=__vLog.slice();document.getElementById('b-acsub').click();return{a,t1,lb,b}})()""")
     print('OK acSpeak' if any('全日空1便' in x for x in v['a']) and v['t1'] and v['lb']=='飛行機の字幕 OFF' and any('日本航空2便' in x for x in v['b']) else 'NG acSpeak %s'%v)
+    # 12/13：日本航空＝赤字・全日空＝青字・そのほか＝黒・軍用＝深緑・ヘリ＝オレンジ（高度の数字は緑／オレンジのまま）
+    c=await E("[__qa.acTxtC({cs:'JAL1'}),__qa.acTxtC({cs:'ANA2'}),__qa.acTxtC({cs:'SKY3'}),__qa.acTxtC({cs:'X',mil:true}),__qa.acTxtC({cs:'JA9'},true)]")
+    print('OK acColor' if c==['#d41c1c','#1450d8','#111418','#24470f','#ff7a00'] else 'NG acColor %s'%c)
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
