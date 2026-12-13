@@ -24,6 +24,6 @@ async def main():
     A="{id:'a1',cs:'ASA864',ty:'A332',lat:35.70,lon:140.088,alt:1722,trk:270,gs:540}"
     for _ in range(3):await E("__qa.acTest([%s])"%A);await pg.wait_for_timeout(400)
     L=await E("__sayLog.slice()")
-    print('OK acPlace' if L and 'A330-200、3時の方向、千葉県船橋市あたり' in L[0] else 'NG acPlace %s'%L)
+    print('OK acPlace' if L and 'A330-200、3時の方向、約8キロ、千葉県船橋市あたり' in L[0] else 'NG acPlace %s'%L)
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())

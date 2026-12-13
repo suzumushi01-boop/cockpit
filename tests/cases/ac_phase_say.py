@@ -1,5 +1,5 @@
 # 2026-12-13 総司令「機種名と何時の方向をまた」：飛び方が変わったときも機種・方向を言う
-import os,asyncio
+import os,asyncio,re
 from playwright.async_api import async_playwright
 H=open(os.environ['QA_INDEX'],encoding='utf-8').read()
 # 飛び方の読み上げ（総司令 2026-12-01）：新しく近づいた便は飛び方も添える。近くの便が着陸進入・離陸・待機・着陸やり直しに変わったら一言。同じ内容はくり返さない。上昇・降下・旋回への変化は読まない
@@ -39,6 +39,6 @@ async def main():
     C1="{id:'c1',cs:'SKY101',ty:'B738',lat:35.6254,lon:139.873,alt:1500,trk:225,gs:280,vr:-300}"
     await E("__qa.acTest([%s])"%C1)
     L=await E("__sayLog.slice()")
-    print('OK changeRoute' if len(L)==n0+1 and '新千歳発 はねだ行き、737-800、1時の方向、はねだへ着陸進入' in L[-1] else 'NG changeRoute %s'%L[n0:])
+    print('OK changeRoute' if len(L)==n0+1 and re.search(r'新千歳発 はねだ行き、737-800、1時の方向、(約\d+キロ|1キロ以内)、はねだへ着陸進入',L[-1]) else 'NG changeRoute %s'%L[n0:])
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())

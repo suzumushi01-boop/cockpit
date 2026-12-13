@@ -1778,7 +1778,8 @@ const ACPA={},ACPT={};function acPlaceKick(a){if(!a||!a.id||!isFinite(a.lat)||!i
 const acPl=a=>ACPA[a.id]||'';
 const acTySay=a=>a.ty?(ACTY[a.ty.toUpperCase()]||a.ty):'';
 function acSpokenDir(a){const b=pbBrg0([st.lat,st.lon],[a.lat,a.lon]),h=isFinite(st.hdg)?st.hdg:(isFinite(st.trk)?st.trk:null);
- if(h!=null){let c=Math.round(((b-h)%360+360)%360/30)%12;return(c||12)+'時の方向'}return['北','北東','東','南東','南','南西','西','北西'][Math.round(b/45)%8]+'の方向'}
+ const dm=map.distance([st.lat,st.lon],[a.lat,a.lon]),dk=dm<1000?'1キロ以内':'約'+Math.round(dm/1000)+'キロ';   // 2026-12-13 総司令「見える方向の後に、現在地からの距離何キロ」
+ if(h!=null){let c=Math.round(((b-h)%360+360)%360/30)%12;return(c||12)+'時の方向、'+dk}return['北','北東','東','南東','南','南西','西','北西'][Math.round(b/45)%8]+'の方向、'+dk}
 function pbBrg0(a,b){const r=D2R,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return(Math.atan2(y,x)/D2R+360)%360}
 /* 飛行機の声の段階（総司令 2026-12-02）
    詳細：上昇・降下・旋回・巡航を含め飛び方が変わるたびに読む。近くにいる便は5分ごとにくり返し紹介する
@@ -3826,7 +3827,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612131200',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612131210',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
