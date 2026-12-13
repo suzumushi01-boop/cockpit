@@ -18,7 +18,7 @@ CASES = [
  ('t18', '飛行機の表示（会社名・機種・高度は数字だけ・km/h）', [r"スカイマーク SKY711・737-8001,829 463km/h", r"ANA61・787-8", r"ERR \[\]"]),
  ('t21', '気象の補完（研究用 backfill）', [r"保存できた 1日・保存を保留 0日・失敗 1日", r'"basis": "drive"', r"ERR \[\]"]),
  ('t26', '気象の補完：OneDriveに保存できないときは成功と区別（第039号）', [r"保存できた 0日・保存を保留 0日・失敗 2日", r"OneDriveへの保存が失敗", r"ERR \[\]"]),
- ('t25', '回帰：GPS精度null・形の補間と両方向・分かれ道の残り距離・端末の混在（第039号）', [r"OK acc", r"OK sparse", r"OK offset", r"OK bidir", r"OK forkAhead", r"OK forkPassed", r"OK forkNone", r"OK multi", r"OK single", r"OK miniRoute", r"ERR \[\]"]),
+ ('t25', '回帰：GPS精度null・形の補間と両方向・分かれ道の残り距離・端末の混在（第039号）', [r"OK acc", r"OK sparse", r"OK offset", r"OK bidir", r"OK forkAhead", r"OK forkPassed", r"OK forkNone", r"OK multi", r"OK single", r"OK miniRoute", r"OK navKeep", r"ERR \[\]"]),
  ('t27', '回帰：iPhoneが向き-1を返しても、動いた方向で進む（北向きで固まる不具合）', [r"OK neg", r"OK valid", r"ERR \[\]"]),
  ('t31', '渋滞のキーをOneDrive経由でほかの端末へ（承認した端末だけ・初期はオフ）', [r"OK recv", r"OK optout", r"OK defaultOff", r"ERR \[\]"]),
  ('t32', '渋滞の診断：断られた理由を出す（キーは一部分も出さない）・届く窓口へ自動で切り替え', [r"OK reason", r"OK nokey", r"OK nohead", r"OK toOrbis", r"OK lvnote", r"OK back", r"ERR \[\]"]),

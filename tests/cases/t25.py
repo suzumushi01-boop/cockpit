@@ -26,7 +26,12 @@ async def main():
       g.prog=2;Q.setSt({lat:P[2][0],lon:P[2][1]});o.forkAhead=Q.ttFork(g,alt);
       g.prog=15;Q.setSt({lat:P[15][0],lon:P[15][1]});o.forkPassed=Q.ttFork(g,alt);
       o.forkNone=Q.ttFork(g,{pts:P.slice(15)});
-      Q.stopGuide();o.gn2=Q.guideN();
+      o.kept=!!localStorage.getItem('cockpitnav-guide');Q.__g0=Q.guide().turns.length;
+      Q.stopGuide();o.gn2=Q.guideN();o.cleared=!localStorage.getItem('cockpitnav-guide');
+      // 12/13 スリープ後に画面が作り直されても案内を続ける
+      Q.startGuide({id:'nav',name:'再開',pts:P,memo:''},false,{nav:{dest:{name:'再開',lat:P[20][0],lon:P[20][1]},dist:2200,dur:300,delay:0},quiet:true});
+      const sv=localStorage.getItem('cockpitnav-guide');Q.stopGuide();localStorage.setItem('cockpitnav-guide',sv);
+      o.restored=Q.guideRestore()&&!!Q.guide()&&Q.guide().r.name==='再開'&&!!Q.guide().nav;Q.stopGuide();
       // 5. 補完：別の場所にいる2台の端末の記録を混ぜない
       const t0=Math.round(Date.parse('2026-11-27T00:00:00+09:00')/1000),a=t0+10*3600;
       const PD=[{dev:'aa',r:[a+60,35.70,140.00,30,0,null,null,0]},{dev:'aa',r:[a+120,35.70,140.00,30,0,null,null,0]},{dev:'bb',r:[a+90,35.80,140.10,30,0,null,null,0]}];
@@ -39,6 +44,7 @@ async def main():
     ok('sparse',R['sparse']>=0.95);ok('offset',R['off']<=0.05);ok('bidir',0.4<=R['half']<=0.6)
     ok('forkAhead',R['forkAhead'] is not None and 700<=R['forkAhead']<=1000);ok('forkPassed',R['forkPassed'] is None);ok('forkNone',R['forkNone'] is None)
     ok('multi',R['multi']['pos'] is None and R['multi'].get('why')=='multi-device-conflict');ok('single',R['single']=='drive')
+    ok('navKeep',R['kept'] and R['cleared'] and R['restored'])
     ok('miniRoute',R['gn'][0]>0 and R['gn'][1]==R['gn'][0] and R['gn2']==[0,0])
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())
