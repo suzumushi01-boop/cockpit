@@ -256,9 +256,9 @@ body.trnon #nd>.tgtb{bottom:96px!important}
 <body>
 <div id="ck">
  <header class="ann">
-  <div class="anns"><span class="an" id="a-gps">GPS</span><span class="an" id="a-hdg">HDG</span><span class="an" id="a-att">ATT</span>
-  <span class="an" id="a-haz">HAZ</span><span class="an" id="a-rec">REC</span><span class="an" id="a-wake">WAKE</span>
-  <span class="an" id="a-rain" hidden>RAIN</span><span class="an" id="a-dew" hidden>DEW</span><span class="an" id="a-air" hidden>AIR</span><span class="an" id="a-sun" hidden>SUN</span><span class="an" id="a-tfc">TFC</span><span class="an" id="a-warn">WARN</span><span class="an" id="a-spd">SPD</span><span class="an" id="a-demo" hidden>DEMO</span></div>
+  <div class="anns"><span class="an" id="a-gps">GPS</span><span class="an" id="a-hdg">方位</span><span class="an" id="a-att">姿勢</span>
+  <span class="an" id="a-haz">災害</span><span class="an" id="a-rec">記録</span><span class="an" id="a-wake">点灯</span>
+  <span class="an" id="a-rain" hidden>雨</span><span class="an" id="a-dew" hidden>結露</span><span class="an" id="a-air" hidden>空気</span><span class="an" id="a-sun" hidden>日差</span><span class="an" id="a-tfc">飛行機</span><span class="an" id="a-warn">警報</span><span class="an" id="a-spd">速度</span><span class="an" id="a-demo" hidden>デモ</span></div>
   <div class="tinfo"><span id="t-date">----/--/--</span><span id="clk">--:--:--</span><span><small>日の出</small><span id="t-rise">--:--</span></span><span><small>日没</small><span id="t-set">--:--</span></span><span class="opt"><small>気圧</small><span id="t-pres">----</span>hPa</span><span class="opt"><small>気温</small><span id="t-temp">--</span>℃</span><span class="opt"><small>湿度</small><span id="t-hum">--</span>%</span></div><button id="b-wmode" aria-label="徒歩モードの切り替え">🚶 徒歩</button><button id="b-lay2" aria-label="1画面と2画面の切り替え">◫ 2画面</button><button id="b-menu" aria-label="メニューの表示切り替え">MENU</button>
  </header>
  <section class="pfd" aria-label="PFD">
@@ -3818,7 +3818,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612130900',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612131110',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
@@ -4622,7 +4622,10 @@ function adjApply(){const land=innerWidth>innerHeight,on=land&&['l','r','t','b']
  for(const k of['l','r','t','b']){R.style.setProperty('--ad'+k,(adj[k]||0)+'px');const e=$('adj-'+k);if(e)e.textContent=(adj[k]||0)>0?'+'+adj[k]:String(adj[k]||0)}}
 function annFit(){const a=document.querySelector('.ann'),t=a&&a.querySelector('.tinfo');if(!t)return;const sp=[...t.children].filter(e=>e.tagName==='SPAN');sp.forEach(e=>e.classList.remove('fitoff'));
  const btn=[...a.querySelectorAll(':scope>button')],over=()=>btn.some(b=>b.getBoundingClientRect().right>innerWidth+1)||a.scrollWidth>a.clientWidth+1||t.scrollWidth>t.clientWidth+1;
- for(let i=sp.length-1;i>=2&&over();i--)sp[i].classList.add('fitoff')}
+ const ord=[...sp.slice(4).reverse(),sp[0]].filter(Boolean);for(const e of ord){if(!over())break;e.classList.add('fitoff')}}   // 2026-12-13 総司令「日の出・日没を上に」：横向きでも日の出・日没は残す（先に気圧などと日付を隠す）
+/* 2026-12-13 総司令「左上のランプは内容が分かりにくい」：日本語の短い名前にして、押すと意味と今の状態を出す */
+const ANN_D={gps:'GPS：現在地がとれている',hdg:'方位：向きがわかっている',att:'姿勢：傾きセンサー',haz:'災害：ハザードマップを表示中',rec:'記録：走った道を記録中',wake:'点灯：画面を消さない',rain:'雨：もうすぐ雨',dew:'結露：窓が曇りやすい',air:'空気：空気がよくない',sun:'日差：まぶしい（低い太陽）',tfc:'飛行機：近くに飛行機（オレンジ＝とても近い）',warn:'警報：注意報・警報',spd:'速度：制限速度（オレンジ＝超えている）',demo:'デモ：GPSが無いので見本の動き'};
+document.querySelector('.anns').addEventListener('click',e=>{const a=e.target.closest('.an');if(!a)return;const k=a.id.slice(2),c=a.classList;msg((ANN_D[k]||k)+(c.contains('warn')?'　→ 注意':c.contains('on')?'　→ ON':'　→ OFF'))});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(b){const k=b.dataset.adj;adj[k]=Math.max(-60,Math.min(80,(adj[k]||0)+(+b.dataset.d)));try{localStorage.setItem(ADJK,JSON.stringify(adj))}catch(_){}adjApply();setTimeout(()=>{try{size();annFit()}catch(_){}},60)}
  else if(e.target.id==='adj-0'){adj={};try{localStorage.removeItem(ADJK)}catch(_){}adjApply();setTimeout(()=>{try{size();annFit()}catch(_){}},60)}});
 addEventListener('resize',()=>{adjApply();setTimeout(annFit,80)});setInterval(annFit,5000);setTimeout(()=>{adjApply();annFit()},300);
