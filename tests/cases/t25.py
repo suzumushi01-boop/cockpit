@@ -21,11 +21,12 @@ async def main():
       const half=line(50).slice(0,25);o.half=Q.ttShape(half,line(50));
       // 3. 分かれ道までの残り距離：現在地から。通過済みは null
       const P=Array.from({length:21},(_,i)=>[35.70+0.001*i,140.0]);Q.startGuide({id:'nav',name:'試験',pts:P,memo:''},false,{nav:{dest:{name:'試験',lat:P[20][0],lon:P[20][1]},dist:2200,dur:300,delay:0},quiet:true});
+      o.gn=Q.guideN();   // 12/13 小地図にも案内の道
       const g=Q.guide(),alt={pts:P.slice(0,11).concat([[35.711,140.005],[35.712,140.01],[35.72,140.0]])};
       g.prog=2;Q.setSt({lat:P[2][0],lon:P[2][1]});o.forkAhead=Q.ttFork(g,alt);
       g.prog=15;Q.setSt({lat:P[15][0],lon:P[15][1]});o.forkPassed=Q.ttFork(g,alt);
       o.forkNone=Q.ttFork(g,{pts:P.slice(15)});
-      Q.stopGuide();
+      Q.stopGuide();o.gn2=Q.guideN();
       // 5. 補完：別の場所にいる2台の端末の記録を混ぜない
       const t0=Math.round(Date.parse('2026-11-27T00:00:00+09:00')/1000),a=t0+10*3600;
       const PD=[{dev:'aa',r:[a+60,35.70,140.00,30,0,null,null,0]},{dev:'aa',r:[a+120,35.70,140.00,30,0,null,null,0]},{dev:'bb',r:[a+90,35.80,140.10,30,0,null,null,0]}];
@@ -38,5 +39,6 @@ async def main():
     ok('sparse',R['sparse']>=0.95);ok('offset',R['off']<=0.05);ok('bidir',0.4<=R['half']<=0.6)
     ok('forkAhead',R['forkAhead'] is not None and 700<=R['forkAhead']<=1000);ok('forkPassed',R['forkPassed'] is None);ok('forkNone',R['forkNone'] is None)
     ok('multi',R['multi']['pos'] is None and R['multi'].get('why')=='multi-device-conflict');ok('single',R['single']=='drive')
+    ok('miniRoute',R['gn'][0]>0 and R['gn'][1]==R['gn'][0] and R['gn2']==[0,0])
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())
