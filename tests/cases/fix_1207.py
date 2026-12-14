@@ -33,6 +33,9 @@ async def main():
     print('OK topbar' if L1[1:6]==[True]*5 and L1[6:]==[False,False] and P1==[True,False,False,True,True] else 'NG topbar %s %s'%(L1,P1))
     ov=await E("(()=>{document.querySelector('.ann .tinfo').style.fontSize='';__qa.annFit();const sp=[...document.querySelectorAll('.ann .tinfo>span')].filter(e=>e.offsetWidth>0).map(e=>e.getBoundingClientRect());let n=0;for(let i=1;i<sp.length;i++)if(sp[i].left<sp[i-1].right-0.5)n++;return n})()")
     print('OK noOverlap' if ov==0 else 'NG noOverlap %s'%ov)
+    fq=await E("(()=>{const b=document.getElementById('favq');b.click();return[getComputedStyle(b).display!=='none',!document.getElementById('sh-dest').hidden,!!document.getElementById('v-ac')]})()")
+    await E("document.getElementById('sh-dest').hidden=true")
+    print('OK favQuick' if fq==[True,True,True] else 'NG favQuick %s'%fq)
     # ②横向きの位置を手で調整（この iPhone だけに覚える）
     await E("document.querySelector('[data-adj=r][data-d=\"4\"]').click();document.querySelector('[data-adj=r][data-d=\"4\"]').click();document.querySelector('[data-adj=l][data-d=\"-4\"]').click()");await pg.wait_for_timeout(150)
     a=await E("(()=>{const c=getComputedStyle(document.getElementById('ck'));return{on:document.documentElement.classList.contains('adjL'),right:c.right,left:c.left,ls:localStorage.getItem('cnAdj'),lbl:document.getElementById('adj-r').textContent}})()")

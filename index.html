@@ -119,6 +119,7 @@ body.night .pfd,body.night .ann,body.night .bar{filter:brightness(.82)}
 .bands{display:flex;gap:6px;flex-wrap:wrap}.stat{font:12px 'B612 Mono',monospace;color:#cfd8e0}.stat b{color:var(--g)}.memo{font-size:12px;color:#ffd27a}
 .gd small{font-size:11px;color:#ffd27a;font-weight:400}
 #nd.browse #rose{opacity:.12}
+#favq{position:absolute;z-index:660;left:8px;top:calc(50% - 52px);min-height:34px;padding:0 10px;border-radius:17px;border:1px solid #ffd24a;background:#0b1016cc;color:#ffd24a;font:700 12px 'B612',sans-serif;cursor:pointer}body.trnon #favq{display:none}
 #back,#mback{position:absolute;z-index:660;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--ln);background:#0b1016cc;color:var(--c);font:700 12px 'B612',sans-serif;cursor:pointer}#back{left:8px;top:50%;transform:translateY(-50%)}body.trnon #back{top:auto;bottom:96px;transform:none}#vback{position:absolute;z-index:660;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--ln);background:#0b1016cc;color:var(--c);font:700 12px 'B612',sans-serif;cursor:pointer;left:8px;top:calc(50% + 26px)}body.trnon #vback{top:auto;bottom:54px}#mback{right:6px;top:6px}#mwrap.browse #mback,#nd.browse #back,#mwrap.hold #mback{border:2px solid var(--c);background:#0b1016ee;box-shadow:0 0 10px #39d0ff66}
 #pin{position:absolute;left:8px;right:8px;bottom:8px;z-index:700;background:#0b1016f2;border:1px solid var(--c);border-radius:12px;padding:10px 12px;font-size:14px}
 #pin .pt{font-weight:700;font-size:15px;margin-bottom:2px}#pin .pd{color:#9aa6b2;font-size:12px;margin-bottom:8px}
@@ -157,7 +158,8 @@ html.fixins #wxg{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 #lg-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:4px 0 8px}#lg-cal i{font:10px 'B612',sans-serif;color:#7d8995;text-align:center;font-style:normal}#lg-cal button{min-height:38px;border-radius:8px;border:1px solid #1a222b;background:#04070a;color:#56616c;font:700 13px 'B612 Mono',monospace;padding:0}#lg-cal button.has{color:#eef3f6;border-color:#2d5f73;background:#0c2530}#lg-cal button.sel{border:2px solid var(--c);color:var(--c)}#lg-cal button.td{box-shadow:inset 0 -3px 0 #ffd23a}
 #lg-cal button.hd{background-image:radial-gradient(circle at 50% 86%,#b388ff 2.4px,transparent 2.8px)}
 #stwarn{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 6px);transform:translateX(-50%);z-index:3000;max-width:92vw;padding:8px 12px;border-radius:10px;border:2px solid #ff4d4d;background:#2a0808f2;color:#ffd0d0;font:700 13px 'B612',sans-serif;cursor:pointer;text-align:left}
-#ttmon{position:absolute;left:8px;top:calc(50% + 152px);z-index:654;padding:3px 9px;border-radius:10px;border:1.5px solid #ff9f2e;background:#1a1006ee;color:#ff9f2e;font:700 11px 'B612',sans-serif}
+/* 2026-12-14 総司令「エラーの文字が重なっている」：渋滞確認の知らせは地図の上の真ん中に1行で。電車モード・案内していないときは出さない */
+#ttmon{position:absolute;left:50%;transform:translateX(-50%);top:8px;max-width:56%;z-index:654;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 9px;border-radius:10px;border:1.5px solid #ff9f2e;background:#1a1006ee;color:#ff9f2e;font:700 11px 'B612',sans-serif}
 #ttask{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);z-index:2500;width:min(92vw,560px);padding:12px 14px;border-radius:14px;border:2px solid #ff9f2e;background:#120c04f5;color:#fff;font:700 16px 'B612',sans-serif;box-shadow:0 0 24px #ff9f2e55}#ttask .ttop{font:600 13px/1.5 'B612',sans-serif;margin:4px 0;color:#e8eef3}#ttask .ttc{display:inline-block;width:14px;height:5px;border-radius:2px;margin-right:6px;vertical-align:middle}#ttask .acts{display:flex;gap:10px;margin:10px 0 6px}#ttask button{flex:1;min-height:56px;font-size:18px}#ttask small{color:#c9b89a;font-weight:400}
 #rpchip{position:absolute;left:8px;top:calc(50% + 122px);z-index:654;padding:3px 9px;border-radius:10px;border:1.5px solid #ffd23a;background:#1a1606ee;color:#ffd23a;font:700 11px 'B612',sans-serif;cursor:pointer;max-width:80%}
 .rpc{cursor:pointer}.rpc.on{background:#0c2530}
@@ -281,6 +283,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
   <div class="ndc wx" id="wx"><svg id="wxa" viewBox="-12 -12 24 24"><path d="M0-10L6 2H2V10H-2V2H-6Z" fill="#39d0ff" stroke="#000"/></svg><span id="wxt"></span><br><small id="rt"></small> <small id="fct"></small></div>
   <div id="msg" class="hide"></div>
   <button id="back" aria-label="大地図を現在地へ戻す">◎ 現在地</button>
+  <button id="favq" aria-label="お気に入りの目的地">★ お気に入り</button>
   <button id="vback" aria-label="前に見ていた場所へ戻る" hidden>◀ 戻る</button>
   <button id="trchip" hidden></button>
   <button id="exchip" hidden></button>
@@ -440,6 +443,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
  <div class="bands"><button data-cue="r2">右折の音</button><button data-cue="l2">左折の音</button><button data-cue="up">加速・スタート</button><button data-cue="down">減速・ストップ</button><button data-cue="ura">裏道</button><button data-cue="off">コース外</button><button data-cue="arr">到着</button><button data-cue="warn">警告</button></div>
  <p class="note">音楽優先では、曲がる案内は右なら右のスピーカー、左なら左から鳴ります（ステレオのとき）。警報・地震と、声で話しかけたときの返事は声で読み上げます。iPhoneの消音スイッチがオンだと効果音は鳴りません。</p>
  <h3>日本語の声（案内・天気など）</h3><div class="rrow"><select id="v-ja" aria-label="日本語の声"></select><button id="v-ja-t">試す</button></div>
+ <h3>飛行機の読み上げの声</h3><div class="rrow"><select id="v-ac" aria-label="飛行機の読み上げの声"></select><button id="v-ac-t">試す</button></div>
  <h3>飛行機の声</h3><div class="rrow"><select id="acv-sel" aria-label="飛行機の声" style="min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><option value="detail">詳細：上昇・降下・旋回も、同じ便もくり返し</option><option value="normal">普通：近づいた便の紹介と、着陸進入・離陸・待機・やり直し</option><option value="min">最小：待機と着陸やり直しだけ</option></select></div><p class="note">「走行」の「飛行機の声」ボタンでも切り替えられます。</p>
  <h3>英語の声（速度コール）</h3><div class="rrow"><select id="v-en" aria-label="英語の声"></select><button id="v-en-t">試す</button></div>
  <h3>話す速さ</h3><div class="rrow"><input type="range" id="v-rate" min="0.7" max="1.5" step="0.05" style="flex:1;accent-color:var(--c)" aria-label="話す速さ"><span id="v-rate-v" class="note"></span></div>
@@ -1366,13 +1370,13 @@ function cue(k){const C=actxOn(),seq=CUES[k];if(!C||!seq||!vOn())return;aSess('a
  actxIdle(Math.max(...seq.map(x=>(x[1]+x[2])*1000))+1500)}
 /* 2026-12-12 総司令「飛行機のアナウンスが字幕になっている。これはこれで悪くないので表示非表示を。声が聞こえないのは困る、音も出して。飛行機ラジオでも字幕を表示非表示」
    飛行機の読み上げは、効果音モードでも声で読む（徒歩モードはラジオのときだけ）。字幕は「飛行機の字幕」ボタンで ON/OFF（ラジオでも同じ） */
-function acOut(ts){if(pref.acSub!==false)msg('✈ '+ts);if(window.__radioOn===true||!pref.walk)say(ts)}
+function acOut(ts){if(pref.acSub!==false)msg('✈ '+ts);if(window.__radioOn===true||!pref.walk)say(ts,pref.vAc)}   // 2026-12-14 総司令「ナビの声と飛行機の読み上げの声を違う人に」：飛行機は pref.vAc（未設定なら案内と同じ声）
 function carSay(t,k){if(pref.walk)return;sayAuto(t,k)}   // 車のときだけの声（徒歩モードでは出さない）
 function sayAuto(t,k){if(pref.amode==='voice')say(t);else{cue(k||'info');if(t)msg(t)}}
 function sayEnAuto(t,k){if(pref.train||pref.walk)return;if(pref.amode==='voice')sayEn(t);else cue(k)} // 電車モードでは車用の読み上げをしない
 function flashSpd(c){const e=$('n-gs');e.style.color=c;setTimeout(()=>{e.style.color=''},1500)}
 
-function say(t){if(window.__vLog)__vLog.push('ja:'+t);if(t)window.__sayUntil=Date.now()+String(t).length*140+600;if(!vOn()||!t)return;if(CAP&&nSpeak(t,'ja-JP',pref.vRate||1.05,true,pref.vJa))return;if(!window.speechSynthesis)return;try{aSess('transient');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';const v=pickV(pref.vJa,/^ja/i);if(v)u.voice=v;u.volume=vVol();u.rate=pref.vRate||1.05;u.onend=u.onerror=()=>aSess('ambient');speechSynthesis.speak(u)}catch(e){}}
+function say(t,vn){vn=vn||pref.vJa;if(window.__vLog)__vLog.push('ja:'+t);if(t)window.__sayUntil=Date.now()+String(t).length*140+600;if(!vOn()||!t)return;if(CAP&&nSpeak(t,'ja-JP',pref.vRate||1.05,true,vn))return;if(!window.speechSynthesis)return;try{aSess('transient');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';const v=pickV(vn,/^ja/i);if(v)u.voice=v;u.volume=vVol();u.rate=pref.vRate||1.05;u.onend=u.onerror=()=>aSess('ambient');speechSynthesis.speak(u)}catch(e){}}
 const vB=$('b-voice');const setV=()=>{vB.classList.toggle('on',vOn());vB.textContent=!pref.voice?'音声 OFF':window.__radioOn===true?'音声 ON（ラジオ）':PORT.matches?'音声 OFF（縦）':'音声 ON'};setV();
 const onPort=()=>{setV();if(!pref.voice||window.__radioOn===true)return;if(PORT.matches){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{const T=NP('TextToSpeech');T&&T.stop&&T.stop().catch(()=>{})}catch(e){}msg('縦向きなので音声をオフにしました')}else msg('横向きになったので音声を戻しました')};try{PORT.addEventListener('change',onPort)}catch(e){PORT.addListener&&PORT.addListener(onPort)}
 vB.addEventListener('click',()=>{pref.voice=!pref.voice;save();setV();if(pref.voice)say('音声案内をオンにしました');else if(window.speechSynthesis)speechSynthesis.cancel()});
@@ -1991,6 +1995,7 @@ const B=()=>V.big.cfg,apB=()=>{save();applyView(V.big);syncBar()};
 const off=t=>/消して|けして|オフ|非表示|隠して|やめ|止め|とめ/.test(t);
 function runCmd(t){
  const has=(...w)=>w.some(x=>t.includes(x));
+ if(/^(?:お気に入り|おきにいり)(?:を?(?:開いて|ひらいて|見せて|みせて|出して|だして)|一覧|いちらん|リスト|りすと)?$/.test(t))return favOpen(),say('お気に入りを開きました'),1;
  if(ttMon&&ttMon.ask){if(has('抜け道','ぬけみち','必殺'))return ttAnswer('ura'),1;if(has('迂回して','迂回する','うかいして','迂回'))return ttAnswer(true),1;if(has('そのまま','このまま','いらない','しない'))return ttAnswer(false),1}
  if(has('風のバー','時刻バー','風のバ')){wftShow(!off(t));return say(off(t)?'風の時刻バーを隠しました':'風の時刻バーを出しました'),1}
  if(has('音量')){const up=has('上げ','あげ','大きく','おおきく'),dn=has('下げ','さげ','小さく','ちいさく');if(up||dn){setVol(vVol()+(up?.2:-.2))}return say('音量'+Math.round(vVol()*100)+'パーセントです'),1}
@@ -2101,12 +2106,12 @@ setInterval(()=>{
 
 /* ---------- 設定（声・メニュー） ---------- */
 function fillVoices(){if(!window.speechSynthesis)return;const vs=speechSynthesis.getVoices(),opt=(re,cur)=>{const L2=vs.filter(v=>re.test(v.lang));return(L2.length?L2:[]).map(v=>`<option value="${esc(v.name)}"${v.name===cur?' selected':''}>${esc(v.name)}${v.localService?'':'（ネット）'}</option>`).join('')||'<option value="">（声が見つかりません）</option>'};
- $('v-ja').innerHTML='<option value="">おまかせ</option>'+opt(/^ja/i,pref.vJa);$('v-en').innerHTML='<option value="">おまかせ</option>'+opt(/^en/i,pref.vEn);
+ $('v-ja').innerHTML='<option value="">おまかせ</option>'+opt(/^ja/i,pref.vJa);$('v-ac').innerHTML='<option value="">案内と同じ声</option>'+opt(/^ja/i,pref.vAc);if(pref.vAc)$('v-ac').value=pref.vAc;$('v-en').innerHTML='<option value="">おまかせ</option>'+opt(/^en/i,pref.vEn);
  if(pref.vJa)$('v-ja').value=pref.vJa;if(pref.vEn)$('v-en').value=pref.vEn}
 if(window.speechSynthesis&&speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',fillVoices);
 $('v-ja').addEventListener('change',()=>{pref.vJa=$('v-ja').value;save();say('この声で案内します')});
 $('v-en').addEventListener('change',()=>{pref.vEn=$('v-en').value;save();sayEn('forty. fifty')});
-$('v-ja-t').addEventListener('click',()=>say('300メートル先、右です'));$('v-en-t').addEventListener('click',()=>sayEn('sixty'));
+$('v-ja-t').addEventListener('click',()=>say('300メートル先、右です'));$('v-ac').addEventListener('change',()=>{pref.vAc=$('v-ac').value;save();say('日本航空562便、3時の方向です',pref.vAc)});$('v-ac-t').addEventListener('click',()=>say('日本航空562便、3時の方向、約8キロです',pref.vAc));$('v-en-t').addEventListener('click',()=>sayEn('sixty'));
 const vr=$('v-rate');vr.value=pref.vRate||1.05;$('v-rate-v').textContent=(+vr.value).toFixed(2)+'倍';
 vr.addEventListener('input',()=>{pref.vRate=+vr.value;$('v-rate-v').textContent=pref.vRate.toFixed(2)+'倍';save()});
 vr.addEventListener('change',()=>say('この速さで話します'));
@@ -2276,6 +2281,9 @@ $('f-here').addEventListener('click',()=>{dReg={name:'地点 '+fmtD(Date.now())+
 $('c-save').addEventListener('click',()=>{document.querySelectorAll('[data-cname]').forEach(i=>{const v=i.value.trim();if(v)pref.cats[+i.dataset.cname]=v.slice(0,10)});save();drawFav();renderDest();msg('カテゴリー名を保存しました')});
 $('d-ura').addEventListener('change',()=>{pref.preferUra=$('d-ura').checked;save()});
 $('b-dest').addEventListener('click',()=>{renderDest();$('sh-dest').hidden=false});
+/* 2026-12-14 総司令「お気に入りに登録した目的地リストをもっと簡単に呼び出したい」「編集や削除をしたい」：大地図の左の「★ お気に入り」から、お気に入りの一覧（案内・編集・削除）へすぐ行く。声で「お気に入り」でも */
+function favOpen(){renderDest();$('sh-dest').hidden=false;setTimeout(()=>{const h=$('f-list');if(h&&h.previousElementSibling)h.parentNode.querySelector('#f-chips').previousElementSibling.scrollIntoView({block:'start'})},60)}
+$('favq').addEventListener('click',e=>{e.stopPropagation();favOpen()});
 setTimeout(drawFav,800);
 
 
@@ -3850,7 +3858,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612141010',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612141140',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
@@ -4156,7 +4164,8 @@ async function ttEval(x){const sp=ttSP(x.pts),j=await ttFetch(`${sp[0].latitude}
 let ttMon={at:0,fail:0,quick:false,last:null,cand:null,dec:0,mute:0,sw:0,ask:null,said:''};
 const accOk=v=>typeof v==='number'&&isFinite(v)&&v>=0&&v<=50;   // GPS精度：null・未定義・NaN・負の値は「不明」で、良いとはみなさない（null<=50 は true になるため）
 function ttReset(){if(!ttMon)return;ttMon.cand=null;ttMon.last=null;if(ttMon.ask){ttMon.ask=null;clearTimeout(ttAsk.t);$('ttask').hidden=true}try{ttPrevL.clearLayers()}catch(e){}}   // 案内の終了・目的地の変更で、前の提案は捨てる
-function ttMonState(t){const e=$('ttmon');if(!e)return;e.textContent=t||'';e.hidden=!t}
+function ttMonState(t){const e=$('ttmon');if(!e)return;if(!guide||!guide.nav||pref.train||pref.walk)t='';e.textContent=t||'';e.title=t||'';e.hidden=!t}
+setInterval(()=>{if(!guide||!guide.nav||pref.train||pref.walk)ttMonState('')},3000);
 async function ttMonTick(){if(pref.walk||!guide||!guide.nav||!pref.ttKey||pref.ttMon===false||st.demo||!st.gps||ttMon.busy)return;const now=Date.now(),cnt=ttCnt(0);
  {const ov=ttOver();if(ov){ttMonState('渋滞の確認を停止中（'+ov+'）・到着時刻は渋滞を考慮していません');if(guide.nav)guide.nav.ttStale=true;return}}
  const iv=ttMon.fail>=3?600e3:ttMon.quick?60e3:ttSlow()?600e3:240e3;if(now-ttMon.at<iv)return;if(guide.off)return;if(!accOk(st.acc)){ttMonState('渋滞の確認：GPSの精度が低い（または不明）ので待っています');return}   // 外れているときは、再検索（OSRM）を先に
