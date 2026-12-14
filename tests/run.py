@@ -74,6 +74,7 @@ CASES = [
  ('orig_1208', '出発地を選んでルートを下見（クルマ・徒歩・電車）・今いる場所に戻す／電車モードの節電（駅が遠い間だけ）と電池の減り方', [r"OK origSet", r"OK prevCar", r"OK prevWalk", r"OK prevTrain", r"OK origClr", r"OK trEco", r"ERR \[\]"]),
  ('ac_place_1213', '飛行機の読み上げで、真下の市町村（何県何市あたり）も言う', [r"OK acPlace", r"ERR \[\]"]),
  ('fb_1214', '空港の発着（羽田・成田）：遅れ・欠航を出発/到着で、日本航空・全日空・その他×国内線・国際線をチェックで', [r"OK fbList", r"OK fbBoth", r"OK fbFilter", r"ERR \[\]"]),
+ ('rc_1215', 'ルート条件（有料・高速・フェリーなし、距離優先）・話す前の合図・目的地の方向線', [r"OK rcParam", r"OK rcOsrm", r"OK dLine", r"OK preChime", r"ERR \[\]"]),
  ('set_1215', '設定を6つの部屋に整理・検索窓・すぐ切り替え（元のボタンと同じ動き）', [r"OK setRooms", r"OK setSearch", r"OK setProxy", r"ERR \[\]"]),
  ('boot_ver', 'スタート画面に版（Ver. 年.月.日 時:分）を表示（重なるロゴは出さない）', [r"OK bootVer", r"OK startVer", r"OK bootGone", r"ERR \[\]"]),
  ('bus_rose_1213', '方向板を小地図にも・大小それぞれON/OFF／バス停を徒歩（最初ON）とクルマ（最初OFF）で切り替え', [r"OK roseMini", r"OK roseToggle", r"OK busWalk", r"OK busWalkOff", r"OK busCarDefault", r"ERR \[\]"]),
