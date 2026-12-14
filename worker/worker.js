@@ -1,7 +1,7 @@
 // Cockpit Nav 航空機データ中継（Cloudflare Workers）
 // adsb.lol / airplanes.live の公開航空機位置を、ブラウザのアプリに渡す（10秒キャッシュ）
 // /delay で鉄道の遅延情報も中継する
-// /ovp で信号（OpenStreetMap の Overpass）を中継する（12時間キャッシュ。信号の問い合わせだけ受け付ける）
+// /ovp で信号と規制（OpenStreetMap の Overpass）を中継する（12時間キャッシュ。信号・規制の問い合わせだけ受け付ける）
 const OVP = ['https://overpass-api.de/api/interpreter', 'https://overpass.osm.jp/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 const ORIGIN = '*';
 export default {
@@ -31,7 +31,7 @@ export default {
     // 2026-12-13 総司令「信号が出ない」：公開の Overpass が混んでいてアプリから直接取れない → ここで取って12時間ためる
     if (u.pathname === '/ovp') {
       const q = u.searchParams.get('data') || '';
-      if (!/^\[out:json\]/.test(q) || !/traffic_signals/.test(q) || q.length > 1500) {
+      if (!/^\[out:json\]/.test(q) || !/traffic_signals|maxheight/.test(q) || q.length > 1500) {
         return new Response(JSON.stringify({ error: 'bad query' }), { status: 400, headers: { ...cors, 'Content-Type': 'application/json' } });
       }
       const key = new Request('https://cache.local/ovp?q=' + encodeURIComponent(q));
