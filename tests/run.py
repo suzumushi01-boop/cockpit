@@ -74,6 +74,7 @@ CASES = [
  ('orig_1208', '出発地を選んでルートを下見（クルマ・徒歩・電車）・今いる場所に戻す／電車モードの節電（駅が遠い間だけ）と電池の減り方', [r"OK origSet", r"OK prevCar", r"OK prevWalk", r"OK prevTrain", r"OK origClr", r"OK trEco", r"ERR \[\]"]),
  ('ac_place_1213', '飛行機の読み上げで、真下の市町村（何県何市あたり）も言う', [r"OK acPlace", r"ERR \[\]"]),
  ('fb_1214', '空港の発着（羽田・成田）：遅れ・欠航を出発/到着で、日本航空・全日空・その他×国内線・国際線をチェックで', [r"OK fbList", r"OK fbBoth", r"OK fbFilter", r"ERR \[\]"]),
+ ('zbtn_1215', '大地図・小地図それぞれの左下に縮尺の －／＋（縦横どちらでも見える）', [r"OK zoomBtns", r"OK zoomPort", r"ERR \[\]"]),
  ('snowtc_1215', '積雪（気象庁の解析積雪深）と台風（位置・予報円・暴風域・強風域）を地図に重ねる', [r"OK snow", r"OK typhoon", r"OK tcOff", r"ERR \[\]"]),
  ('reg_1215', '規制（30km・通行止め・高さ幅重さ・Uターン禁止など）を地図に重ねる。ヴェゼルが通れない高さは赤', [r"OK regDraw", r"OK regOff", r"ERR \[\]"]),
  ('rc_1215', 'ルート条件（有料・高速・フェリーなし、距離優先）・話す前の合図・目的地の方向線', [r"OK rcParam", r"OK rcOsrm", r"OK dLine", r"OK preChime", r"ERR \[\]"]),
