@@ -73,6 +73,7 @@ CASES = [
  ('ac_label_1208', '飛行機の文字：白で読みやすく・高度は数字だけ（5000m以上は緑、2000m以上はオレンジ）', [r"OK acLabel", r"OK noBand", r"OK acSpeak", r"OK acColor", r"ERR \[\]"]),
  ('orig_1208', '出発地を選んでルートを下見（クルマ・徒歩・電車）・今いる場所に戻す／電車モードの節電（駅が遠い間だけ）と電池の減り方', [r"OK origSet", r"OK prevCar", r"OK prevWalk", r"OK prevTrain", r"OK origClr", r"OK trEco", r"ERR \[\]"]),
  ('ac_place_1213', '飛行機の読み上げで、真下の市町村（何県何市あたり）も言う', [r"OK acPlace", r"ERR \[\]"]),
+ ('fb_1214', '空港の発着（羽田・成田）：遅れ・欠航を出発/到着で、日本航空・全日空・その他×国内線・国際線をチェックで', [r"OK fbList", r"OK fbFilter", r"ERR \[\]"]),
  ('boot_ver', 'スタート画面に版（Ver. 年.月.日 時:分）を表示（重なるロゴは出さない）', [r"OK bootVer", r"OK startVer", r"OK bootGone", r"ERR \[\]"]),
  ('bus_rose_1213', '方向板を小地図にも・大小それぞれON/OFF／バス停を徒歩（最初ON）とクルマ（最初OFF）で切り替え', [r"OK roseMini", r"OK roseToggle", r"OK busWalk", r"OK busWalkOff", r"OK busCarDefault", r"ERR \[\]"]),
  ('road_1212', '住所と道路名の表示（ON/OFF）・この先の車線減少と右折専用レーンを手前で知らせる（止まっていても表示）', [r"OK addr", r"OK name", r"OK lane", r"OK toggle", r"OK brwAddr", r"ERR \[\]"]),
