@@ -36,8 +36,10 @@ async def main():
     fq=await E("(()=>{const b=document.getElementById('favq');b.click();return[getComputedStyle(b).display!=='none',!document.getElementById('sh-dest').hidden,!!document.getElementById('v-ac')]})()")
     await E("document.getElementById('sh-dest').hidden=true")
     print('OK favQuick' if fq==[True,True,True] else 'NG favQuick %s'%fq)
-    rt=await E("(()=>{const m=__qa.poiMap(),mk=L.marker(m.getCenter(),{icon:L.divIcon({className:'cvm',html:'<b>P</b><span>テスト</span>'})}).addTo(m);m.getContainer().style.setProperty('--cr','180deg');const r=getComputedStyle(mk.getElement().querySelector('span')).rotate;m.getContainer().style.removeProperty('--cr');mk.remove();return r})()")
-    print('OK labelUpright' if rt=='180deg' else 'NG labelUpright %s'%rt)
+    rt=await E("(()=>{const m=__qa.poiMap(),mk=L.marker(m.getCenter(),{icon:L.divIcon({className:'cvm',html:'<b>P</b><span>テスト</span>'})}).addTo(m);m.getContainer().style.setProperty('--cr','180deg');const r=getComputedStyle(mk.getElement().querySelector('span')).rotate+'|'+getComputedStyle(mk.getElement().querySelector('b')).rotate;m.getContainer().style.removeProperty('--cr');mk.remove();return r})()")
+    fp=await E("(()=>{const m=__qa.poiMap(),mk=L.marker(m.getCenter(),{icon:L.divIcon({className:'favm',html:'<svg viewBox=\"-13 -26 26 26\"></svg><span>家</span>'})}).addTo(m);m.getContainer().style.setProperty('--cr','90deg');const sv=mk.getElement().querySelector('svg'),r=getComputedStyle(sv).rotate+'|'+getComputedStyle(sv).transformOrigin;m.getContainer().style.removeProperty('--cr');mk.remove();return r})()")
+    print('OK favUpright' if fp.startswith('90deg|') and fp.endswith('px') else 'NG favUpright %s'%fp)
+    print('OK labelUpright' if rt=='180deg|180deg' else 'NG labelUpright %s'%rt)
     # ②横向きの位置を手で調整（この iPhone だけに覚える）
     await E("document.querySelector('[data-adj=r][data-d=\"4\"]').click();document.querySelector('[data-adj=r][data-d=\"4\"]').click();document.querySelector('[data-adj=l][data-d=\"-4\"]').click()");await pg.wait_for_timeout(150)
     a=await E("(()=>{const c=getComputedStyle(document.getElementById('ck'));return{on:document.documentElement.classList.contains('adjL'),right:c.right,left:c.left,ls:localStorage.getItem('cnAdj'),lbl:document.getElementById('adj-r').textContent}})()")
