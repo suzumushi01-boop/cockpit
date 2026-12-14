@@ -27,7 +27,7 @@ body{margin:0;background:#000;color:var(--w);font:15px/1.4 'B612',system-ui,sans
 .mono{font-family:'B612 Mono',ui-monospace,monospace}
 #ck{display:grid;position:fixed;inset:0;width:100%;height:100vh;height:100dvh;overflow:hidden;gap:6px;grid-template:"ann ann" auto "pfd nd" minmax(0,1fr) "bar bar" auto/minmax(300px,40%) minmax(0,1fr);
  padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
-html.capL #ck{padding-top:4px!important;padding-bottom:4px!important}html.capL #ck.edge{padding-top:2px!important;padding-bottom:2px!important}html.capL .sheet,html.capL .ov,html.capL #wxg{padding-top:8px!important;padding-bottom:8px!important}   /* iPhoneアプリ横向き：古い上下余白を無視 */
+html.capP #ck,html.capP #ck.edge{padding-top:max(54px,env(safe-area-inset-top))!important}/* 2026-12-14 総司令「縦にしたとき、iPhone 16 Pro はカメラの黒い楕円（ダイナミックアイランド）で年月日や気温が見えない。2行分くらい下に」 */html.capL #ck{padding-top:4px!important;padding-bottom:4px!important}html.capL #ck.edge{padding-top:2px!important;padding-bottom:2px!important}html.capL .sheet,html.capL .ov,html.capL #wxg{padding-top:8px!important;padding-bottom:8px!important}   /* iPhoneアプリ横向き：古い上下余白を無視 */
 #ck.edge{height:auto;bottom:0;gap:3px;padding:max(2px,env(safe-area-inset-top)) 2px 2px 2px}#ck.edge.ntL{padding-left:30px}#ck.edge.ntR{padding-right:30px}html.adjL #ck{top:var(--adt,0px);right:var(--adr,0px);bottom:var(--adb,0px);left:var(--adl,0px);width:auto;height:auto}   /* 画面のふちまで使う：切り欠き（ノッチ）の側だけ少し空ける */
 html.fixins #ck{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 @media (max-aspect-ratio:1/1){.bar{flex-wrap:wrap}.bfix{gap:3px}.bfix button{padding:0 8px!important;min-width:0!important;font-size:13px}.bfix{flex:1 1 100%;overflow-x:auto;scrollbar-width:none}.bsc{flex:1 1 100%;border-left:0;padding-left:0}.bscw{flex:1 1 100%}#ck{grid-template:"ann" auto "nd" minmax(0,1.25fr) "pfd" minmax(0,1fr) "bar" auto/minmax(0,1fr)}}
@@ -3903,7 +3903,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612142050',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612142230',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
@@ -4743,7 +4743,7 @@ document.querySelector('.anns').addEventListener('click',e=>{const a=e.target.cl
 document.addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(b){const k=b.dataset.adj;adj[k]=Math.max(-60,Math.min(80,(adj[k]||0)+(+b.dataset.d)));try{localStorage.setItem(ADJK,JSON.stringify(adj))}catch(_){}adjApply();setTimeout(()=>{try{size();annFit()}catch(_){}},60)}
  else if(e.target.id==='adj-0'){adj={};try{localStorage.removeItem(ADJK)}catch(_){}adjApply();setTimeout(()=>{try{size();annFit()}catch(_){}},60)}});
 addEventListener('resize',()=>{adjApply();setTimeout(annFit,80)});setInterval(annFit,5000);setTimeout(()=>{adjApply();annFit()},300);
-function edgeApply(){const c=$('ck');if(!c)return;const on=pref.edge!==false,a=scr(),land=innerWidth>innerHeight;document.documentElement.classList.toggle('capL',CAP&&land); /* iPhoneアプリの横向き：縦向きの上下の余白（安全領域）が残る不具合の対策。横向きでは上下の余白を使わない */c.classList.toggle('edge',on);c.classList.toggle('ntL',on&&land&&(a===90));c.classList.toggle('ntR',on&&land&&(a===-90||a===270));setTimeout(()=>{try{size()}catch(e){}},60)}
+function edgeApply(){const c=$('ck');if(!c)return;const on=pref.edge!==false,a=scr(),land=innerWidth>innerHeight;document.documentElement.classList.toggle('capL',CAP&&land);document.documentElement.classList.toggle('capP',CAP&&!land); /* iPhoneアプリの横向き：縦向きの上下の余白（安全領域）が残る不具合の対策。横向きでは上下の余白を使わない */c.classList.toggle('edge',on);c.classList.toggle('ntL',on&&land&&(a===90));c.classList.toggle('ntR',on&&land&&(a===-90||a===270));setTimeout(()=>{try{size()}catch(e){}},60)}
 /* APIキーの共有：初期はオフ。チェックを入れた（承認した）ときだけ送受信する。共有をやめても OneDrive上のキーは消さない（消すのは「OneDrive上のキーを削除」） */
 function keyShareUi(){$('key-share').checked=keyShareOn();$('key-share-st').textContent=keyShareOn()?'共有中（承認 '+(pref.keyShareAt?fmtD(pref.keyShareAt)+' '+fmtT(pref.keyShareAt):'済み')+'）。やめても OneDrive上のキーは消えません':'共有していません。この端末のキーは送らず、ほかの端末のキーも受け取りません'}
 keyShareUi();$('key-share').addEventListener('change',e=>{pref.keyShare=!!e.target.checked;if(pref.keyShare)pref.keyShareAt=Date.now();save();keyShareUi();if(pref.keyShare&&odAcct)setTimeout(()=>odSync(true),300)});
