@@ -177,7 +177,7 @@ html.fixins #wxg{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 #mic{position:absolute;right:10px;bottom:26px;width:60px;height:60px;border-radius:50%;border:2px solid var(--ln);background:#0b1016dd;color:var(--w);z-index:650;display:grid;place-items:center;cursor:pointer}
 #mic svg{width:28px;height:28px}#mic.listen{border-color:#ff4d4d;box-shadow:0 0 0 4px #ff4d4d55}#mic.wait{border-color:var(--c)}#mic[hidden]{display:none}
 .acm{background:none;border:0}.acm svg{width:34px;height:34px;display:block;overflow:visible}.acm span{position:absolute;left:30px;top:-4px;font:700 11.5px/1.2 'B612 Mono',monospace;color:#fff;white-space:nowrap;-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:0 0 3px #000}
-.acm.near span{color:#fff3a0}.acm span.lc{-webkit-text-stroke:3.5px #fff;text-shadow:0 0 3px #fff,0 0 2px #fff}/* 2026-12-14 総司令「文字が黒消しに（のり弁）」：高度の数字だけ黒い縁取りにしていて、黒字の機体では塗りつぶしに見えた → 縁取りは白にそろえ、緑・オレンジは白の上で読める濃さに */.acm .acl{position:absolute;left:17px;top:17px;width:0;height:0;transform:rotate(var(--cr,0deg))}.acm .acl span{left:13px;top:-21px}.acm.nol .acl{display:none}
+.acm.near span{color:#fff3a0}.acm span.lc{-webkit-text-stroke:3.5px #fff;text-shadow:0 0 3px #fff,0 0 2px #fff}/* 2026-12-14 総司令「文字が黒消しに（のり弁）」：高度の数字だけ黒い縁取りにしていて、黒字の機体では塗りつぶしに見えた → 縁取りは白にそろえ、緑・オレンジは白の上で読める濃さに */.leaflet-marker-icon:not(.acm)>span,.exm>b{rotate:var(--cr,0deg)}/* 2026-12-14 総司令「上の文字が逆さま」：進行方向が上の地図で、バス停・施設・駅の出口などの名前の文字も、飛行機の名前と同じように地図の回転を打ち消して、いつも上向きに */.acm .acl{position:absolute;left:17px;top:17px;width:0;height:0;transform:rotate(var(--cr,0deg))}.acm .acl span{left:13px;top:-21px}.acm.nol .acl{display:none}
 .fr svg{width:100%;display:block;background:#05080b;border:1px solid var(--ln);border-radius:8px}
 .fr input[type=range]{width:100%;accent-color:var(--c);height:32px}
 .frv{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin:8px 0}
@@ -3858,7 +3858,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612141140',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612141215',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
