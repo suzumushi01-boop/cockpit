@@ -18,7 +18,7 @@ async def main():
     await pg.click('#modeseg [data-mode=car]');await pg.click('#modeseg [data-mode=walk]');await pg.wait_for_timeout(300);t1=await pg.evaluate(vis);w=await pg.evaluate("__qa.curMode()+','+document.querySelector('.pg.on').dataset.p")
     await pg.click('#modeseg [data-mode=walk]');await pg.click('#modeseg [data-mode=radio]');await pg.wait_for_timeout(300);t2=await pg.evaluate(vis);r=await pg.evaluate("__qa.curMode()+','+document.querySelector('.pg.on').dataset.p")
     await pg.click('#modeseg [data-mode=radio]');await pg.click('#modeseg [data-mode=car]');await pg.wait_for_timeout(300);c=await pg.evaluate("__qa.curMode()+','+document.querySelector('.pg.on').dataset.p")
-    ok=t0=='クルマ,重ねる,地図,設定' and t2.startswith('📻 ラジオ,重ねる') and t1.startswith('徒歩,') and w=='walk,walk' and t2.startswith('📻 ラジオ,') and r=='radio,sky' and c=='car,nav'
+    ok=t0=='クルマ,空,重ねる,地図,設定' and t2.startswith('📻 ラジオ,重ねる') and t1.startswith('徒歩,') and w=='walk,walk' and t2.startswith('📻 ラジオ,') and r=='radio,sky' and c=='car,nav'
     print('OK modeSeg' if ok else 'NG modeSeg %s|%s|%s|%s|%s|%s'%(t0,t1,w,t2,r,c))
     await pg.click('.tabs [data-pg=lay]');await pg.wait_for_timeout(200)
     L=await pg.evaluate("[...document.querySelectorAll('#pg-lay > *')].map(e=>e.textContent).join('|')")

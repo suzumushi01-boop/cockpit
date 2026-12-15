@@ -78,6 +78,7 @@ CASES = [
  ('sgname_1215', '信号に交差点名（青枠の札・同じ名前は1つ）・横長の信号の絵も選べる', [r"OK sgName", r"OK sgStyle", r"ERR \[\]"]),
  ('meas_1215', '2点間の距離（直線・道なり・それぞれの海抜と差）・住所の横に海抜', [r"OK measure", r"OK measOff", r"ERR \[\]"]),
  ('rail2_1215', '路線図を地上の鉄道／地下鉄で出し入れ・クルマのページからも・乗り方の一覧はボタンの位置から下へ', [r"OK railKind", r"OK modeDrop", r"ERR \[\]"]),
+ ('sky_1215', '空タブをどの乗り方でも表示・声の詳しさを直接選ぶ・📡に飛行機の取得状況', [r"OK skyTab2", r"OK acvDirect", r"OK acStatus", r"ERR \[\]"]),
  ('ui2_1215', 'メニュー②：設定は画面の半分（もう半分は地図）・大きなボタン・感覚ごとの見方・お気に入りは専用の画面', [r"OK setHalf", r"OK setSense", r"OK favSheet", r"ERR \[\]"]),
  ('ui1_1215', 'メニュー①：上に乗り方［🚗🚶🚃📻］、下は［乗り方］［重ねる］［地図］［設定］、◀▶は1ページずつ', [r"OK modeSeg", r"OK layPage", r"OK moved", r"OK pageStep", r"ERR \[\]"]),
  ('xwalk_1215', '信号のない横断歩道の手前で声と文字の注意（オンオフ）・歩行者信号の表示／非表示', [r"OK xwLoad", r"OK xwAlert", r"OK xwOff", r"OK sigPed", r"ERR \[\]"]),
