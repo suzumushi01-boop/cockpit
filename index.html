@@ -203,6 +203,7 @@ html.fixins #wxg{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 /* 2026-12-15 総司令「メニューを理想の形に」①：上に乗り方［🚗｜🚶｜🚃｜📻］。下のタブは［いまの乗り方］［重ねる］［地図］［設定］の4つ */
 #modeseg{display:flex;flex:none;gap:2px;margin-right:6px;border:1px solid var(--ln);border-radius:9px;padding:2px;background:#05080b}#modeseg button{min-height:34px;min-width:40px;padding:0 6px;border:0;border-radius:7px;background:transparent;color:var(--w);font:700 16px 'B612',sans-serif;cursor:pointer}
 @media (orientation:portrait),(max-width:999px){#modeseg{position:relative}#modeseg:not(.open) button:not(.on){display:none}#modeseg.open{position:absolute;right:96px;top:4px;z-index:3100;flex-direction:column;box-shadow:0 6px 18px #000c}#modeseg.open button{min-height:46px;min-width:120px;text-align:left}#modeseg.open button i{display:inline}}
+#modepop{position:fixed;z-index:5000;display:flex;flex-direction:column;gap:2px;padding:3px;border:1px solid var(--ln);border-radius:10px;background:#05080bf5;box-shadow:0 6px 18px #000c}#modepop button{min-height:48px;min-width:140px;text-align:left;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--w);font:700 16px 'B612',sans-serif}#modepop button i{font-style:normal;font-size:14px;margin-left:6px}#modepop button.on{background:#1b2a36;color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
 #modeseg button i{font-style:normal;font-size:12px;margin-left:3px;display:none}@media (orientation:landscape) and (min-width:1000px){#modeseg button.on i{display:inline}}#modeseg button.on{background:#1b2a36;color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
 .tabs button[data-pg=wx],.tabs button[data-pg=run],body:not(.m-car) .tabs button[data-pg=nav],body:not(.m-walk) .tabs button[data-pg=walk],body:not(.m-train) .tabs button[data-pg=train]{display:none}#b-acv{display:none}.pg[data-p=sky] .acvs.on{background:#0e2230;color:var(--c);border-color:var(--c)}#b-acst{font-size:12px;max-width:260px;white-space:normal;line-height:1.25}
 .bsc{scroll-snap-type:x mandatory}.bsc .pg>*{scroll-snap-align:start}.pg .lgh{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 4px 0 8px;font:700 12px 'B612',sans-serif;color:#9aa6b2;border-left:2px solid #26313d;writing-mode:vertical-rl;letter-spacing:2px}
@@ -2482,10 +2483,16 @@ function setMode(m){if(m==='walk'){if(pref.train)setTrain(false);pref.radio=fals
  else if(m==='train'){if(pref.walk)$('b-wmode').click();pref.radio=false;if(!pref.train)setTrain(true)}
  else{if(pref.walk)$('b-wmode').click();if(pref.train)setTrain(false);pref.radio=m==='radio';if(m==='radio'&&!V.big.cfg.wx.ac){V.big.cfg.wx.ac=true;applyView(V.big);syncBar()}}
  save();setPage(MODEPG[m]);modeUi();msg({car:'🚗 クルマ',walk:'🚶 徒歩',train:'🚃 電車',radio:'📻 飛行機ラジオ'}[m]+'にしました')}
+/* 2026-12-15 総司令「クルマ以外が消えた」（横向きで一覧が上の帯・地図の下に隠れた）：乗り方の一覧はいちばん手前の別の箱で、今のボタンの位置から下に出す */
+function modePop(b){let p=$('modepop');if(p){p.remove();return}const r=b.getBoundingClientRect();p=document.createElement('div');p.id='modepop';
+ p.innerHTML=[...document.querySelectorAll('#modeseg [data-mode]')].map(x=>`<button data-mp="${x.dataset.mode}" class="${x.classList.contains('on')?'on':''}">${x.innerHTML}</button>`).join('');
+ Object.assign(p.style,{top:Math.round(r.top)+'px',right:Math.max(4,Math.round(innerWidth-r.right))+'px'});document.body.appendChild(p);
+ p.addEventListener('click',e=>{e.stopPropagation();const x=e.target.closest('[data-mp]');p.remove();if(x&&x.dataset.mp!==curMode())setMode(x.dataset.mp)})}
+document.addEventListener('click',e=>{const p=$('modepop');if(p&&!p.contains(e.target)&&!e.target.closest('#modeseg'))p.remove()},true);
 document.querySelectorAll('#modeseg [data-mode]').forEach(b=>b.addEventListener('click',e=>{const sg=$('modeseg');e.stopPropagation();
  /* 縦向き・幅の狭い横向きは幅が足りないので、今の乗り方だけ表示。押すと4つが縦に開いて選べる */
- if(matchMedia('(orientation:portrait),(max-width:999px)').matches&&!sg.classList.contains('open')){const r=b.getBoundingClientRect(),h=sg.offsetParent?sg.offsetParent.getBoundingClientRect().top:0;sg.classList.add('open');sg.style.top=Math.round(r.top-h)+'px';return}   /* 2026-12-15 総司令「カメラで一番上のクルマが見えない」：開いた一覧は今のボタンの位置から下へ（画面のいちばん上には出さない） */sg.classList.remove('open');sg.style.top='';if(b.dataset.mode!==curMode())setMode(b.dataset.mode)}));
-document.addEventListener('click',e=>{const sg=$('modeseg');if(sg&&sg.classList.contains('open')&&!sg.contains(e.target)){sg.classList.remove('open');sg.style.top=''}});
+ if(matchMedia('(orientation:portrait),(max-width:999px)').matches&&!sg.classList.contains('open')){modePop(b);return}   /* 2026-12-15 総司令「カメラで一番上のクルマが見えない」：開いた一覧は今のボタンの位置から下へ（画面のいちばん上には出さない） */if(b.dataset.mode!==curMode())setMode(b.dataset.mode)}));
+document.addEventListener('click',e=>{const sg=$('modeseg');if(sg&&sg.classList.contains('open')&&!sg.contains(e.target)){}});
 const LAYG=[['道路',['#b-sig','#b-sigp','#b-sgnm','#b-sgst','#b-reg','#b-ow','#b-road','#b-addr','#b-lane','#b-xw']],
  ['天気',['#b-wxp','#b-wxg','.pg[data-p=wx] [data-wx=rain]','#b-rt','.pg[data-p=wx] [data-wx=wind]','.pg[data-p=wx] [data-wx=pm]','#b-snow','#b-tc']],
  ['災害',['[data-hz=flood]','[data-hz=dosha]','[data-hz=tsunami]','[data-hz=takashio]']],
@@ -4200,7 +4207,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612151750',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612151840',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}

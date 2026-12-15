@@ -15,9 +15,9 @@ async def main():
     await pg.evaluate("document.getElementById('go').click()");await pg.wait_for_timeout(400)
     vis="[...document.querySelectorAll('.tabs button')].filter(b=>b.offsetParent).map(b=>b.textContent).join(',')"
     t0=await pg.evaluate(vis)
-    await pg.click('#modeseg [data-mode=car]');await pg.click('#modeseg [data-mode=walk]');await pg.wait_for_timeout(300);t1=await pg.evaluate(vis);w=await pg.evaluate("__qa.curMode()+','+document.querySelector('.pg.on').dataset.p")
-    await pg.click('#modeseg [data-mode=walk]');await pg.click('#modeseg [data-mode=radio]');await pg.wait_for_timeout(300);t2=await pg.evaluate(vis);r=await pg.evaluate("__qa.curMode()+','+document.querySelector('.pg.on').dataset.p")
-    await pg.click('#modeseg [data-mode=radio]');await pg.click('#modeseg [data-mode=car]');await pg.wait_for_timeout(300);c=await pg.evaluate("__qa.curMode()+','+document.querySelector('.pg.on').dataset.p")
+    await pg.click('#modeseg [data-mode=car]');await pg.click('#modepop [data-mp=walk]');await pg.wait_for_timeout(300);t1=await pg.evaluate(vis);w=await pg.evaluate("__qa.curMode()+','+document.querySelector('.pg.on').dataset.p")
+    await pg.click('#modeseg [data-mode=walk]');await pg.click('#modepop [data-mp=radio]');await pg.wait_for_timeout(300);t2=await pg.evaluate(vis);r=await pg.evaluate("__qa.curMode()+','+document.querySelector('.pg.on').dataset.p")
+    await pg.click('#modeseg [data-mode=radio]');await pg.click('#modepop [data-mp=car]');await pg.wait_for_timeout(300);c=await pg.evaluate("__qa.curMode()+','+document.querySelector('.pg.on').dataset.p")
     ok=t0=='クルマ,空,重ねる,地図,設定' and t2.startswith('📻 ラジオ,重ねる') and t1.startswith('徒歩,') and w=='walk,walk' and t2.startswith('📻 ラジオ,') and r=='radio,sky' and c=='car,nav'
     print('OK modeSeg' if ok else 'NG modeSeg %s|%s|%s|%s|%s|%s'%(t0,t1,w,t2,r,c))
     await pg.click('.tabs [data-pg=lay]');await pg.wait_for_timeout(200)
