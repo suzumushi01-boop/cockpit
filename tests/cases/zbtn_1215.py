@@ -28,5 +28,7 @@ async def main():
     o=await pg.evaluate("""(()=>{const z=document.querySelector('#nd .zbx').getBoundingClientRect(),t=document.getElementById('trn').getBoundingClientRect(),k=document.getElementById('back').getBoundingClientRect();
       const ov=(p,q)=>!(p.right<=q.left||q.right<=p.left||p.bottom<=q.top||q.bottom<=p.top);return [ov(z,t),ov(z,k),z.width>0].join(',')})()""")
     print('OK zoomTrain' if o=='false,false,true' else 'NG zoomTrain %s'%o)
+    r=await pg.evaluate("['平常どおり運転しています','現在、10分以上の遅れはありません。','人身事故の影響で、運転を見合わせています','車両点検の影響で、一部列車に遅れが出ています','運転見合わせは ありません'].map(__qa.odLv).join('')")
+    print('OK odLv' if r=='00210' else 'NG odLv %s'%r)
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())
