@@ -76,6 +76,7 @@ CASES = [
  ('fb_1214', '空港の発着（羽田・成田）：遅れ・欠航を出発/到着で、日本航空・全日空・その他×国内線・国際線をチェックで', [r"OK fbList", r"OK fbBoth", r"OK fbFilter", r"ERR \[\]"]),
  ('snd_1215', '音のコース（フル・ライト・無音、ライトの中身を選べる）・🔇強制音消し・徒歩／電車の文字だけ', [r"OK course", r"OK mute", r"OK txtOnly", r"ERR \[\]"]),
  ('sgname_1215', '信号に交差点名（青枠の札・同じ名前は1つ）・横長の信号の絵も選べる', [r"OK sgName", r"OK sgStyle", r"ERR \[\]"]),
+ ('meas_1215', '2点間の距離（直線・道なり・それぞれの海抜と差）・住所の横に海抜', [r"OK measure", r"OK measOff", r"ERR \[\]"]),
  ('ui2_1215', 'メニュー②：設定は画面の半分（もう半分は地図）・大きなボタン・感覚ごとの見方・お気に入りは専用の画面', [r"OK setHalf", r"OK setSense", r"OK favSheet", r"ERR \[\]"]),
  ('ui1_1215', 'メニュー①：上に乗り方［🚗🚶🚃📻］、下は［乗り方］［重ねる］［地図］［設定］、◀▶は1ページずつ', [r"OK modeSeg", r"OK layPage", r"OK moved", r"OK pageStep", r"ERR \[\]"]),
  ('xwalk_1215', '信号のない横断歩道の手前で声と文字の注意（オンオフ）・歩行者信号の表示／非表示', [r"OK xwLoad", r"OK xwAlert", r"OK xwOff", r"OK sigPed", r"ERR \[\]"]),
