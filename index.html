@@ -121,7 +121,7 @@ body.night .pfd,body.night .ann,body.night .bar{filter:brightness(.82)}
 #nd.browse #rose{opacity:.12}
 #fb-cats{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:6px 0}.fbck{display:flex;align-items:center;gap:8px;font:600 14px 'B612',sans-serif;color:#eef3f6;min-height:36px}.fbck input{width:22px;height:22px;min-height:0;flex:none;margin:0}
 /* 2026-12-15 総司令「2画面のときは1画面だけ残し、半分を設定に」「1画面も同じUI」：設定は画面の半分（横向き＝左半分・縦向き＝下半分）に開き、もう半分は地図のまま。ボタン・チェックは大きく */
-#sh-set{background:transparent;padding:0;pointer-events:none}#sh-set[hidden]{display:none}#sh-set>.shin{pointer-events:auto;position:absolute;border-radius:0;width:auto;max-height:none;box-shadow:0 0 24px #000c}
+#sh-set{background:transparent;padding:0;pointer-events:none;z-index:1490}#sh-set[hidden]{display:none}#sh-set>.shin{pointer-events:auto;position:absolute;border-radius:0;width:auto;max-height:none;box-shadow:0 0 24px #000c}
 @media (orientation:landscape){#sh-set>.shin{left:0;top:0;bottom:0;width:50vw;padding-left:max(16px,env(safe-area-inset-left))}}@media (orientation:portrait){#sh-set>.shin{left:0;right:0;bottom:0;top:46vh;padding-bottom:max(16px,env(safe-area-inset-bottom))}}
 #sh-set .chk{min-height:50px;font-size:16px;display:flex;align-items:center;gap:10px}#sh-set .chk input[type=checkbox],#sh-set input[type=radio]{width:26px;height:26px;flex:none}#sh-set select{min-height:46px;font-size:16px}#sh-set .shin button{min-height:46px}#sh-set h3{font-size:17px;margin-top:16px}
 #set-rooms .sgl{grid-column:1/-1;font:700 12px 'B612',sans-serif;color:#9aa6b2;margin-top:2px}#set-rooms button.sen{border-style:dashed}
@@ -1982,12 +1982,14 @@ $('acsp-res').addEventListener('click',e=>{const b=e.target.closest('.acspr');if
 $('b-acsp').addEventListener('click',()=>{acSpRender();$('sh-acsp').hidden=false});
 /* ---------- 読み上げる種類（2026-12-11 総司令）：日本航空・全日空・そのほか日本・海外・軍用機・国交省の検査機・警察消防ヘリ・軍用ヘリ・そのほかのヘリ・そのほか を選ぶ。
    地図にはすべて出す（選ぶのは読み上げだけ）。ヘリの持ち主（警察・消防など）は adsbdb の登録情報で調べる。分かるまで少し待ってから読む */
-const ACC=[['jal','日本航空（JAL・JTA・JAC・J-AIR・RAC・HAC）'],['ana','全日空（ANA・ANAウイングス・エアージャパン）'],['jpo','そのほかの日本の航空会社'],['frn','そのほかの海外の航空会社'],['mil','軍用機'],['mlit','国土交通省の検査機'],['pfh','警察・消防のヘリコプター'],['mheli','軍用機のヘリコプター'],['heli','そのほかのヘリコプター'],['oth','そのほか（小型機・便名なしなど）']];
+const ACC=[['jal','日本航空（JAL・JTA・JAC・J-AIR・RAC・HAC）'],['ana','全日空（ANA・ANAウイングス・エアージャパン）'],['jpo','そのほかの日本の航空会社'],['frn','そのほかの海外の航空会社'],['mil','軍用機'],['mlit','国土交通省の検査機'],['pfh','警察・消防のヘリコプター'],['mheli','軍用機のヘリコプター'],['news','報道（新聞社・放送局などの機体）'],['heli','そのほかのヘリコプター'],['oth','そのほか（小型機・便名なしなど）']];
 const ACJAL=/^(JAL|JTA|JAC|JLJ|RAC|HAC)\d/,ACANA=/^(ANA|AKX|AJX)\d/,ACJPO=/^(SKY|ADO|SNJ|SFJ|APJ|JJP|SJO|FDA|IBX|ORC|TZP|NCA|AMX|TOK)\d/;
-const acOwn={};
+const acOwn={},ACNEWS=/Shimbun|Newspaper|Broadcast|Television|\bTV\b|NHK|Japan Broadcasting|Kyodo News|Jiji Press|Nikkei|新聞|放送|テレビ|通信社|共同通信|時事通信/i;
 const acOwnTxt=a=>(acOwn[a.id]&&acOwn[a.id].o)||'';
 function acCat(a){const cs=(a.cs||'').toUpperCase().trim(),reg=(a.reg||'').toUpperCase(),own=acOwnTxt(a);
  if(/^JA\d{3}G$/.test(reg)||/^(JCAB|FLC)/.test(cs)||/Civil Aviation Bureau|国土交通省|Ministry of Land/i.test(own))return'mlit';
+ /* 2026-12-15 総司令「報道をその他から切り出したい」：持ち主が新聞社・放送局・通信社の機体は『報道』 */
+ if(ACNEWS.test(own)&&!a.mil)return'news';
  if(isHeli(a)){if(a.mil||/Self[- ]Defen|Air Force|Army|Navy|Marine|自衛隊/i.test(own))return'mheli';if(/Police|警察|警視庁|Fire|消防|Disaster|防災/i.test(own))return'pfh';return'heli'}
  if(a.mil)return'mil';if(ACJAL.test(cs))return'jal';if(ACANA.test(cs))return'ana';if(ACJPO.test(cs))return'jpo';if(/^[A-Z]{3}\d/.test(cs))return'frn';return'oth'}
 const acCatOk=a=>!(pref.acCatOff||{})[acCat(a)];
@@ -4198,7 +4200,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612151720',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612151750',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
