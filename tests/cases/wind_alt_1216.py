@@ -23,5 +23,7 @@ async def main():
     await pg.click('#n-alt');await pg.wait_for_timeout(1300)
     g=await pg.evaluate("document.getElementById('n-alt').textContent+'|'+document.getElementById('n-alts').textContent")
     print('OK altDem' if a=='8| 地図' and g.endswith('| GPS') and g.split('|')[0] not in ('8','---') else 'NG altDem %s %s'%(a,g))
+    r=await pg.evaluate("(()=>{const a=document.getElementById('wft-la');a.value='0.8';a.dispatchEvent(new Event('input'));return document.getElementById('wf-l-big').value})()")
+    print('OK windLA' if r=='0.8' else 'NG windLA %s'%r)
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())

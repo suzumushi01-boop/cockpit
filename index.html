@@ -192,6 +192,7 @@ html.fixins #wxg{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 #measb[hidden]{display:none!important}#measb{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:760;display:flex;align-items:center;gap:8px;max-width:calc(100% - 16px);padding:8px 10px;border-radius:12px;background:#ffffffee;color:#111;box-shadow:0 2px 10px #0008;font:700 14px/1.35 'B612',sans-serif}#measb button{min-height:40px;padding:0 10px;border-radius:8px;border:1px solid #2f6fd6;background:#fff;color:#2f6fd6;font:700 13px 'B612',sans-serif;flex:none}#meas-t{flex:1;min-width:0}#meas-t b{color:#1a73e8;font-size:18px;white-space:nowrap}#meas-t small{white-space:nowrap;font-size:12px}#measb{width:min(94%,480px)}
 .msm{display:flex;align-items:flex-end;justify-content:center}.msm b{rotate:var(--cr,0deg);transform-origin:50% 100%;display:grid;place-items:center;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#e5322d;border:2px solid #fff;box-shadow:0 1px 4px #0008}.msm b i{transform:rotate(45deg);font:700 14px 'B612',sans-serif;color:#fff;font-style:normal}
 #rinfo .elv{color:#9fe3ff}
+#wft .wftl{display:flex;align-items:center;gap:6px;font:700 11px 'B612',sans-serif;color:#9aa6b2;margin-top:4px}#wft .wftl input{flex:1}
 #mic{position:absolute;right:10px;bottom:26px;width:60px;height:60px;border-radius:50%;border:2px solid var(--ln);background:#0b1016dd;color:var(--w);z-index:650;display:grid;place-items:center;cursor:pointer}
 #mic svg{width:28px;height:28px}#mic.listen{border-color:#ff4d4d;box-shadow:0 0 0 4px #ff4d4d55}#mic.wait{border-color:var(--c)}#mic[hidden]{display:none}
 .acm{background:none;border:0}.acm svg{width:34px;height:34px;display:block;overflow:visible}.acm span{position:absolute;left:30px;top:-4px;font:700 11.5px/1.2 'B612 Mono',monospace;color:#fff;white-space:nowrap;-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:0 0 3px #000}
@@ -328,7 +329,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
   <div id="wkbox" hidden><div class="r"><span id="wkb-t"></span><button id="wkb-x">終了</button></div><div id="wkb-m" class="wkb-b"></div><div id="wkb-adj" class="wkb-b" hidden><button data-wa="-1">◀ 5m戻す</button><button data-wa="0">目印に着いた</button><button data-wa="1">5m進める ▶</button></div></div>
   <div id="lgchip" hidden><button id="lgc-p" aria-label="再生・停止">▶</button><span id="lgc-t"></span><button id="lgc-open" aria-label="枠を出す">▴</button></div>
   <div id="lgbox" hidden><div class="r"><span id="lgb-t"></span><span><button id="lgb-p">▶ 再生</button> <button id="lgb-sp">×1</button> <button id="lgb-x">消す</button> <button id="lgb-hide" aria-label="枠をしまう">▾</button></span></div><input type="range" id="lgb-r" min="0" max="0" value="0" aria-label="時刻"><div id="lgb-w" class="note"></div><div class="r" style="justify-content:flex-start;margin-top:4px"><button id="lgb-rain" class="on">雨</button><button id="lgb-wind" class="on">風</button><span id="lgb-gs" class="note"></span></div><div id="lgb-leg" class="lgrl"></div></div>
-  <div id="wft" hidden><button id="wft-x" aria-label="風の時刻バーを隠す">✕</button><span id="wft-l">風 現在</span><input type="range" id="wft-r" min="0" max="72" step="1" value="0" aria-label="風の予報の時刻"><div class="wfts"><span>現在</span><span>24</span><span>48</span><span>72h</span></div></div>
+  <div id="wft" hidden><button id="wft-x" aria-label="風の時刻バーを隠す">✕</button><span id="wft-l">風 現在</span><input type="range" id="wft-r" min="0" max="72" step="1" value="0" aria-label="風の予報の時刻"><div class="wfts"><span>現在</span><span>24</span><span>48</span><span>72h</span></div><div class="wftl"><span>線の濃さ</span><input type="range" id="wft-la" min="0.1" max="1" step="0.05" aria-label="大きい地図の風の線の濃さ"></div></div>
   <div id="trn" hidden></div>
   <div id="rinfo" hidden></div><div id="signx" hidden></div><div id="trbar" hidden></div>
   <div id="pin" hidden></div>
@@ -2555,7 +2556,9 @@ function setTrLv(n,id){const v=V[id||sel];v.cfg.trLv=n;save();applyView(v);trLvU
 trLvUi();$('tr-lv').addEventListener('change',e=>setTrLv(+e.target.value,'big'));$('tr-lv-m').addEventListener('change',e=>setTrLv(+e.target.value,'mini'));
 $('b-trlv').addEventListener('click',()=>{const n=(lvOf(SV())+1)%4;setTrLv(n);msg((sel==='big'?'大地図':'小地図')+'の渋滞：'+['全部（緑・黄・赤）','混雑だけ（黄・赤）','渋滞だけ（赤）','オフ（出さない）'][n])});
 $('wf-on').checked=pref.windFlow!==false;$('wf-on').addEventListener('change',e=>{pref.windFlow=e.target.checked;save();VS.forEach(applyView);if(!e.target.checked)drawAm()});
-VS.forEach(v=>{const l=$('wf-l-'+v.id);l.value=wfLA(v);l.addEventListener('input',e=>{pref['windLA_'+v.id]=+e.target.value;save()})});
+VS.forEach(v=>{const l=$('wf-l-'+v.id);l.value=wfLA(v);l.addEventListener('input',e=>{pref['windLA_'+v.id]=+e.target.value;save();if(v.id==='big')$('wft-la').value=e.target.value})});
+/* 2026-12-16 総司令「色の濃さは調整できるといい」：大きい地図の風の時刻バーにも『線の濃さ』（設定の大きい地図の線の濃さと同じ） */
+$('wft-la').value=wfLA(V.big);$('wft-la').addEventListener('input',e=>{pref.windLA_big=+e.target.value;save();$('wf-l-big').value=e.target.value});['pointerdown','touchstart'].forEach(k=>$('wft-la').addEventListener(k,e=>e.stopPropagation()));
 $('here-key').value=pref.hereKey||'';$('here-save').addEventListener('click',async()=>{const nk=$('here-key').value.trim().replace(/^.*apiKey=/i,'').replace(/[\s"'&].*$/,'');if(nk!==(pref.hereKey||'')){pref.hereKey=nk;pref.hereKeyAt=Date.now()}$('here-key').value=pref.hereKey;save();setTimeout(()=>{try{odSync(true)}catch(e){}},500);
  const el=$('here-st');if(!pref.hereKey){el.textContent='キーを消しました';trOk={};VS.forEach(applyView);return}
  pref.trSrc.hf=1;$('tr-hf').checked=true;save();trOk={};VS.forEach(applyView);el.textContent='HEREのキーを確かめています…';
@@ -4209,7 +4212,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612160220',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612160230',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
