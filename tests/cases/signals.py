@@ -50,20 +50,20 @@ async def main():
     print('OK sigCenter' if '(35.7' in q and ',139.9' in q and KQ else 'NG sigCenter %s'%q[:200])
     # 12/13：取ったマスは端末にしまう（同じ場所は取り直さない）
     n0=len(SQ)+len(KQ);await pg.evaluate("(()=>{const b=document.getElementById('b-sig');b.click();b.click()})()");await pg.wait_for_timeout(1500)
-    ck=await pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('cnsig2')||'{}')).length")
+    ck=await pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('cnsig3')||'{}')).length")
     print('OK sigCache' if len(SQ)+len(KQ)==n0 and ck>0 else 'NG sigCache %s %s %s'%(n0,len(SQ)+len(KQ),ck))
     # 12/13：「打ち切り」の注意書き付きの空っぽの返事は、しまわない
-    RM[0]=1;await pg.evaluate("localStorage.removeItem('cnsig2');__qa.poiMap().panTo([35.8000,139.8000],{animate:false})");await pg.wait_for_timeout(200)
+    RM[0]=1;await pg.evaluate("localStorage.removeItem('cnsig3');__qa.poiMap().panTo([35.8000,139.8000],{animate:false})");await pg.wait_for_timeout(200)
     await pg.evaluate("(()=>{const b=document.getElementById('b-sig');b.click();b.click()})()");await pg.wait_for_timeout(3000)
-    st=await pg.evaluate("[document.getElementById('b-sig').textContent,Object.keys(JSON.parse(localStorage.getItem('cnsig2')||'{}')).length]")
+    st=await pg.evaluate("[document.getElementById('b-sig').textContent,Object.keys(JSON.parse(localStorage.getItem('cnsig3')||'{}')).length]")
     print('OK sigRemark' if '✕' in st[0] and st[1]==0 else 'NG sigRemark %s'%st)
     # 12/13：JSON でない返事（お知らせページ）なら次のサーバーへ
-    RM[0]=0;HT[0]=1;k0=len(KQ);await pg.evaluate("localStorage.removeItem('cnsig2');__qa.poiMap().panTo([35.8500,139.8500],{animate:false})");await pg.wait_for_timeout(200)
+    RM[0]=0;HT[0]=1;k0=len(KQ);await pg.evaluate("localStorage.removeItem('cnsig3');__qa.poiMap().panTo([35.8500,139.8500],{animate:false})");await pg.wait_for_timeout(200)
     await pg.evaluate("(()=>{const b=document.getElementById('b-sig');b.click();b.click()})()");await pg.wait_for_timeout(3000)
     lb=await pg.evaluate("document.getElementById('b-sig').textContent")
     print('OK sigHtml' if len(KQ)>k0 and '✕' not in lb else 'NG sigHtml %s %s'%(lb,len(KQ)-k0))
     # 12/13：自前の中継（worker）が返してくれたら公開サーバーには聞かない
-    HT[0]=0;WK[0]=1;n0=len(SQ)+len(KQ);await pg.evaluate("localStorage.removeItem('cnsig2');__qa.poiMap().panTo([35.6940,139.9831],{animate:false})");await pg.wait_for_timeout(200)
+    HT[0]=0;WK[0]=1;n0=len(SQ)+len(KQ);await pg.evaluate("localStorage.removeItem('cnsig3');__qa.poiMap().panTo([35.6940,139.9831],{animate:false})");await pg.wait_for_timeout(200)
     await pg.evaluate("(()=>{const b=document.getElementById('b-sig');b.click();b.click()})()");await pg.wait_for_timeout(2500)
     lb=await pg.evaluate("document.getElementById('b-sig').textContent")
     print('OK sigWorker' if WQ and len(SQ)+len(KQ)==n0 and '✕' not in lb else 'NG sigWorker %s %s %s'%(lb,len(WQ),len(SQ)+len(KQ)-n0))
