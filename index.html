@@ -2405,10 +2405,10 @@ $('d-form').addEventListener('submit',e=>{e.preventDefault();doSearch($('d-q').v
 $('d-mic').addEventListener('click',()=>{if(!SR){msg('このブラウザは音声入力に対応していません');return}if(window.speechSynthesis)speechSynthesis.cancel();
  try{const r=new SR();r.lang='ja-JP';r.interimResults=false;r.onresult=e=>{const t=e.results[0][0].transcript.replace(/。$/,'');$('d-q').value=t;doSearch(t)};
   r.onend=()=>{$('d-mic').classList.remove('on')};r.start();$('d-mic').classList.add('on');$('d-q').value='';$('d-q').placeholder='どうぞ、話してください…'}catch(e){}});
-$('sh-dest').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
+function destClick(e){const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
  const pick=k=>k[0]==='r'?dRes[+k.slice(1)]:pref.dests[+k.slice(1)];
  if(ds.dfrom){const p=pick(ds.dfrom);if(p){origSet(p);$('sh-dest').scrollTop=0}return}
- if(ds.ffrom){const f=favs.find(x=>String(x.id)===ds.ffrom);if(f){origSet(f);$('sh-dest').scrollTop=0}return}
+ if(ds.ffrom){const f=favs.find(x=>String(x.id)===ds.ffrom);if(f){origSet(f);$('sh-fav').hidden=true;renderDest();$('sh-dest').hidden=false;$('sh-dest').scrollTop=0}return}
  if(ds.dgo&&orig){const p=pick(ds.dgo);if(p)prevRoute(p).then(ok=>{if(ok)$('sh-dest').hidden=true});return}
  if(ds.dgo){const p=pick(ds.dgo);if(!p)return;b.textContent='ルート検索中…';navTo({name:p.name,lat:p.lat,lon:p.lon}).then(ok=>{if(ok)$('sh-dest').hidden=true;else b.textContent='ここへ案内'});return}
  if(ds.dreg){dReg=pick(ds.dreg);renderDest();$('d-reg').scrollIntoView({block:'nearest'});return}
@@ -2416,13 +2416,15 @@ $('sh-dest').addEventListener('click',e=>{const b=e.target.closest('button');if(
  if('rno' in ds){dReg=null;renderDest();return}
  if(ds.fcf!=null){fFilter=+ds.fcf;renderDest();return}
  const f=favs.find(x=>String(x.id)===(ds.fgo||ds.fed||ds.fdel||ds.fsave));
- if(ds.fgo&&f&&orig){prevRoute(f).then(ok=>{if(ok)$('sh-dest').hidden=true});return}
- if(ds.fgo&&f){b.textContent='ルート検索中…';navTo({name:f.name,lat:f.lat,lon:f.lon}).then(ok=>{if(ok)$('sh-dest').hidden=true;else b.textContent='案内'});return}
+ if(ds.fgo&&f&&orig){prevRoute(f).then(ok=>{if(ok){$('sh-dest').hidden=true;$('sh-fav').hidden=true}});return}
+ if(ds.fgo&&f){b.textContent='ルート検索中…';navTo({name:f.name,lat:f.lat,lon:f.lon}).then(ok=>{if(ok){$('sh-dest').hidden=true;$('sh-fav').hidden=true}else b.textContent='案内'});return}
  if(ds.fed&&f){fEdit=fEdit===f.id?null:f.id;renderDest();return}
  if(ds.fsave&&f){const n=document.querySelector('[data-fname]').value.trim();if(n)f.name=n.slice(0,30);f.cat=+document.querySelector('[data-fcat]').value;fEdit=null;fSave();renderDest();return}
  if('fclose' in ds){fEdit=null;renderDest();return}
  if(ds.fdel&&f){if(!b.dataset.arm){b.dataset.arm='1';b.textContent='本当に削除';return}favs=favs.filter(x=>x!==f);tombAdd('favs',f.id);fSave();renderDest();return}
-});
+}
+/* 2026-12-16 総司令「お気に入りの『案内』を押しても動かない」：お気に入りを専用の画面へ移したとき、ボタンの受け口が目的地の画面にしかなかった。両方の画面で受ける */
+$('sh-dest').addEventListener('click',destClick);$('sh-fav').addEventListener('click',destClick);
 $('f-here').addEventListener('click',()=>{dReg={name:'地点 '+fmtD(Date.now())+' '+fmtT(Date.now()),lat:st.lat,lon:st.lon,addr:'登録地点'};renderDest()});
 $('c-save').addEventListener('click',()=>{document.querySelectorAll('[data-cname]').forEach(i=>{const v=i.value.trim();if(v)pref.cats[+i.dataset.cname]=v.slice(0,10)});save();drawFav();renderDest();msg('カテゴリー名を保存しました')});
 $('d-ura').addEventListener('change',()=>{pref.preferUra=$('d-ura').checked;save()});
@@ -4212,7 +4214,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612160230',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612160720',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
