@@ -1710,7 +1710,8 @@ setInterval(()=>{
  cur.rec=cur.rec||[];cur.gev=cur.gev||[];
  if(recN++%5===0){cur.rec.push([Math.round((now-cur.start)/1000),Math.round(st.spd),st.alt==null?null:Math.round(st.alt),+st.gx.toFixed(2),+st.gy.toFixed(2),+st.lat.toFixed(5),+st.lon.toFixed(5)]);hDirty=true}
  const g=Math.hypot(st.gx,st.gy);
- if(g>0.35&&now-gevAt>3000&&st.spd>10){gevAt=now;cur.gev.push([+st.lat.toFixed(5),+st.lon.toFixed(5),+g.toFixed(2),Math.abs(st.gx)>Math.abs(st.gy)?'c':'b']);hDirty=true;drawGm()}
+ /* 2026-12-15：電車・徒歩のときは、手に持ったスマホの揺れを『急な操作』と数えない（Gマップに電車の線路沿いの黄色い点が並んでしまうため） */
+ if(g>0.35&&now-gevAt>3000&&st.spd>10&&!pref.train&&!pref.walk){gevAt=now;cur.gev.push([+st.lat.toFixed(5),+st.lon.toFixed(5),+g.toFixed(2),Math.abs(st.gx)>Math.abs(st.gy)?'c':'b']);hDirty=true;drawGm()}
 },1000);
 function drawGm(){VS.forEach(v=>v.gmL.clearLayers());for(const t of trips)for(const e of t.gev||[])for(const v of VS)if(v.cfg.wx.gm)
  v.gmL.addLayer(L.circleMarker([e[0],e[1]],{radius:e[2]>0.5?7:5,weight:1,color:'#000',fillColor:e[2]>0.5?'#ff4d4d':'#ffd23f',fillOpacity:.9,interactive:false}))}
