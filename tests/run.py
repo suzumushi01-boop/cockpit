@@ -80,6 +80,7 @@ CASES = [
  ('rail2_1215', '路線図を地上の鉄道／地下鉄で出し入れ・クルマのページからも・乗り方の一覧はボタンの位置から下へ', [r"OK railKind", r"OK modeDrop", r"OK modeDropL", r"ERR \[\]"]),
  ('sky_1215', '空タブをどの乗り方でも表示・声の詳しさを直接選ぶ・📡に飛行機の取得状況', [r"OK skyTab2", r"OK acvDirect", r"OK acStatus", r"ERR \[\]"]),
  ('accat_1215', '設定を開いたままでも、飛行機の種類の画面が設定の下に隠れない・報道の種類', [r"OK accatTop", r"ERR \[\]"]),
+ ('wind_alt_1216', '風速を1・5・8・12・16・20・25・30m/sの9色に（地図の風の線・左下・凡例）・左上の海抜は地図の標高（押すとGPS）', [r"OK windColor", r"OK altDem", r"OK windLA", r"ERR \[\]"]),
  ('ui2_1215', 'メニュー②：設定は画面の半分（もう半分は地図）・大きなボタン・感覚ごとの見方・お気に入りは専用の画面', [r"OK setHalf", r"OK setSense", r"OK favSheet", r"ERR \[\]"]),
  ('ui1_1215', 'メニュー①：上に乗り方［🚗🚶🚃📻］、下は［乗り方］［重ねる］［地図］［設定］、◀▶は1ページずつ', [r"OK modeSeg", r"OK layPage", r"OK moved", r"OK pageStep", r"ERR \[\]"]),
  ('xwalk_1215', '信号のない横断歩道の手前で声と文字の注意（オンオフ）・歩行者信号の表示／非表示', [r"OK xwLoad", r"OK xwAlert", r"OK xwOff", r"OK sigPed", r"ERR \[\]"]),
