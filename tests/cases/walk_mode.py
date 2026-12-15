@@ -15,7 +15,7 @@ async def main():
       return await r.abort()
     await pg.route('**/*',route);await pg.goto('https://app/?qa=1');await pg.wait_for_timeout(900);E=pg.evaluate
     # 縦向き（375幅）でも上の帯にボタンが収まる
-    fit=await E("(()=>{const b=['b-wmode','b-lay2','b-menu'].map(i=>document.getElementById(i).getBoundingClientRect());return b.every(r=>r.width>0&&r.right<=innerWidth+1)})()")
+    fit=await E("(()=>{const b=['modeseg','b-lay2','b-menu'].map(i=>document.getElementById(i).getBoundingClientRect());return b.every(r=>r.width>0&&r.right<=innerWidth+1)})()")
     print('OK headerFits' if fit else 'NG headerFits')
     z0=await E("__qa.pref().walk")
     await E("document.getElementById('b-wmode').click()");await pg.wait_for_timeout(400)
