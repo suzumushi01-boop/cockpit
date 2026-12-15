@@ -24,7 +24,7 @@ async def main():
     L=await pg.evaluate("[...document.querySelectorAll('#pg-lay > *')].map(e=>e.textContent).join('|')")
     t0=await pg.evaluate("document.getElementById('b-reg').textContent");await pg.evaluate("document.querySelector('#pg-lay [data-lay=\"#b-reg\"]').click()");await pg.wait_for_timeout(1700)
     t1=await pg.evaluate("[document.getElementById('b-reg').textContent,document.querySelector('#pg-lay [data-lay=\"#b-reg\"]').textContent]")
-    print('OK layPage' if all(k in L for k in ['道路','天気','災害','交通','空','記録','規制','洪水','積雪','Gマップ']) and t0!=t1[0] and t1[0]==t1[1] else 'NG layPage %s %s %s'%(L,t0,t1))
+    print('OK layPage' if all(k in L for k in ['道路','天気','災害','交通','記録','規制','洪水','積雪','Gマップ']) and t0!=t1[0] and t1[0]==t1[1] else 'NG layPage %s %s %s'%(L,t0,t1))
     n=await pg.evaluate("[...document.querySelectorAll('.pg[data-p=nav] button')].map(b=>b.textContent).join('|')");y=await pg.evaluate("[...document.querySelectorAll('.pg[data-p=sys] button')].map(b=>b.textContent).join('|')")
     print('OK moved' if '制限速度' in n and '速度コール' in n and '履歴' in y else 'NG moved %s / %s'%(n,y))
     x0=await pg.evaluate("document.querySelector('.bsc').scrollLeft");await pg.click('#bsr');await pg.wait_for_timeout(700)

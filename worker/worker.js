@@ -70,18 +70,23 @@ export default {
     let res = await cache.match(key);
     if (!res) {
       const srcs = [`https://api.adsb.lol/v2/point/${la}/${lo}/${nm}`, `https://api.airplanes.live/v2/point/${la}/${lo}/${nm}`];
+      let empty = null;
       for (const s of srcs) {
         try {
           const r = await fetch(s, { headers: { 'User-Agent': 'cockpit-nav-relay' } });
           if (!r.ok) continue;
           const j = await r.json();
-          res = new Response(JSON.stringify({ src: new URL(s).host, ac: j.ac || [] }), {
+          const ac = j.ac || [];
+          // 2026-12-16 取得先が0機を返すことがあるので、0機なら次の取得先も試す（0機はキャッシュしない）
+          if (!ac.length && s !== srcs[srcs.length - 1]) { empty = empty || s; continue; }
+          res = new Response(JSON.stringify({ src: new URL(s).host, ac }), {
             headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=10' },
           });
-          ctx.waitUntil(cache.put(key, res.clone()));
+          if (ac.length) ctx.waitUntil(cache.put(key, res.clone()));
           break;
         } catch (e) { /* 次の取得先へ */ }
       }
+      if (!res && empty) res = new Response(JSON.stringify({ src: new URL(empty).host, ac: [] }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=10' } });
       if (!res) return new Response(JSON.stringify({ error: 'upstream' }), { status: 502, headers: { ...cors, 'Content-Type': 'application/json' } });
     }
     const out = new Response(res.body, res);
