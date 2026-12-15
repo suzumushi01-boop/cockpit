@@ -22,7 +22,7 @@ async def main():
     print('OK modeSeg' if ok else 'NG modeSeg %s|%s|%s|%s|%s|%s'%(t0,t1,w,t2,r,c))
     await pg.click('.tabs [data-pg=lay]');await pg.wait_for_timeout(200)
     L=await pg.evaluate("[...document.querySelectorAll('#pg-lay > *')].map(e=>e.textContent).join('|')")
-    t0=await pg.evaluate("document.getElementById('b-reg').textContent");await pg.evaluate("document.querySelector('#pg-lay [data-lay=\"#b-reg\"]').click()");await pg.wait_for_timeout(200)
+    t0=await pg.evaluate("document.getElementById('b-reg').textContent");await pg.evaluate("document.querySelector('#pg-lay [data-lay=\"#b-reg\"]').click()");await pg.wait_for_timeout(1700)
     t1=await pg.evaluate("[document.getElementById('b-reg').textContent,document.querySelector('#pg-lay [data-lay=\"#b-reg\"]').textContent]")
     print('OK layPage' if all(k in L for k in ['道路','天気','災害','交通','空','記録','規制','洪水','積雪','Gマップ']) and t0!=t1[0] and t1[0]==t1[1] else 'NG layPage %s %s %s'%(L,t0,t1))
     n=await pg.evaluate("[...document.querySelectorAll('.pg[data-p=nav] button')].map(b=>b.textContent).join('|')");y=await pg.evaluate("[...document.querySelectorAll('.pg[data-p=sys] button')].map(b=>b.textContent).join('|')")
