@@ -24,5 +24,9 @@ async def main():
     vis=await pg.evaluate("(()=>{const r=document.querySelector('#nd .zbx').getBoundingClientRect();return r.width>0&&r.bottom<=innerHeight})()")
     await pg.screenshot(path='/tmp/zb_p.png')
     print('OK zoomPort' if vis else 'NG zoomPort')
+    await pg.evaluate("document.getElementById('b-train').click()");await pg.wait_for_timeout(1200)
+    o=await pg.evaluate("""(()=>{const z=document.querySelector('#nd .zbx').getBoundingClientRect(),t=document.getElementById('trn').getBoundingClientRect(),k=document.getElementById('back').getBoundingClientRect();
+      const ov=(p,q)=>!(p.right<=q.left||q.right<=p.left||p.bottom<=q.top||q.bottom<=p.top);return [ov(z,t),ov(z,k),z.width>0].join(',')})()""")
+    print('OK zoomTrain' if o=='false,false,true' else 'NG zoomTrain %s'%o)
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())
