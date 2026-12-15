@@ -125,7 +125,7 @@ body.night .pfd,body.night .ann,body.night .bar{filter:brightness(.82)}
 #set-quick{margin:6px 0 8px}#set-quick:empty{display:none}#set-quick h4{flex-basis:100%;margin:6px 0 0;font:700 13px 'B612',sans-serif;color:#9aa6b2}.sblk[hidden]{display:none}.sblk{border-bottom:1px dashed #26313d;padding-bottom:6px}
 /* 2026-12-15 総司令「地図の縮尺はいつも大小の画面から出来るように」：それぞれの地図の左下に －／＋ */
 .zbx{position:absolute;z-index:660;left:8px;bottom:8px;display:flex;gap:6px}.zbx button{width:44px;height:40px;padding:0;border-radius:10px;border:1px solid var(--ln);background:#0b1016cc;color:var(--c);font:700 24px/1 'B612',sans-serif;cursor:pointer}.zbx button:active{background:#0e2230}
-#nd .zbx{flex-direction:column-reverse;bottom:26px}@media (orientation:portrait){#nd .zbx{bottom:22px}#nd .zbx button{height:36px;width:42px}}#mwrap .zbx{left:6px;bottom:6px}body.trnon #nd .zbx{bottom:56px}
+#nd .zbx{flex-direction:column-reverse;bottom:26px}@media (orientation:portrait){#nd .zbx{bottom:22px}#nd .zbx button{height:36px;width:42px}}#mwrap .zbx{left:6px;bottom:6px}body.trnon #nd .zbx{bottom:auto!important;top:72px;left:8px;flex-direction:row}
 #favq{position:absolute;z-index:660;left:8px;top:calc(50% - 52px);min-height:34px;padding:0 10px;border-radius:17px;border:1px solid #ffd24a;background:#0b1016cc;color:#ffd24a;font:700 12px 'B612',sans-serif;cursor:pointer}body.trnon #favq{display:none}
 #back,#mback{position:absolute;z-index:660;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--ln);background:#0b1016cc;color:var(--c);font:700 12px 'B612',sans-serif;cursor:pointer}#back{left:8px;top:50%;transform:translateY(-50%)}body.trnon #back{top:auto;bottom:96px;transform:none}#vback{position:absolute;z-index:660;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--ln);background:#0b1016cc;color:var(--c);font:700 12px 'B612',sans-serif;cursor:pointer;left:8px;top:calc(50% + 26px)}body.trnon #vback{top:auto;bottom:54px}#nd #vback{left:104px;top:50%;transform:translateY(-50%)}body.trnon #nd #vback{transform:none}#mback{right:6px;top:6px}#mwrap.browse #mback,#nd.browse #back,#mwrap.hold #mback{border:2px solid var(--c);background:#0b1016ee;box-shadow:0 0 10px #39d0ff66}
 #pin{position:absolute;left:8px;right:8px;bottom:8px;z-index:700;background:#0b1016f2;border:1px solid var(--c);border-radius:12px;padding:10px 12px;font-size:14px}
@@ -1710,7 +1710,8 @@ setInterval(()=>{
  cur.rec=cur.rec||[];cur.gev=cur.gev||[];
  if(recN++%5===0){cur.rec.push([Math.round((now-cur.start)/1000),Math.round(st.spd),st.alt==null?null:Math.round(st.alt),+st.gx.toFixed(2),+st.gy.toFixed(2),+st.lat.toFixed(5),+st.lon.toFixed(5)]);hDirty=true}
  const g=Math.hypot(st.gx,st.gy);
- if(g>0.35&&now-gevAt>3000&&st.spd>10){gevAt=now;cur.gev.push([+st.lat.toFixed(5),+st.lon.toFixed(5),+g.toFixed(2),Math.abs(st.gx)>Math.abs(st.gy)?'c':'b']);hDirty=true;drawGm()}
+ /* 2026-12-15：電車・徒歩のときは、手に持ったスマホの揺れを『急な操作』と数えない（Gマップに電車の線路沿いの黄色い点が並んでしまうため） */
+ if(g>0.35&&now-gevAt>3000&&st.spd>10&&!pref.train&&!pref.walk){gevAt=now;cur.gev.push([+st.lat.toFixed(5),+st.lon.toFixed(5),+g.toFixed(2),Math.abs(st.gx)>Math.abs(st.gy)?'c':'b']);hDirty=true;drawGm()}
 },1000);
 function drawGm(){VS.forEach(v=>v.gmL.clearLayers());for(const t of trips)for(const e of t.gev||[])for(const v of VS)if(v.cfg.wx.gm)
  v.gmL.addLayer(L.circleMarker([e[0],e[1]],{radius:e[2]>0.5?7:5,weight:1,color:'#000',fillColor:e[2]>0.5?'#ff4d4d':'#ffd23f',fillOpacity:.9,interactive:false}))}
@@ -2398,6 +2399,9 @@ setInterval(()=>{if(!$('sh-set').hidden)setPx()},1500);setDraw();
 /* 2026-12-14 総司令「お気に入りに登録した目的地リストをもっと簡単に呼び出したい」「編集や削除をしたい」：大地図の左の「★ お気に入り」から、お気に入りの一覧（案内・編集・削除）へすぐ行く。声で「お気に入り」でも */
 function favOpen(){renderDest();$('sh-dest').hidden=false;setTimeout(()=>{const h=$('f-list');if(h&&h.previousElementSibling)h.parentNode.querySelector('#f-chips').previousElementSibling.scrollIntoView({block:'start'})},60)}
 $('favq').addEventListener('click',e=>{e.stopPropagation();favOpen()});
+/* 電車モード：縮尺ボタンを TRAIN の帯のすぐ下・右へ（下の操作盤や現在地と重ならないように） */
+setInterval(()=>{const z=document.querySelector('#nd .zbx'),t=$('trn'),n=$('nd');if(!z)return;if(!document.body.classList.contains('trnon')||!t||t.hidden){z.style.top='';return}
+ const y=Math.round(t.getBoundingClientRect().bottom-n.getBoundingClientRect().top+6);if(isFinite(y)&&y>0)z.style.top=y+'px'},700);
 document.querySelectorAll('.zbx').forEach(w=>{['pointerdown','touchstart','mousedown','dblclick'].forEach(k=>w.addEventListener(k,e=>e.stopPropagation()));w.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-zd]');if(!b)return;
  const v=V[w.dataset.zv];if(!v)return;const z=Math.max(5,Math.min(18,v.m.getZoom()+(+b.dataset.zd)));v.m.setView(ctrOf(v.id),z,{animate:false})})});
 setTimeout(drawFav,800);
@@ -4051,7 +4055,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612150940',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612151030',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
