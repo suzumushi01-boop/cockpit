@@ -1,0 +1,30 @@
+import os,asyncio
+# 2026-12-16 総司令「水槽モード（時刻・気温・飛行機・字幕以外を一括で隠し、すぐ戻せる）」「表示パターン①〜⑩」「上の黒い余白が大きすぎる」
+from playwright.async_api import async_playwright
+H=open(os.environ['QA_INDEX'],encoding='utf-8').read()
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(executable_path=os.environ.get('QA_CHROME') or None,args=['--no-sandbox'])
+    pg=await (await b.new_context(viewport={'width':390,'height':844})).new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    async def route(r):
+      u=r.request.url
+      if u.startswith('https://app/'):return await r.fulfill(body=H,content_type='text/html')
+      if 'leaflet.js' in u:return await r.fulfill(path=os.environ['QA_NM']+'/leaflet/dist/leaflet.js',content_type='application/javascript')
+      return await r.abort()
+    await pg.route('**/*',route);await pg.goto('https://app/?qa=1');await pg.wait_for_timeout(800)
+    await pg.evaluate("document.getElementById('go').click()");await pg.wait_for_timeout(400)
+    V="(()=>{const v=id=>{const e=document.querySelector(id);return e&&e.getBoundingClientRect().width>0&&getComputedStyle(e).display!=='none'?1:0};return [v('.bar'),v('.pfd'),v('#mic'),v('#clk'),v('#t-temp'),v('#b-aqua'),v('#modeseg')].join('')})()"
+    a=await pg.evaluate(V);h0=await pg.evaluate("document.getElementById('nd').getBoundingClientRect().height")
+    await pg.click('#b-aqua');await pg.wait_for_timeout(600);b1=await pg.evaluate(V);h1=await pg.evaluate("document.getElementById('nd').getBoundingClientRect().height")
+    await pg.screenshot(path='/tmp/aqua.png')
+    await pg.click('#b-aqua');await pg.wait_for_timeout(600);c=await pg.evaluate(V)
+    print('OK aqua' if a=='1111111' and b1=='0001110' and h1>h0+150 and c=='1111111' else 'NG aqua %s %s %s %s %s'%(a,b1,c,h0,h1))
+    await pg.evaluate("__qa.prefQ.reg=true;document.getElementById('b-pat').click()");await pg.wait_for_timeout(200)
+    await pg.fill('[data-pn=\"2\"]','職場');await pg.click('[data-psave=\"2\"]');await pg.wait_for_timeout(200)
+    sn=await pg.evaluate("JSON.parse(localStorage.getItem('cockpitnav-pat'))[2]")
+    await pg.evaluate("__qa.prefQ.reg=false;localStorage.setItem('cockpitnav',JSON.stringify(__qa.prefQ))")
+    await pg.click('[data-pload=\"2\"]');await pg.wait_for_timeout(2500)
+    r=await pg.evaluate("JSON.parse(localStorage.getItem('cockpitnav')).reg")
+    print('OK pattern' if sn['name']=='職場' and sn['p'].get('reg')==True and 'ttKey' not in sn['p'] and r==True else 'NG pattern %s %s'%(sn['name'],r))
+    print('ERR',errs[:3]);await b.close()
+asyncio.run(main())
