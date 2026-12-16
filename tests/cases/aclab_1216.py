@@ -21,6 +21,10 @@ async def main():
     if not await pg.evaluate("document.querySelector('.pg[data-p=sky] [data-wx=ac]').classList.contains('on')"):await pg.evaluate("document.querySelector('.pg[data-p=sky] [data-wx=ac]').click()")
     await pg.evaluate("__qa.poiMap().setZoom(9,{animate:false})");await pg.evaluate("document.getElementById('b-acst').click()");await pg.wait_for_timeout(3500)
     r=await pg.evaluate("(()=>{const ls=[...document.querySelectorAll('#nd .acm.sm:not(.nol) span')];return [ls.length,ls.map(e=>e.textContent).join('|'),ls[0]?getComputedStyle(ls[0]).display:'',getComputedStyle(__qa.poiMap().getContainer()).getPropertyValue('--acfs')].join(';')})()")
+    det=await pg.evaluate("[...document.querySelectorAll('#nd .acm.sm:not(.nol) span')].map(e=>e.textContent).join('|')")
+    print('OK acSmDetail' if 'A350' in det and 'km/h' in det else 'NG acSmDetail %s'%det)   # 2026-12-16 総司令「詳しいままにして」：広い縮尺でも初めは詳しく
+    await pg.evaluate("document.getElementById('b-acsm').click()");await pg.wait_for_timeout(300)
+    r=await pg.evaluate("(()=>{const ls=[...document.querySelectorAll('#nd .acm.sm:not(.nol) span')];return [ls.length,ls.map(e=>e.textContent).join('|'),ls[0]?getComputedStyle(ls[0]).display:'',getComputedStyle(__qa.poiMap().getContainer()).getPropertyValue('--acfs')].join(';')})()")
     await pg.screenshot(path='/tmp/aclab.png')
     print('OK acSmallLabel' if r.startswith('2;') and 'JAL516' in r and '2,134' in r and '日本航空' not in r and ';block;' in r and r.split(';')[-1].strip()=='0.82' else 'NG acSmallLabel %s'%r)
     print('ERR',errs[:3]);await b.close()
