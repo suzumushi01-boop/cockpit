@@ -200,7 +200,7 @@ body.aqua #nd .leaflet-marker-icon:not(.acm){display:none!important}body.aqua .t
 .patr{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;align-items:center;border-top:1px solid var(--ln);padding:6px 0}.patr b{font-size:20px;color:var(--c)}.patr input{min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid var(--ln);border-radius:8px;padding:0 8px}.patr small{grid-column:2/-1;color:#7d8995;font-size:11px;margin-top:-4px}
 body.umenu .tabs button:not([data-pg^=u]){display:none!important}
 .mnt{border:1px solid var(--ln);border-radius:10px;padding:6px 8px;margin:6px 0}.mnr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0}.mnr input{flex:1;min-width:110px;min-height:42px;font-size:16px;background:#000;color:#eef3f6;border:1px solid var(--ln);border-radius:8px;padding:0 8px}.mnr .gi{margin-left:18px}.mnr button{min-height:42px;min-width:42px}
-.mni{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;border-top:1px solid #1c2530;padding:5px 0}.mni span{font:600 14px 'B612',sans-serif;overflow:hidden;text-overflow:ellipsis}.mni select{min-height:42px;font-size:14px;max-width:46vw;background:#000;color:#eef3f6;border:1px solid var(--ln);border-radius:8px}.mni button{min-height:42px;min-width:40px}
+.mni{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;border-top:1px solid #1c2530;padding:5px 0}.mni span{font:600 14px 'B612',sans-serif;overflow:hidden;text-overflow:ellipsis}.mni select{min-height:42px;font-size:14px;max-width:46vw;background:#000;color:#eef3f6;border:1px solid var(--ln);border-radius:8px}.mni button{min-height:42px;min-width:40px}.mni span{max-height:3.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.mni small{color:#7fd6ff;font:600 11px 'B612',sans-serif}.mni.mv{background:#0e2a3a;transition:background .6s}.mnh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:6px 0 2px}.mnh button{min-height:40px;font-size:14px}.mnh button.on{border-color:#39d0ff;color:#39d0ff}
 #mic{position:absolute;right:10px;bottom:26px;width:60px;height:60px;border-radius:50%;border:2px solid var(--ln);background:#0b1016dd;color:var(--w);z-index:650;display:grid;place-items:center;cursor:pointer}
 #mic svg{width:28px;height:28px}#mic.listen{border-color:#ff4d4d;box-shadow:0 0 0 4px #ff4d4d55}#mic.wait{border-color:var(--c)}#mic[hidden]{display:none}
 .acm{background:none;border:0}.acm svg{width:34px;height:34px;display:block;overflow:visible}.acm span{position:absolute;left:30px;top:-4px;font:700 calc(11.5px*var(--acfs,1))/1.2 'B612 Mono',monospace;color:#fff;white-space:nowrap;-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:0 0 3px #000}
@@ -462,11 +462,11 @@ body.trnon #nd>.tgtb{bottom:96px!important}
  <details style="margin-top:14px"><summary style="min-height:44px;line-height:44px;color:#9aa6b2">カテゴリー名を変える</summary><div id="c-edit"></div><div class="rrow"><button id="c-save" class="on">カテゴリー名を保存</button></div></details>
  <p class="note">声で「船橋駅まで案内」「自宅に帰る」「洗車場へ行きたい」「郵便番号273-0005」「今の場所をお気に入りに登録」と言えます。データ：国土地理院・OpenStreetMap／Nominatim・HeartRails Geo API／zipcloud（郵便番号）・OSRM（ルート）。</p>
 </div></div>
-<div class="sheet" id="sh-menu" hidden><div class="shin"><header><b>🧩 メニューの編集</b><button data-close>閉じる</button></header><p class="note">下のタブ（第1階層）・タブの中のグループ（第2階層）・ボタン（第3階層）を自由に並べ替えられます。変えるとすぐ下のメニューに反映。元のボタンと同じ動き・表示です。</p><div class="bands"><button id="mn-def">おすすめの並びに戻す</button><button id="mn-classic">前の並び（クルマ・空・重ねる・地図・設定）</button></div><h3>タブとグループ</h3><div id="mn-tabs"></div><h3>全機能一覧（どのタブ・グループに置くか）</h3><input id="mn-q" type="search" placeholder="🔍 機能を探す" style="width:100%;min-height:42px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:10px;padding:0 12px;box-sizing:border-box"><div id="mn-items"></div></div></div>
-<div class="sheet" id="sh-pat" hidden><div class="shin"><header><b>🎛 表示パターン ①〜⑩</b><button data-close>閉じる</button></header><p class="note">今の表示（地図の種類・重ねるもの・向き・信号や飛行機の表示など）を覚えておき、押すだけで戻せます。キー・お気に入り・音の設定は変わりません。</p><div id="pat-list"></div></div></div>
+<div class="sheet" id="sh-menu" hidden><div class="shin"><header><b>🧩 メニューの編集</b><button data-close>閉じる</button></header><p class="note">下のタブ（第1階層）・タブの中のグループ（第2階層）・ボタン（第3階層）を自由に並べ替えられます。変えるとすぐ下のメニューに反映。元のボタンと同じ動き・表示です。</p><div class="bands"><button id="mn-def">おすすめの並びに戻す</button><button id="mn-classic">前の並び（クルマ・空・重ねる・地図・設定）</button></div><h3>タブとグループ</h3><div id="mn-tabs"></div><h3>全機能一覧（どのタブ・グループに置くか）</h3><input id="mn-q" type="search" placeholder="🔍 機能を探す" style="width:100%;min-height:42px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:10px;padding:0 12px;box-sizing:border-box"><div class="mnh"><button id="mn-sn">機能の名前で並べる</button><button id="mn-sp" class="on">置き場所で並べる</button></div><div id="mn-items"></div></div></div>
+<div class="sheet" id="sh-pat" hidden><div class="shin"><header><b>🎛 表示パターン ①〜⑩</b><button data-close>閉じる</button></header><p class="note">今の表示（地図の種類・重ねるもの・向き・信号や飛行機の表示・メニューの並びなど）を覚えておき、押すだけで戻せます。OneDrive で同期すると、3台どの端末でも同じ①〜⑩が使えます。キー・お気に入り・音の設定は変わりません。</p><h3>①〜⑩（どの端末からも同じ①〜⑩が使えます）</h3><div id="pat-list"></div><h3>ほかの端末の今の設定</h3><p class="note">OneDrive で同期すると、ほかの端末の設定がここに届きます。自動では変わりません。押したときだけ、この端末に取り込みます（キー・お気に入りは変わりません）。</p><div id="pat-dev"></div></div></div>
 <div class="sheet" id="sh-fav" hidden><div class="shin"><header><b>★ お気に入り地点</b><button data-close>閉じる</button></header><div id="fav-host"></div></div></div>
 <button id="dewal" hidden></button>
-<button id="newver" hidden>新しい版があります ・ タップで更新</button>
+<button id="newver" hidden>新しいバージョンが使用可能になりました。（タップで更新）</button>
 <div id="dirt" aria-hidden="true"><header><b>DIRT LAB</b><span class="sub">画像差分指数（試験）・汚れ度ではありません・写真のGPSは読みません</span><button id="dt-x">◀ 戻る</button></header>
 <div class="body"><section class="dtin"><div class="r"><label class="fb">📷 写真<input type="file" id="dt-file" accept="image/*"></label><select id="dt-part" aria-label="部位"></select><select id="dt-state" aria-label="状態"><option value="usual">ふだん</option><option value="pre">洗車前</option><option value="rinse">水洗い後（非接触）</option><option value="dry">乾燥後</option><option value="coat">施工後</option></select></div>
 <div class="r"><label><input type="checkbox" id="dt-base"> 清浄の基準にする（乾燥後・施工後だけ）</label><select id="dt-hl" aria-label="目視の段階"><option value="">目視：未評価</option><option value="0">0 認めない</option><option value="1">1 微量</option><option value="2">2 軽度</option><option value="3">3 中程度</option><option value="4">4 強い</option><option value="5">5 非常に強い</option></select></div>
@@ -2551,7 +2551,8 @@ const MREG={},MKEYS=[];
   if(!k){const a=['wx','hz','fx','acvs'].find(x=>b.dataset[x]);if(!a)continue;k=`${pg}:${a}=${b.dataset[a]}`}
   if(used[k]){used[k]++;k=k+'@'+used[k]}else used[k]=1;if(MREG[k])continue;MREG[k]={el:b};MKEYS.push(k)}
  const ctl=(k,pg,n)=>{const els=[...document.querySelectorAll(`.pg[data-p=${pg}]>:not(button)`)];if(els.length){MREG[k]={ctl:els,name:n};MKEYS.push(k)}};ctl('ctl:sky','sky','✈ 飛行機の距離・高度の数字');ctl('ctl:map','map','ハザードの濃さ')}
-const mLab=k=>{const r=MREG[k];if(!r)return k;if(r.name)return r.name;const t=r.el.textContent.trim()||r.el.getAttribute('aria-label')||r.el.title||k;return t};
+const MNAME={'#b-acst':'📡 飛行機の取得状況'};   // 2026-12-16 総司令：中身が変わるボタンは決まった名前で一覧に出す
+const mLab=k=>{const r=MREG[k];if(!r)return k;if(MNAME[k])return MNAME[k];if(r.name)return r.name;const t=r.el.textContent.trim()||r.el.getAttribute('aria-label')||r.el.title||k;return t};
 const MENU0={tabs:[
  {n:'道路',g:[{n:'案内',i:['#b-dest','#b-rp','#b-route','#b-stop','#b-poi','#b-park','#b-xw','#b-lane','#b-crs']},{n:'地図に',i:['#b-sig','#b-sigp','#b-sgnm','#b-sgst','#b-reg','#b-ow','#b-trlv','#b-road','#b-addr','#b-busc','#b-busw','#b-cvs']},{n:'徒歩',i:['#b-walk','#b-car']},{n:'走り',i:['#b-lim','#b-spc','#b-rec','#b-past','run:wx=gm']}]},
  {n:'鉄道',g:[{n:'電車',i:['#b-train','#b-trp','#b-exit']},{n:'路線図',i:['map:wx=rail','#b-rlr','#b-rls']}]},
@@ -2575,13 +2576,22 @@ function menuBuild(){document.querySelectorAll('.tabs [data-pg^=u],.bsc .pg[data
 function menuSync(){for(const[b,o]of MPX){const t=o.textContent.trim()||o.getAttribute('aria-label')||'';if(b.textContent!==t)b.textContent=t;b.classList.toggle('on',o.classList.contains('on'));b.disabled=o.disabled}}
 setInterval(menuSync,1500);
 function menuSave(c){pref.menu2=c;save();menuBuild();menuEd()}
+let mnSort={k:'place',d:1},mnMoved=null;
 function menuEd(){const c=mCfg();if(!c){$('mn-tabs').innerHTML='<p class="note">今は前の並びです。『おすすめの並びに戻す』で自由な並びにできます。</p>';$('mn-items').innerHTML='';return}
  $('mn-tabs').innerHTML=c.tabs.map((t,ti)=>`<div class="mnt"><div class="mnr"><input data-tn="${ti}" value="${esc(t.n)}" maxlength="8" aria-label="タブの名前"><button data-tu="${ti}" aria-label="タブを左へ">◀</button><button data-td="${ti}" aria-label="タブを右へ">▶</button><button data-tx="${ti}">削除</button></div>${t.g.map((g,gi)=>`<div class="mnr"><span class="gi">└</span><input data-gn="${ti}.${gi}" value="${esc(g.n)}" maxlength="10" aria-label="グループの名前"><button data-gu="${ti}.${gi}">▲</button><button data-gd="${ti}.${gi}">▼</button><button data-gx="${ti}.${gi}">削除</button></div>`).join('')}<div class="mnr"><span class="gi">└</span><button data-ga="${ti}">＋ グループを足す</button></div></div>`).join('')+(c.tabs.length<10?'<button id="mn-ta">＋ タブを足す</button>':'');
  const opts=c.tabs.flatMap((t,ti)=>t.g.map((g,gi)=>[`${ti}.${gi}`,`${t.n} ▸ ${g.n}`])),q=($('mn-q').value||'').trim().toLowerCase();
  const where=k=>{for(const[ti,t]of c.tabs.entries())for(const[gi,g]of t.g.entries())if(g.i.includes(k))return`${ti}.${gi}`;return(c.hide||[]).includes(k)?'hide':''};
- $('mn-items').innerHTML=MKEYS.filter(k=>!q||mLab(k).toLowerCase().includes(q)).map(k=>{const w=where(k);return`<div class="mni"><span>${esc(mLab(k))}</span><select data-mv="${esc(k)}">${w?'':'<option value="" selected>（未分類）</option>'}${opts.map(([v,n])=>`<option value="${v}"${v===w?' selected':''}>${esc(n)}</option>`).join('')}<option value="hide"${w==='hide'?' selected':''}>表示しない</option></select><button data-iu="${esc(k)}" aria-label="上へ"${w&&w!=='hide'?'':' disabled'}>▲</button><button data-id="${esc(k)}" aria-label="下へ"${w&&w!=='hide'?'':' disabled'}>▼</button></div>`}).join('')}
+ /* 2026-12-16 総司令「矢印を押しても反応がない。左の列でも真ん中の列でも並べ替えられて、矢印で順番を変えられるといい」：
+    矢印は置き場所の中の順番を変えるので、一覧も置き場所の順（タブ→グループ→何番目）に並べる。グループの端で押すと、となりのグループへ移る */
+ const pos=k=>{for(const[ti,t]of c.tabs.entries())for(const[gi,g]of t.g.entries()){const i=g.i.indexOf(k);if(i>=0)return[ti,gi,i]}return(c.hide||[]).includes(k)?[98,0,0]:[99,0,0]};
+ const MS=mnSort,ks=MKEYS.filter(k=>!q||mLab(k).toLowerCase().includes(q));
+ ks.sort(MS.k==='name'?(a,b)=>mLab(a).replace(/^[^\p{L}\p{N}]+/u,'').localeCompare(mLab(b).replace(/^[^\p{L}\p{N}]+/u,''),'ja')*MS.d:(a,b)=>{const A=pos(a),B=pos(b);return((A[0]-B[0])||(A[1]-B[1])||(A[2]-B[2]))*MS.d});
+ $('mn-sn').classList.toggle('on',MS.k==='name');$('mn-sp').classList.toggle('on',MS.k!=='name');$('mn-sn').textContent='機能の名前で並べる'+(MS.k==='name'?(MS.d>0?' ▲':' ▼'):'');$('mn-sp').textContent='置き場所で並べる'+(MS.k!=='name'?(MS.d>0?' ▲':' ▼'):'');
+ $('mn-items').innerHTML=ks.map(k=>{const w=where(k),P=pos(k),on=w&&w!=='hide';return`<div class="mni${k===mnMoved?' mv':''}" data-mrow="${esc(k)}"><span>${esc(mLab(k))}${on?`<br><small>${P[2]+1}番目</small>`:''}</span><select data-mv="${esc(k)}">${w?'':'<option value="" selected>（未分類）</option>'}${opts.map(([v,n])=>`<option value="${v}"${v===w?' selected':''}>${esc(n)}</option>`).join('')}<option value="hide"${w==='hide'?' selected':''}>表示しない</option></select><button data-iu="${esc(k)}" aria-label="上へ"${on?'':' disabled'}>▲</button><button data-id="${esc(k)}" aria-label="下へ"${on?'':' disabled'}>▼</button></div>`}).join('');
+ if(mnMoved){const r=[...document.querySelectorAll('#mn-items [data-mrow]')].find(e=>e.dataset.mrow===mnMoved);if(r)r.scrollIntoView({block:'nearest'});setTimeout(()=>{mnMoved=null;document.querySelectorAll('#mn-items .mv').forEach(e=>e.classList.remove('mv'))},900)}}
 $('b-menued').addEventListener('click',()=>{menuEd();$('sh-menu').hidden=false});
 $('mn-q').addEventListener('input',menuEd);
+$('mn-sn').addEventListener('click',()=>{mnSort=mnSort.k==='name'?{k:'name',d:-mnSort.d}:{k:'name',d:1};menuEd()});$('mn-sp').addEventListener('click',()=>{mnSort=mnSort.k==='place'?{k:'place',d:-mnSort.d}:{k:'place',d:1};menuEd()});
 $('mn-def').addEventListener('click',()=>{menuSave(JSON.parse(JSON.stringify(MENU0)));msg('おすすめの並びにしました')});
 $('mn-classic').addEventListener('click',()=>{pref.menu2={classic:true};save();menuBuild();menuEd();setPage('map');msg('前の並びに戻しました（設定 → 🧩 メニューを編集 から自由な並びに戻せます）')});
 $('sh-menu').addEventListener('change',e=>{const c=mCfg();if(!c)return;const d=e.target.dataset;
@@ -2596,7 +2606,10 @@ $('sh-menu').addEventListener('click',e=>{const b=e.target.closest('button');if(
  const tg=x=>x.split('.').map(Number);
  if(d.gu){const[a,g]=tg(d.gu);sw(c.tabs[a].g,g,g-1);return menuSave(c)}if(d.gd){const[a,g]=tg(d.gd);sw(c.tabs[a].g,g,g+1);return menuSave(c)}
  if(d.gx){const[a,g]=tg(d.gx);if(!b.dataset.arm){b.dataset.arm=1;b.textContent='本当に削除';return}c.tabs[a].g.splice(g,1);return menuSave(c)}
- if(d.iu||d.id){const k=d.iu||d.id;for(const t of c.tabs)for(const g of t.g){const i=g.i.indexOf(k);if(i>=0){sw(g.i,i,d.iu?i-1:i+1);return menuSave(c)}}}});
+ if(d.iu||d.id){const k=d.iu||d.id,up=!!d.iu,G=c.tabs.flatMap((t,ti)=>t.g.map((g,gi)=>({g,n:`${t.n} ▸ ${g.n}`})));for(const[x,o]of G.entries()){const i=o.g.i.indexOf(k);if(i<0)continue;
+   const j=up?i-1:i+1;mnMoved=k;if(mnSort.k==='name')mnSort={k:'place',d:1};
+   if(j>=0&&j<o.g.i.length){sw(o.g.i,i,j);menuSave(c);return msg(`${mLab(k)}：${o.n} の ${j+1}番目へ`)}
+   const N=G[up?x-1:x+1];if(!N)return msg(up?'いちばん上です':'いちばん下です');o.g.i.splice(i,1);if(up)N.g.i.push(k);else N.g.i.unshift(k);menuSave(c);return msg(`${mLab(k)}：${N.n} へ移しました`)}}});
 menuBuild();
 {const sc=document.querySelector('.bsc'),L=$('bsl'),R=$('bsr');const up=()=>{L.disabled=sc.scrollLeft<=2;R.disabled=sc.scrollLeft+sc.clientWidth>=sc.scrollWidth-2};
  const go=d=>{/* 2026-12-15 総司令「スクロールは行きすぎて大変」：◀▶はちょうど1ページずつ。見切れたボタンが先頭に来るように止める */
@@ -2669,7 +2682,8 @@ async function odInit(){if(!pref.odClient)return null;if(msalApp)return msalApp;
   odSt(odAcct?'サインイン中：'+odAcct.username:'サインインしていません');return msalApp}catch(e){odSt('ログイン部品を読み込めません');return null}}
 async function odToken(){const a=await odInit();if(!a||!odAcct)throw 0;try{return(await a.acquireTokenSilent({scopes:OD_SCOPES,account:odAcct})).accessToken}catch(e){if((st.spd||0)>5||guide){odSt('サインインの更新が必要です（止まったら自動で行います）');odNeed=true;throw 0}await a.acquireTokenRedirect({scopes:OD_SCOPES,account:odAcct});throw 0}}
 let odNeed=false;
-function buildData(){return{app:'cockpit-nav',ver:2,exported:new Date().toISOString(),device:navigator.platform||'',routes,trips:trips.filter(t=>t.keep),favs,cats:pref.cats,dests:pref.dests,wash,mnt,ck:pref.ck,...(keysOut()?{keys2:keysOut()}:{})}}   // 渋滞のキーは、利用者が共有を承認したときだけ自分の OneDrive 経由でほかの端末に渡す
+function bdX(){try{return{pats:patAll(),devs:devAll(true),walks}}catch(e){return{}}}   // 読み込みの途中で呼ばれても止まらない
+function buildData(){return{app:'cockpit-nav',ver:2,exported:new Date().toISOString(),device:navigator.platform||'',routes,trips:trips.filter(t=>t.keep),favs,cats:pref.cats,dests:pref.dests,wash,mnt,ck:pref.ck,...bdX(),...(keysOut()?{keys2:keysOut()}:{})}}   // 渋滞のキーは、利用者が共有を承認したときだけ自分の OneDrive 経由でほかの端末に渡す
 /* APIキーの共有（初期はオフ）：keys2 = {v:2, tt:{k,at}, here:{k,at}}。キーごとに新しいほうを使う。del は「OneDrive上のキーを削除した」印（ほかの端末のキーは消さない） */
 const keyShareOn=()=>pref.keyShare===true,KEYN=['tt','here'],kk=n=>n+'Key',ka=n=>n+'KeyAt';
 function keysOut(){if(!keyShareOn())return null;const o={v:2};for(const n of KEYN)if(pref[kk(n)])o[n]={k:pref[kk(n)],at:+pref[ka(n)]||1};return o.tt||o.here?o:null}
@@ -2682,6 +2696,9 @@ function keysIn(d){if(!keyShareOn())return;const K=keysNorm(d);let got=[];   // 
  pref[kk(n)]=e.k;pref[ka(n)]=e.at;got.push(n==='tt'?'TomTom':'HERE');if(n==='tt'){delete pref.ttOrbis;delete pref.ttOrbisFix}}
  if(!got.length)return;save();try{$('tt-key').value=pref.ttKey||'';$('here-key').value=pref.hereKey||'';trOk={};VS.forEach(applyView);trChip();msg('ほかの端末から渋滞のキー（'+got.join('・')+'）を受け取りました')}catch(e){}}
 function replaceData(d){if(!d||d.app!=='cockpit-nav')return false;const ok=p=>Array.isArray(p)&&p.length>=2&&p.every(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1]));
+ try{if(Array.isArray(d.pats)){const A=patAll(),P=d.pats.slice(0,10);let ch=0;for(let i=0;i<P.length;i++){const b=P[i];if(b&&b.p&&typeof b.p==='object'&&(!A[i]||(+b.t||0)>(+A[i].t||0))){A[i]={name:String(b.name||'パターン'+NUMS[i]).slice(0,16),t:+b.t||Date.now(),p:b.p,from:String(b.from||'').slice(0,20)};ch=1}}if(ch)try{localStorage.setItem(PATK,JSON.stringify(A))}catch(e){}}
+ if(d.devs&&typeof d.devs==='object'){const D=devAll(false);for(const id in d.devs){if(id===pref.devId)continue;const x=d.devs[id];if(x&&x.p&&typeof x.p==='object'&&(!D[id]||(+x.t||0)>(+D[id].t||0)))D[id]={name:String(x.name||'').slice(0,20),t:+x.t||0,p:x.p}}try{localStorage.setItem(DEVK,JSON.stringify(D))}catch(e){}}
+ if(Array.isArray(d.walks)){const tw=(d.tomb&&d.tomb.walks)||{},have=new Set(walks.map(w=>String(w.id)));for(const w of d.walks)if(w&&w.id!=null&&ok(w.pts)&&!have.has(String(w.id)))walks.push({id:+w.id,name:String(w.name||'歩き道').slice(0,40),o:w.o,pts:w.pts.map(q=>[+q[0],+q[1]]),marks:Array.isArray(w.marks)?w.marks:[],len:w.len,steps:+w.steps||0});walks=walks.filter(w=>!tw[String(w.id)]).sort((a,b)=>b.id-a.id);wkSaveAll()}}catch(e){}
  if(Array.isArray(d.routes))routes=d.routes.filter(r=>r&&ok(r.pts)).map(r=>({id:+r.id,name:String(r.name||'裏道').slice(0,30),pts:r.pts.map(q=>[+q[0],+q[1]]),dist:+r.dist||lenOf(r.pts),created:+r.created||Date.now(),memo:String(r.memo||'').slice(0,200),bands:Array.isArray(r.bands)?r.bands.filter(b=>BANDS.includes(b)):[],runs:Array.isArray(r.runs)?r.runs.filter(z=>z&&isFinite(z.dur)):[],elev:Array.isArray(r.elev)?r.elev:undefined}));
  if(Array.isArray(d.favs))favs=d.favs.filter(f=>f&&isFinite(f.lat)&&isFinite(f.lon)).map(f=>({id:+f.id,name:String(f.name||'地点').slice(0,30),lat:+f.lat,lon:+f.lon,cat:Math.max(0,Math.min(9,+f.cat||0)),addr:String(f.addr||'').slice(0,60)}));
  if(Array.isArray(d.cats)&&d.cats.length===10)pref.cats=d.cats.map((c,i)=>String(c||CDEF[i]).slice(0,10));keysIn(d);
@@ -2703,12 +2720,17 @@ function mergeData(d){const tl=pref.tomb||{},tr=d.tomb||{},T={},cut=Date.now()-1
  for(const k of['routes','favs','wash','trips']){const M=new Map();const A=(rNew?[loc[k],d[k]]:[d[k],loc[k]]);for(const arr of A)for(const it of arr||[])if(it&&it.id!=null)M.set(String(it.id),it);
   out[k]=[...M.values()].filter(it=>!T[k][String(it.id)])}
  for(const k of['cats','dests','mnt','ck'])out[k]=rNew&&d[k]!=null?d[k]:loc[k];
+ /* 2026-12-16 総司令「どの端末でも全ての設定・データを3台みんなで差分追加同期。設定はパターンから各自の端末で取り込む」：
+    パターン①〜⑩は番号ごとに新しいほう、各端末の今の設定（devs）は端末ごとに新しいほう、歩き道は足し合わせ（消したものは消す） */
+ {const P=[],A=loc.pats||[],B=Array.isArray(d.pats)?d.pats:[];for(let i=0;i<10;i++){const a=A[i],b=B[i];P[i]=!a?(b||null):!b?a:((+b.t||0)>(+a.t||0)?b:a)}while(P.length&&!P[P.length-1])P.pop();out.pats=P}
+ {const D={};for(const src of[d.devs||{},loc.devs||{}])for(const id in src){const x=src[id];if(x&&x.p&&(+x.t||0)>Date.now()-180*DAY&&(!D[id]||(+x.t||0)>(+D[id].t||0)))D[id]=x}out.devs=D}
+ {T.walks={};for(const src of[tl.walks||{},tr.walks||{}])for(const id in src)if(src[id]>cut)T.walks[id]=Math.max(T.walks[id]||0,src[id]);const M=new Map();for(const arr of[d.walks,loc.walks])for(const w of arr||[])if(w&&w.id!=null&&Array.isArray(w.pts)&&!M.has(String(w.id)))M.set(String(w.id),w);out.walks=[...M.values()].filter(w=>!T.walks[String(w.id)]).sort((a,b)=>b.id-a.id)}
  const KR=keysNorm(d),KL=keysNorm({keys2:loc.keys2}),KO={};   // キーごとに新しいほう（共有オフの端末は自分のキーを出さず、OneDrive上のキーはそのまま残す）
  for(const n of KEYN){const r=KR[n],l=KL[n],w=!r?l:!l?r:(l.at>r.at?l:r);if(w)KO[n]=w}
  if(pref.keyDelAt){for(const n of KEYN)if(!KO[n]||KO[n].at<=pref.keyDelAt)KO[n]={k:'',at:pref.keyDelAt,del:1}}   // 「OneDrive上のキーを削除」：削除の印を新しくする
  else if(d.keys)out.keys=d.keys;   // 旧形式は利用者が削除するまで そのまま残す（古い版の端末のため）
  if(KO.tt||KO.here)out.keys2={v:2,...KO};return out}
-const sig=d=>JSON.stringify(['routes','favs','wash','trips','cats','dests','mnt','ck','keys','keys2'].map(k=>k==='trips'?(d[k]||[]).map(t=>t.id).sort():d[k]));
+const sig=d=>JSON.stringify(['routes','favs','wash','trips','cats','dests','mnt','ck','keys','keys2','pats','devs','walks'].map(k=>k==='trips'||k==='walks'?(d[k]||[]).map(t=>t.id).sort():k==='pats'?(d[k]||[]).map(p=>p?p.t:0):k==='devs'?Object.entries(d[k]||{}).map(([i,x])=>i+':'+x.t).sort():d[k]));
 /* 同期の結果を呼び出し元に返す：{ok:true,put} / {ok:false,why}。処理中に呼ばれたら、次の同期が終わるのを待ってその結果を返す（送れていないのに「送りました」と出さない） */
 let odBusy=false,odAgain=null,odLast=0,odRes=null;const OD_META=OD_PATH.replace(/:\/content$/,'');
 async function odSync(push){if(!odAcct)return(odRes={ok:false,why:'OneDriveにサインインしていない',at:Date.now()});
@@ -3488,16 +3510,25 @@ function aquaSet(on){on=!!on;if(on===document.body.classList.contains('aqua'))re
 $('b-aqua').addEventListener('click',e=>{e.stopPropagation();aquaSet(!document.body.classList.contains('aqua'))});['pointerdown','touchstart','dblclick'].forEach(k=>$('b-aqua').addEventListener(k,e=>e.stopPropagation()));
 if(pref.aqua)setTimeout(()=>aquaSet(true),1200);
 [['b-aqr','aqRain','rain','雨雲'],['b-aqw','aqWind','wind','風']].forEach(([id,k,w,n])=>{$(id).addEventListener('click',e=>{e.stopPropagation();pref[k]=!pref[k];save();aqLay(w,!!pref[k]);aqUi();msg(`水槽モード：${n}を${pref[k]?'重ねます':'消しました'}`)});['pointerdown','touchstart','dblclick'].forEach(t=>$(id).addEventListener(t,e=>e.stopPropagation()))});
-const PATK='cockpitnav-pat',PATX=/key|Key|token|^od|dests|favs|cats|tomb|Log$|^sync|At$|seat|devId|pbRoot|pbOsm|quakeSeen|mntSaid|bgAuthMsg|wxHome|trRoute|trPat|^page$|setRoom|^mute$|course|^light$|^v(Ja|En|Ac|Rate|Vol)$|^amode|preChime|acVoice|walkTxt|trainTxt|^aqua$|^aqRain$|^aqWind$|lgBoxHide|acSpots|^fbF$/;
+const PATK='cockpitnav-pat',PATX=/devName|key|Key|token|^od|dests|favs|cats|tomb|Log$|^sync|At$|seat|devId|pbRoot|pbOsm|quakeSeen|mntSaid|bgAuthMsg|wxHome|trRoute|trPat|^page$|setRoom|^mute$|course|^light$|^v(Ja|En|Ac|Rate|Vol)$|^amode|preChime|acVoice|walkTxt|trainTxt|^aqua$|^aqRain$|^aqWind$|lgBoxHide|acSpots|^fbF$/;
 const NUMS='①②③④⑤⑥⑦⑧⑨⑩';
 function patAll(){try{const a=JSON.parse(localStorage.getItem(PATK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+/* ほかの端末の今の設定（OneDrive で届く）。自分の分は設定が変わったときだけ日時を新しくする */
+const DEVK='cockpitnav-devs';
+function devAll(withMe){let D={};try{D=JSON.parse(localStorage.getItem(DEVK)||'{}')||{}}catch(e){D={}}if(!withMe){delete D[pref.devId];return D}
+ const p=patSnap(),me=D[pref.devId];if(!me||JSON.stringify(me.p)!==JSON.stringify(p)||me.name!==devName()){D[pref.devId]={name:devName(),t:Date.now(),p};try{localStorage.setItem(DEVK,JSON.stringify(D))}catch(e){}}return D}
+const devName=()=>String(pref.devName||'').trim()||('端末 '+String(pref.devId||'').toUpperCase());
 function patSnap(){const o={};for(const k of Object.keys(pref))if(!PATX.test(k))o[k]=JSON.parse(JSON.stringify(pref[k]));return o}
-function patDraw(){const A=patAll();$('pat-list').innerHTML=[...NUMS].map((n,i)=>{const p=A[i];return`<div class="patr"><b>${n}</b><input data-pn="${i}" value="${esc(p&&p.name||'')}" placeholder="名前（例：通勤・職場・ドライブ）" maxlength="16"><button data-psave="${i}">今の表示を覚える</button><button data-pload="${i}" ${p?'class="on"':'disabled'}>呼び出す</button>${p?`<small>覚えた日時 ${fmtD(p.t)} ${fmtT(p.t)}</small>`:''}</div>`}).join('')}
+function patDraw(){const A=patAll(),D=devAll(false),ids=Object.keys(D).sort((a,b)=>(D[b].t||0)-(D[a].t||0));
+ $('pat-dev').innerHTML=`<div class="patr"><b>📱</b><input id="pat-me" value="${esc(pref.devName||'')}" placeholder="この端末の名前（例：iPhone 11 Pro 黒）" maxlength="20"></div>`+(ids.length?ids.map(id=>`<div class="patr"><b>📲</b><span>${esc(D[id].name||'端末 '+id.toUpperCase())}<br><small>${fmtD(D[id].t)} ${fmtT(D[id].t)} の設定</small></span><button data-dload="${esc(id)}">この設定を取り込む</button></div>`).join(''):'<p class="note">ほかの端末の設定はまだ届いていません（どの端末も OneDrive にサインインして同期すると、ここに並びます）。</p>');
+ $('pat-list').innerHTML=[...NUMS].map((n,i)=>{const p=A[i];return`<div class="patr"><b>${n}</b><input data-pn="${i}" value="${esc(p&&p.name||'')}" placeholder="名前（例：通勤・職場・ドライブ）" maxlength="16"><button data-psave="${i}">今の表示を覚える</button><button data-pload="${i}" ${p?'class="on"':'disabled'}>呼び出す</button>${p?`<small>覚えた日時 ${fmtD(p.t)} ${fmtT(p.t)}${p.from?'・'+esc(p.from):''}</small>`:''}</div>`}).join('')}
 $('b-pat').addEventListener('click',()=>{patDraw();$('sh-pat').hidden=false});
+$('pat-dev').addEventListener('click',e=>{const b=e.target.closest('[data-dload]');if(!b)return;const x=devAll(false)[b.dataset.dload];if(!x)return;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='もう一度押すと取り込みます';return}Object.assign(pref,x.p);save();msg(`${x.name||'ほかの端末'} の設定にします…`);setTimeout(()=>location.reload(),300)});
+$('pat-dev').addEventListener('change',e=>{if(e.target.id!=='pat-me')return;pref.devName=e.target.value.trim().slice(0,20);save();schedUp();msg('この端末の名前：'+devName())});
 $('pat-list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const A=patAll();
- if(b.dataset.psave){const i=+b.dataset.psave,nm=(document.querySelector(`[data-pn="${i}"]`).value||'').trim();A[i]={name:nm||'パターン'+NUMS[i],t:Date.now(),p:patSnap()};try{localStorage.setItem(PATK,JSON.stringify(A))}catch(e){}patDraw();msg(`${NUMS[i]} ${A[i].name} に今の表示を覚えました`);return}
+ if(b.dataset.psave){const i=+b.dataset.psave,nm=(document.querySelector(`[data-pn="${i}"]`).value||'').trim();A[i]={name:nm||'パターン'+NUMS[i],t:Date.now(),p:patSnap(),from:devName()};try{localStorage.setItem(PATK,JSON.stringify(A))}catch(e){}patDraw();msg(`${NUMS[i]} ${A[i].name} に今の表示を覚えました`);schedUp();return}
  if(b.dataset.pload){const i=+b.dataset.pload,p=A[i];if(!p)return;Object.assign(pref,p.p);save();msg(`${NUMS[i]} ${p.name} にします…`);setTimeout(()=>location.reload(),300)}});
-$('pat-list').addEventListener('change',e=>{const i=e.target.dataset.pn;if(i==null)return;const A=patAll();if(A[+i]){A[+i].name=e.target.value.trim().slice(0,16)||A[+i].name;try{localStorage.setItem(PATK,JSON.stringify(A))}catch(e2){}}});
+$('pat-list').addEventListener('change',e=>{const i=e.target.dataset.pn;if(i==null)return;const A=patAll();if(A[+i]){A[+i].name=e.target.value.trim().slice(0,16)||A[+i].name;A[+i].t=Date.now();schedUp();try{localStorage.setItem(PATK,JSON.stringify(A))}catch(e2){}}});
 /* ---------- 積雪・台風（2026-12-15 総司令「ライバルの便利な地図（積雪・台風）を取り込む」） ----------
    積雪：気象庁「今後の雪」の解析積雪深（約5km四方・1時間ごと）を地図に重ねる。冬の間（11月ごろ〜）だけ配信される。
    台風：気象庁の台風情報（今の位置・進路・予報円・暴風域・強風域）を地図に描く。台風がないときは「今はありません」。どちらも初期はオフ、10分〜30分ごとに更新 */
@@ -3629,7 +3660,7 @@ function wkMark(lab){const w=WK;if(!w||w.mode!=='rec')return;w.pts.push([+w.x.to
 function wkStop(save){const w=WK;WK=null;$('wkbox').hidden=true;wkLs.forEach(g=>g.clearLayers());try{if(w&&w.z0)map.setZoom(w.z0,{animate:false});brwOff()}catch(e){}if(!w||w.mode!=='rec'||!save)return;
  if(w.n<10){msg('歩数が少なすぎるので保存しませんでした');return}w.pts.push([+w.x.toFixed(2),+w.y.toFixed(2),w.n]);
  const nm=(prompt('この歩き道の名前（例：東京駅 丸の内北口→丸ビル）','歩き道 '+fmtD(w.t))||'').trim();if(!nm){msg('保存しませんでした');return}
- walks.unshift({id:w.t,name:nm.slice(0,40),o:w.o,pts:w.pts,marks:w.marks,len:pref.wkLen,steps:w.n});wkSaveAll();msg('歩き道を保存しました');wkList()}
+ walks.unshift({id:w.t,name:nm.slice(0,40),o:w.o,pts:w.pts,marks:w.marks,len:pref.wkLen,steps:w.n});wkSaveAll();schedUp();msg('歩き道を保存しました');wkList()}
 /* 案内 */
 function wkPrep(r,rev){const P=r.pts.map(p=>[p[0],p[1]]),M=r.marks.map(m=>({...m}));let Q=P,MM=M;
  if(rev){Q=P.slice().reverse();const n=P.length-1;MM=M.map(m=>({i:n-m.i,lab:m.lab.replace('↑','⇅').replace('↓','↑').replace('⇅','↓').replace('右へ','⇆').replace('左へ','右へ').replace('⇆','左へ')})).reverse()}
@@ -3666,7 +3697,7 @@ $('wk-len').addEventListener('input',e=>{pref.wkLen=+e.target.value;$('wk-len-v'
 $('wk-voice').addEventListener('change',e=>{pref.wkVoice=e.target.checked;save()});
 $('wk-list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.wgo!=null){if(WK)wkStop(false);wkGo(walks[+d.wgo],false)}else if(d.wrev!=null){if(WK)wkStop(false);wkGo(walks[+d.wrev],true)}
- else if(d.wdel!=null){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='本当に削除';return}walks.splice(+d.wdel,1);wkSaveAll();wkList()}});
+ else if(d.wdel!=null){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='本当に削除';return}{const w=walks[+d.wdel];if(w)tombAdd('walks',w.id)}walks.splice(+d.wdel,1);wkSaveAll();wkList();schedUp()}});
 $('wkb-m').innerHTML=WKM.map(m=>`<button data-wm="${m}">${m}</button>`).join('')+'<button data-wm="?">自由入力</button>';
 $('wkb-m').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;let m=b.dataset.wm;if(m==='?'){m=(prompt('目印の名前（例：ドトールの角）')||'').trim().slice(0,20);if(!m)return}wkMark(m)});
 $('wkb-adj').addEventListener('click',e=>{const b=e.target.closest('button');if(b)wkAdj(+b.dataset.wa)});
@@ -4326,7 +4357,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612162200',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612170030',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
@@ -4778,10 +4809,11 @@ function keyLeak(s){s=String(s==null?'':s);for(const k of[pref.ttKey,pref.hereKe
 /* 書くのは Apps/CockpitNav/qa/ だけ（観測の原本には書かない）。位置・APIキー・トークンは証跡に入れない */
 const QA_STATES=['PASS','FAIL','BLOCKED','SKIP','HUMAN_REQUIRED'],QA_DIR='/Apps/CockpitNav/qa/',QAQK='qaQueue',QAKEYS=['build','gps','od','unsent','wx','gap','dew','tomtom','limit','orig','keys'];
 let qaBusy=false,qaLast=null;
+/* 2026-12-16 総司令：新しい版が出ただけで赤い「異常」を出さない。下の緑のお知らせ「新しいバージョンが使用可能になりました。」にする */
 async function qaBuildChk(){const c=new AbortController(),tm=setTimeout(()=>c.abort(),12000);
  try{const r=await fetch(location.origin+location.pathname+'?qa-build='+Date.now(),{cache:'no-store',signal:c.signal});if(!r.ok)return['BLOCKED','配備版を読めない（応答 '+r.status+'）'];
   const m=(await r.text()).match(/const BUILD='(\d+)'/);if(!m)return['BLOCKED','配備版に BUILD が見つからない'];const d=m[1];
-  return d===BUILD?['PASS','実行中 '+BUILD+' ＝ 配備版',0,{deployed:d}]:+d>+BUILD?['FAIL','新しい版 '+d+' が配備済み（実行中 '+BUILD+'）。アプリを開き直してね',1,{deployed:d}]:['BLOCKED','配備版 '+d+' がまだ古い（反映待ち）',0,{deployed:d}]}
+  return d===BUILD?['PASS','実行中 '+BUILD+' ＝ 配備版',0,{deployed:d}]:+d>+BUILD?(($('newver').hidden=false),['FAIL','新しい版 '+d+' が配備済み（実行中 '+BUILD+'）。アプリを開き直してね',0,{deployed:d}]):['BLOCKED','配備版 '+d+' がまだ古い（反映待ち）',0,{deployed:d}]}
  catch(e){return['BLOCKED','配備版を確かめられない（通信）']}finally{clearTimeout(tm)}}
 function qaAge(k){return(Date.now()-Date.parse(k.slice(0,10)+'T'+k.slice(11,13)+':00:00+09:00'))/3600e3}   // 走行記録のキー（YYYY-MM-DD/HH 日本時間）が何時間前か
 async function qaCheck(){const I={},now=wxNow(),hr=+jst(Date.now()).slice(11,13),today=jst(Date.now()).slice(0,10),yday=prevDay(today.replace(/-/g,'/')).replace(/\//g,'-');

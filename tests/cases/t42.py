@@ -63,7 +63,9 @@ async def main():
     r=await pg.evaluate("__qa.qaRun('manual')");S['newer']=False
     bi=[i for i in r['items'] if i['key']=='build'][0]
     w=await pg.evaluate("(e=>!e.hidden&&e.textContent)(document.getElementById('stwarn'))")
-    print('OK warnOnFail' if bi['result']=='FAIL' and bi['notify'] and w and 'BUILDと配備版' in w else 'NG warnOnFail %s %s'%(bi,w))
+    nv=await pg.evaluate("(e=>!e.hidden&&e.textContent)(document.getElementById('newver'))")
+    # 2026-12-16 総司令：新しい版が出ただけなら赤い異常にせず、緑の「新しいバージョンが使用可能になりました。」
+    print('OK warnOnFail' if bi['result']=='FAIL' and not bi['notify'] and not (w and 'BUILDと配備版' in w) and nv and '新しいバージョンが使用可能になりました。' in nv else 'NG warnOnFail %s %s %s'%(bi,w,nv))
     await b.close()
     print('ERR',E[:2])
 asyncio.run(main())
