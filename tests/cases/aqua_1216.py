@@ -17,6 +17,8 @@ async def main():
     a=await pg.evaluate(V);h0=await pg.evaluate("document.getElementById('nd').getBoundingClientRect().height")
     await pg.click('#b-aqua');await pg.wait_for_timeout(600);b1=await pg.evaluate(V);h1=await pg.evaluate("document.getElementById('nd').getBoundingClientRect().height")
     await pg.screenshot(path='/tmp/aqua.png')
+    sb=await pg.evaluate("__qa.acOutT('全日空557便、はねだ発 函館行き、ボーイング787、2時の方向、約8キロ、千葉県船橋市あたり');[getComputedStyle(document.getElementById('aqsub')).display,document.getElementById('aqsub').textContent.includes('函館行き'),getComputedStyle(document.getElementById('msg')).whiteSpace].join(',')")
+    print('OK aquaSub' if sb=='block,true,normal' and 'normal' else 'NG aquaSub %s'%sb)
     await pg.click('#b-aqr');await pg.click('#b-aqw');await pg.wait_for_timeout(200)
     ly=await pg.evaluate("[document.querySelector('.pg[data-p=wx] [data-wx=rain]')?1:0,__qa.prefQ.aqRain,__qa.prefQ.aqWind,getComputedStyle(document.querySelector('#nd .ndc.wx')).display].join(',')")
     await pg.click('#b-aqua');await pg.wait_for_timeout(600);c=await pg.evaluate(V)
