@@ -194,7 +194,7 @@ html.fixins #wxg{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 #rinfo .elv{color:#9fe3ff}
 #wft .wftl{display:flex;align-items:center;gap:6px;font:700 11px 'B612',sans-serif;color:#9aa6b2;margin-top:4px}#wft .wftl input{flex:1}
 #b-aqua{position:absolute;right:8px;top:96px;z-index:660;width:44px;height:44px;border-radius:50%;border:1px solid var(--ln);background:#0b1016cc;font-size:22px;padding:0;cursor:pointer}
-body.aqua #b-aqua{border:2px solid var(--c);background:#0e2230ee}
+body.aqua #b-aqua{border:2px solid var(--c);background:#0e2230ee}.aqx{display:none;position:absolute;right:8px;z-index:660;width:44px;height:44px;border-radius:50%;border:1px solid var(--ln);background:#0b1016cc;font-size:20px;padding:0;cursor:pointer;opacity:.55}.aqx.on{opacity:1;border:2px solid var(--c)}body.aqua .aqx{display:block}#b-aqr{top:148px}#b-aqw{top:200px}body.aqua.aqwind #nd .ndc.wx{display:block!important}
 body.aqua #ck{grid-template:"ann" auto "nd" minmax(0,1fr)/minmax(0,1fr)!important}body.aqua .pfd,body.aqua .bar,body.aqua .anns,body.aqua #modeseg,body.aqua #b-lay2,body.aqua #b-menu,body.aqua #nd .ndc,body.aqua #rose,body.aqua #nctr,body.aqua #favq,body.aqua #back,body.aqua #vback,body.aqua #nd .zbx,body.aqua #mic,body.aqua #b-mute,body.aqua #nd>.tgtb,body.aqua #wxtab,body.aqua #rinfo,body.aqua #xwarn,body.aqua .gd,body.aqua #measb,body.aqua #ttmon,body.aqua #exchip,body.aqua #rgchip,body.aqua #nd .attr,body.aqua #wft,body.aqua #trchip,body.aqua #trbar,body.aqua #signx,body.aqua #pin{display:none!important}
 body.aqua #nd .leaflet-marker-icon:not(.acm){display:none!important}body.aqua .tinfo span:has(#t-rise),body.aqua .tinfo span:has(#t-set),body.aqua .tinfo span:has(#t-pop){display:none!important}body.aqua #msg{bottom:14px;font-size:14px}
 .patr{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;align-items:center;border-top:1px solid var(--ln);padding:6px 0}.patr b{font-size:20px;color:var(--c)}.patr input{min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid var(--ln);border-radius:8px;padding:0 8px}.patr small{grid-column:2/-1;color:#7d8995;font-size:11px;margin-top:-4px}
@@ -339,7 +339,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
   <div id="rinfo" hidden></div><div id="signx" hidden></div><div id="trbar" hidden></div>
   <div id="pin" hidden></div>
   <button id="b-mute" aria-label="今すぐ音を全部止める">🔇</button>
-  <button id="b-aqua" aria-label="水槽モード（飛行機と時刻だけ）">🐠</button>
+  <button id="b-aqua" aria-label="水槽モード（飛行機と時刻だけ）">🐠</button><button id="b-aqr" class="aqx" aria-label="水槽モードに雨雲を重ねる">☔</button><button id="b-aqw" class="aqx" aria-label="水槽モードに風を重ねる">🌬</button>
   <div id="measb" hidden><span id="meas-t">地図の2点をタップしてね</span><button id="meas-r">リセット</button><button id="meas-x">終了</button></div>
   <button id="mic" aria-label="声で操作"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <div class="sg" id="sg" hidden><span id="sg-t"></span><button class="go" id="sg-go">案内する</button><button id="sg-no">あとで</button></div>
@@ -3397,14 +3397,18 @@ V.big.m.on('click',e=>{if(!MEAS.on)return;brwOn();if(MEAS.p.length>=2)MEAS.p=[];
 /* ---------- 水槽モード・表示パターン（2026-12-16 総司令「仕事中、水槽みたいに置いておきたい。年月日・時刻・気温・飛行機・読み上げの字幕以外を一括でオンオフ。すぐ元に戻せるように」「表示設定をパターン①〜⑩まで覚えて」） ----------
    🐠 を押すと、大きい地図だけを画面いっぱいにして、上の年月日・時刻・気温、飛行機、字幕だけを残す（ほかは隠すだけで、設定は変えない）。もう一度押すと元どおり。
    飛行機を出していなかったときだけ一時的に出し、戻すときに消す。表示パターンは pref のうち表示にかかわるものを10個まで端末に覚える */
-const AQ={acOn:false};
+const AQ={acOn:false,prev:null};
+/* 2026-12-16 総司令「雨や風も重ねられた方がいい。オンオフ可能で」：水槽モードの ☔（雨雲）・🌬（風）を押すと重ねる／消す。好みは覚え、戻すと元の表示に */
+function aqLay(k,on){const c=V.big.cfg.wx;if(!!c[k]===on)return;c[k]=on;applyView(V.big);syncBar()}
+function aqUi(){$('b-aqr').classList.toggle('on',!!pref.aqRain);$('b-aqw').classList.toggle('on',!!pref.aqWind);document.body.classList.toggle('aqwind',!!pref.aqWind)}
 function aquaSet(on){on=!!on;if(on===document.body.classList.contains('aqua'))return;document.body.classList.toggle('aqua',on);$('b-aqua').textContent=on?'↩':'🐠';$('b-aqua').setAttribute('aria-label',on?'水槽モードをやめて元に戻す':'水槽モード（飛行機と時刻だけ）');
- if(on){AQ.acOn=!V.big.cfg.wx.ac;if(AQ.acOn){V.big.cfg.wx.ac=true;applyView(V.big);syncBar()}msg('🐠 水槽モード：時刻・気温・飛行機・字幕だけ（↩ で元に戻す）')}
- else{if(AQ.acOn&&V.big.cfg.wx.ac){V.big.cfg.wx.ac=false;applyView(V.big);syncBar()}AQ.acOn=false;msg('元の表示に戻しました')}
+ if(on){AQ.acOn=!V.big.cfg.wx.ac;if(AQ.acOn){V.big.cfg.wx.ac=true;applyView(V.big);syncBar()}AQ.prev={rain:!!V.big.cfg.wx.rain,wind:!!V.big.cfg.wx.wind};aqLay('rain',!!pref.aqRain);aqLay('wind',!!pref.aqWind);aqUi();msg('🐠 水槽モード：時刻・気温・飛行機・字幕だけ（↩ で元に戻す）')}
+ else{if(AQ.acOn&&V.big.cfg.wx.ac){V.big.cfg.wx.ac=false;applyView(V.big);syncBar()}AQ.acOn=false;if(AQ.prev){aqLay('rain',AQ.prev.rain);aqLay('wind',AQ.prev.wind);AQ.prev=null}document.body.classList.remove('aqwind');msg('元の表示に戻しました')}
  pref.aqua=on;save();setTimeout(()=>{try{size()}catch(e){}},80);setTimeout(()=>{try{size()}catch(e){}},400)}
 $('b-aqua').addEventListener('click',e=>{e.stopPropagation();aquaSet(!document.body.classList.contains('aqua'))});['pointerdown','touchstart','dblclick'].forEach(k=>$('b-aqua').addEventListener(k,e=>e.stopPropagation()));
 if(pref.aqua)setTimeout(()=>aquaSet(true),1200);
-const PATK='cockpitnav-pat',PATX=/key|Key|token|^od|dests|favs|cats|tomb|Log$|^sync|At$|seat|devId|pbRoot|pbOsm|quakeSeen|mntSaid|bgAuthMsg|wxHome|trRoute|trPat|^page$|setRoom|^mute$|course|^light$|^v(Ja|En|Ac|Rate|Vol)$|^amode|preChime|acVoice|walkTxt|trainTxt|^aqua$|lgBoxHide|acSpots|^fbF$/;
+[['b-aqr','aqRain','rain','雨雲'],['b-aqw','aqWind','wind','風']].forEach(([id,k,w,n])=>{$(id).addEventListener('click',e=>{e.stopPropagation();pref[k]=!pref[k];save();aqLay(w,!!pref[k]);aqUi();msg(`水槽モード：${n}を${pref[k]?'重ねます':'消しました'}`)});['pointerdown','touchstart','dblclick'].forEach(t=>$(id).addEventListener(t,e=>e.stopPropagation()))});
+const PATK='cockpitnav-pat',PATX=/key|Key|token|^od|dests|favs|cats|tomb|Log$|^sync|At$|seat|devId|pbRoot|pbOsm|quakeSeen|mntSaid|bgAuthMsg|wxHome|trRoute|trPat|^page$|setRoom|^mute$|course|^light$|^v(Ja|En|Ac|Rate|Vol)$|^amode|preChime|acVoice|walkTxt|trainTxt|^aqua$|^aqRain$|^aqWind$|lgBoxHide|acSpots|^fbF$/;
 const NUMS='①②③④⑤⑥⑦⑧⑨⑩';
 function patAll(){try{const a=JSON.parse(localStorage.getItem(PATK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function patSnap(){const o={};for(const k of Object.keys(pref))if(!PATX.test(k))o[k]=JSON.parse(JSON.stringify(pref[k]));return o}
@@ -4242,7 +4246,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612160930',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612161030',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
