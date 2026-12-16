@@ -9,6 +9,7 @@ def png():
     rows+=b'\x00'+bytes(c)*256
   ch=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
   return b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',256,256,8,6,0,0,0))+ch(b'IDAT',zlib.compress(rows))+ch(b'IEND',b'')
+H=open(os.environ['QA_INDEX'],encoding='utf-8').read()
 PNG=png()   # 緑（順調）の帯と赤（渋滞）の帯
 async def main():
   async with async_playwright() as p:
