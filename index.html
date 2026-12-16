@@ -200,7 +200,7 @@ body.aqua #nd .leaflet-marker-icon:not(.acm){display:none!important}body.aqua .t
 .patr{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;align-items:center;border-top:1px solid var(--ln);padding:6px 0}.patr b{font-size:20px;color:var(--c)}.patr input{min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid var(--ln);border-radius:8px;padding:0 8px}.patr small{grid-column:2/-1;color:#7d8995;font-size:11px;margin-top:-4px}
 body.umenu .tabs button:not([data-pg^=u]){display:none!important}
 .mnt{border:1px solid var(--ln);border-radius:10px;padding:6px 8px;margin:6px 0}.mnr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0}.mnr input{flex:1;min-width:110px;min-height:42px;font-size:16px;background:#000;color:#eef3f6;border:1px solid var(--ln);border-radius:8px;padding:0 8px}.mnr .gi{margin-left:18px}.mnr button{min-height:42px;min-width:42px}
-.mni{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;border-top:1px solid #1c2530;padding:5px 0}.mni span{font:600 14px 'B612',sans-serif;overflow:hidden;text-overflow:ellipsis}.mni select{min-height:42px;font-size:14px;max-width:46vw;background:#000;color:#eef3f6;border:1px solid var(--ln);border-radius:8px}.mni button{min-height:42px;min-width:40px}
+.mni{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;border-top:1px solid #1c2530;padding:5px 0}.mni span{font:600 14px 'B612',sans-serif;overflow:hidden;text-overflow:ellipsis}.mni select{min-height:42px;font-size:14px;max-width:46vw;background:#000;color:#eef3f6;border:1px solid var(--ln);border-radius:8px}.mni button{min-height:42px;min-width:40px}.mni span{max-height:3.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.mni small{color:#7fd6ff;font:600 11px 'B612',sans-serif}.mni.mv{background:#0e2a3a;transition:background .6s}.mnh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:6px 0 2px}.mnh button{min-height:40px;font-size:14px}.mnh button.on{border-color:#39d0ff;color:#39d0ff}
 #mic{position:absolute;right:10px;bottom:26px;width:60px;height:60px;border-radius:50%;border:2px solid var(--ln);background:#0b1016dd;color:var(--w);z-index:650;display:grid;place-items:center;cursor:pointer}
 #mic svg{width:28px;height:28px}#mic.listen{border-color:#ff4d4d;box-shadow:0 0 0 4px #ff4d4d55}#mic.wait{border-color:var(--c)}#mic[hidden]{display:none}
 .acm{background:none;border:0}.acm svg{width:34px;height:34px;display:block;overflow:visible}.acm span{position:absolute;left:30px;top:-4px;font:700 calc(11.5px*var(--acfs,1))/1.2 'B612 Mono',monospace;color:#fff;white-space:nowrap;-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:0 0 3px #000}
@@ -462,7 +462,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
  <details style="margin-top:14px"><summary style="min-height:44px;line-height:44px;color:#9aa6b2">カテゴリー名を変える</summary><div id="c-edit"></div><div class="rrow"><button id="c-save" class="on">カテゴリー名を保存</button></div></details>
  <p class="note">声で「船橋駅まで案内」「自宅に帰る」「洗車場へ行きたい」「郵便番号273-0005」「今の場所をお気に入りに登録」と言えます。データ：国土地理院・OpenStreetMap／Nominatim・HeartRails Geo API／zipcloud（郵便番号）・OSRM（ルート）。</p>
 </div></div>
-<div class="sheet" id="sh-menu" hidden><div class="shin"><header><b>🧩 メニューの編集</b><button data-close>閉じる</button></header><p class="note">下のタブ（第1階層）・タブの中のグループ（第2階層）・ボタン（第3階層）を自由に並べ替えられます。変えるとすぐ下のメニューに反映。元のボタンと同じ動き・表示です。</p><div class="bands"><button id="mn-def">おすすめの並びに戻す</button><button id="mn-classic">前の並び（クルマ・空・重ねる・地図・設定）</button></div><h3>タブとグループ</h3><div id="mn-tabs"></div><h3>全機能一覧（どのタブ・グループに置くか）</h3><input id="mn-q" type="search" placeholder="🔍 機能を探す" style="width:100%;min-height:42px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:10px;padding:0 12px;box-sizing:border-box"><div id="mn-items"></div></div></div>
+<div class="sheet" id="sh-menu" hidden><div class="shin"><header><b>🧩 メニューの編集</b><button data-close>閉じる</button></header><p class="note">下のタブ（第1階層）・タブの中のグループ（第2階層）・ボタン（第3階層）を自由に並べ替えられます。変えるとすぐ下のメニューに反映。元のボタンと同じ動き・表示です。</p><div class="bands"><button id="mn-def">おすすめの並びに戻す</button><button id="mn-classic">前の並び（クルマ・空・重ねる・地図・設定）</button></div><h3>タブとグループ</h3><div id="mn-tabs"></div><h3>全機能一覧（どのタブ・グループに置くか）</h3><input id="mn-q" type="search" placeholder="🔍 機能を探す" style="width:100%;min-height:42px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:10px;padding:0 12px;box-sizing:border-box"><div class="mnh"><button id="mn-sn">機能の名前で並べる</button><button id="mn-sp" class="on">置き場所で並べる</button></div><div id="mn-items"></div></div></div>
 <div class="sheet" id="sh-pat" hidden><div class="shin"><header><b>🎛 表示パターン ①〜⑩</b><button data-close>閉じる</button></header><p class="note">今の表示（地図の種類・重ねるもの・向き・信号や飛行機の表示など）を覚えておき、押すだけで戻せます。キー・お気に入り・音の設定は変わりません。</p><div id="pat-list"></div></div></div>
 <div class="sheet" id="sh-fav" hidden><div class="shin"><header><b>★ お気に入り地点</b><button data-close>閉じる</button></header><div id="fav-host"></div></div></div>
 <button id="dewal" hidden></button>
@@ -2551,7 +2551,8 @@ const MREG={},MKEYS=[];
   if(!k){const a=['wx','hz','fx','acvs'].find(x=>b.dataset[x]);if(!a)continue;k=`${pg}:${a}=${b.dataset[a]}`}
   if(used[k]){used[k]++;k=k+'@'+used[k]}else used[k]=1;if(MREG[k])continue;MREG[k]={el:b};MKEYS.push(k)}
  const ctl=(k,pg,n)=>{const els=[...document.querySelectorAll(`.pg[data-p=${pg}]>:not(button)`)];if(els.length){MREG[k]={ctl:els,name:n};MKEYS.push(k)}};ctl('ctl:sky','sky','✈ 飛行機の距離・高度の数字');ctl('ctl:map','map','ハザードの濃さ')}
-const mLab=k=>{const r=MREG[k];if(!r)return k;if(r.name)return r.name;const t=r.el.textContent.trim()||r.el.getAttribute('aria-label')||r.el.title||k;return t};
+const MNAME={'#b-acst':'📡 飛行機の取得状況'};   // 2026-12-16 総司令：中身が変わるボタンは決まった名前で一覧に出す
+const mLab=k=>{const r=MREG[k];if(!r)return k;if(MNAME[k])return MNAME[k];if(r.name)return r.name;const t=r.el.textContent.trim()||r.el.getAttribute('aria-label')||r.el.title||k;return t};
 const MENU0={tabs:[
  {n:'道路',g:[{n:'案内',i:['#b-dest','#b-rp','#b-route','#b-stop','#b-poi','#b-park','#b-xw','#b-lane','#b-crs']},{n:'地図に',i:['#b-sig','#b-sigp','#b-sgnm','#b-sgst','#b-reg','#b-ow','#b-trlv','#b-road','#b-addr','#b-busc','#b-busw','#b-cvs']},{n:'徒歩',i:['#b-walk','#b-car']},{n:'走り',i:['#b-lim','#b-spc','#b-rec','#b-past','run:wx=gm']}]},
  {n:'鉄道',g:[{n:'電車',i:['#b-train','#b-trp','#b-exit']},{n:'路線図',i:['map:wx=rail','#b-rlr','#b-rls']}]},
@@ -2575,13 +2576,22 @@ function menuBuild(){document.querySelectorAll('.tabs [data-pg^=u],.bsc .pg[data
 function menuSync(){for(const[b,o]of MPX){const t=o.textContent.trim()||o.getAttribute('aria-label')||'';if(b.textContent!==t)b.textContent=t;b.classList.toggle('on',o.classList.contains('on'));b.disabled=o.disabled}}
 setInterval(menuSync,1500);
 function menuSave(c){pref.menu2=c;save();menuBuild();menuEd()}
+let mnSort={k:'place',d:1},mnMoved=null;
 function menuEd(){const c=mCfg();if(!c){$('mn-tabs').innerHTML='<p class="note">今は前の並びです。『おすすめの並びに戻す』で自由な並びにできます。</p>';$('mn-items').innerHTML='';return}
  $('mn-tabs').innerHTML=c.tabs.map((t,ti)=>`<div class="mnt"><div class="mnr"><input data-tn="${ti}" value="${esc(t.n)}" maxlength="8" aria-label="タブの名前"><button data-tu="${ti}" aria-label="タブを左へ">◀</button><button data-td="${ti}" aria-label="タブを右へ">▶</button><button data-tx="${ti}">削除</button></div>${t.g.map((g,gi)=>`<div class="mnr"><span class="gi">└</span><input data-gn="${ti}.${gi}" value="${esc(g.n)}" maxlength="10" aria-label="グループの名前"><button data-gu="${ti}.${gi}">▲</button><button data-gd="${ti}.${gi}">▼</button><button data-gx="${ti}.${gi}">削除</button></div>`).join('')}<div class="mnr"><span class="gi">└</span><button data-ga="${ti}">＋ グループを足す</button></div></div>`).join('')+(c.tabs.length<10?'<button id="mn-ta">＋ タブを足す</button>':'');
  const opts=c.tabs.flatMap((t,ti)=>t.g.map((g,gi)=>[`${ti}.${gi}`,`${t.n} ▸ ${g.n}`])),q=($('mn-q').value||'').trim().toLowerCase();
  const where=k=>{for(const[ti,t]of c.tabs.entries())for(const[gi,g]of t.g.entries())if(g.i.includes(k))return`${ti}.${gi}`;return(c.hide||[]).includes(k)?'hide':''};
- $('mn-items').innerHTML=MKEYS.filter(k=>!q||mLab(k).toLowerCase().includes(q)).map(k=>{const w=where(k);return`<div class="mni"><span>${esc(mLab(k))}</span><select data-mv="${esc(k)}">${w?'':'<option value="" selected>（未分類）</option>'}${opts.map(([v,n])=>`<option value="${v}"${v===w?' selected':''}>${esc(n)}</option>`).join('')}<option value="hide"${w==='hide'?' selected':''}>表示しない</option></select><button data-iu="${esc(k)}" aria-label="上へ"${w&&w!=='hide'?'':' disabled'}>▲</button><button data-id="${esc(k)}" aria-label="下へ"${w&&w!=='hide'?'':' disabled'}>▼</button></div>`}).join('')}
+ /* 2026-12-16 総司令「矢印を押しても反応がない。左の列でも真ん中の列でも並べ替えられて、矢印で順番を変えられるといい」：
+    矢印は置き場所の中の順番を変えるので、一覧も置き場所の順（タブ→グループ→何番目）に並べる。グループの端で押すと、となりのグループへ移る */
+ const pos=k=>{for(const[ti,t]of c.tabs.entries())for(const[gi,g]of t.g.entries()){const i=g.i.indexOf(k);if(i>=0)return[ti,gi,i]}return(c.hide||[]).includes(k)?[98,0,0]:[99,0,0]};
+ const MS=mnSort,ks=MKEYS.filter(k=>!q||mLab(k).toLowerCase().includes(q));
+ ks.sort(MS.k==='name'?(a,b)=>mLab(a).replace(/^[^\p{L}\p{N}]+/u,'').localeCompare(mLab(b).replace(/^[^\p{L}\p{N}]+/u,''),'ja')*MS.d:(a,b)=>{const A=pos(a),B=pos(b);return((A[0]-B[0])||(A[1]-B[1])||(A[2]-B[2]))*MS.d});
+ $('mn-sn').classList.toggle('on',MS.k==='name');$('mn-sp').classList.toggle('on',MS.k!=='name');$('mn-sn').textContent='機能の名前で並べる'+(MS.k==='name'?(MS.d>0?' ▲':' ▼'):'');$('mn-sp').textContent='置き場所で並べる'+(MS.k!=='name'?(MS.d>0?' ▲':' ▼'):'');
+ $('mn-items').innerHTML=ks.map(k=>{const w=where(k),P=pos(k),on=w&&w!=='hide';return`<div class="mni${k===mnMoved?' mv':''}" data-mrow="${esc(k)}"><span>${esc(mLab(k))}${on?`<br><small>${P[2]+1}番目</small>`:''}</span><select data-mv="${esc(k)}">${w?'':'<option value="" selected>（未分類）</option>'}${opts.map(([v,n])=>`<option value="${v}"${v===w?' selected':''}>${esc(n)}</option>`).join('')}<option value="hide"${w==='hide'?' selected':''}>表示しない</option></select><button data-iu="${esc(k)}" aria-label="上へ"${on?'':' disabled'}>▲</button><button data-id="${esc(k)}" aria-label="下へ"${on?'':' disabled'}>▼</button></div>`}).join('');
+ if(mnMoved){const r=[...document.querySelectorAll('#mn-items [data-mrow]')].find(e=>e.dataset.mrow===mnMoved);if(r)r.scrollIntoView({block:'nearest'});setTimeout(()=>{mnMoved=null;document.querySelectorAll('#mn-items .mv').forEach(e=>e.classList.remove('mv'))},900)}}
 $('b-menued').addEventListener('click',()=>{menuEd();$('sh-menu').hidden=false});
 $('mn-q').addEventListener('input',menuEd);
+$('mn-sn').addEventListener('click',()=>{mnSort=mnSort.k==='name'?{k:'name',d:-mnSort.d}:{k:'name',d:1};menuEd()});$('mn-sp').addEventListener('click',()=>{mnSort=mnSort.k==='place'?{k:'place',d:-mnSort.d}:{k:'place',d:1};menuEd()});
 $('mn-def').addEventListener('click',()=>{menuSave(JSON.parse(JSON.stringify(MENU0)));msg('おすすめの並びにしました')});
 $('mn-classic').addEventListener('click',()=>{pref.menu2={classic:true};save();menuBuild();menuEd();setPage('map');msg('前の並びに戻しました（設定 → 🧩 メニューを編集 から自由な並びに戻せます）')});
 $('sh-menu').addEventListener('change',e=>{const c=mCfg();if(!c)return;const d=e.target.dataset;
@@ -2596,7 +2606,10 @@ $('sh-menu').addEventListener('click',e=>{const b=e.target.closest('button');if(
  const tg=x=>x.split('.').map(Number);
  if(d.gu){const[a,g]=tg(d.gu);sw(c.tabs[a].g,g,g-1);return menuSave(c)}if(d.gd){const[a,g]=tg(d.gd);sw(c.tabs[a].g,g,g+1);return menuSave(c)}
  if(d.gx){const[a,g]=tg(d.gx);if(!b.dataset.arm){b.dataset.arm=1;b.textContent='本当に削除';return}c.tabs[a].g.splice(g,1);return menuSave(c)}
- if(d.iu||d.id){const k=d.iu||d.id;for(const t of c.tabs)for(const g of t.g){const i=g.i.indexOf(k);if(i>=0){sw(g.i,i,d.iu?i-1:i+1);return menuSave(c)}}}});
+ if(d.iu||d.id){const k=d.iu||d.id,up=!!d.iu,G=c.tabs.flatMap((t,ti)=>t.g.map((g,gi)=>({g,n:`${t.n} ▸ ${g.n}`})));for(const[x,o]of G.entries()){const i=o.g.i.indexOf(k);if(i<0)continue;
+   const j=up?i-1:i+1;mnMoved=k;if(mnSort.k==='name')mnSort={k:'place',d:1};
+   if(j>=0&&j<o.g.i.length){sw(o.g.i,i,j);menuSave(c);return msg(`${mLab(k)}：${o.n} の ${j+1}番目へ`)}
+   const N=G[up?x-1:x+1];if(!N)return msg(up?'いちばん上です':'いちばん下です');o.g.i.splice(i,1);if(up)N.g.i.push(k);else N.g.i.unshift(k);menuSave(c);return msg(`${mLab(k)}：${N.n} へ移しました`)}}});
 menuBuild();
 {const sc=document.querySelector('.bsc'),L=$('bsl'),R=$('bsr');const up=()=>{L.disabled=sc.scrollLeft<=2;R.disabled=sc.scrollLeft+sc.clientWidth>=sc.scrollWidth-2};
  const go=d=>{/* 2026-12-15 総司令「スクロールは行きすぎて大変」：◀▶はちょうど1ページずつ。見切れたボタンが先頭に来るように止める */
@@ -4326,7 +4339,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612162300',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612170000',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
