@@ -60,7 +60,7 @@ export default {
       return out;
     }
     const lat = Number(u.searchParams.get('lat')), lon = Number(u.searchParams.get('lon'));
-    const nm = Math.min(50, Math.max(5, Number(u.searchParams.get('nm')) || 25));
+    const nm = Math.min(250, Math.max(5, Number(u.searchParams.get('nm')) || 25));
     if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
       return new Response('lat と lon を指定してください', { status: 400, headers: cors });
     }
@@ -75,7 +75,7 @@ export default {
       let empty = null;
       for (const s of srcs) {
         try {
-          const r = await fetch(s, { headers: { 'User-Agent': 'cockpit-nav-relay' } });
+          const r = await fetch(s, { headers: { 'User-Agent': 'cockpit-nav-relay' }, signal: AbortSignal.timeout(7000) });
           if (!r.ok) continue;
           const j = await r.json();
           const ac = j.ac || j.aircraft || [];
