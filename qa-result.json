@@ -1,0 +1,987 @@
+{
+ "app": "cockpit-nav-qa",
+ "ver": 1,
+ "states": [
+  "PASS",
+  "FAIL",
+  "BLOCKED",
+  "SKIP",
+  "HUMAN_REQUIRED"
+ ],
+ "id": "ci-32c77ce243",
+ "kind": "ci",
+ "build": "202612161330",
+ "commit": "73eddb3c91e1ebcae14e014205f88561d423b0d8",
+ "at": "2026-12-16T04:16:45+00:00",
+ "apiCalls": {
+  "live": 0
+ },
+ "summary": {
+  "PASS": 96,
+  "FAIL": 0,
+  "BLOCKED": 0,
+  "SKIP": 1,
+  "HUMAN_REQUIRED": 0
+ },
+ "items": [
+  {
+   "name": "JavaScript の構文",
+   "result": "PASS",
+   "why": "",
+   "mode": "static",
+   "required": true,
+   "ms": 60
+  },
+  {
+   "name": "回帰：コメントにコードが飲み込まれていない",
+   "result": "PASS",
+   "why": "",
+   "mode": "static",
+   "ms": 0,
+   "required": true
+  },
+  {
+   "name": "検査の登録一覧とファイルが1対1（重複なし）",
+   "result": "PASS",
+   "why": "",
+   "mode": "static",
+   "ms": 0,
+   "required": true
+  },
+  {
+   "name": "本番配備で検査用の窓口を取り除ける",
+   "result": "PASS",
+   "why": "",
+   "mode": "static",
+   "ms": 0,
+   "required": true
+  },
+  {
+   "name": "BUILD の更新",
+   "result": "SKIP",
+   "why": "比べる元がない",
+   "mode": "static",
+   "ms": 0
+  },
+  {
+   "name": "結露予測の記録（dew）：欠測は判定不能・同じ入力は same",
+   "case": "t11",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 28957
+  },
+  {
+   "name": "Honda の取り込み・場所探し・地図・3か月",
+   "case": "t12",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 67881
+  },
+  {
+   "name": "気象の記録（wx）：朝の取得・日ごとの欠け・eTag・食い違い保留・注意報",
+   "case": "t14",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 22023
+  },
+  {
+   "name": "OneDrive 保護の試験（409・412）",
+   "case": "t15",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 4455
+  },
+  {
+   "name": "ルート比較7分類・小地図を動かす",
+   "case": "t17",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 13709
+  },
+  {
+   "name": "飛行機の表示（会社名・機種・高度は数字だけ・km/h）",
+   "case": "t18",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 8664
+  },
+  {
+   "name": "気象の補完（研究用 backfill）",
+   "case": "t21",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 3579
+  },
+  {
+   "name": "気象の補完：OneDriveに保存できないときは成功と区別（第039号）",
+   "case": "t26",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 3904
+  },
+  {
+   "name": "回帰：GPS精度null・形の補間と両方向・分かれ道の残り距離・端末の混在（第039号）",
+   "case": "t25",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 2660
+  },
+  {
+   "name": "回帰：iPhoneが向き-1を返しても、動いた方向で進む（北向きで固まる不具合）",
+   "case": "t27",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 2686
+  },
+  {
+   "name": "渋滞のキーをOneDrive経由でほかの端末へ（承認した端末だけ・初期はオフ）",
+   "case": "t31",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 18835
+  },
+  {
+   "name": "渋滞の診断：断られた理由を出す（キーは一部分も出さない）・届く窓口へ自動で切り替え",
+   "case": "t32",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 7346
+  },
+  {
+   "name": "渋滞の段階を地図ごとに選ぶ（ボタンは設定中の地図だけ）",
+   "case": "t33",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 3362
+  },
+  {
+   "name": "電車：路線図を地図ごとに・いまの区間と次の駅・乗り換えと近くの路線（黄＝遅延・赤＝見合わせ）",
+   "case": "t34",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 11655
+  },
+  {
+   "name": "飛行機：航路（出発→到着）の行と、飛んできた航跡",
+   "case": "t35",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 24520
+  },
+  {
+   "name": "重なり：飛行機の名札は重ならない（近い便を優先）・電車の表示と現在地ボタン",
+   "case": "t36",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 9135
+  },
+  {
+   "name": "回帰：ふちまで使う設定では横の48pxの余白を重ねない（アプリ版の横向き）",
+   "case": "t37",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 4971
+  },
+  {
+   "name": "回帰：線路と駅が多い場所で路線図が画面を止めない（キャンバスにまとめて描く・変わったときだけ）",
+   "case": "t38",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 15907
+  },
+  {
+   "name": "WX TREND：注意の時間帯は線を黄、警戒は赤に塗り替える・風5m/s／突風7m/sで注意",
+   "case": "t39",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 8398
+  },
+  {
+   "name": "小地図をパネルいっぱいに（横向きは計器を重ね、現在地は計器の下の真ん中）",
+   "case": "t40",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 5854
+  },
+  {
+   "name": "回帰：同期失敗で「送りました」と出さない・同時更新は eTag で止めて合わせる・キーごとの更新日時・共有停止とOneDrive上のキー削除の区別（第040号）",
+   "case": "t41",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 14680
+  },
+  {
+   "name": "起動時の自動検査：10項目・qa/ に共通JSON・正常は無言／異常だけ通知・証跡にキーと位置を入れない・本番に検査用の窓口なし（第040号）",
+   "case": "t42",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 4183
+  },
+  {
+   "name": "Photo Bridge：搬送先での独立照合（名前・manifest・読み戻しの三者、manifest の形、受領記録、件数、大きい写真は保留）と撮影文脈（端末ごとの経路・GPSの進行方向・駐車・72時間の気象と欠測・未舗装路は承認制で枠だけ）・上書きせず一致確認・失敗はやり直す・自動は停車中だけ（第043・046号）",
+   "case": "photo_ctx",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 5338
+  },
+  {
+   "name": "時刻の境界値（日本時間）：23:59・0:00・4:59・5:00・5:01 で朝の記録をするか（第045号）",
+   "case": "t43",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 46413
+  },
+  {
+   "name": "本番用の成果物：検査用の窓口を除いて組み立て、実際に起動できる（pages.yml と同じ手順・第048号）",
+   "case": "t44",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 10851
+  },
+  {
+   "name": "回帰：本番配備と自動検査の実行環境（Python・Node・Playwright）が同じ・取り込み失敗で止まる（第049号）",
+   "case": "t45",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 20
+  },
+  {
+   "name": "画面操作性：SYSTEM START を人と同じ方法で押せる（4つの画面の大きさ・ウェブフォントあり／なし・Chromium と WebKit・第052号）",
+   "case": "t46",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 47292
+  },
+  {
+   "name": "航跡を隠してもう一度出しても消えない・隠しても記録は続け、走行の記録も止めない",
+   "case": "track_toggle",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 2847
+  },
+  {
+   "name": "止まった＝GPSの速度0km/hで「Stopped」（加速度では言わない）・動き出し＝加速度で「Moved」・同じ言葉は10秒以内に繰り返さない",
+   "case": "move_call",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 11824
+  },
+  {
+   "name": "回帰：iPhoneが止まって速度を-1で返しても、ほとんど動いていなければ0km/h（Stoppedが言える）・動いていれば移動から計算",
+   "case": "stop_nospeed",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 1920
+  },
+  {
+   "name": "飛行機のアナウンス：10km以内なら高度に関係なく、便名・航路・機種・見える方向を1便1回（12kmより離れたらまた言う・地上の機は言わない）",
+   "case": "ac_call",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 2273
+  },
+  {
+   "name": "飛び方の読み上げ：近づいた便は飛び方も添え、着陸進入・離陸・待機・やり直しに変わったら一言（くり返さない・小さな変化は読まない）",
+   "case": "ac_phase_say",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 1951
+  },
+  {
+   "name": "電車：並んで走る線は ⇄ で選んで覚える・列車名より線名・向き（A→B）は出さない・次の駅は同じ会社だけ",
+   "case": "train_line_pick",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 11407
+  },
+  {
+   "name": "お気に入りの取り込み：ほかのアプリの一覧（名前＋住所）を貼り付けて、分類を選んで登録・見つからない行は残す・重複はとばす",
+   "case": "fav_import",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 8445
+  },
+  {
+   "name": "読み上げる種類：日本航空・全日空・日本のほか・海外・軍用機・国交省の検査機・警察消防ヘリ・軍用ヘリ・そのほかのヘリ・そのほか",
+   "case": "ac_cats",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 1942
+  },
+  {
+   "name": "飛行機の場所：好きな中心を5か所まで（海外も）・場所ごとの半径と高度・現在地を切って高松だけ読み上げ",
+   "case": "ac_spots",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 4505
+  },
+  {
+   "name": "信号：地図に🚦と信号のある横断歩道🚶（拡大時）・歩くときは進む向きの信号までの距離・ON/OFF",
+   "case": "signals",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 40368
+  },
+  {
+   "name": "裏・画面オフの間の移動：iPhone でためた点を走行履歴と OneDrive の記録に入れる（精度の悪い点・止まっている間のぶれは落とす）",
+   "case": "bg_track",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 1927
+  },
+  {
+   "name": "電車モード：速さと運行は地図のいちばん上（それぞれ表示/非表示）・向きの矢印はいちばん下・一斉に音を消す/出す",
+   "case": "train_bar",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 2641
+  },
+  {
+   "name": "飛行機ラジオ：縦向き・徒歩モードでも飛行機を声で読む・止めると縦向きの自動オフに戻る",
+   "case": "ac_radio",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 1981
+  },
+  {
+   "name": "飛行機の声の3段階（詳細・普通・最小）とボタンでの切り替え",
+   "case": "ac_voice_levels",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 3848
+  },
+  {
+   "name": "回帰：横向きで小地図をパネルいっぱいに敷いても、ベクトル地図と航跡・目印（Leaflet）の中心がずれない（走行履歴が海に浮かない）",
+   "case": "mini_align",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 8249
+  },
+  {
+   "name": "地図の種類の追加（航空写真・地形〔色別標高＋陰影〕・夜〔黒地〕・明治の低湿地）：順に切り替えて正しいタイルを読み、出典を出す",
+   "case": "map_bases",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 16653
+  },
+  {
+   "name": "地図「すっきり」（明るい灰色の地・白い道路・細い道の名前と小さな目印は出さない）と「ネイビー」（紺の地に建物の形・白い文字）：実際の Liberty の層で確かめる",
+   "case": "map_clean",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 3027
+  },
+  {
+   "name": "画面の分け方：縦向き・横向きそれぞれで2画面（大地図＋小地図）か1画面（大地図だけ）を選べて、向きごとに覚える",
+   "case": "layout_one",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 5761
+  },
+  {
+   "name": "過去の走行：大地図・小地図それぞれで ON/OFF・7日以内＝緑の実線／1か月以内＝緑の点線／1年以内＝薄い青・縦向きは残さない・2台分を OneDrive の月別ファイルで合わせる（間引いて送り、古い走行は残す）",
+   "case": "past_drive",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 4042
+  },
+  {
+   "name": "渋滞の「オフ」も同じ切り替えで選べる・上の帯のボタン1回で1画面／2画面・1画面と2画面それぞれで縮尺・地図の種類・渋滞の段階を覚えて戻す",
+   "case": "layout_cfg",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 7541
+  },
+  {
+   "name": "iPhoneアプリの横向き：縦向きの上下余白（安全領域）が残ってずれないよう、横向きでは上下余白を使わない（ブラウザ版は変えない）",
+   "case": "land_inset",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 7211
+  },
+  {
+   "name": "標準の地図：建物などのオレンジをやめて薄い青・緑の基調・道路は国道＝赤／県道＝緑／高速＝深緑で太め／有料（自動車専用）＝青／ほか＝黄色・鉄道は JR＝黒白の入れ違い／私鉄＝細い黒線に短い枝",
+   "case": "map_cool",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 1796
+  },
+  {
+   "name": "徒歩モード：ボタンで切替・歩く道で道案内・車向けの声は止める・歩いた距離と歩数・縦向きでも歩いた道を残す（紫系）・縦向きでも上の帯に収まる",
+   "case": "walk_mode",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 5802
+  },
+  {
+   "name": "風の時刻バーの出し消し",
+   "case": "t22",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 6947
+  },
+  {
+   "name": "TomTom 渋滞込み比較・迂回の提案と切替・通信復旧で失敗回数を戻す",
+   "case": "t24",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 92361
+  },
+  {
+   "name": "節電：止まって3分でGPSを低い精度で間引く（揺れ・移動ですぐ戻す）・裏に回ったらセンサーを止める・充電なしで止まって5分なら画面5%（揺れですぐ戻す）",
+   "case": "power_save",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 21
+  },
+  {
+   "name": "気象日誌：過去の日を1日ずつ保存（今日以降は残さない・場所は約1km）・文章で残して検索・よく似た日・年月日で呼び出してグラフ表示・今に戻る",
+   "case": "wx_diary",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 5588
+  },
+  {
+   "name": "汚れの画像解析（試験）：EXIF の撮影日時だけ読む・清浄基準からの画像差分指数・基準なし/ピンぼけ/反射/濡れは保留・走行中は解析しない・写真のあいだの天気・OneDrive には数値と文章だけ",
+   "case": "dirt_lab",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 4207
+  },
+  {
+   "name": "写真から行き先：文字から住所・店名・電話を取り出す・住所で地図を探す・徒歩/電車/バス/クルマの行き方と交通費の目安・乗換アプリへのリンク・駐車場の候補（私有は除く）・燃費とガソリン単価を覚える",
+   "case": "dest_photo",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 6942
+  },
+  {
+   "name": "地図の施設：前のコンビニ設定の引き継ぎ・ジャンル／チェーンの判定・表示・チェーンを外す・全部OFF",
+   "case": "poi_layer",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 4820
+  },
+  {
+   "name": "地点の★お気に入り登録：縦画面で、押した直後の同じタップが書きかわった選択欄・ボタンに届かない（選択の窓が何十回も開く不具合）・登録できる",
+   "case": "pin_fav",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 3933
+  },
+  {
+   "name": "12/7のまとめ2：天気ボタンを消す・Hey Cockpitで会話開始／終わりで終了・聞き取りゆれ・走行線のぶれ除去・メニューをクルマ／徒歩／電車に・WXの順番と凡例・飛行機の範囲と高度・ヘリ判定",
+   "case": "fix_1207b",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 4573
+  },
+  {
+   "name": "おすすめ機能：ON/OFFボタン・声で施設を探す（チェーン名/種類名）・雨雲接近の判定・洗車おすすめ日・ルート沿いの施設だけ・施設タップで案内",
+   "case": "fx_1207",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 4422
+  },
+  {
+   "name": "飛行機の文字：白で読みやすく・高度は数字だけ（5000m以上は緑、2000m以上はオレンジ）",
+   "case": "ac_label_1208",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 2351
+  },
+  {
+   "name": "出発地を選んでルートを下見（クルマ・徒歩・電車）・今いる場所に戻す／電車モードの節電（駅が遠い間だけ）と電池の減り方",
+   "case": "orig_1208",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 1943
+  },
+  {
+   "name": "飛行機の読み上げで、真下の市町村（何県何市あたり）も言う",
+   "case": "ac_place_1213",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 3181
+  },
+  {
+   "name": "空港の発着（羽田・成田）：遅れ・欠航を出発/到着で、日本航空・全日空・その他×国内線・国際線をチェックで",
+   "case": "fb_1214",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 3183
+  },
+  {
+   "name": "音のコース（フル・ライト・無音、ライトの中身を選べる）・🔇強制音消し・徒歩／電車の文字だけ",
+   "case": "snd_1215",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 2301
+  },
+  {
+   "name": "信号に交差点名（青枠の札・同じ名前は1つ）・横長の信号の絵も選べる",
+   "case": "sgname_1215",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 4740
+  },
+  {
+   "name": "2点間の距離（直線・道なり・それぞれの海抜と差）・住所の横に海抜",
+   "case": "meas_1215",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 2795
+  },
+  {
+   "name": "路線図を地上の鉄道／地下鉄で出し入れ・クルマのページからも・乗り方の一覧はボタンの位置から下へ",
+   "case": "rail2_1215",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 3144
+  },
+  {
+   "name": "空タブをどの乗り方でも表示・声の詳しさを直接選ぶ・📡に飛行機の取得状況",
+   "case": "sky_1215",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 8580
+  },
+  {
+   "name": "設定を開いたままでも、飛行機の種類の画面が設定の下に隠れない・報道の種類",
+   "case": "accat_1215",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 2608
+  },
+  {
+   "name": "風速を1・5・8・12・16・20・25・30m/sの9色に（地図の風の線・左下・凡例）・左上の海抜は地図の標高（押すとGPS）",
+   "case": "wind_alt_1216",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 5110
+  },
+  {
+   "name": "お気に入りの専用画面から 案内・編集 が効く",
+   "case": "favgo_1216",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 4259
+  },
+  {
+   "name": "中継が0機を返したら別の取得先も試す・重ねるから飛行機と空港を空タブへ",
+   "case": "acempty_1216",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 6029
+  },
+  {
+   "name": "水槽モード（時刻・気温・飛行機・字幕だけ、もう一度で元どおり）・表示パターン①〜⑩",
+   "case": "aqua_1216",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 6968
+  },
+  {
+   "name": "飛行機の取得先が全部だめなとき、📡にどこがだめだったかを出す（OpenSkyの空の答えは失敗扱い）",
+   "case": "acdiag_1216",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 5958
+  },
+  {
+   "name": "メニューを 道路・鉄道・飛行機・天気・その他 に・全機能一覧から自由に並べ替え（タブ・グループ・ボタン）・前の並びにも戻せる",
+   "case": "menu_1216",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 6125
+  },
+  {
+   "name": "メニュー②：設定は画面の半分（もう半分は地図）・大きなボタン・感覚ごとの見方・お気に入りは専用の画面",
+   "case": "ui2_1215",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 5744
+  },
+  {
+   "name": "メニュー①：上に乗り方［🚗🚶🚃📻］、下は［乗り方］［重ねる］［地図］［設定］、◀▶は1ページずつ",
+   "case": "ui1_1215",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 6635
+  },
+  {
+   "name": "信号のない横断歩道の手前で声と文字の注意（オンオフ）・歩行者信号の表示／非表示",
+   "case": "xwalk_1215",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 3375
+  },
+  {
+   "name": "住宅の地図もベクトル地図（道路名が逆さまにならない）・「戻る」が縮尺ボタンに重ならない",
+   "case": "house_upright_1215",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 2341
+  },
+  {
+   "name": "大地図・小地図それぞれの左下に縮尺の －／＋（縦横どちらでも見える）",
+   "case": "zbtn_1215",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 6455
+  },
+  {
+   "name": "積雪（気象庁の解析積雪深）と台風（位置・予報円・暴風域・強風域）を地図に重ねる",
+   "case": "snowtc_1215",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 3674
+  },
+  {
+   "name": "規制（30km・通行止め・高さ幅重さ・Uターン禁止など）を地図に重ねる。ヴェゼルが通れない高さは赤",
+   "case": "reg_1215",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 4633
+  },
+  {
+   "name": "ルート条件（有料・高速・フェリーなし、距離優先）・話す前の合図・目的地の方向線",
+   "case": "rc_1215",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 4121
+  },
+  {
+   "name": "設定を6つの部屋に整理・検索窓・すぐ切り替え（元のボタンと同じ動き）",
+   "case": "set_1215",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 3807
+  },
+  {
+   "name": "スタート画面に版（Ver. 年.月.日 時:分）を表示（重なるロゴは出さない）",
+   "case": "boot_ver",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 4020
+  },
+  {
+   "name": "方向板を小地図にも・大小それぞれON/OFF／バス停を徒歩（最初ON）とクルマ（最初OFF）で切り替え",
+   "case": "bus_rose_1213",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 5720
+  },
+  {
+   "name": "住所と道路名の表示（ON/OFF）・この先の車線減少と右折専用レーンを手前で知らせる（止まっていても表示）",
+   "case": "road_1212",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 9974
+  },
+  {
+   "name": "電車の経路とパターン：乗換駅の欄が増える・保存と帰り・乗換/寄り道の知らせ・寝過ごし・パターンの提案・見合わせの代わりの行き方・Pの取り消し・WXの表示選択",
+   "case": "trp_1207",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 2341
+  },
+  {
+   "name": "電車モード：遅延情報が止まらない・小さい枠↔詳しい枠・降りる駅のお知らせ・地下の推定／飛行機の地図範囲と読み上げ範囲",
+   "case": "train_1207",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 15923
+  },
+  {
+   "name": "12/7のまとめ：上の帯が入りきらないときもMENU等のボタンを画面に残す・横向きの位置を手で調整・同じ道の走行線は1本にまとめる・WXの警戒は6時間以内・飛行機の航路をadsbdbでも探す・飛行機のコーナーを「空」タブに",
+   "case": "fix_1207",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 4267
+  },
+  {
+   "name": "飛行機の飛び方の推定（着陸進入・離陸・待機・着陸やり直し・上昇・降下・巡航・旋回）。離陸しただけの便を着陸やり直しにしない",
+   "case": "t47",
+   "result": "PASS",
+   "why": "",
+   "mode": "mock",
+   "required": true,
+   "tries": 1,
+   "ms": 2140
+  }
+ ]
+}
