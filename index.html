@@ -466,7 +466,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
 <div class="sheet" id="sh-pat" hidden><div class="shin"><header><b>🎛 表示パターン ①〜⑩</b><button data-close>閉じる</button></header><p class="note">今の表示（地図の種類・重ねるもの・向き・信号や飛行機の表示など）を覚えておき、押すだけで戻せます。キー・お気に入り・音の設定は変わりません。</p><div id="pat-list"></div></div></div>
 <div class="sheet" id="sh-fav" hidden><div class="shin"><header><b>★ お気に入り地点</b><button data-close>閉じる</button></header><div id="fav-host"></div></div></div>
 <button id="dewal" hidden></button>
-<button id="newver" hidden>新しい版があります ・ タップで更新</button>
+<button id="newver" hidden>新しいバージョンが使用可能になりました。（タップで更新）</button>
 <div id="dirt" aria-hidden="true"><header><b>DIRT LAB</b><span class="sub">画像差分指数（試験）・汚れ度ではありません・写真のGPSは読みません</span><button id="dt-x">◀ 戻る</button></header>
 <div class="body"><section class="dtin"><div class="r"><label class="fb">📷 写真<input type="file" id="dt-file" accept="image/*"></label><select id="dt-part" aria-label="部位"></select><select id="dt-state" aria-label="状態"><option value="usual">ふだん</option><option value="pre">洗車前</option><option value="rinse">水洗い後（非接触）</option><option value="dry">乾燥後</option><option value="coat">施工後</option></select></div>
 <div class="r"><label><input type="checkbox" id="dt-base"> 清浄の基準にする（乾燥後・施工後だけ）</label><select id="dt-hl" aria-label="目視の段階"><option value="">目視：未評価</option><option value="0">0 認めない</option><option value="1">1 微量</option><option value="2">2 軽度</option><option value="3">3 中程度</option><option value="4">4 強い</option><option value="5">5 非常に強い</option></select></div>
@@ -4326,7 +4326,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612162200',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612162300',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
@@ -4778,10 +4778,11 @@ function keyLeak(s){s=String(s==null?'':s);for(const k of[pref.ttKey,pref.hereKe
 /* 書くのは Apps/CockpitNav/qa/ だけ（観測の原本には書かない）。位置・APIキー・トークンは証跡に入れない */
 const QA_STATES=['PASS','FAIL','BLOCKED','SKIP','HUMAN_REQUIRED'],QA_DIR='/Apps/CockpitNav/qa/',QAQK='qaQueue',QAKEYS=['build','gps','od','unsent','wx','gap','dew','tomtom','limit','orig','keys'];
 let qaBusy=false,qaLast=null;
+/* 2026-12-16 総司令：新しい版が出ただけで赤い「異常」を出さない。下の緑のお知らせ「新しいバージョンが使用可能になりました。」にする */
 async function qaBuildChk(){const c=new AbortController(),tm=setTimeout(()=>c.abort(),12000);
  try{const r=await fetch(location.origin+location.pathname+'?qa-build='+Date.now(),{cache:'no-store',signal:c.signal});if(!r.ok)return['BLOCKED','配備版を読めない（応答 '+r.status+'）'];
   const m=(await r.text()).match(/const BUILD='(\d+)'/);if(!m)return['BLOCKED','配備版に BUILD が見つからない'];const d=m[1];
-  return d===BUILD?['PASS','実行中 '+BUILD+' ＝ 配備版',0,{deployed:d}]:+d>+BUILD?['FAIL','新しい版 '+d+' が配備済み（実行中 '+BUILD+'）。アプリを開き直してね',1,{deployed:d}]:['BLOCKED','配備版 '+d+' がまだ古い（反映待ち）',0,{deployed:d}]}
+  return d===BUILD?['PASS','実行中 '+BUILD+' ＝ 配備版',0,{deployed:d}]:+d>+BUILD?(($('newver').hidden=false),['FAIL','新しい版 '+d+' が配備済み（実行中 '+BUILD+'）。アプリを開き直してね',0,{deployed:d}]):['BLOCKED','配備版 '+d+' がまだ古い（反映待ち）',0,{deployed:d}]}
  catch(e){return['BLOCKED','配備版を確かめられない（通信）']}finally{clearTimeout(tm)}}
 function qaAge(k){return(Date.now()-Date.parse(k.slice(0,10)+'T'+k.slice(11,13)+':00:00+09:00'))/3600e3}   // 走行記録のキー（YYYY-MM-DD/HH 日本時間）が何時間前か
 async function qaCheck(){const I={},now=wxNow(),hr=+jst(Date.now()).slice(11,13),today=jst(Date.now()).slice(0,10),yday=prevDay(today.replace(/-/g,'/')).replace(/\//g,'-');
