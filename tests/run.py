@@ -87,7 +87,7 @@ CASES = [
  ('acdiag_1216', '飛行機の取得先が全部だめなとき、📡にどこがだめだったかを出す（OpenSkyの空の答えは失敗扱い）', [r"OK acDiag", r"ERR \[\]"]),
  ('menu_1216', 'メニューを 道路・鉄道・飛行機・天気・その他 に・全機能一覧から自由に並べ替え（タブ・グループ・ボタン）・前の並びにも戻せる', [r"OK menuDefault", r"OK menuEdit", r"OK menuReset", r"ERR \[\]"]),
  ('acpersist_1216', '飛行機：前回のデータを起動時に出す・固まった取得を打ち切る・地図の範囲は15000kmまで', [r"OK acKeep", r"OK acRestore", r"OK acTimeout", r"OK acRange15000", r"ERR \[\]"]),
-('aclab_1216', '広い縮尺でも飛行機の便名・高度を小さい字で（線の先）・2画面では字を小さく', [r"OK acSmallLabel", r"ERR \[\]"]),
+('aclab_1216', '広い縮尺でも飛行機の便名・高度を小さい字で（線の先）・2画面では字を小さく', [r"OK acSmDetail", r"OK acSmallLabel", r"ERR \[\]"]),
  ('ui2_1215', 'メニュー②：設定は画面の半分（もう半分は地図）・大きなボタン・感覚ごとの見方・お気に入りは専用の画面', [r"OK setHalf", r"OK setSense", r"OK favSheet", r"ERR \[\]"]),
  ('ui1_1215', 'メニュー①：上に乗り方［🚗🚶🚃📻］、下は［乗り方］［重ねる］［地図］［設定］、◀▶は1ページずつ', [r"OK modeSeg", r"OK layPage", r"OK moved", r"OK pageStep", r"ERR \[\]"]),
  ('xwalk_1215', '信号のない横断歩道の手前で声と文字の注意（オンオフ）・歩行者信号の表示／非表示', [r"OK xwLoad", r"OK xwAlert", r"OK xwOff", r"OK sigPed", r"ERR \[\]"]),
