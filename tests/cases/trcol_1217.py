@@ -1,13 +1,15 @@
-import os,asyncio,io
+import os,asyncio
 # 2026-12-17 総司令「空いている道を緑から薄い水色に」：渋滞の画像の緑（順調）を薄い水色に塗り替え、赤（渋滞）はそのまま
 from playwright.async_api import async_playwright
-from PIL import Image
-H=open(os.environ['QA_INDEX'],encoding='utf-8').read()
-im=Image.new('RGBA',(256,256),(0,0,0,0))
-for x in range(256):
-  for y in range(100,110):im.putpixel((x,y),(40,200,60,255))     # 緑（順調）
-  for y in range(150,160):im.putpixel((x,y),(230,30,30,255))     # 赤（渋滞）
-b=io.BytesIO();im.save(b,'PNG');PNG=b.getvalue()
+import zlib,struct
+def png():
+  rows=b''
+  for y in range(256):
+    c=(40,200,60,255) if 100<=y<110 else (230,30,30,255) if 150<=y<160 else (0,0,0,0)
+    rows+=b'\x00'+bytes(c)*256
+  ch=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
+  return b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',256,256,8,6,0,0,0))+ch(b'IDAT',zlib.compress(rows))+ch(b'IEND',b'')
+PNG=png()   # 緑（順調）の帯と赤（渋滞）の帯
 async def main():
   async with async_playwright() as p:
     br=await p.chromium.launch(executable_path=os.environ.get('QA_CHROME') or None,args=['--no-sandbox'])
