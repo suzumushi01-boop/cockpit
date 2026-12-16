@@ -18,7 +18,7 @@ async def main():
     await pg.evaluate("document.getElementById('go').click()");await pg.wait_for_timeout(400)
     await pg.evaluate("__qa.gpsOk({timestamp:Date.now(),coords:{latitude:35.694,longitude:140.0,accuracy:5,altitude:5,speed:0,heading:0}})")
     L=await pg.evaluate("[...document.querySelectorAll('#pg-lay > *')].map(e=>e.textContent).join('|')")
-    await pg.click('.tabs [data-pg=sky]')
+    await pg.evaluate("document.querySelector('.tabs [data-pg=sky]').click()")
     if not await pg.evaluate("document.querySelector('.pg[data-p=sky] [data-wx=ac]').classList.contains('on')"):await pg.click('.pg[data-p=sky] [data-wx=ac]')
     await pg.click('#b-acst');await pg.wait_for_timeout(3500);t=await pg.evaluate("document.getElementById('b-acst').textContent")
     print('OK acEmptyNext' if '1機を取得' in t else 'NG acEmptyNext %s'%t)
