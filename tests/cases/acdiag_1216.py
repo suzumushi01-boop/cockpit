@@ -20,7 +20,7 @@ async def main():
     L=await pg.evaluate("[...document.querySelectorAll('#pg-lay > *')].map(e=>e.textContent).join('|')")
     await pg.evaluate("document.querySelector('.tabs [data-pg=sky]').click()")
     if not await pg.evaluate("document.querySelector('.pg[data-p=sky] [data-wx=ac]').classList.contains('on')"):await pg.click('.pg[data-p=sky] [data-wx=ac]')
-    await pg.click('#b-acst');await pg.wait_for_timeout(3500);t=await pg.evaluate("document.getElementById('b-acst').textContent")
+    await pg.click('#b-acst');await pg.wait_for_timeout(3500);t=await pg.evaluate("(e=>e.dataset.full||e.textContent)(document.getElementById('b-acst'))")
     print('OK acDiag' if '中継:×' in t and 'OpenSky:×' in t and 'adsb.fi:×' in t else 'NG acDiag %s'%t)
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())
