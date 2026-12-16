@@ -84,6 +84,7 @@ CASES = [
  ('favgo_1216', 'お気に入りの専用画面から 案内・編集 が効く', [r"OK favGo", r"ERR \[\]"]),
  ('acempty_1216', '中継が0機を返したら別の取得先も試す・重ねるから飛行機と空港を空タブへ', [r"OK acEmptyNext", r"OK layNoSky", r"ERR \[\]"]),
  ('aqua_1216', '水槽モード（時刻・気温・飛行機・字幕だけ、もう一度で元どおり）・表示パターン①〜⑩', [r"OK aqua", r"OK aquaLay", r"OK pattern", r"ERR \[\]"]),
+ ('acdiag_1216', '飛行機の取得先が全部だめなとき、📡にどこがだめだったかを出す（OpenSkyの空の答えは失敗扱い）', [r"OK acDiag", r"ERR \[\]"]),
  ('ui2_1215', 'メニュー②：設定は画面の半分（もう半分は地図）・大きなボタン・感覚ごとの見方・お気に入りは専用の画面', [r"OK setHalf", r"OK setSense", r"OK favSheet", r"ERR \[\]"]),
  ('ui1_1215', 'メニュー①：上に乗り方［🚗🚶🚃📻］、下は［乗り方］［重ねる］［地図］［設定］、◀▶は1ページずつ', [r"OK modeSeg", r"OK layPage", r"OK moved", r"OK pageStep", r"ERR \[\]"]),
  ('xwalk_1215', '信号のない横断歩道の手前で声と文字の注意（オンオフ）・歩行者信号の表示／非表示', [r"OK xwLoad", r"OK xwAlert", r"OK xwOff", r"OK sigPed", r"ERR \[\]"]),

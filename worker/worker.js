@@ -69,23 +69,27 @@ export default {
     const cache = caches.default;
     let res = await cache.match(key);
     if (!res) {
-      const srcs = [`https://api.adsb.lol/v2/point/${la}/${lo}/${nm}`, `https://api.airplanes.live/v2/point/${la}/${lo}/${nm}`];
+      // 2026-12-16 取得先が止まっても続くよう adsb.fi・adsb.one も足す（どれも readsb 形式。adsb.fi は aircraft に入る）
+      const srcs = [`https://api.adsb.lol/v2/point/${la}/${lo}/${nm}`, `https://api.airplanes.live/v2/point/${la}/${lo}/${nm}`, `https://opendata.adsb.fi/api/v2/lat/${la}/lon/${lo}/dist/${nm}`, `https://api.adsb.one/v2/point/${la}/${lo}/${nm}`];
+      const lastKey = new Request(`https://cache.local/aclast/${(+la).toFixed(1)}/${(+lo).toFixed(1)}`);
       let empty = null;
       for (const s of srcs) {
         try {
           const r = await fetch(s, { headers: { 'User-Agent': 'cockpit-nav-relay' } });
           if (!r.ok) continue;
           const j = await r.json();
-          const ac = j.ac || [];
+          const ac = j.ac || j.aircraft || [];
           // 2026-12-16 取得先が0機を返すことがあるので、0機なら次の取得先も試す（0機はキャッシュしない）
           if (!ac.length && s !== srcs[srcs.length - 1]) { empty = empty || s; continue; }
           res = new Response(JSON.stringify({ src: new URL(s).host, ac }), {
             headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=10' },
           });
-          if (ac.length) ctx.waitUntil(cache.put(key, res.clone()));
+          if (ac.length) { ctx.waitUntil(cache.put(key, res.clone())); ctx.waitUntil(cache.put(lastKey, new Response(JSON.stringify({ src: new URL(s).host + '（前回）', ac, t: Date.now() }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=600' } }))); }
           break;
         } catch (e) { /* 次の取得先へ */ }
       }
+      // 全部の取得先が止まった・0機のときは、10分以内の前回の答えを返す（無ければ0機／エラー）
+      if (!res) { const last = await cache.match(lastKey); if (last) res = last; }
       if (!res && empty) res = new Response(JSON.stringify({ src: new URL(empty).host, ac: [] }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=10' } });
       if (!res) return new Response(JSON.stringify({ error: 'upstream' }), { status: 502, headers: { ...cors, 'Content-Type': 'application/json' } });
     }

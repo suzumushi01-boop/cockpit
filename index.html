@@ -1791,9 +1791,12 @@ async function fetchAc(){
  const px=(pref.acProxy==null?'https://cockpit-ac.suzumushi03.workers.dev':pref.acProxy||'').replace(/\/+$/,'');
  const srcs=[...(px?[async()=>{let r;try{r=await fetch(`${px}/?lat=${la}&lon=${lo}&nm=${nm}`)}catch(e){acErr='接続できません（'+location.host+' からの読み込みが拒否された可能性）';throw e}if(!r.ok){acErr='中継サーバーの応答 '+r.status;throw 0}acErr='';const j=await r.json();return(j.ac||[]).map(a=>({id:a.hex,cs:(a.flight||a.r||'').trim(),ty:(a.t||'').trim(),reg:(a.r||'').trim(),lat:+a.lat,lon:+a.lon,alt:a.alt_baro==='ground'?0:+a.alt_baro*0.3048,trk:+a.track,cat:a.category||'',mil:!!((+a.dbFlags||0)&1),gs:+a.gs*1.852,vr:isFinite(+(a.baro_rate??a.geom_rate))&&(a.baro_rate??a.geom_rate)!==null?+(a.baro_rate??a.geom_rate)*0.3048:NaN}))}]:[]),async()=>{const j=await(await fetch(`https://api.adsb.lol/v2/point/${la}/${lo}/${nm}`)).json();return(j.ac||[]).map(a=>({id:a.hex,cs:(a.flight||a.r||'').trim(),ty:(a.t||'').trim(),reg:(a.r||'').trim(),lat:+a.lat,lon:+a.lon,alt:a.alt_baro==='ground'?0:+a.alt_baro*0.3048,trk:+a.track,cat:a.category||'',mil:!!((+a.dbFlags||0)&1),gs:+a.gs*1.852,vr:isFinite(+(a.baro_rate??a.geom_rate))&&(a.baro_rate??a.geom_rate)!==null?+(a.baro_rate??a.geom_rate)*0.3048:NaN}))},
   async()=>{const j=await(await fetch(`https://api.airplanes.live/v2/point/${la}/${lo}/${nm}`)).json();return(j.ac||[]).map(a=>({id:a.hex,cs:(a.flight||a.r||'').trim(),ty:(a.t||'').trim(),reg:(a.r||'').trim(),lat:+a.lat,lon:+a.lon,alt:a.alt_baro==='ground'?0:+a.alt_baro*0.3048,trk:+a.track,cat:a.category||'',mil:!!((+a.dbFlags||0)&1),gs:+a.gs*1.852,vr:isFinite(+(a.baro_rate??a.geom_rate))&&(a.baro_rate??a.geom_rate)!==null?+(a.baro_rate??a.geom_rate)*0.3048:NaN}))},
-  async()=>{const d=0.45,j=await(await fetch(`https://opensky-network.org/api/states/all?lamin=${st.lat-d}&lomin=${st.lon-d*1.2}&lamax=${st.lat+d}&lomax=${st.lon+d*1.2}`)).json();return(j.states||[]).map(a=>({id:a[0],cs:(a[1]||'').trim(),lat:+a[6],lon:+a[5],alt:a[8]?0:+a[7],trk:+a[10],gs:+a[9]*3.6,vr:a[11]!=null?+a[11]*60:NaN}))}];
+  async()=>{const j=await(await fetch(`https://opendata.adsb.fi/api/v2/lat/${la}/lon/${lo}/dist/${Math.min(250,nm)}`)).json();return(j.aircraft||j.ac||[]).map(a=>({id:a.hex,cs:(a.flight||a.r||'').trim(),ty:(a.t||'').trim(),reg:(a.r||'').trim(),lat:+a.lat,lon:+a.lon,alt:a.alt_baro==='ground'?0:+a.alt_baro*0.3048,trk:+a.track,cat:a.category||'',mil:!!((+a.dbFlags||0)&1),gs:+a.gs*1.852,vr:isFinite(+(a.baro_rate??a.geom_rate))&&(a.baro_rate??a.geom_rate)!==null?+(a.baro_rate??a.geom_rate)*0.3048:NaN}))},
+  async()=>{const d=0.45,j=await(await fetch(`https://opensky-network.org/api/states/all?lamin=${st.lat-d}&lomin=${st.lon-d*1.2}&lamax=${st.lat+d}&lomax=${st.lon+d*1.2}`)).json();if(!Array.isArray(j.states))throw 0;return j.states.map(a=>({id:a[0],cs:(a[1]||'').trim(),lat:+a[6],lon:+a[5],alt:a[8]?0:+a[7],trk:+a[10],gs:+a[9]*3.6,vr:a[11]!=null?+a[11]*60:NaN}))}];
  /* 2026-12-16 総司令「飛行機のレーダー情報が入って来ない」（📡 0機を取得）：取得先が空っぽ（0機）を返すことがあるので、0機なら次の取得先も試す。全部0機のときだけ0機にする */
- let empty=null;for(const f of srcs){try{const L=(await f()).filter(a=>isFinite(a.lat)&&isFinite(a.lon));if(!L.length){if(!empty)empty=L;continue}acList=L;acFail=0;window.acOkAt=Date.now();window.acEmpty=0;acTrail();drawAc();acRoutes();acMil(nm);return true}catch(e){}}
+ const SN=[...(px?['中継']:[]),'adsb.lol','airplanes','adsb.fi','OpenSky'],dg=[];window.acDiag='';
+ let empty=null;for(const[i,f]of srcs.entries()){try{const L=(await f()).filter(a=>isFinite(a.lat)&&isFinite(a.lon));if(!L.length){dg.push(SN[i]+':0機');if(!empty)empty=L;continue}acList=L;window.acSrc=SN[i];acFail=0;window.acOkAt=Date.now();window.acEmpty=0;acTrail();drawAc();acRoutes();acMil(nm);return true}catch(e){dg.push(SN[i]+':×')}}
+ window.acDiag=dg.join('・');
  if(empty){acList=empty;acFail=0;window.acOkAt=Date.now();window.acEmpty=(window.acEmpty||0)+1;drawAc();return true}
  acFail++;if(acFail>=3&&Date.now()-acFailMsg>180000){acFailMsg=Date.now();msg(px?'航空機データが一時的に取れません（前回の表示を続けます）':'飛行機を出すには「気象」画面で中継サーバーを設定してね')}
  if(acFail<3)acTime=Date.now()-10000; // 5秒後にもう一度
@@ -2067,7 +2070,7 @@ setInterval(acTick,3000);
    『空』タブはどの乗り方でも出す。声の詳しさは 詳細／普通／最小 を直接選ぶ。📡 に取得した数・地図に出ている数・時刻（取れないときは理由）を出し、押すと今すぐ取り直す */
 document.querySelectorAll('[data-acvs]').forEach(b=>b.addEventListener('click',()=>{pref.acVoice=b.dataset.acvs;save();acPhSaid={};acvUi();msg('飛行機の声：'+acvOf().name)}));
 function acStUi(){const b=$('b-acst');if(!b)return;if(!anyWx('ac')){b.textContent='📡 飛行機は表示していません';return}const n=acList.length,me=[st.lat,st.lon];let inR=0,alt=0;for(const a of acList){if(map.distance(me,[a.lat,a.lon])>acDispM())continue;inR++;if(!acDAltOk(a))alt++}
- const t=window.acOkAt?new Date(window.acOkAt):null;b.textContent=acFail>=2&&(!t||Date.now()-t>60000)?`📡 取得できません（${acErr||'通信'}）・押すと取り直し`:`📡 ${n}機を取得・地図の範囲に${inR}機${alt?`（高度の設定で${alt}機かくれています）`:''}${t?'・'+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'):''}`}
+ const t=window.acOkAt?new Date(window.acOkAt):null;b.textContent=acFail>=2&&(!t||Date.now()-t>60000)?`📡 取得できません（${window.acDiag||acErr||'通信'}）・押すと取り直し`:!n&&window.acDiag?`📡 0機（${window.acDiag}）・押すと取り直し`:`📡 ${n}機を取得${window.acSrc?'（'+window.acSrc+'）':''}・地図の範囲に${inR}機${alt?`（高度の設定で${alt}機かくれています）`:''}${t?'・'+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'):''}`}
 $('b-acst').addEventListener('click',()=>{acTime=0;acBusy=false;acTick();msg('飛行機のデータを取り直します');setTimeout(acStUi,3000)});setInterval(acStUi,3000);
 acvUi();$('b-acv').addEventListener('click',()=>{const k=['normal','detail','min'],n=k[(k.indexOf(pref.acVoice||'normal')+1)%3];pref.acVoice=n;save();acPhSaid={};acvUi();msg('飛行機の声：'+{detail:'詳細（上昇・降下・旋回も、同じ便もくり返し）',normal:'普通（紹介と、着陸進入・離陸・待機・やり直し）',min:'最小（待機と着陸やり直しだけ）'}[n])});
 $('acv-sel').addEventListener('change',e=>{pref.acVoice=e.target.value;save();acPhSaid={};acvUi()});
@@ -4246,7 +4249,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612161030',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612161130',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
