@@ -17,8 +17,9 @@ async def main():
     await pg.route('**/*',route);await pg.goto('https://app/?qa=1');await pg.wait_for_timeout(800)
     await pg.evaluate("document.getElementById('go').click()");await pg.wait_for_timeout(400)
     await pg.evaluate("__qa.gpsOk({timestamp:Date.now(),coords:{latitude:35.63,longitude:139.74,accuracy:5,altitude:37,speed:0,heading:0}})")
+    await pg.evaluate("document.getElementById('mn-classic').click()");await pg.wait_for_timeout(200)   # 前の並びで確かめる
     vis=await pg.evaluate("[...document.querySelectorAll('.tabs button')].filter(b=>b.offsetParent).map(b=>b.textContent).join(',')")
-    await pg.click('.tabs [data-pg=sky]');await pg.wait_for_timeout(2500);pgon=await pg.evaluate("document.querySelector('.pg.on').dataset.p")
+    await pg.evaluate("document.querySelector('.tabs [data-pg=sky]').click()");await pg.wait_for_timeout(2500);pgon=await pg.evaluate("document.querySelector('.pg.on').dataset.p")
     sk=await pg.evaluate("[...document.querySelectorAll('.pg[data-p=sky] button')].filter(b=>b.offsetParent!==null||getComputedStyle(b).display!=='none').map(b=>b.textContent).join('|')")
     print('OK skyTab2' if vis.startswith('クルマ,空,') and pgon=='sky' and all(k in sk for k in ['声 詳細','声 普通','声 最小','読み上げる種類','字幕','空港の発着']) else 'NG skyTab2 %s %s %s'%(vis,pgon,sk))
     await pg.click('[data-acvs=detail]');v=await pg.evaluate("document.querySelector('[data-acvs=detail]').classList.contains('on')&&!document.querySelector('[data-acvs=normal]').classList.contains('on')")

@@ -13,6 +13,7 @@ async def main():
       return await r.abort()
     await pg.route('**/*',route);await pg.goto('https://app/?qa=1');await pg.wait_for_timeout(800)
     await pg.evaluate("document.getElementById('go').click()");await pg.wait_for_timeout(400)
+    await pg.evaluate("document.getElementById('mn-classic').click()");await pg.wait_for_timeout(200)   # この検査は前の並び（クルマ・空・重ねる・地図・設定）で確かめる
     vis="[...document.querySelectorAll('.tabs button')].filter(b=>b.offsetParent).map(b=>b.textContent).join(',')"
     t0=await pg.evaluate(vis)
     await pg.click('#modeseg [data-mode=car]');await pg.click('#modepop [data-mp=walk]');await pg.wait_for_timeout(300);t1=await pg.evaluate(vis);w=await pg.evaluate("__qa.curMode()+','+document.querySelector('.pg.on').dataset.p")
