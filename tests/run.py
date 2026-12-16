@@ -86,6 +86,7 @@ CASES = [
  ('aqua_1216', '水槽モード（時刻・気温・飛行機・字幕だけ、もう一度で元どおり）・表示パターン①〜⑩', [r"OK aqua", r"OK aquaSub", r"OK aquaLay", r"OK pattern", r"ERR \[\]"]),
  ('acdiag_1216', '飛行機の取得先が全部だめなとき、📡にどこがだめだったかを出す（OpenSkyの空の答えは失敗扱い）', [r"OK acDiag", r"ERR \[\]"]),
  ('sync3_1217', '3台の同期：パターン①〜⑩・各端末の今の設定・歩き道を足し合わせ。キーは入れない。設定は押したときだけ取り込む', [r"OK upA", r"OK noKeyInDevs", r"OK downB", r"OK importDev", r"OK bothPats", r"ERR \[\]"]),
+('trcol_1217', '渋滞：空いている道（緑）を薄い水色に塗り替え、渋滞の赤はそのまま', [r"OK freeLightBlue", r"ERR \[\]"]),
 ('menued_1217', 'メニューの編集：矢印で順番を変えると一覧も動く・グループの端でとなりへ・名前と置き場所で並べ替え', [r"OK placeOrder", r"OK arrowMoves", r"OK crossGroup", r"OK nameSort", r"ERR \[\]"]),
 ('menu_1216', 'メニューを 道路・鉄道・飛行機・天気・その他 に・全機能一覧から自由に並べ替え（タブ・グループ・ボタン）・前の並びにも戻せる', [r"OK menuDefault", r"OK menuEdit", r"OK menuReset", r"ERR \[\]"]),
  ('acpersist_1216', '飛行機：前回のデータを起動時に出す・固まった取得を打ち切る・地図の範囲は15000kmまで', [r"OK acKeep", r"OK acRestore", r"OK acTimeout", r"OK acRange15000", r"ERR \[\]"]),

@@ -778,13 +778,15 @@ async function vSetBase(v,b){if(!v.vm||v.vfail)return false;if(!b.vs)return fals
 function vFallback(v){v.vfail=true;if(v.vd)v.vd.style.display='none';msg('ベクトル地図を読み込めないので、画像の地図にします');try{applyView(v)}catch(e){}}
 function vSync(v){if(!v.vm||v.vfail)return;const c=v.m.getCenter();try{v.vm.jumpTo({center:[c.lng,c.lat],zoom:v.m.getZoom()-1,bearing:v.cfg.hup?(v.hdgNow||0):0})}catch(e){}}
 /* 渋滞の状態を大地図の隅に小さく出す（キー未設定・キーが使えない） */
-/* 渋滞の色を選んで表示：画像の色を見て、緑（順調）や黄（やや混雑）を消す */
+/* 渋滞の色を選んで表示：画像の色を見て、緑（順調）や黄（やや混雑）を消す。
+   2026-12-17 総司令「空いている道を緑から薄い水色に」：順調の緑は、過去の走行（緑）と見分けやすい薄い水色に塗り替える */
 const TRLV=['全部','混雑だけ','渋滞だけ','オフ'];const lvOf=v=>{const c=v&&v.cfg;return((c&&c.trLv!=null)?c.trLv:pref.trLv)|0}; /* 渋滞の段階は地図ごと（未設定なら前の共通の値） */
 const TrFilt=!L.GridLayer?null:L.GridLayer.extend({createTile(c,done){const t=document.createElement('canvas'),sz=this.getTileSize();t.width=sz.x;t.height=sz.y;const im=new Image();im.crossOrigin='anonymous';
- im.onload=()=>{try{const g=t.getContext('2d');g.drawImage(im,0,0,sz.x,sz.y);const lv=this.options.lv|0;if(lv){const d=g.getImageData(0,0,sz.x,sz.y),p=d.data;
+ im.onload=()=>{try{const g=t.getContext('2d');g.drawImage(im,0,0,sz.x,sz.y);const lv=this.options.lv|0;{const d=g.getImageData(0,0,sz.x,sz.y),p=d.data;
    for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const r=p[i],gg=p[i+1],b=p[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);if(mx-mn<30){continue}
     let h;if(mx===r)h=((gg-b)/(mx-mn)+6)%6*60;else if(mx===gg)h=((b-r)/(mx-mn)+2)*60;else h=((r-gg)/(mx-mn)+4)*60;
-    const red=h<22||h>330,yel=h>=22&&h<75;if(lv===2?!red:!(red||yel))p[i+3]=0}g.putImageData(d,0,0)}done(null,t)}catch(e){done(e,t)}};
+    const red=h<22||h>330,yel=h>=22&&h<75;if(lv?(lv===2?!red:!(red||yel)):0){p[i+3]=0;continue}
+    if(h>=75&&h<180){p[i]=150;p[i+1]=226;p[i+2]=255}}g.putImageData(d,0,0)}done(null,t)}catch(e){done(e,t)}};
  im.onerror=e=>done(e||new Error('tile'),t);im.src=L.Util.template(this.options.url.split('#')[0],{x:c.x,y:c.y,z:c.z});return t}});
 let trOk={};const TRN={tf:'TomTom',ti:'TomTom事故',hf:'HERE'};
 function trSt(k,o){if(k==='tf'&&o)trOk.tfSeen=1;if(trOk[k]===o)return;
@@ -817,7 +819,7 @@ function applyView(v){
     tf:on&&T.tf&&tk?(pref.ttOrbis?`https://api.tomtom.com/maps/orbis/traffic/tile/flow/{z}/{x}/{y}.png?apiVersion=1&key=${tk}&style=light`:`https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key=${tk}&thickness=8`):'',
     ti:on&&T.ti&&tk?`https://api.tomtom.com/traffic/map/4/tile/incidents/s0/{z}/{x}/{y}.png?key=${tk}`:''},ZI={hf:7,tf:8,ti:9};
   v.trLs=v.trLs||{};for(const k in want){if(want[k]&&k!=='ti')want[k]+='#'+lvOf(v);const cur=v.trLs[k];if((cur&&cur.u)===want[k])continue;if(cur)m.removeLayer(cur.l);v.trLs[k]=null;
-   if(want[k]){const lv=lvOf(v),l=(k!=='ti'&&lv&&TrFilt?new TrFilt({url:want[k],lv,maxZoom:18,opacity:.9,zIndex:ZI[k]}):L.tileLayer(want[k],{maxZoom:18,opacity:k==='ti'?1:.85,zIndex:ZI[k]})).addTo(m);const o={u:want[k],l,ok:0,ng:0};l.on('tileload',()=>{o.ok++;trSt(k,true)});l.on('tileerror',()=>{o.ng++;if(o.ng>=4&&!o.ok)trSt(k,false)});v.trLs[k]=o}}
+   if(want[k]){const lv=lvOf(v),l=(k!=='ti'&&TrFilt?new TrFilt({url:want[k],lv,maxZoom:18,opacity:.9,zIndex:ZI[k]}):L.tileLayer(want[k],{maxZoom:18,opacity:k==='ti'?1:.85,zIndex:ZI[k]})).addTo(m);const o={u:want[k],l,ok:0,ng:0};l.on('tileload',()=>{o.ok++;trSt(k,true)});l.on('tileerror',()=>{o.ng++;if(o.ng>=4&&!o.ok)trSt(k,false)});v.trLs[k]=o}}
   if(v.id==='big')trChip()}
  v.wrap.classList.toggle('mapnight',nightOf(c.cm));v.wrap.classList.toggle('basenavy',BASEDEF[bi].tw==='navy');   // ネイビーはもともと暗いので、夜の暗さを重ねない
  if(m.getZoom()!==c.z)m.setView(ctrOf(v.id),c.z,{animate:false});
@@ -4357,7 +4359,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612170030',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612170310',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
@@ -5241,7 +5243,7 @@ $('tr-diag').addEventListener('click',async()=>{const o=$('tr-out'),T=pref.trSrc
  const good=t=>t.ok&&t.sz>=300;if(pref.ttOrbis&&good(A)){delete pref.ttOrbis;pref.ttOrbisFix=true;save();trOk={};VS.forEach(applyView);L2.push('→ 今までの窓口で届くので、そちらに戻しました。地図を見てね')}
  else if(!pref.ttOrbis&&!good(A)&&good(B)){pref.ttOrbis=true;pref.ttOrbisFix=true;save();trOk={};VS.forEach(applyView);L2.push('→ 新しい窓口で届くので、そちらに切り替えました')}
  else if(!good(A)&&!good(B))L2.push('→ どちらの窓口からも渋滞の画像が届きません。キーを確かめてね');
- if(lvOf(V.big)===2||lvOf(V.mini)===2)L2.push('※ 段階が「渋滞だけ」の地図は、いま渋滞している道（赤）しか出ません。下の「渋滞」ボタンで「全部」にすると、空いている道（緑）も出ます');
+ if(lvOf(V.big)===2||lvOf(V.mini)===2)L2.push('※ 段階が「渋滞だけ」の地図は、いま渋滞している道（赤）しか出ません。下の「渋滞」ボタンで「全部」にすると、空いている道（薄い水色）も出ます');
  o.textContent=L2.join('\n')});
 $('scr-diag').addEventListener('click',()=>{const pr=document.createElement('div');pr.style.cssText='position:fixed;top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left);visibility:hidden;pointer-events:none';document.body.appendChild(pr);const cs=getComputedStyle(pr),c=$('ck'),r=c.getBoundingClientRect(),vv=window.visualViewport;
  $('scr-out').textContent=[`版 ${BUILD}・開き方 ${CAP?'iPhoneアプリ':isApp()?'ホーム画面':'ブラウザ'}・向き ${scr()}°`,`ページの大きさ ${innerWidth}×${innerHeight}（画面 ${screen.width}×${screen.height}・倍率 ${devicePixelRatio}）`,vv?`見えている範囲 ${Math.round(vv.width)}×${Math.round(vv.height)}`:'',`安全領域 上${cs.top} 右${cs.right} 下${cs.bottom} 左${cs.left}`,`本体 ${Math.round(r.left)},${Math.round(r.top)}〜${Math.round(r.right)},${Math.round(r.bottom)}・余白 ${getComputedStyle(c).padding}・${c.className||'（なし）'}`,`ページの外側の色を灰色にして、どこまでがページか見えるようにしました（もう一度押すと戻ります）`].filter(Boolean).join('\n');pr.remove();
