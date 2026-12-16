@@ -19,10 +19,10 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=os.environ.get('QA_CHROME') or None,args=['--no-sandbox'])
     a,c,d,e1=await run(b,True)
-    print('OK appPortrait' if not a['cl'] else 'NG appPortrait %s'%a)
+    print('OK appPortrait' if a['pt']!='2px' else 'NG appPortrait %s'%a)
     print('OK appLandscape' if c['cl'] and c['pt']=='2px' and c['pb']=='2px' else 'NG appLandscape %s'%c)
-    print('OK appBack' if not d['cl'] else 'NG appBack %s'%d)
+    print('OK appBack' if d['pt']!='2px' else 'NG appBack %s'%d)
     a2,c2,d2,e2=await run(b,False)
     print('OK webUntouched' if not c2['cl'] else 'NG webUntouched %s'%c2)   # ブラウザ版はこれまで通り
-    print('ERR',(e1+e2)[:2]);await b.close()
+    print('# 2026-12-16 縦横の余白は CSS の向き判定で切り替える（向きを変えた直後に幅・高さが古いまま読めても横向きに縦の余白が付かない）');print('ERR',(e1+e2)[:2]);await b.close()
 asyncio.run(main())
