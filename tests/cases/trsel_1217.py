@@ -21,7 +21,7 @@ async def main():
     J=lambda q:pg.evaluate(q)
     await J("document.getElementById('b-trsel').click()")
     L=await J("[...document.querySelectorAll('#trsel-list [data-tsel]')].map(e=>e.dataset.tsel+':'+e.firstChild.textContent).join('|')")
-    print('OK selList' if L.startswith('1:通勤行き①|2:通勤帰り①|oth:') and not await J("document.getElementById('sh-trsel').hidden") else 'NG selList %s'%L)
+    print('OK selList' if L.startswith('1:通勤行き①|2:通勤帰り①|paste:') and not await J("document.getElementById('sh-trsel').hidden") else 'NG selList %s'%L)
     await J("document.querySelector('[data-tsel=\"1\"]').click()");await pg.wait_for_timeout(300)
     r=await J("[JSON.parse(localStorage.getItem('cockpitnav')).trRoute.to,document.getElementById('b-trsel').textContent,document.getElementById('sh-trsel').hidden].join(';')")
     print('OK pickNoView' if r=='品川;🚃 通勤行き①;true' else 'NG pickNoView %s'%r)
