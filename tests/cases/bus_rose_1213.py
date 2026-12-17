@@ -19,8 +19,9 @@ async def main():
     await pg.add_init_script("localStorage.setItem('cockpitnav',JSON.stringify({walk:true}))")
     await pg.goto('https://app/?qa=1');await pg.wait_for_timeout(800)
     r=await pg.evaluate("""(()=>{const m=document.getElementById('mrose'),a=getComputedStyle(m).display,lb=document.getElementById('b-rosem');lb.click();const b=getComputedStyle(m).display,t=lb.textContent;lb.click();
-      const B=document.getElementById('b-rose');B.click();const c=getComputedStyle(document.getElementById('rose')).display;B.click();return{a,b,t,c,n:m.querySelectorAll('text').length,d:getComputedStyle(document.getElementById('rose')).display}})()""")
+      const B=document.getElementById('b-rose');B.click();B.click();const c=getComputedStyle(document.getElementById('rose')).display;B.click();return{a,b,t,c,n:m.querySelectorAll('text').length,d:getComputedStyle(document.getElementById('rose')).display}})()""")
     print('OK roseMini' if r['a']!='none' and r['n']>=12 else 'NG roseMini %s'%r)
+    # 2026-12-18 大の方向板は ON → HDG UPのときだけ → OFF の3つ。2回押すと OFF
     print('OK roseToggle' if r['b']=='none' and 'OFF' in r['t'] and r['c']=='none' and r['d']!='none' else 'NG roseToggle %s'%r)
     await pg.evaluate("__qa.gpsOk({timestamp:Date.now(),coords:{latitude:35.6940,longitude:139.9831,accuracy:5,altitude:5,speed:1.3,heading:0}});__qa.poiMap().setZoom(17,{animate:false})");await pg.wait_for_timeout(3500)
     n=await pg.evaluate("document.querySelectorAll('#map .cvm').length")

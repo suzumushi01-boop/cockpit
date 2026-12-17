@@ -65,7 +65,7 @@ body.night .pfd,body.night .ann,body.night .bar{filter:brightness(.82)}
 .mapnight .base{filter:brightness(.62) contrast(1.15) saturate(1.2)}
 .mapnight .base.pale{filter:invert(1) hue-rotate(180deg) brightness(.78) contrast(1.15) saturate(.45)}.base.dark,.mapnight .base.dark{filter:invert(1) hue-rotate(180deg) brightness(.72) contrast(1.15) saturate(.4)}.base.hs{mix-blend-mode:multiply}.mapnight.basenavy .vbase{filter:none}.mapnight .base.photo{filter:brightness(.7) contrast(1.05)}
 #rose{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;overflow:visible}#nctr{position:absolute;left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%);pointer-events:none;z-index:455;overflow:visible}#nctr .cx{display:none}#nd.browse #nctr circle{fill:#ff8a3d55;stroke:#ff8a3d}#nd.browse #nctr circle+circle{fill:#ff8a3d}#nd.browse #nctr .cx{display:inline}body.norose #nctr{display:none}
-#mrose{position:absolute;left:50%;top:calc(50% + var(--moff,0px));transform:translate(-50%,-50%);pointer-events:none;overflow:visible;z-index:450}body.norose #rose,body.noroseM #mrose{display:none}
+#mrose{position:absolute;left:50%;top:calc(50% + var(--moff,0px));transform:translate(-50%,-50%);pointer-events:none;overflow:visible;z-index:450}body.norose #rose,body.noroseM #mrose{display:none}#aqme{display:none}body.aqua #aqme{display:block;position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;z-index:460;pointer-events:none;filter:drop-shadow(0 0 2px #000)}
 .ndc{position:absolute;font:700 15px/1.25 'B612 Mono',monospace;text-shadow:0 0 3px #000,0 0 6px #000,0 0 10px #000;pointer-events:none}
 .ndc small{font-size:11px;color:#9aa6b2}
 .tl{top:8px;left:10px}#n-alt,#n-alts{pointer-events:auto;cursor:pointer}#nd .ndc.tl{z-index:640}.alts{font-size:11px;color:#9fe3ff;margin-left:4px}
@@ -118,7 +118,7 @@ body.night .pfd,body.night .ann,body.night .bar{filter:brightness(.82)}
 .medit{grid-column:1/-1;display:grid;gap:8px;padding:8px 0}.medit textarea{width:100%;min-height:64px;font:16px 'B612',sans-serif;background:#000;color:var(--w);border:1px solid var(--ln);border-radius:8px;padding:8px}
 .bands{display:flex;gap:6px;flex-wrap:wrap}.stat{font:12px 'B612 Mono',monospace;color:#cfd8e0}.stat b{color:var(--g)}.memo{font-size:12px;color:#ffd27a}
 .gd small{font-size:11px;color:#ffd27a;font-weight:400}
-#nd.browse #rose{opacity:.12}
+#nd.browse #rose{opacity:.4}
 #fb-cats{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:6px 0}.fbck{display:flex;align-items:center;gap:8px;font:600 14px 'B612',sans-serif;color:#eef3f6;min-height:36px}.fbck input{width:22px;height:22px;min-height:0;flex:none;margin:0}
 /* 2026-12-15 総司令「2画面のときは1画面だけ残し、半分を設定に」「1画面も同じUI」：設定は画面の半分（横向き＝左半分・縦向き＝下半分）に開き、もう半分は地図のまま。ボタン・チェックは大きく */
 #sh-set{background:transparent;padding:0;pointer-events:none;z-index:1490}#sh-set[hidden]{display:none}#sh-set>.shin{pointer-events:auto;position:absolute;border-radius:0;width:auto;max-height:none;box-shadow:0 0 24px #000c}
@@ -316,7 +316,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
  </section>
  <section class="nd mapw" id="nd" aria-label="ナビゲーションディスプレイ"><button class="tgtb" data-v="big" aria-label="大地図を設定対象にする">設定</button>
   <div id="map"></div>
-  <svg id="rose" viewBox="-100 -100 200 200"></svg>
+  <svg id="rose" viewBox="-100 -100 200 200"></svg><svg id="aqme" viewBox="-13 -13 26 26" aria-hidden="true"><path d="M0 -11L8 9L0 4L-8 9Z" fill="#39a0ff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
   <svg id="nctr" viewBox="-20 -20 40 40" aria-hidden="true"><circle r="15" fill="#39d0ff33" stroke="#39d0ff" stroke-width="2"/><circle r="6.5" fill="#39d0ff" stroke="#fff" stroke-width="2.5"/><path d="M0-19V-12M0 12V19M-19 0H-12M12 0H19" stroke="#000" stroke-width="3"/><path d="M0-19V-12M0 12V19M-19 0H-12M12 0H19" stroke="#ff8a3d" stroke-width="1.6" class="cx"/></svg>
   <div class="ndc tl"><span id="n-gs" class="gsbig">0</span><small> km/h</small><br><small>海抜</small> <span id="n-alt" class="mid">---</span><small> m</small><small id="n-alts" class="alts"></small><span id="n-walk" hidden><br><small>徒歩</small> <span id="n-wd" class="mid">0.00</span><small> km</small><br><small>約</small> <span id="n-ws" class="mid">0</span><small> 歩</small></span><span style="display:none"><br><small>制限</small> <span id="n-lim" class="mid">--</span><small> km/h</small></span></div>
   <div class="ndc tr"><small>HDG</small> <span id="n-hdg">000</span>°<br><small>TRK</small> <span id="n-trk" style="color:var(--g)">---</span>°<br><small>RNG</small> <span id="n-rng" style="color:var(--c)">—</span></div>
@@ -929,7 +929,7 @@ function frame(ts){
  if(fSet('rot',hq+'|'+V.big.cfg.hup+'|'+V.mini.cfg.hup)){
   for(const v of VS){v.el.style.transform=`translate(-50%,-50%) rotate(${v.cfg.hup?-h:0}deg)`;{const cr=Math.round(v.cfg.hup?h:0);if(v.crNow!==cr){v.crNow=cr;v.el.style.setProperty('--cr',cr+'deg')}}if(v.vm&&Math.abs((v.hdgNow||0)-h)>0.05){v.hdgNow=h;vSync(v)}const se=v.ship.getElement();if(se)se.firstChild.style.transform=`rotate(${h}deg)`}
   $('rg').setAttribute('transform',`rotate(${mr})`);$('mrg').setAttribute('transform',`rotate(${V.mini.cfg.hup?-h:0})`);$('mlub').style.display=V.mini.cfg.hup?'':'none';$('hdgp').setAttribute('transform',`rotate(${h})`);
-  $('lub').style.display=V.big.cfg.hup?'':'none';htape(h);
+  $('lub').style.display=V.big.cfg.hup?'':'none';htape(h);$('aqme').style.transform=`rotate(${V.big.cfg.hup?0:h}deg)`;   // 2026-12-18 総司令「水槽モードでは現在地に小さな青い矢印。NORTH UPはジャイロの向き、そうでないときは上向き」
  }
  if(fSet('trk',st.trk==null?'-':Math.round(st.trk)+'|'+hq)){const tp=$('trkp');tp.setAttribute('transform',`rotate(${st.trk??h})`);tp.style.display=st.trk==null?'none':''}
  const r=Math.max(-60,Math.min(60,st.roll)),p=Math.max(-25,Math.min(25,st.pitch));
@@ -1082,7 +1082,7 @@ document.querySelectorAll('[data-hz]').forEach(b=>b.addEventListener('click',()=
 document.querySelectorAll('[data-wx]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.wx,c=(k==='tr'?V.big:SV()).cfg;c.wx[k]=!c.wx[k];upd();if(k==='tr')applyView(V.big);if(c.wx[k]){if(k==='wind'){wxAt=null}if(k==='pm')drawSora();if(k==='ac'){acTime=0;acTick()}if(k==='gm')drawGm();if(k==='fav')drawFav();if(k==='rail'){rlDraw(true);rlLoad(true);odFetch().then(()=>{rlDraw();trDraw()})}if(k==='tr'&&!pref.ttKey){msg('渋滞を見るには、TomTomのキーを入れてね');$('sh-set').hidden=false;setTimeout(()=>$('tt-key').scrollIntoView({block:'center'}),100)};wxTick()}}));
 $('op').addEventListener('input',()=>{SV().cfg.op=+$('op').value;upd()});
 $('b-rt').addEventListener('click',()=>{const c=SV().cfg;c.rm=(c.rm+1)%3;upd();if(c.rm&&!rainUrls[c.rm])msg('雨雲の予報データを待っています');updRt()});
-$('b-up').addEventListener('click',()=>{const c=SV().cfg;c.hup=!c.hup;upd()});
+$('b-up').addEventListener('click',()=>{const c=SV().cfg;c.hup=!c.hup;upd();try{roseUi()}catch(e){}});
 const zoom=d=>{const v=SV(),z=Math.max(5,Math.min(18,v.m.getZoom()+d));v.m.setView(ctrOf(v.id),z,{animate:false})}; // 見ている場所のまま拡大・縮小（現在地に引き戻さない）
 $('b-zi').addEventListener('click',()=>zoom(1));$('b-zo').addEventListener('click',()=>zoom(-1));
 $('b-base').addEventListener('click',()=>{const c=SV().cfg,i=BASEDEF.findIndex(b=>b.n===c.base);c.base=BASEDEF[(i+1)%BASEDEF.length].n;upd()});
@@ -3428,9 +3428,10 @@ VS.forEach(v=>v.m.on('zoomend moveend',()=>{clearTimeout(v._sigT);v._sigT=setTim
 setInterval(()=>{sigLoad();sigNext()},5000);
 const sgB=$('b-sig'),setSg=()=>{for(const b of [sgB,...document.querySelectorAll('[data-px=b-sig]')]){b.textContent='信号 '+(sigOn()?'ON'+(SIG.err?'・✕':V.big.m.getZoom()>=15?'・'+(SIG.vis||0):''):'OFF');b.classList.toggle('on',sigOn())}};setSg();   // 2026-12-12 総司令「信号をオンオフで」：徒歩タブだけでなく地図タブにも同じボタン
 /* 2026-12-13 総司令「方向板はどの地図でも見られるように。表示非表示も」：大地図だけだった方向板を小地図にも。大・小それぞれ ON/OFF */
-function roseUi(){document.body.classList.toggle('norose',pref.rose===false);document.body.classList.toggle('noroseM',pref.roseM===false);
- for(const[id,on]of[['b-rose',pref.rose!==false],['b-rosem',pref.roseM!==false]]){const b=$(id);b.textContent=`方向板（${id==='b-rose'?'大':'小'}） ${on?'ON':'OFF'}`;b.classList.toggle('on',on)}}
-$('b-rose').addEventListener('click',()=>{pref.rose=pref.rose===false;save();roseUi();msg('大地図の方向板を'+(pref.rose?'出しました':'隠しました'))});
+function roseUi(){document.body.classList.toggle('norose',pref.rose===false||pref.rose==='hup'&&!V.big.cfg.hup);document.body.classList.toggle('noroseM',pref.roseM===false);
+ for(const[id,on]of[['b-rose',pref.rose!==false],['b-rosem',pref.roseM!==false]]){const b=$(id);b.textContent=`方向板（${id==='b-rose'?'大':'小'}） ${id==='b-rose'&&pref.rose==='hup'?'HDG UPのときだけ':on?'ON':'OFF'}`;b.classList.toggle('on',on)}}
+/* 2026-12-18 総司令「NORTH UPのときは無くてもいい。そうでないときは丸い方向板をオンオフ」：大の方向板は ON → HDG UPのときだけ → OFF の3つ */
+$('b-rose').addEventListener('click',()=>{pref.rose=pref.rose===false?true:pref.rose==='hup'?false:'hup';save();roseUi();msg('大地図の方向板：'+(pref.rose==='hup'?'HDG UPのときだけ出します':pref.rose?'いつも出します':'隠しました'))});
 $('b-rosem').addEventListener('click',()=>{pref.roseM=pref.roseM===false;save();roseUi();msg('小地図の方向板を'+(pref.roseM?'出しました':'隠しました'))});roseUi();
 sgB.addEventListener('click',()=>{pref.sig=!sigOn();save();setSg();if(sigOn()){sigLoad(true);msg(V.big.m.getZoom()<15?'信号を地図に出します（縮尺15以上に拡大すると見えます）':'信号を地図に出します')}else{sigDraw();msg('信号を隠しました')}});
 /* ---------- 規制（2026-12-15 総司令「ライバルの規制情報を取り込む」） ----------
@@ -3533,12 +3534,18 @@ V.big.m.on('click',e=>{if(!MEAS.on)return;brwOn();if(MEAS.p.length>=2)MEAS.p=[];
    飛行機を出していなかったときだけ一時的に出し、戻すときに消す。表示パターンは pref のうち表示にかかわるものを10個まで端末に覚える */
 const AQ={acOn:false,prev:null};
 /* 2026-12-16 総司令「水槽モードで飛行機情報の字幕が出ない」「下の表示が尻切れとんぼ」：水槽モードでは最後の飛行機の読み上げを下に残して表示（折り返して全部出す）。消えるお知らせも折り返す */
-function aqSub(ts){const e=$('aqsub');if(!e)return;const d=new Date();e.innerHTML=`<small>${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</small>✈ ${esc(ts)}`;e.hidden=false}
+/* 2026-12-17 総司令「水槽モードで読み上げがないときの表示は消したい。飛行機が来たら字幕を出して」：案内の文は出さず、字幕は読み終わるころ（文の長さ＋10秒）に消す */
+/* 2026-12-18 総司令「水槽モードでは字幕だらけだと雰囲気が壊れるので一便ずつ。音を消しているときも、読み上げと同じ時間だけ出す」：
+   まとめて読む文を「。」で一便ずつに分け、順番に、1便を読み上げにかかる時間（1文字0.14秒＋1.5秒）だけ出す。最後の便が終わったら消す */
+let aqSubT=0,aqQ=[];const aqDur=t=>Math.max(4000,String(t).length*140+1500);
+function aqNext(){const e=$('aqsub');if(!e)return;const it=aqQ.shift();if(!it){e.hidden=true;return}e.innerHTML=`<small>${it.hm}</small>✈ ${esc(it.t)}`;e.hidden=false;clearTimeout(aqSubT);aqSubT=setTimeout(aqNext,aqDur(it.t))}
+function aqSub(ts){const e=$('aqsub');if(!e)return;const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');const P=String(ts).split('。').map(x=>x.trim()).filter(Boolean);if(aqQ.length>6)aqQ=aqQ.slice(-3);for(const t of P)aqQ.push({t:t+'。',hm});if(e.hidden||!e.innerHTML)aqNext()}
+window.__aqReset=()=>{aqQ=[];clearTimeout(aqSubT);const e=$('aqsub');if(e)e.hidden=true};window.aqSub=aqSub;
 /* 2026-12-16 総司令「雨や風も重ねられた方がいい。オンオフ可能で」：水槽モードの ☔（雨雲）・🌬（風）を押すと重ねる／消す。好みは覚え、戻すと元の表示に */
 function aqLay(k,on){const c=V.big.cfg.wx;if(!!c[k]===on)return;c[k]=on;applyView(V.big);syncBar()}
 function aqUi(){$('b-aqr').classList.toggle('on',!!pref.aqRain);$('b-aqw').classList.toggle('on',!!pref.aqWind);document.body.classList.toggle('aqwind',!!pref.aqWind)}
 function aquaSet(on){on=!!on;if(on===document.body.classList.contains('aqua'))return;document.body.classList.toggle('aqua',on);$('b-aqua').textContent=on?'↩':'🐠';$('b-aqua').setAttribute('aria-label',on?'水槽モードをやめて元に戻す':'水槽モード（飛行機と時刻だけ）');
- if(on){AQ.acOn=!V.big.cfg.wx.ac;if(AQ.acOn){V.big.cfg.wx.ac=true;applyView(V.big);syncBar()}AQ.prev={rain:!!V.big.cfg.wx.rain,wind:!!V.big.cfg.wx.wind};aqLay('rain',!!pref.aqRain);aqLay('wind',!!pref.aqWind);aqUi();msg('🐠 水槽モード（↩ で元に戻す）');if(!$('aqsub').innerHTML){$('aqsub').innerHTML='<small>字幕</small>近くに飛行機が来ると、読み上げの文がここに出ます';$('aqsub').hidden=false}}
+ if(on){AQ.acOn=!V.big.cfg.wx.ac;if(AQ.acOn){V.big.cfg.wx.ac=true;applyView(V.big);syncBar()}AQ.prev={rain:!!V.big.cfg.wx.rain,wind:!!V.big.cfg.wx.wind};aqLay('rain',!!pref.aqRain);aqLay('wind',!!pref.aqWind);aqUi();msg('🐠 水槽モード（↩ で元に戻す）');}
  else{if(AQ.acOn&&V.big.cfg.wx.ac){V.big.cfg.wx.ac=false;applyView(V.big);syncBar()}AQ.acOn=false;if(AQ.prev){aqLay('rain',AQ.prev.rain);aqLay('wind',AQ.prev.wind);AQ.prev=null}document.body.classList.remove('aqwind');msg('元の表示に戻しました')}
  pref.aqua=on;save();setTimeout(()=>{try{size()}catch(e){}},80);setTimeout(()=>{try{size()}catch(e){}},400)}
 $('b-aqua').addEventListener('click',e=>{e.stopPropagation();aquaSet(!document.body.classList.contains('aqua'))});['pointerdown','touchstart','dblclick'].forEach(k=>$('b-aqua').addEventListener(k,e=>e.stopPropagation()));
@@ -4403,7 +4410,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612172310',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612180040',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
