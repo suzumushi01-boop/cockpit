@@ -25,7 +25,7 @@ async def main():
     await pg.click('[data-acvs=detail]');v=await pg.evaluate("document.querySelector('[data-acvs=detail]').classList.contains('on')&&!document.querySelector('[data-acvs=normal]').classList.contains('on')")
     print('OK acvDirect' if v else 'NG acvDirect')
     if not await pg.evaluate("document.querySelector('.pg[data-p=sky] [data-wx=ac]').classList.contains('on')"):await pg.click('.pg[data-p=sky] [data-wx=ac]')
-    await pg.click('#b-acst');await pg.wait_for_timeout(3500);t=await pg.evaluate("document.getElementById('b-acst').textContent")
+    await pg.click('#b-acst');await pg.wait_for_timeout(3500);t=await pg.evaluate("(e=>e.dataset.full||e.textContent)(document.getElementById('b-acst'))")
     print('OK acStatus' if '2機を取得' in t and '範囲に2機' in t else 'NG acStatus %s'%t)
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())

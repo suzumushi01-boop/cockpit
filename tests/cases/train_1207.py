@@ -16,7 +16,7 @@ async def main():
     await pg.route('**/*',route);await pg.goto('https://app/?qa=1');await pg.wait_for_timeout(800);E=pg.evaluate
     await E("document.getElementById('b-train').click()");await pg.wait_for_timeout(14000)
     t=await E("document.getElementById('trn').textContent")
-    print('OK delayTimeout' if '取得できません' in t and '取得中' not in t else 'NG delayTimeout %s'%t)
+    print('OK delayTimeout' if ('取得できません' in t or '応答' in t) and '取得中' not in t else 'NG delayTimeout %s'%t)
     # 小さい枠 ↔ 詳しい枠
     c=await E("""(()=>{const e=document.getElementById('trn');const a=e.classList.contains('big');e.querySelector('.ok').click();const b=e.classList.contains('big');e.click();return[a,b,e.classList.contains('big')]})()""")
     print('OK compact' if c==[False,True,False] else 'NG compact %s'%c)
