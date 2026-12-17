@@ -86,6 +86,7 @@ CASES = [
  ('aqua_1216', '水槽モード（時刻・気温・飛行機・字幕だけ、もう一度で元どおり）・表示パターン①〜⑩', [r"OK aqua", r"OK aquaSub", r"OK aquaLay", r"OK pattern", r"ERR \[\]"]),
  ('acdiag_1216', '飛行機の取得先が全部だめなとき、📡にどこがだめだったかを出す（OpenSkyの空の答えは失敗扱い）', [r"OK acDiag", r"ERR \[\]"]),
  ('sync3_1217', '3台の同期：パターン①〜⑩・各端末の今の設定・歩き道を足し合わせ。キーは入れない。設定は押したときだけ取り込む', [r"OK upA", r"OK noKeyInDevs", r"OK downB", r"OK importDev", r"OK bothPats", r"ERR \[\]"]),
+('trpedit_1217', '電車のパターン：空から作る・この経路を直す（同じパターンに上書き）', [r"OK newEmpty", r"OK editOverwrite", r"ERR \[\]"]),
 ('patundo_1217', '表示パターン：上書き・呼び出し・取り込みを「↶ 元に戻す」で戻せる', [r"OK undoSave", r"OK undoLoad", r"ERR \[\]"]),
 ('trnow_1217', '電車：前の駅→次の駅・乗換案内の文字（スクショ・共有）を読んで経路と予定時刻に・遅延の配信元が止まったら公式の運行情報を開く', [r"OK parseShot", r"OK parseShare", r"OK pasteRoute", r"OK pasteBtn", r"OK jrLink", r"ERR \[\]"]),
 ('acsubw_1217', '飛行機：受信状況のボタンは短く（詳しくは押すと）・字幕の場所 上の地図／下の地図／両方', [r"OK acstShort", r"OK subwCycle", r"OK subMini", r"ERR \[\]"]),
