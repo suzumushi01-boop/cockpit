@@ -507,8 +507,8 @@ body.trnon #nd>.tgtb{bottom:96px!important}
  <label class="chk"><input type="radio" name="amode" value="voice">すべて声で読み上げ（iPhoneの仕組み上、音楽が止まることがあります）</label>
  <div class="bands"><button data-cue="r2">右折の音</button><button data-cue="l2">左折の音</button><button data-cue="up">加速・スタート</button><button data-cue="down">減速・ストップ</button><button data-cue="ura">裏道</button><button data-cue="off">コース外</button><button data-cue="arr">到着</button><button data-cue="warn">警告</button></div>
  <p class="note">音楽優先では、曲がる案内は右なら右のスピーカー、左なら左から鳴ります（ステレオのとき）。警報・地震と、声で話しかけたときの返事は声で読み上げます。iPhoneの消音スイッチがオンだと効果音は鳴りません。</p>
- <h3>日本語の声（案内・天気など）</h3><div class="rrow"><select id="v-ja" aria-label="日本語の声"></select><button id="v-ja-t">試す</button></div>
- <h3>飛行機の読み上げの声</h3><div class="rrow"><select id="v-ac" aria-label="飛行機の読み上げの声"></select><button id="v-ac-t">試す</button></div>
+ <h3>ナビの声（案内・天気など）</h3><div class="rrow"><select id="v-ja" aria-label="ナビの声"></select><button id="v-ja-t">試す</button></div><div class="rrow"><span class="note">ナビ</span><select id="v-ja-p" aria-label="ナビの高さ" style="min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><option value="0.8">低め</option><option value="0.9">やや低め</option><option value="1">ふつうの高さ</option><option value="1.1">やや高め</option><option value="1.25">高め</option></select><select id="v-ja-r" aria-label="ナビの速さ" style="min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><option value="0.85">ゆっくり</option><option value="0.95">やや遅め</option><option value="1.05">ふつうの速さ</option><option value="1.15">やや速め</option><option value="1.3">速め</option></select></div>
+ <h3>飛行機の読み上げの声</h3><div class="rrow"><select id="v-ac" aria-label="飛行機の読み上げの声"></select><button id="v-ac-t">試す</button></div><div class="rrow"><span class="note">飛行機</span><select id="v-ac-p" aria-label="飛行機の高さ" style="min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><option value="0.8">低め</option><option value="0.9">やや低め</option><option value="1">ふつうの高さ</option><option value="1.1">やや高め</option><option value="1.25">高め</option></select><select id="v-ac-r" aria-label="飛行機の速さ" style="min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><option value="0.85">ゆっくり</option><option value="0.95">やや遅め</option><option value="1.05">ふつうの速さ</option><option value="1.15">やや速め</option><option value="1.3">速め</option></select></div><p class="note">声は、iPhoneに入っている声から選べます。「設定」→「アクセシビリティ」→「読み上げコンテンツ」→「声」→「日本語」で、Kyoko（拡張）・O-ren（拡張）・Otoya（拡張）などをダウンロードすると、ここに増えます（Siriの声はアプリからは使えない仕組みです）。同じ声でも、高さと速さを変えると聞き分けやすくなります。</p>
  <h3>飛行機の声</h3><div class="rrow"><select id="acv-sel" aria-label="飛行機の声" style="min-height:44px;font-size:16px;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 8px"><option value="detail">詳細：上昇・降下・旋回も、同じ便もくり返し</option><option value="normal">普通：近づいた便の紹介と、着陸進入・離陸・待機・やり直し</option><option value="min">最小：待機と着陸やり直しだけ</option></select></div><p class="note">「走行」の「飛行機の声」ボタンでも切り替えられます。</p>
  <h3>英語の声（速度コール）</h3><div class="rrow"><select id="v-en" aria-label="英語の声"></select><button id="v-en-t">試す</button></div>
  <h3>話す速さ</h3><div class="rrow"><input type="range" id="v-rate" min="0.7" max="1.5" step="0.05" style="flex:1;accent-color:var(--c)" aria-label="話す速さ"><span id="v-rate-v" class="note"></span></div>
@@ -619,10 +619,10 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const CAP=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
 const NP=n=>{try{return CAP?(Capacitor.Plugins[n]||(Capacitor.registerPlugin&&Capacitor.registerPlugin(n))):null}catch(e){return null}};
 let nVoices=null,nBriLast=null;
-if(CAP){document.documentElement.classList.add('native');try{NP('TextToSpeech').getSupportedVoices().then(r=>{nVoices=r.voices||[]}).catch(()=>{})}catch(e){}
+if(CAP){document.documentElement.classList.add('native');try{NP('TextToSpeech').getSupportedVoices().then(r=>{nVoices=r.voices||[];try{fillVoices()}catch(e){}}).catch(()=>{})}catch(e){}
  if(!pref.amodeN){pref.amode='voice';pref.amodeN=1}} // アプリ版は音楽を小さくして読み上げられるので、声を標準に
-function nSpeak(t,lang,rate,flush,vname){const T=NP('TextToSpeech');if(!T)return false;
- const o={text:t,lang,rate:Math.max(.5,Math.min(2,rate)),pitch:1,volume:vVol(),category:'playback',queueStrategy:flush?0:1};
+function nSpeak(t,lang,rate,flush,vname,pitch){const T=NP('TextToSpeech');if(!T)return false;
+ const o={text:t,lang,rate:Math.max(.5,Math.min(2,rate)),pitch:Math.max(.5,Math.min(2,pitch||1)),volume:vVol(),category:'playback',queueStrategy:flush?0:1};
  if(nVoices&&vname){const i=nVoices.findIndex(v=>v.name===vname);if(i>=0)o.voice=i}
  try{T.speak(o).catch(()=>{})}catch(e){return false}return true}
 function nBright(night){if(!CAP||nBriLast===night)return;const B=NP('ScreenBrightness');if(!B)return;nBriLast=night;if(dimS.on)return;try{B.setBrightness({brightness:night?0.65:1}).catch(()=>{})}catch(e){}}
@@ -1478,7 +1478,7 @@ function txtOnly(){return(pref.walk&&pref.walkTxt)||(pref.train&&pref.trainTxt)}
 function sndOK(cat){if(pref.mute)return false;if(txtOnly())return false;const c=pref.course||'full';if(c==='mute')return false;if(c==='full')return true;const L=Object.assign({},LIGHT0,pref.light||{});return L[cat]!==false}
 function say(t,vn){if(t&&!say.inPre&&!sndOK(say.cat||'info')){if(window.__vLog)__vLog.push('blk:'+t);if(txtOnly()||pref.mute)msg((pref.mute?'🔇 ':'💬 ')+t);say.cat=null;return}say.cat=null;
  if(pref.preChime&&t&&vOn()&&!say.inPre&&sndOK('pre')){if(window.__vLog)__vLog.push('pre');say.inPre=1;try{cue('pre')}catch(e){}say.inPre=0;window.__sayUntil=Date.now()+String(t).length*140+1000;return void setTimeout(()=>{say.inPre=1;try{say(t,vn)}finally{say.inPre=0}},380)}
- vn=vn||pref.vJa;const q=say.q;say.q=false;if(window.__vLog)__vLog.push('ja:'+t);if(t)window.__sayUntil=(q?Math.max(Date.now(),window.__sayUntil||0):Date.now())+String(t).length*140+600;if(!vOn()||!t)return;if(CAP&&nSpeak(t,'ja-JP',pref.vRate||1.05,!q,vn))return;if(!window.speechSynthesis)return;try{aSess('transient');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';const v=pickV(vn,/^ja/i);if(v)u.voice=v;u.volume=vVol();u.rate=pref.vRate||1.05;u.onend=u.onerror=()=>aSess('ambient');speechSynthesis.speak(u)}catch(e){}}
+ vn=vn||pref.vJa;const q=say.q;say.q=false;const rt=q?(pref.vRac||pref.vRate||1.05):(pref.vRate||1.05),pi=q?(+pref.vPac||1):(+pref.vPja||1);if(window.__vLog)__vLog.push('ja:'+t);if(t)window.__sayUntil=(q?Math.max(Date.now(),window.__sayUntil||0):Date.now())+String(t).length*140+600;if(!vOn()||!t)return;if(CAP&&nSpeak(t,'ja-JP',rt,!q,vn,pi))return;if(!window.speechSynthesis)return;try{aSess('transient');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';const v=pickV(vn,/^ja/i);if(v)u.voice=v;u.volume=vVol();u.rate=rt;u.pitch=pi;u.onend=u.onerror=()=>aSess('ambient');speechSynthesis.speak(u)}catch(e){}}
 const vB=$('b-voice');const setV=()=>{vB.classList.toggle('on',vOn());vB.textContent=!pref.voice?'音声 OFF':window.__radioOn===true?'音声 ON（ラジオ）':PORT.matches?'音声 OFF（縦）':'音声 ON'};setV();
 const onPort=()=>{setV();if(!pref.voice||window.__radioOn===true)return;if(PORT.matches){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{const T=NP('TextToSpeech');T&&T.stop&&T.stop().catch(()=>{})}catch(e){}msg('縦向きなので音声をオフにしました')}else msg('横向きになったので音声を戻しました')};try{PORT.addEventListener('change',onPort)}catch(e){PORT.addListener&&PORT.addListener(onPort)}
 vB.addEventListener('click',()=>{pref.voice=!pref.voice;save();setV();if(pref.voice)say('音声案内をオンにしました');else if(window.speechSynthesis)speechSynthesis.cancel()});
@@ -2307,13 +2307,16 @@ setInterval(()=>{
 },1000);
 
 /* ---------- 設定（声・メニュー） ---------- */
-function fillVoices(){if(!window.speechSynthesis)return;const vs=speechSynthesis.getVoices(),opt=(re,cur)=>{const L2=vs.filter(v=>re.test(v.lang));return(L2.length?L2:[]).map(v=>`<option value="${esc(v.name)}"${v.name===cur?' selected':''}>${esc(v.name)}${v.localService?'':'（ネット）'}</option>`).join('')||'<option value="">（声が見つかりません）</option>'};
+/* 2026-12-17 総司令「ナビも飛行機の読み上げも、それぞれ別に様々な声を選べるように」：アプリでは iPhone の声の一覧（TextToSpeech）から選ぶ。高音質（拡張）を先に並べ、ナビと飛行機で高さ・速さも別々に */
+function fillVoices(){const nat=CAP&&nVoices&&nVoices.length;if(!nat&&!window.speechSynthesis)return;const raw=nat?nVoices.map(v=>({name:v.name,lang:v.lang||'',localService:true,q:/拡張|Enhanced|Premium|プレミアム/i.test(v.name)||/enhanced|premium/i.test(v.voiceURI||'')})):speechSynthesis.getVoices().map(v=>({name:v.name,lang:v.lang,localService:v.localService,q:/拡張|Enhanced|Premium/i.test(v.name)||/enhanced|premium/i.test(v.voiceURI||'')})),vs=raw.sort((a,b)=>(b.q-a.q)||a.name.localeCompare(b.name)),opt=(re,cur)=>{const L2=vs.filter(v=>re.test(v.lang));return(L2.length?L2:[]).map(v=>`<option value="${esc(v.name)}"${v.name===cur?' selected':''}>${esc(v.name)}${v.q?'（高音質）':''}${v.localService?'':'（ネット）'}</option>`).join('')||'<option value="">（声が見つかりません）</option>'};
  $('v-ja').innerHTML='<option value="">おまかせ</option>'+opt(/^ja/i,pref.vJa);$('v-ac').innerHTML='<option value="">案内と同じ声</option>'+opt(/^ja/i,pref.vAc);if(pref.vAc)$('v-ac').value=pref.vAc;$('v-en').innerHTML='<option value="">おまかせ</option>'+opt(/^en/i,pref.vEn);
- if(pref.vJa)$('v-ja').value=pref.vJa;if(pref.vEn)$('v-en').value=pref.vEn}
+ if(pref.vJa)$('v-ja').value=pref.vJa;if(pref.vEn)$('v-en').value=pref.vEn;
+ for(const k of['ja','ac']){const P=$('v-'+k+'-p'),R=$('v-'+k+'-r');if(P)P.value=String(pref['vP'+k]||1);if(R)R.value=String(k==='ja'?(pref.vRate||1.05):(pref.vRac||pref.vRate||1.05))}}
 if(window.speechSynthesis&&speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',fillVoices);
 $('v-ja').addEventListener('change',()=>{pref.vJa=$('v-ja').value;save();say('この声で案内します')});
+for(const k of['ja','ac']){const tst=()=>k==='ac'?(say.q=true,say('日本航空562便、3時の方向です',pref.vAc)):say('300メートル先、右です');$('v-'+k+'-p').addEventListener('change',e=>{pref['vP'+k]=+e.target.value;save();tst()});$('v-'+k+'-r').addEventListener('change',e=>{if(k==='ja')pref.vRate=+e.target.value;else pref.vRac=+e.target.value;save();tst()})}
 $('v-en').addEventListener('change',()=>{pref.vEn=$('v-en').value;save();sayEn('forty. fifty')});
-$('v-ja-t').addEventListener('click',()=>say('300メートル先、右です'));$('v-ac').addEventListener('change',()=>{pref.vAc=$('v-ac').value;save();say('日本航空562便、3時の方向です',pref.vAc)});$('v-ac-t').addEventListener('click',()=>say('日本航空562便、3時の方向、約8キロです',pref.vAc));$('v-en-t').addEventListener('click',()=>sayEn('sixty'));
+$('v-ja-t').addEventListener('click',()=>say('300メートル先、右です'));$('v-ac').addEventListener('change',()=>{pref.vAc=$('v-ac').value;save();say.q=true;say('日本航空562便、3時の方向です',pref.vAc)});$('v-ac-t').addEventListener('click',()=>{say.q=true;say('日本航空562便、3時の方向、約8キロです',pref.vAc)});$('v-en-t').addEventListener('click',()=>sayEn('sixty'));
 const vr=$('v-rate');vr.value=pref.vRate||1.05;$('v-rate-v').textContent=(+vr.value).toFixed(2)+'倍';
 vr.addEventListener('input',()=>{pref.vRate=+vr.value;$('v-rate-v').textContent=pref.vRate.toFixed(2)+'倍';save()});
 vr.addEventListener('change',()=>say('この速さで話します'));
@@ -4400,7 +4403,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612172240',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612172310',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
