@@ -4380,7 +4380,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612171530',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612171620',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
@@ -4498,6 +4498,9 @@ function trDelays(){const ln=myLines();let dl=dlData||[];
  if(ln.length)return dl.filter(d=>ln.some(k=>(d.name||'').includes(k)||(d.company||'').includes(k)));
  if(rlD&&rlMe){const ids=[...(rlMe.rels||[]),...(rlMe.tr||[])],nm=ids.map(id=>rlD.R[id]&&rlD.R[id].name).filter(Boolean);if(nm.length)return dl.filter(d=>nm.some(n=>rlMatch(d.name,n)))}
  return dl}
+/* 2026-12-17 総司令「電車の運行情報が入らない」：遅延の配信元（鉄道com）が止まっているときは、公共交通オープンデータ（ODPT）の運行情報で出す（キーは飛行機の発着と同じ） */
+function trOdLines(){if(!odInfo)return null;const ln=myLines();let nm=[];if(rlD&&rlMe){const ids=[...(rlMe.rels||[]),...(rlMe.tr||[])];nm=ids.map(id=>rlD.R[id]&&rlD.R[id].name).filter(Boolean)}
+ const mine=o=>ln.length?ln.some(k=>o.name.includes(k)):nm.some(n=>rlMatch(o.name,n));return{bad:odInfo.filter(o=>o.lv>=1&&(mine(o)||!ln.length&&!nm.length)),mine:odInfo.filter(mine)}}
 function trDraw(err){err=err||dlErr;const e=$('trn');document.body.classList.toggle('trnon',!!pref.train);if(!pref.train){e.hidden=true;$('trbar').hidden=true;document.body.classList.remove('trtop');return}e.hidden=false;const big=!!pref.trBig,ln=myLines(),dl=trDelays();
  const auto=!ln.length&&rlMe&&rlMe.rels&&rlMe.rels.length;
  const shS=pref.trSpd!==false,shI=pref.trInfo!==false;trBar();document.body.classList.toggle('trtop',shS||shI);if(!shS&&!shI){e.hidden=true;return}
@@ -4508,16 +4511,18 @@ function trDraw(err){err=err||dlErr;const e=$('trn');document.body.classList.tog
  h+=trRouteHtml()+trAltHtml();
  {const bt=trBattTxt();if(bt||trE.on)h+=`<div class="ok">${bt||'🔋 節電中（駅が遠い間はGPSを20秒ごと）'}</div>`}
  if(big){
+  const OD=!dlData&&trOdLines();
   h+=dlData?(dl.slice(0,8).map(d=>`<div class="dl">⚠ ${esc(d.name)}${d.company?` <small>${esc(d.company)}</small>`:''}</div>`).join('')||`<div class="ok">${ln.length?'登録した路線に遅延なし':auto?'乗っている路線・乗換の路線に遅延なし':'遅延の情報なし'}（${fmtT(dlAt)}）</div>`)
-   :`<div class="ok">${err?'遅延情報の配信元（鉄道com）が応答していません（↻でやり直し）':'遅延情報を取得中…'}</div>`;
+   :OD?(OD.bad.slice(0,8).map(o=>`<div class="dl">${o.lv>=2?'⛔':'⚠'} ${esc(o.name)}：${esc(o.text.slice(0,80))}</div>`).join('')+(OD.bad.length?'':OD.mine.slice(0,3).map(o=>`<div class="ok">✓ ${esc(o.name)}：${esc((o.text||'平常運転').slice(0,40))}</div>`).join('')||`<div class="ok">${ln.length||auto?'乗っている路線・乗換の路線に遅延なし':'遅延の情報なし'}</div>`)+`<div class="ok">公共交通オープンデータ（${fmtT(odAt)}）</div>`)
+   :`<div class="ok">${!pref.odKey&&err?'遅延の配信元が止まっています。公共交通オープンデータのキーを入れると出せます（設定 → 電車モード）・':''}${err?'遅延情報の配信元（鉄道com）が応答していません（↻でやり直し）':'遅延情報を取得中…'}</div>`;
   h+=`<div class="altb"><a href="https://traininfo.jreast.co.jp/train_info/kanto.aspx" target="_blank" rel="noopener">🔗 JR東日本の運行情報</a> <a href="https://transit.yahoo.co.jp/diainfo/area/4" target="_blank" rel="noopener">🔗 関東の運行情報（Yahoo!）</a></div>`;
   h+=rlHtml();
   if(rlMe&&rlMe.seq&&rlMe.seq.length>1){const nxn=rlMe.nx&&rlMe.nx.name,atn=rlMe.at&&rlMe.at.name;h+=`<div class="seq">${rlMe.seq.filter(x=>x.x>-4000&&x.x<8000).map(x=>`<span class="${x.name===atn?'now':x.name===nxn?'nxt':x.x<0?'past':''}">${x.name===atn?'●':x.name===nxn?'▶':''}${esc(x.name)}</span>`).join('<i>›</i>')}</div>`}
   h+=`<div class="ok">枠を押すと小さく</div>`}
- else{const bad=dl.length;h+=`<div class="ok">${dlData?(bad?`⚠ 遅延 ${bad}路線`:'遅延なし'):err?'遅延情報の配信元が応答なし':'遅延情報を取得中…'}${!rlD&&rlOn()?' ・ '+(!st.gps?'GPS待ち':rlFail?'路線図やり直し中':'路線図を読み込み中'):''} ・ 押すと詳しく</div>`}
+ else{const bad=dl.length,OD=!dlData&&trOdLines();h+=`<div class="ok">${dlData?(bad?`⚠ 遅延 ${bad}路線`:'遅延なし'):OD?(OD.bad.length?`⚠ 遅延 ${OD.bad.length}路線（${esc(OD.bad[0].name)}）`:'遅延なし'):err?'遅延情報の配信元が応答なし':'遅延情報を取得中…'}${!rlD&&rlOn()?' ・ '+(!st.gps?'GPS待ち':rlFail?'路線図やり直し中':'路線図を読み込み中'):''} ・ 押すと詳しく</div>`}
  e.innerHTML=h0+(shI?h:'');e.classList.toggle('big',big&&shI);trGoalCheck()}
 setInterval(()=>{if(!pref.train)return;const s=st.spd||0;if(s>trMax)trMax=s;if(trLast&&st.gps){const d=map.distance(trLast,[st.lat,st.lon]);if(d<500)trDist+=d}trLast=[st.lat,st.lon];trDraw()},1000);
-setInterval(()=>{if(pref.train&&!document.hidden)fetchDelay()},3*60000);
+setInterval(()=>{if(pref.train&&!document.hidden){fetchDelay();odFetch().then(()=>{rlDraw();trDraw()})}},3*60000);
 function setTrain(on){pref.train=on;save();$('b-train').classList.toggle('on',on);$('tr-on').checked=on;if(on){trMax=0;trDist=0;trLast=null;if(!pref.rlInit&&!rlOn()){pref.rlInit=1;V.mini.cfg.wx.rail=true;save();applyView(V.mini);syncBar()}fetchDelay();rlLoad(true);odFetch().then(()=>{rlDraw();trDraw()})}trDraw();msg(on?'電車モード：車の読み上げを止めて、速度と遅延情報を表示します':'電車モードを終了しました')}
 /* 2026-12-09 総司令「頻繁に変わるから、やりやすい場所に」：座る向きのボタンは TRAIN の枠の中に1列（← ↑ 自動 ↓ →）。1回押すだけで切り替わる */
 function seatRow(){const k=pref.seat||'auto',B=(v,t,l)=>`<button data-seat="${v}" class="${k===v?'on':''}" aria-label="${l}">${t}</button>`;return`<div class="seatrow"><span>向き</span>${B('l','←','進行方向は左')}${B('f','↑','前向き')}${B('auto','自動','自動')}${B('b','↓','後ろ向き')}${B('r','→','進行方向は右')}</div>`}
