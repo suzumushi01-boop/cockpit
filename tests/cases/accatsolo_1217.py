@@ -15,9 +15,9 @@ async def main():
     await pg.evaluate("document.getElementById('go').click()");await pg.wait_for_timeout(300)
     J=pg.evaluate
     await J("document.getElementById('b-accat').click()")
-    await J("document.querySelector('[data-solo=news]').click()")
+    await J("document.querySelector('[data-solo=newsh]').click()")
     r=await J("[...document.querySelectorAll('#accat-list input')].filter(i=>i.checked).map(i=>i.dataset.cat).join(',')")
-    print('OK soloNews' if r=='news' else 'NG soloNews %s'%r)
+    print('OK soloNews' if r=='newsh' else 'NG soloNews %s'%r)
     await J("document.getElementById('accat-none').click()")
     n=await J("[...document.querySelectorAll('#accat-list input')].filter(i=>i.checked).length")
     print('OK none' if n==0 else 'NG none %s'%n)
