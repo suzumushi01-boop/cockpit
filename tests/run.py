@@ -86,6 +86,7 @@ CASES = [
  ('aqua_1216', '水槽モード（時刻・気温・飛行機・字幕だけ、もう一度で元どおり）・表示パターン①〜⑩', [r"OK aqua", r"OK aquaSub", r"OK aquaLay", r"OK pattern", r"ERR \[\]"]),
  ('acdiag_1216', '飛行機の取得先が全部だめなとき、📡にどこがだめだったかを出す（OpenSkyの空の答えは失敗扱い）', [r"OK acDiag", r"ERR \[\]"]),
  ('sync3_1217', '3台の同期：パターン①〜⑩・各端末の今の設定・歩き道を足し合わせ。キーは入れない。設定は押したときだけ取り込む', [r"OK upA", r"OK noKeyInDevs", r"OK downB", r"OK importDev", r"OK bothPats", r"ERR \[\]"]),
+('accatsolo_1217', '読み上げる飛行機の種類：すべて読み上げない・行ごとに「これだけ」', [r"OK soloNews", r"OK none", r"OK all", r"ERR \[\]"]),
 ('acqueue_1217', '飛行機の読み上げは前の声の後ろに並べる（途中で切らない）・ナビの案内は割り込む・溜まりすぎたら見送る', [r"OK acQueued", r"OK navFlush", r"OK acSkipStale", r"ERR \[\]"]),
 ('trquick_1217', '電車：経路を選ぶボタンを自分のメニューにも・枠のパターン名から選ぶ・いつもの時間と場所のパターンに⭐・路線図の問い合わせを軽く', [r"OK menuMig", r"OK starFirst", r"OK rlMembers", r"ERR \[\]"]),
 ('odkey_1217', '公共交通オープンデータのキー：独立した画面・電車の枠のボタンから入れる・設定の検索で見つかる', [r"OK keyFromPanel", r"OK keyInSettings", r"ERR \[\]"]),
