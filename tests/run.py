@@ -86,6 +86,7 @@ CASES = [
  ('aqua_1216', '水槽モード（時刻・気温・飛行機・字幕だけ、もう一度で元どおり）・表示パターン①〜⑩', [r"OK aqua", r"OK aquaSub", r"OK aquaLay", r"OK pattern", r"ERR \[\]"]),
  ('acdiag_1216', '飛行機の取得先が全部だめなとき、📡にどこがだめだったかを出す（OpenSkyの空の答えは失敗扱い）', [r"OK acDiag", r"ERR \[\]"]),
  ('sync3_1217', '3台の同期：パターン①〜⑩・各端末の今の設定・歩き道を足し合わせ。キーは入れない。設定は押したときだけ取り込む', [r"OK upA", r"OK noKeyInDevs", r"OK downB", r"OK importDev", r"OK bothPats", r"ERR \[\]"]),
+('odkey_1217', '公共交通オープンデータのキー：独立した画面・電車の枠のボタンから入れる・設定の検索で見つかる', [r"OK keyFromPanel", r"OK keyInSettings", r"ERR \[\]"]),
 ('oddelay_1217', '電車：鉄道comが止まっているときは公共交通オープンデータの運行情報で遅延を出す', [r"OK odSmall", r"OK odBig", r"ERR \[\]"]),
 ('trpedit_1217', '電車のパターン：空から作る・この経路を直す（同じパターンに上書き）', [r"OK newEmpty", r"OK editOverwrite", r"ERR \[\]"]),
 ('patundo_1217', '表示パターン：上書き・呼び出し・取り込みを「↶ 元に戻す」で戻せる', [r"OK undoSave", r"OK undoLoad", r"ERR \[\]"]),
