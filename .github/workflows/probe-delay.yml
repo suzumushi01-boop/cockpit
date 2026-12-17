@@ -1,0 +1,11 @@
+name: probe-delay
+on:
+  push:
+    branches: [probe-delay]
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in https://tetsudo.rti-giken.jp/free/delay.json https://cockpit-ac.suzumushi03.workers.dev/delay "https://transit.yahoo.co.jp/diainfo/area/4"; do
+            echo "== $u"; curl -s -m 20 -o /tmp/o -w "status=%{http_code} size=%{size_download}\n" -H "Origin: https://suzumushi01-boop.github.io" -D /tmp/h "$u"; grep -i "access-control\|content-type" /tmp/h; head -c 300 /tmp/o; echo; done
