@@ -2024,16 +2024,18 @@ $('acsp-res').addEventListener('click',e=>{const b=e.target.closest('.acspr');if
 $('b-acsp').addEventListener('click',()=>{acSpRender();$('sh-acsp').hidden=false});
 /* ---------- 読み上げる種類（2026-12-11 総司令）：日本航空・全日空・そのほか日本・海外・軍用機・国交省の検査機・警察消防ヘリ・軍用ヘリ・そのほかのヘリ・そのほか を選ぶ。
    地図にはすべて出す（選ぶのは読み上げだけ）。ヘリの持ち主（警察・消防など）は adsbdb の登録情報で調べる。分かるまで少し待ってから読む */
-const ACC=[['jal','日本航空（JAL・JTA・JAC・J-AIR・RAC・HAC）'],['ana','全日空（ANA・ANAウイングス・エアージャパン）'],['jpo','そのほかの日本の航空会社'],['frn','そのほかの海外の航空会社'],['mil','軍用機'],['mlit','国土交通省の検査機'],['pfh','警察・消防のヘリコプター'],['mheli','軍用機のヘリコプター'],['news','報道（新聞社・放送局などの機体）'],['heli','そのほかのヘリコプター'],['oth','そのほか（小型機・便名なしなど）']];
+const ACC=[['jal','日本航空（JAL・JTA・JAC・J-AIR・RAC・HAC）'],['ana','全日空（ANA・ANAウイングス・エアージャパン）'],['jpo','そのほかの日本の航空会社'],['frn','そのほかの海外の航空会社'],['mil','軍用機'],['mlit','国土交通省の検査機'],['pfh','警察・消防のヘリコプター'],['mheli','軍用機のヘリコプター'],['newsh','報道のヘリコプター（新聞社・放送局など）'],['news','報道の飛行機（新聞社・放送局など）'],['heli','そのほかのヘリコプター'],['oth','そのほか（小型機・便名なしなど）']];
 const ACJAL=/^(JAL|JTA|JAC|JLJ|RAC|HAC)\d/,ACANA=/^(ANA|AKX|AJX)\d/,ACJPO=/^(SKY|ADO|SNJ|SFJ|APJ|JJP|SJO|FDA|IBX|ORC|TZP|NCA|AMX|TOK)\d/;
 const acOwn={},ACNEWS=/Shimbun|Newspaper|Broadcast|Television|\bTV\b|NHK|Japan Broadcasting|Kyodo News|Jiji Press|Nikkei|新聞|放送|テレビ|通信社|共同通信|時事通信/i;
 const acOwnTxt=a=>(acOwn[a.id]&&acOwn[a.id].o)||'';
 function acCat(a){const cs=(a.cs||'').toUpperCase().trim(),reg=(a.reg||'').toUpperCase(),own=acOwnTxt(a);
  if(/^JA\d{3}G$/.test(reg)||/^(JCAB|FLC)/.test(cs)||/Civil Aviation Bureau|国土交通省|Ministry of Land/i.test(own))return'mlit';
  /* 2026-12-15 総司令「報道をその他から切り出したい」：持ち主が新聞社・放送局・通信社の機体は『報道』 */
- if(ACNEWS.test(own)&&!a.mil)return'news';
+ /* 2026-12-17 総司令「報道ヘリだけを選びたい」：報道をヘリと飛行機に分ける */
+ if(ACNEWS.test(own)&&!a.mil)return isHeli(a)?'newsh':'news';
  if(isHeli(a)){if(a.mil||/Self[- ]Defen|Air Force|Army|Navy|Marine|自衛隊/i.test(own))return'mheli';if(/Police|警察|警視庁|Fire|消防|Disaster|防災/i.test(own))return'pfh';return'heli'}
  if(a.mil)return'mil';if(ACJAL.test(cs))return'jal';if(ACANA.test(cs))return'ana';if(ACJPO.test(cs))return'jpo';if(/^[A-Z]{3}\d/.test(cs))return'frn';return'oth'}
+if(pref.acCatOff&&pref.acCatOff.news&&!('newsh' in pref.acCatOff))pref.acCatOff.newsh=1;   // 前に「報道」を外していたら、報道のヘリも外したままにする
 const acCatOk=a=>!(pref.acCatOff||{})[acCat(a)];
 const acOwnWait=a=>isHeli(a)&&!a.mil&&!acOwn[a.id];   // ヘリの持ち主がまだ分からない
 let acOwnBusy=false;async function acOwnLoad(){if(acOwnBusy)return;acOwnBusy=true;try{const need=acAll().filter(a=>a.id&&(isHeli(a)||/^JA\d{3}G$/i.test(a.reg||''))&&!acOwn[a.id]).slice(0,6);
@@ -4389,7 +4391,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612172000',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612172120',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
