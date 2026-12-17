@@ -86,6 +86,7 @@ CASES = [
  ('aqua_1216', '水槽モード（時刻・気温・飛行機・字幕だけ、もう一度で元どおり）・表示パターン①〜⑩', [r"OK aquaNoPlaceholder", r"OK aquaSubHide", r"OK aquaOneByOne", r"OK aqua", r"OK aquaSub", r"OK aquaLay", r"OK pattern", r"ERR \[\]"]),
  ('acdiag_1216', '飛行機の取得先が全部だめなとき、📡にどこがだめだったかを出す（OpenSkyの空の答えは失敗扱い）', [r"OK acDiag", r"ERR \[\]"]),
  ('sync3_1217', '3台の同期：パターン①〜⑩・各端末の今の設定・歩き道を足し合わせ。キーは入れない。設定は押したときだけ取り込む', [r"OK upA", r"OK noKeyInDevs", r"OK downB", r"OK importDev", r"OK bothPats", r"ERR \[\]"]),
+('acold_1218', '飛行機：取得先が一時的に0機のときは15分以内の前のデータを出し「◯分前のデータ」と表示・15分を過ぎたら消す', [r"OK keepOld", r"OK dropOld", r"ERR \[\]"]),
 ('acview_1218', '飛行機：地図を動かして見ている所の飛行機も取って出す（見ている所の飛行機 ON/OFF）', [r"OK viewFetch", r"ERR \[\]"]),
 ('rosehup_1218', '方向板（大）：ON／HDG UPのときだけ／OFF・水槽モードでは現在地に小さな青い矢印', [r"OK roseCycle", r"OK roseHup", r"OK aquaArrow", r"ERR \[\]"]),
 ('voices_1217', '声：アプリでは iPhone の声の一覧から選ぶ（高音質を先に）・ナビと飛行機で声・高さ・速さを別々に', [r"OK nativeList", r"OK perRole", r"ERR \[\]"]),
