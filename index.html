@@ -1460,7 +1460,9 @@ function cue(k){const C=actxOn(),seq=CUES[k];if(!C||!seq||!vOn())return;if(!sndO
 /* 2026-12-17 総司令「飛行機の字幕は下の地図でも出せるように。上の地図では埋もれる」：字幕の場所 上の地図／下の地図／両方 */
 const ACSW={big:'上の地図',mini:'下の地図',both:'両方'};let msubT=0;
 function miniSub(t){const w=$('mwrap');if(!w||!w.offsetWidth)return false;let e=$('msub');if(!e){e=document.createElement('div');e.id='msub';w.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(msubT);msubT=setTimeout(()=>{e.hidden=true},9000);return true}
-function acOut(ts){if(pref.acSub!==false){const at=pref.acSubAt||'big';if(document.body.classList.contains('aqua'))aqSub(ts);else{const m=at!=='big'&&miniSub('✈ '+ts);if(at!=='mini'||!m)msg('✈ '+ts)}}if(window.__radioOn===true||!pref.walk){say.cat='ac';say(ts,pref.vAc)}}   // 2026-12-14 総司令「ナビの声と飛行機の読み上げの声を違う人に」：飛行機は pref.vAc（未設定なら案内と同じ声）
+function acOut(ts){if(pref.acSub!==false){const at=pref.acSubAt||'big';if(document.body.classList.contains('aqua'))aqSub(ts);else{const m=at!=='big'&&miniSub('✈ '+ts);if(at!=='mini'||!m)msg('✈ '+ts)}}if(window.__radioOn===true||!pref.walk){if((window.__sayUntil||0)-Date.now()>25000){if(window.__vLog)__vLog.push('acskip:'+ts);return}say.cat='ac';say.q=true;say(ts,pref.vAc)}}
+/* 2026-12-17 総司令「飛行機の読み上げの途中で切られて、次の飛行機が始まる。最後まで読ませて」：アプリの声は毎回「前の声を止めて話す」だった。
+   飛行機の読み上げは前の声の後ろに並べる（ナビの案内は今まで通り割り込む）。並びが25秒を超えるほど溜まったら古くならないよう読み上げを見送り、字幕だけ出す */   // 2026-12-14 総司令「ナビの声と飛行機の読み上げの声を違う人に」：飛行機は pref.vAc（未設定なら案内と同じ声）
 function carSay(t,k){if(pref.walk)return;sayAuto(t,k)}   // 車のときだけの声（徒歩モードでは出さない）
 function sayAuto(t,k){if(k==='rain')say.cat='wx';if(pref.amode==='voice')say(t);else{cue(k||'info');if(t)msg(t)}}
 function sayEnAuto(t,k){if(pref.train||pref.walk)return;if(pref.amode==='voice')sayEn(t);else cue(k)} // 電車モードでは車用の読み上げをしない
@@ -1476,7 +1478,7 @@ function txtOnly(){return(pref.walk&&pref.walkTxt)||(pref.train&&pref.trainTxt)}
 function sndOK(cat){if(pref.mute)return false;if(txtOnly())return false;const c=pref.course||'full';if(c==='mute')return false;if(c==='full')return true;const L=Object.assign({},LIGHT0,pref.light||{});return L[cat]!==false}
 function say(t,vn){if(t&&!say.inPre&&!sndOK(say.cat||'info')){if(window.__vLog)__vLog.push('blk:'+t);if(txtOnly()||pref.mute)msg((pref.mute?'🔇 ':'💬 ')+t);say.cat=null;return}say.cat=null;
  if(pref.preChime&&t&&vOn()&&!say.inPre&&sndOK('pre')){if(window.__vLog)__vLog.push('pre');say.inPre=1;try{cue('pre')}catch(e){}say.inPre=0;window.__sayUntil=Date.now()+String(t).length*140+1000;return void setTimeout(()=>{say.inPre=1;try{say(t,vn)}finally{say.inPre=0}},380)}
- vn=vn||pref.vJa;if(window.__vLog)__vLog.push('ja:'+t);if(t)window.__sayUntil=Date.now()+String(t).length*140+600;if(!vOn()||!t)return;if(CAP&&nSpeak(t,'ja-JP',pref.vRate||1.05,true,vn))return;if(!window.speechSynthesis)return;try{aSess('transient');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';const v=pickV(vn,/^ja/i);if(v)u.voice=v;u.volume=vVol();u.rate=pref.vRate||1.05;u.onend=u.onerror=()=>aSess('ambient');speechSynthesis.speak(u)}catch(e){}}
+ vn=vn||pref.vJa;const q=say.q;say.q=false;if(window.__vLog)__vLog.push('ja:'+t);if(t)window.__sayUntil=(q?Math.max(Date.now(),window.__sayUntil||0):Date.now())+String(t).length*140+600;if(!vOn()||!t)return;if(CAP&&nSpeak(t,'ja-JP',pref.vRate||1.05,!q,vn))return;if(!window.speechSynthesis)return;try{aSess('transient');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';const v=pickV(vn,/^ja/i);if(v)u.voice=v;u.volume=vVol();u.rate=pref.vRate||1.05;u.onend=u.onerror=()=>aSess('ambient');speechSynthesis.speak(u)}catch(e){}}
 const vB=$('b-voice');const setV=()=>{vB.classList.toggle('on',vOn());vB.textContent=!pref.voice?'音声 OFF':window.__radioOn===true?'音声 ON（ラジオ）':PORT.matches?'音声 OFF（縦）':'音声 ON'};setV();
 const onPort=()=>{setV();if(!pref.voice||window.__radioOn===true)return;if(PORT.matches){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{const T=NP('TextToSpeech');T&&T.stop&&T.stop().catch(()=>{})}catch(e){}msg('縦向きなので音声をオフにしました')}else msg('横向きになったので音声を戻しました')};try{PORT.addEventListener('change',onPort)}catch(e){PORT.addListener&&PORT.addListener(onPort)}
 vB.addEventListener('click',()=>{pref.voice=!pref.voice;save();setV();if(pref.voice)say('音声案内をオンにしました');else if(window.speechSynthesis)speechSynthesis.cancel()});
@@ -4383,7 +4385,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612171900',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612171950',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
