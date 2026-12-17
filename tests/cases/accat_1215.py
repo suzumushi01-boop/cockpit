@@ -16,6 +16,6 @@ async def main():
     await pg.evaluate("document.getElementById('b-set').click()");await pg.wait_for_timeout(200)
     await pg.evaluate("document.getElementById('b-accat').click()");await pg.wait_for_timeout(300)
     r=await pg.evaluate("""(()=>{const ls=[...document.querySelectorAll('#accat-list .chk')];const last=ls[ls.length-1];last.scrollIntoView({block:'center'});const q=last.getBoundingClientRect();const e=document.elementFromPoint(q.x+q.width/2,q.y+q.height/2);return [ls.length,!!e&&!!e.closest('#sh-accat'),ls.map(x=>x.textContent).join('|').includes('報道')].join(',')})()""")
-    print('OK accatTop' if r=='11,true,true' else 'NG accatTop %s'%r)
+    print('OK accatTop' if r=='12,true,true' else 'NG accatTop %s'%r)
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())
