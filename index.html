@@ -3534,7 +3534,12 @@ V.big.m.on('click',e=>{if(!MEAS.on)return;brwOn();if(MEAS.p.length>=2)MEAS.p=[];
 const AQ={acOn:false,prev:null};
 /* 2026-12-16 総司令「水槽モードで飛行機情報の字幕が出ない」「下の表示が尻切れとんぼ」：水槽モードでは最後の飛行機の読み上げを下に残して表示（折り返して全部出す）。消えるお知らせも折り返す */
 /* 2026-12-17 総司令「水槽モードで読み上げがないときの表示は消したい。飛行機が来たら字幕を出して」：案内の文は出さず、字幕は読み終わるころ（文の長さ＋10秒）に消す */
-let aqSubT=0;function aqSub(ts){const e=$('aqsub');if(!e)return;const d=new Date();e.innerHTML=`<small>${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</small>✈ ${esc(ts)}`;e.hidden=false;clearTimeout(aqSubT);aqSubT=setTimeout(()=>{e.hidden=true},Math.max(0,(window.__sayUntil||0)-Date.now())+String(ts).length*140+10000)}
+/* 2026-12-18 総司令「水槽モードでは字幕だらけだと雰囲気が壊れるので一便ずつ。音を消しているときも、読み上げと同じ時間だけ出す」：
+   まとめて読む文を「。」で一便ずつに分け、順番に、1便を読み上げにかかる時間（1文字0.14秒＋1.5秒）だけ出す。最後の便が終わったら消す */
+let aqSubT=0,aqQ=[];const aqDur=t=>Math.max(4000,String(t).length*140+1500);
+function aqNext(){const e=$('aqsub');if(!e)return;const it=aqQ.shift();if(!it){e.hidden=true;return}e.innerHTML=`<small>${it.hm}</small>✈ ${esc(it.t)}`;e.hidden=false;clearTimeout(aqSubT);aqSubT=setTimeout(aqNext,aqDur(it.t))}
+function aqSub(ts){const e=$('aqsub');if(!e)return;const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');const P=String(ts).split('。').map(x=>x.trim()).filter(Boolean);if(aqQ.length>6)aqQ=aqQ.slice(-3);for(const t of P)aqQ.push({t:t+'。',hm});if(e.hidden||!e.innerHTML)aqNext()}
+window.__aqReset=()=>{aqQ=[];clearTimeout(aqSubT);const e=$('aqsub');if(e)e.hidden=true};window.aqSub=aqSub;
 /* 2026-12-16 総司令「雨や風も重ねられた方がいい。オンオフ可能で」：水槽モードの ☔（雨雲）・🌬（風）を押すと重ねる／消す。好みは覚え、戻すと元の表示に */
 function aqLay(k,on){const c=V.big.cfg.wx;if(!!c[k]===on)return;c[k]=on;applyView(V.big);syncBar()}
 function aqUi(){$('b-aqr').classList.toggle('on',!!pref.aqRain);$('b-aqw').classList.toggle('on',!!pref.aqWind);document.body.classList.toggle('aqwind',!!pref.aqWind)}
@@ -4404,7 +4409,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612172355',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612180010',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
