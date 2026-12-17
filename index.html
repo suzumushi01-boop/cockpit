@@ -3533,12 +3533,13 @@ V.big.m.on('click',e=>{if(!MEAS.on)return;brwOn();if(MEAS.p.length>=2)MEAS.p=[];
    飛行機を出していなかったときだけ一時的に出し、戻すときに消す。表示パターンは pref のうち表示にかかわるものを10個まで端末に覚える */
 const AQ={acOn:false,prev:null};
 /* 2026-12-16 総司令「水槽モードで飛行機情報の字幕が出ない」「下の表示が尻切れとんぼ」：水槽モードでは最後の飛行機の読み上げを下に残して表示（折り返して全部出す）。消えるお知らせも折り返す */
-function aqSub(ts){const e=$('aqsub');if(!e)return;const d=new Date();e.innerHTML=`<small>${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</small>✈ ${esc(ts)}`;e.hidden=false}
+/* 2026-12-17 総司令「水槽モードで読み上げがないときの表示は消したい。飛行機が来たら字幕を出して」：案内の文は出さず、字幕は読み終わるころ（文の長さ＋10秒）に消す */
+let aqSubT=0;function aqSub(ts){const e=$('aqsub');if(!e)return;const d=new Date();e.innerHTML=`<small>${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</small>✈ ${esc(ts)}`;e.hidden=false;clearTimeout(aqSubT);aqSubT=setTimeout(()=>{e.hidden=true},Math.max(0,(window.__sayUntil||0)-Date.now())+String(ts).length*140+10000)}
 /* 2026-12-16 総司令「雨や風も重ねられた方がいい。オンオフ可能で」：水槽モードの ☔（雨雲）・🌬（風）を押すと重ねる／消す。好みは覚え、戻すと元の表示に */
 function aqLay(k,on){const c=V.big.cfg.wx;if(!!c[k]===on)return;c[k]=on;applyView(V.big);syncBar()}
 function aqUi(){$('b-aqr').classList.toggle('on',!!pref.aqRain);$('b-aqw').classList.toggle('on',!!pref.aqWind);document.body.classList.toggle('aqwind',!!pref.aqWind)}
 function aquaSet(on){on=!!on;if(on===document.body.classList.contains('aqua'))return;document.body.classList.toggle('aqua',on);$('b-aqua').textContent=on?'↩':'🐠';$('b-aqua').setAttribute('aria-label',on?'水槽モードをやめて元に戻す':'水槽モード（飛行機と時刻だけ）');
- if(on){AQ.acOn=!V.big.cfg.wx.ac;if(AQ.acOn){V.big.cfg.wx.ac=true;applyView(V.big);syncBar()}AQ.prev={rain:!!V.big.cfg.wx.rain,wind:!!V.big.cfg.wx.wind};aqLay('rain',!!pref.aqRain);aqLay('wind',!!pref.aqWind);aqUi();msg('🐠 水槽モード（↩ で元に戻す）');if(!$('aqsub').innerHTML){$('aqsub').innerHTML='<small>字幕</small>近くに飛行機が来ると、読み上げの文がここに出ます';$('aqsub').hidden=false}}
+ if(on){AQ.acOn=!V.big.cfg.wx.ac;if(AQ.acOn){V.big.cfg.wx.ac=true;applyView(V.big);syncBar()}AQ.prev={rain:!!V.big.cfg.wx.rain,wind:!!V.big.cfg.wx.wind};aqLay('rain',!!pref.aqRain);aqLay('wind',!!pref.aqWind);aqUi();msg('🐠 水槽モード（↩ で元に戻す）');}
  else{if(AQ.acOn&&V.big.cfg.wx.ac){V.big.cfg.wx.ac=false;applyView(V.big);syncBar()}AQ.acOn=false;if(AQ.prev){aqLay('rain',AQ.prev.rain);aqLay('wind',AQ.prev.wind);AQ.prev=null}document.body.classList.remove('aqwind');msg('元の表示に戻しました')}
  pref.aqua=on;save();setTimeout(()=>{try{size()}catch(e){}},80);setTimeout(()=>{try{size()}catch(e){}},400)}
 $('b-aqua').addEventListener('click',e=>{e.stopPropagation();aquaSet(!document.body.classList.contains('aqua'))});['pointerdown','touchstart','dblclick'].forEach(k=>$('b-aqua').addEventListener(k,e=>e.stopPropagation()));
@@ -4403,7 +4404,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612172310',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612172355',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
