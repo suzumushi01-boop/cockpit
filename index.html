@@ -3538,7 +3538,7 @@ const sgnUi=()=>{const on=pref.sigName!==false;$('b-sgnm').textContent='交差�
 $('b-sgnm').addEventListener('click',()=>{pref.sigName=pref.sigName===false;save();sgnUi();sigDraw();msg(pref.sigName?'信号に交差点名を出します（縮尺16以上・登録のある所）':'交差点名を隠しました')});
 $('b-sgst').addEventListener('click',()=>{pref.sigStyle=pref.sigStyle==='navi'?'':'navi';save();sgnUi();sigDraw();msg(pref.sigStyle==='navi'?'車用の信号を横長の小さい絵にしました':'車用の信号を🚦にしました')});
 $('b-sigp').addEventListener('click',()=>{pref.sigPed=pref.sigPed===false;save();sigPUi();try{sigDraw()}catch(e){}msg(pref.sigPed?'歩行者用の信号（🚶）を表示します':'歩行者用の信号（🚶）を隠しました（車用の🚦はそのまま）')});
-const XW={c:{},busy:false,t:0,fail:0,said:{},last:0,hideT:0};try{XW.c=JSON.parse(localStorage.getItem('cnxw2')||'{}')||{}}catch(e){XW.c={}}
+const XW={c:{},busy:false,t:0,fail:0,said:{},last:0,hideT:0};try{XW.c=JSON.parse(localStorage.getItem('cnxw3')||'{}')||{}}catch(e){XW.c={}}
 const xwOn=()=>pref.xw!==false;
 /* 2026-12-18 総司令「踏切注意もアナウンスして」：OpenStreetMap の踏切（railway=level_crossing）も横断歩道と一緒に取り、進む先にあれば「踏切です。一時停止」と知らせる。ON/OFF は「踏切 注意」 */
 const lcOn=()=>pref.lc!==false,xlOn=()=>xwOn()||lcOn();
@@ -3546,8 +3546,14 @@ const lcUi=()=>{const b=$('b-lc');if(!b)return;b.textContent='踏切 注意 '+(l
 const xwUi=()=>{const b=$('b-xw');b.textContent='横断歩道 注意 '+(xwOn()?'ON':'OFF');b.classList.toggle('on',xwOn())};xwUi();lcUi();
 $('b-xw').addEventListener('click',()=>{pref.xw=!xwOn();save();xwUi();if(xwOn()){xwLoad(true);say('信号のない横断歩道の手前でお知らせします')}else{$('xwarn').hidden=true;msg('横断歩道の注意をオフにしました')}});
 $('b-lc').addEventListener('click',()=>{pref.lc=!lcOn();save();lcUi();if(lcOn()){xwLoad(true);say('踏切の手前でお知らせします')}else msg('踏切の注意をオフにしました')});
-function xwQ(s0,w0,n0,e0){return `[out:json][timeout:25][bbox:${s0.toFixed(4)},${w0.toFixed(4)},${n0.toFixed(4)},${e0.toFixed(4)}];(node["highway"="crossing"]["crossing"!="traffic_signals"]["crossing"!="no"]["crossing:signals"!="yes"];node["railway"="level_crossing"];);out 3000;`}
-function xwParse(j){const o=[];for(const e of(j&&j.elements)||[]){const t=e.tags||{};if(e.type!=='node'||!isFinite(e.lat))continue;if(t.railway==='level_crossing'){o.push([+e.lat.toFixed(5),+e.lon.toFixed(5),e.id%100000,1]);continue}if(t.crossing==='traffic_signals'||t['crossing:signals']==='yes'||t.crossing==='no')continue;o.push([+e.lat.toFixed(5),+e.lon.toFixed(5),e.id%100000])}return o}
+function xwQ(s0,w0,n0,e0){return `[out:json][timeout:25][bbox:${s0.toFixed(4)},${w0.toFixed(4)},${n0.toFixed(4)},${e0.toFixed(4)}];(node["highway"="crossing"]["crossing"!="traffic_signals"]["crossing"!="no"]["crossing:signals"!="yes"];node["railway"="level_crossing"];node["highway"="traffic_signals"];node["crossing"="traffic_signals"];node["crossing:signals"="yes"];);out 6000;`}
+/* 2026-12-18 総司令「信号のない横断歩道とアナウンスが出ても、信号がある交差点だった。2回も」：OpenStreetMap では、信号のある交差点の横断歩道に「信号あり」と書かれていないことが多い。
+   信号機（highway=traffic_signals・信号つき横断歩道）も一緒に取り、そこから40m以内の横断歩道は「信号のない横断歩道」として知らせない */
+function xwParse(j){const o=[],sg=[];const E=(j&&j.elements)||[];
+ for(const e of E){const t=e.tags||{};if(e.type==='node'&&isFinite(e.lat)&&(t.highway==='traffic_signals'||t.crossing==='traffic_signals'||t['crossing:signals']==='yes'))sg.push([e.lat,e.lon])}
+ const nearSig=(la,lo)=>sg.some(q=>{const dy=(q[0]-la)*111320,dx=(q[1]-lo)*111320*Math.cos(la*Math.PI/180);return dx*dx+dy*dy<1600});
+ for(const e of E){const t=e.tags||{};if(e.type!=='node'||!isFinite(e.lat))continue;if(t.railway==='level_crossing'){o.push([+e.lat.toFixed(5),+e.lon.toFixed(5),e.id%100000,1]);continue}
+  if(t.highway!=='crossing'||t.crossing==='traffic_signals'||t['crossing:signals']==='yes'||t.crossing==='no')continue;if(nearSig(e.lat,e.lon))continue;o.push([+e.lat.toFixed(5),+e.lon.toFixed(5),e.id%100000])}return o}
 async function xwLoad(force){if(!xlOn()||XW.busy||!st.gps&&!force)return;const now=Date.now();if(!force&&now-XW.t<(XW.fail?60000*Math.min(10,XW.fail):15000))return;
  const la=isFinite(st.lat)?st.lat:map.getCenter().lat,lo=isFinite(st.lon)?st.lon:map.getCenter().lng,ci=Math.floor(la/0.01),cj=Math.floor(lo/0.01),miss=[];
  for(let i=ci-1;i<=ci+1;i++)for(let j=cj-1;j<=cj+1;j++){const e=XW.c[i+'_'+j];if(!e||now-e.t>(e.p.length?7*864e5:30*60000))miss.push([i,j])}
@@ -3558,16 +3564,20 @@ async function xwLoad(force){if(!xlOn()||XW.busy||!st.gps&&!force)return;const n
   if(!j)j=await ovpFetch(q,25000,false);if(j&&j.remark&&/error|timed out|timeout/i.test(j.remark))throw new Error('打ち切り');
   const all=xwParse(j),got={};for(let i=i0;i<=i1;i++)for(let k=j0;k<=j1;k++)got[i+'_'+k]={t:now,p:[]};
   for(const p of all){const g=got[Math.floor(p[0]/0.01)+'_'+Math.floor(p[1]/0.01)];if(g)g.p.push(p)}Object.assign(XW.c,got);
-  try{const ks=Object.keys(XW.c).sort((a,b)=>XW.c[b].t-XW.c[a].t);for(const k of ks.slice(80))delete XW.c[k];localStorage.setItem('cnxw2',JSON.stringify(XW.c))}catch(e){}
+  try{const ks=Object.keys(XW.c).sort((a,b)=>XW.c[b].t-XW.c[a].t);for(const k of ks.slice(80))delete XW.c[k];localStorage.setItem('cnxw3',JSON.stringify(XW.c))}catch(e){}
   XW.fail=0;if(force){const n1=all.filter(p=>p[3]===1).length;msg(`横断歩道（信号なし）${all.length-n1}か所・踏切 ${n1}か所（このあたり）`)}}
  catch(e){XW.fail++;if(force)msg('横断歩道のデータを取得できませんでした')}finally{XW.busy=false}}
-function xwCheck(now){now=now||Date.now();if(!xlOn()||!st.gps||pref.walk||pref.train||!(st.spd>=10)||st.trk==null||!isFinite(st.lat))return null;if(now-XW.last<12000)return null;
- const D0=Math.max(50,Math.min(150,st.spd/3.6*7)),D1=Math.max(80,Math.min(200,st.spd/3.6*9)),me=[st.lat,st.lon],ci=Math.floor(st.lat/0.01),cj=Math.floor(st.lon/0.01);let best=null;
- for(let i=ci-1;i<=ci+1;i++)for(let j=cj-1;j<=cj+1;j++){const e=XW.c[i+'_'+j];if(!e)continue;for(const p of e.p){const lc=p[3]===1;if(lc?!lcOn():!xwOn())continue;const D=lc?D1:D0;const d=map.distance(me,[p[0],p[1]]);if(d>D||d<15)continue;
-   const a=Math.abs(((brg(me,[p[0],p[1]])-st.trk)+540)%360-180);if(a>30)continue;const k=p[0]+','+p[1];if(XW.said[k]&&now-XW.said[k]<180000)continue;if(!best||(lc&&!best.lc)||(lc===!!best.lc&&d<best.d))best={d,k,lc}}}
- if(!best)return null;XW.said[best.k]=now;XW.last=now;const m=Math.max(10,Math.round(best.d/10)*10);
+/* 2026-12-18 総司令「50メートル手前だけではなく、200メートル、100メートル、50メートル手前でアナウンスして」：
+   同じ横断歩道・踏切について 200m・100m・50m の3回知らせる（その距離を過ぎたところで1回ずつ。もう近い段は飛ばす）。3分たったら同じ所でもまた知らせる */
+const XWST=[200,100,50];
+function xwCheck(now){now=now||Date.now();if(!xlOn()||!st.gps||pref.walk||pref.train||!(st.spd>=10)||st.trk==null||!isFinite(st.lat))return null;if(now-XW.last<3000)return null;
+ const me=[st.lat,st.lon],ci=Math.floor(st.lat/0.01),cj=Math.floor(st.lon/0.01);let best=null;
+ for(let i=ci-1;i<=ci+1;i++)for(let j=cj-1;j<=cj+1;j++){const e=XW.c[i+'_'+j];if(!e)continue;for(const p of e.p){const lc=p[3]===1;if(lc?!lcOn():!xwOn())continue;const d=map.distance(me,[p[0],p[1]]);if(d>210||d<15)continue;
+   const a=Math.abs(((brg(me,[p[0],p[1]])-st.trk)+540)%360-180);if(a>30)continue;const k=p[0]+','+p[1];let sd=XW.said[k];if(sd&&(typeof sd!=='object'||now-sd.t>180000))sd=null;
+   const stg=XWST.filter(x=>d<=x+10).pop();if(stg==null||(sd&&sd.s<=stg))continue;if(!best||(lc&&!best.lc)||(lc===!!best.lc&&d<best.d))best={d,k,lc,stg}}}
+ if(!best)return null;XW.said[best.k]={t:now,s:best.stg};XW.last=now;const m=best.stg;
  const w=$('xwarn');w.innerHTML=best.lc?`🚃 踏切<small>約${m}m先・一時停止</small>`:`🚸 信号のない横断歩道<small>約${m}m先</small>`;w.hidden=false;clearTimeout(XW.hideT);XW.hideT=setTimeout(()=>{w.hidden=true},7000);
- try{cue('info')}catch(e){}say.cat='nav';say(best.lc?`この先${m}メートル、踏切です。一時停止して、左右を確認してください`:`この先${m}メートル、信号のない横断歩道です。歩行者に注意`);return best.lc?'lc'+m:m}
+ try{cue('info')}catch(e){}say.cat='nav';say(best.lc?(m>50?`この先${m}メートル、踏切です`:`この先${m}メートル、踏切です。一時停止して、左右を確認してください`):(m>50?`この先${m}メートル、信号のない横断歩道です`:`この先${m}メートル、信号のない横断歩道です。歩行者に注意`));return best.lc?'lc'+m:m}
 setInterval(()=>{try{xwCheck()}catch(e){}},1000);setInterval(()=>xwLoad(),20000);setTimeout(()=>xwLoad(),4000);
 /* ---------- 2点間の距離（2026-12-15 総司令「この2点間距離計いいね。直線距離と道なりの距離を出せるといい」） ----------
    『📏 2点間』を押して大地図の2点をタップ：A・Bのピン、赤い直線、青い点線の道なり（クルマ／徒歩モードは歩く道）、直線距離・道なりの距離・それぞれの海抜と高さの差を上に出す。3回目のタップでAから測り直し */
@@ -4466,7 +4476,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612181500',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612182000',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}

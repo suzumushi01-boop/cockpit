@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 H=open(os.environ['QA_INDEX'],encoding='utf-8').read()
 EL={"elements":[{"type":"node","id":1,"lat":35.69450,"lon":139.98310,"tags":{"highway":"crossing","crossing":"uncontrolled"}},
  {"type":"node","id":2,"lat":35.69300,"lon":139.98310,"tags":{"highway":"crossing","crossing":"marked"}},
- {"type":"node","id":3,"lat":35.69440,"lon":139.98312,"tags":{"highway":"crossing","crossing":"traffic_signals"}}]}
+ {"type":"node","id":3,"lat":35.69900,"lon":139.98312,"tags":{"highway":"crossing","crossing":"traffic_signals"}}]}
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=os.environ.get('QA_CHROME') or None,args=['--no-sandbox'])
@@ -26,7 +26,7 @@ async def main():
     m=await pg.evaluate("__qa.xwCheck()");w=await pg.evaluate("[document.getElementById('xwarn').hidden,document.getElementById('xwarn').textContent].join('|')")
     m2=await pg.evaluate("__qa.xwC.last=0;__qa.xwCheck()")
     await pg.evaluate("__qa.stQ.trk=180;__qa.xwC.last=0;__qa.xwC.said={}");m3=await pg.evaluate("__qa.xwCheck()")
-    print('OK xwAlert' if m==60 and w.startswith('false|🚸 信号のない横断歩道') and m2 is None and m3 is None else 'NG xwAlert %s %s %s %s'%(m,w,m2,m3))
+    print('OK xwAlert' if m==50 and w.startswith('false|🚸 信号のない横断歩道') and m2 is None and m3==200 else 'NG xwAlert %s %s %s %s'%(m,w,m2,m3))
     await pg.evaluate("document.getElementById('b-xw').click()");t=await pg.evaluate("document.getElementById('b-xw').textContent")
     await pg.evaluate("__qa.stQ.trk=0;__qa.xwC.last=0;__qa.xwC.said={}");m4=await pg.evaluate("__qa.xwCheck()")
     print('OK xwOff' if t=='横断歩道 注意 OFF' and m4 is None else 'NG xwOff %s %s'%(t,m4))
