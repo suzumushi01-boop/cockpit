@@ -23,6 +23,7 @@ async def main():
     lab=await E("document.getElementById('b-acradio').textContent");vb=await E("document.getElementById('b-voice').textContent")
     print('OK label' if lab=='飛行機ラジオ ON' and vb=='音声 ON（ラジオ）' else 'NG label %s %s'%(lab,vb))
     for _ in range(3):await E("__qa.acTest([%s])"%A)
+    await pg.wait_for_timeout(8000)   # 2026-12-18 「飛行機ラジオを始めます」の声が終わるまで飛行機の声は待つ
     V=await E("__vLog.slice()")
     print('OK portraitSays' if any('スカイマーク' in x for x in V) else 'NG portraitSays %s'%V)
     s=await E("navigator.audioSession?navigator.audioSession.type:'playback'");print('OK playback' if s=='playback' else 'NG playback %s'%s)
