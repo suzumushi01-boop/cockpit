@@ -18,6 +18,7 @@ async def main():
     await pg.click('#b-aqua');await pg.wait_for_timeout(600);b1=await pg.evaluate(V);h1=await pg.evaluate("document.getElementById('nd').getBoundingClientRect().height")
     await pg.screenshot(path='/tmp/aqua.png')
     e0=await pg.evaluate("getComputedStyle(document.getElementById('aqsub')).display")
+    print('OK aquaMute' if await pg.evaluate("__qa.vOn()")==False else 'NG aquaMute')   # 2026-12-18 総司令「水槽モードでは音は消して」
     print('OK aquaNoPlaceholder' if e0=='none' else 'NG aquaNoPlaceholder %s'%e0)   # 2026-12-17 総司令：読み上げがないときの案内の文は出さない
     await pg.evaluate("window.__sayUntil=0")
     sb=await pg.evaluate("__qa.acOutT('全日空557便、はねだ発 函館行き、ボーイング787、2時の方向、約8キロ、千葉県船橋市あたり');[getComputedStyle(document.getElementById('aqsub')).display,document.getElementById('aqsub').textContent.includes('函館行き'),getComputedStyle(document.getElementById('msg')).whiteSpace].join(',')")
