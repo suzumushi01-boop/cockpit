@@ -28,13 +28,27 @@ class CockpitViewController: CAPBridgeViewController {
     }
     private func fitWebView() {
         guard let w = webView else { return }
+        // 2026-12-18 総司令「横にしたら黒いエリアが増える」：画面の診断で、ページが 402×770（画面 402×874）と上62・下42だけ縮んでいた。
+        // WebView が安全領域に合わせて縮められないよう、画面いっぱいの枠に固定し、自動の余白をすべて止める
+        edgesForExtendedLayout = .all
+        extendedLayoutIncludesOpaqueBars = true
+        additionalSafeAreaInsets = .zero
         let sv = w.scrollView
         sv.contentInsetAdjustmentBehavior = .never
         sv.insetsLayoutMarginsFromSafeArea = false
+        sv.automaticallyAdjustsScrollIndicatorInsets = false
         if sv.contentInset != .zero { sv.contentInset = .zero }
         sv.scrollIndicatorInsets = .zero
-        if w !== view, w.frame != view.bounds { w.frame = view.bounds }
+        if w !== view, let host = w.superview {
+            for c in host.constraints where (c.firstItem as? UIView) === w || (c.secondItem as? UIView) === w { c.isActive = false }
+            w.translatesAutoresizingMaskIntoConstraints = true
+            if w.frame != host.bounds { w.frame = host.bounds }
+        }
         w.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        // 画面の診断に出すため、本体側の大きさをページに渡す（位置の情報は含まない）
+        let f = w.frame, b = view.bounds, si = view.safeAreaInsets, ai = sv.adjustedContentInset
+        let js = "window.__nativeDiag={frame:'\(Int(f.origin.x)),\(Int(f.origin.y)) \(Int(f.width))x\(Int(f.height))',view:'\(Int(b.width))x\(Int(b.height))',safe:'\(Int(si.top))/\(Int(si.bottom))/\(Int(si.left))/\(Int(si.right))',adj:'\(Int(ai.top))/\(Int(ai.bottom))',same:\(w === view)}"
+        w.evaluateJavaScript(js, completionHandler: nil)
     }
 }
 // Cockpit Nav：写真の文字を iPhone 本体の文字認識（Vision）で読む。写真は端末の中で処理し、どこにも送らない
