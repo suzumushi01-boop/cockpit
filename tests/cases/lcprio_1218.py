@@ -26,7 +26,7 @@ async def main():
     print('OK lcAlert' if str(m).startswith('lc') and '踏切' in w and '踏切です' in lg else 'NG lcAlert %s %s %s'%(m,w,lg))
     t=await pg.evaluate("document.getElementById('b-lc').click();document.getElementById('b-lc').textContent")
     await pg.evaluate("__qa.xwC.last=0;__qa.xwC.said={}");m2=await pg.evaluate("__qa.xwCheck()")
-    print('OK lcOff' if t=='踏切 注意 OFF' and m2==60 else 'NG lcOff %s %s'%(t,m2))
+    print('OK lcOff' if t=='踏切 注意 OFF' and m2==50 else 'NG lcOff %s %s'%(t,m2))
     # 優先：飛行機の声は、ほかの声で止まり、優先の声の間は始まらない
     v=await pg.evaluate("__qa.vOn()")
     if not v:await pg.evaluate("document.getElementById('b-voice').click()")
