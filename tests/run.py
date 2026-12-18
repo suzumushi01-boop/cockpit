@@ -86,6 +86,7 @@ CASES = [
  ('aqua_1216', '水槽モード（時刻・気温・飛行機・字幕だけ、もう一度で元どおり）・表示パターン①〜⑩', [r"OK aquaNoPlaceholder", r"OK aquaMute", r"OK aquaSubHide", r"OK aquaOneByOne", r"OK aqua", r"OK aquaSub", r"OK aquaLay", r"OK pattern", r"ERR \[\]"]),
  ('acdiag_1216', '飛行機の取得先が全部だめなとき、📡にどこがだめだったかを出す（OpenSkyの空の答えは失敗扱い）', [r"OK acDiag", r"ERR \[\]"]),
  ('sync3_1217', '3台の同期：パターン①〜⑩・各端末の今の設定・歩き道を足し合わせ。キーは入れない。設定は押したときだけ取り込む', [r"OK upA", r"OK noKeyInDevs", r"OK downB", r"OK importDev", r"OK bothPats", r"ERR \[\]"]),
+('dev3_1218', '3台：①iPhone16Pro ②iPhone11Pro黒 ③iPhone11Pro赤 から選び、台ごとの設定を覚える／ほかの台からメニュー・画面の大きさ・飛行機の案内・声・全部を写す（キーは写さない）／元に戻す', [r"OK askPick",r"OK pick",r"OK impMenu",r"OK impAc",r"OK impScr",r"OK impVoice",r"OK impAll",r"OK undo",r"ERR \[\]"]),
 ('xwstage_1218', '横断歩道：信号機の40m以内は「信号のない横断歩道」と言わない／200m・100m・50m手前の3回知らせる（近くで気づいたら遠い段は飛ばす）', [r"OK sigNear",r"OK stages",r"OK skipFar",r"ERR \[\]"]),
 ('lcprio_1218', '声の優先：飛行機の読み上げはナビ・速度コール・横断歩道で止まり、その間は始まらない／踏切の手前で知らせる（ON/OFF）', [r"OK lcLoad",r"OK lcAlert",r"OK lcOff",r"OK acStopByNav",r"OK acWait",r"OK acStopBySpd",r"ERR \[\]"]),
 ('mapcalm_1218', '地図：おだやか（細い道を薄い水色／薄い緑・国道は赤のまま、標準も残す）・航空写真＋道路・地図ボタンの候補を設定で選ぶ', [r"OK calmAqua",r"OK photoAqua",r"OK photoFirst",r"OK photoKeep",r"OK stdKept",r"OK bselList",r"OK cand3",r"OK cycle",r"OK keepOne",r"OK all",r"OK calmMint",r"ERR \[\]"]),
