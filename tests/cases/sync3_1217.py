@@ -38,30 +38,30 @@ async def main():
   async with async_playwright() as p:
     E=[]
     # A（黒）：パターン①を覚え、歩き道を1本持って同期
-    b,pg,e=await dev(p,{'devName':'11Pro黒','acDR':120,'ttKey':'TT-SECRET-0001','ttKeyAt':5});E+=e
+    b,pg,e=await dev(p,{'devSlot':'ip11k','devId':'ip11k','devName':'iPhone11Pro黒','acDR':120,'ttKey':'TT-SECRET-0001','ttKeyAt':5});E+=e
     await pg.evaluate("localStorage.setItem('walks',JSON.stringify([{id:111,name:'駅まで',pts:[[35.69,139.98],[35.70,139.99]],marks:[],steps:10}]))")
     await pg.reload();await pg.wait_for_timeout(800);await pg.evaluate("window.__odTest({tk:async()=>'TK',acct:{username:'x'}})");await pg.wait_for_timeout(200)
     await pg.evaluate("document.getElementById('b-pat').click()");await pg.wait_for_timeout(200)
     await pg.fill('[data-pn=\"0\"]','通勤');await pg.evaluate("document.querySelector('[data-psave=\"0\"]').click()")
     r=await pg.evaluate("__qa.odSync(true)");await b.close()
     d=body();me=list((d.get('devs') or {}).values())
-    print('OK upA' if r.get('ok') and d.get('pats') and d['pats'][0]['name']=='通勤' and [w['id'] for w in d.get('walks',[])]==[111] and me and me[0]['name']=='11Pro黒' else 'NG upA %s %s'%(r,json.dumps(d)[:300]))
+    print('OK upA' if r.get('ok') and d.get('pats') and d['pats'][0]['name']=='通勤' and [w['id'] for w in d.get('walks',[])]==[111] and me and me[0]['name']=='iPhone11Pro黒' else 'NG upA %s %s'%(r,json.dumps(d)[:300]))
     print('OK noKeyInDevs' if 'TT-SECRET' not in json.dumps(d.get('devs')) and 'TT-SECRET' not in json.dumps(d.get('pats')) else 'NG noKeyInDevs')
     # B（赤）：まっさらな端末で同期 → ①・歩き道・Aの設定が届く。自分の設定は自動では変わらない
-    b,pg,e=await dev(p,{'devName':'11Pro赤','acDR':46});E+=e
+    b,pg,e=await dev(p,{'devSlot':'ip11r','devId':'ip11r','devName':'iPhone11Pro赤','acDR':46});E+=e
     r=await pg.evaluate("__qa.odSync(true)")
     x=await pg.evaluate("[JSON.parse(localStorage.getItem('cockpitnav-pat')||'[]').map(p=>p&&p.name).join(','),JSON.parse(localStorage.getItem('walks')||'[]').map(w=>w.id).join(','),JSON.parse(localStorage.getItem('cockpitnav')).acDR]")
     await pg.evaluate("document.getElementById('b-pat').click()");await pg.wait_for_timeout(200)
     L=await pg.evaluate("document.getElementById('pat-dev').textContent")
-    print('OK downB' if x[0]=='通勤' and x[1]=='111' and x[2]==46 and '11Pro黒' in L else 'NG downB %s %s'%(x,L[:120]))
+    print('OK downB' if x[0]=='通勤' and x[1]=='111' and x[2]==46 and 'iPhone11Pro黒' in L else 'NG downB %s %s'%(x,L[:120]))
     # Bでパターン②を覚えて同期 → Aでも①②がそろう
     await pg.fill('[data-pn=\"1\"]','ドライブ');await pg.evaluate("document.querySelector('[data-psave=\"1\"]').click()")
     await pg.evaluate("__qa.odSync(true)")
     # Aの設定を取り込む（2回押し）→ 再読み込み後に acDR=120
-    await pg.evaluate("document.querySelector('[data-dload]').click()");await pg.evaluate("document.querySelector('[data-dload]').click()");await pg.wait_for_timeout(1500)
+    await pg.evaluate("document.querySelector('[data-dload=ip11k][data-dcat=all]').click()");await pg.evaluate("document.querySelector('[data-dload=ip11k][data-dcat=all]').click()");await pg.wait_for_timeout(1500)
     v=await pg.evaluate("JSON.parse(localStorage.getItem('cockpitnav')).acDR")
     n=await pg.evaluate("JSON.parse(localStorage.getItem('cockpitnav')).devName")
-    print('OK importDev' if v==120 and n=='11Pro赤' else 'NG importDev %s %s'%(v,n))
+    print('OK importDev' if v==120 and n=='iPhone11Pro赤' else 'NG importDev %s %s'%(v,n))
     await b.close()
     d=body();print('OK bothPats' if [q and q['name'] for q in d['pats']][:2]==['通勤','ドライブ'] and len(d.get('devs',{}))==2 else 'NG bothPats %s'%json.dumps(d.get('pats'))[:200])
     print('ERR',E[:3])
