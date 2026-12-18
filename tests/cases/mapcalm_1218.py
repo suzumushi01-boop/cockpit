@@ -7,7 +7,7 @@ JS=r"""(()=>{const q=window.__qa,out=[];const ok=(n,c)=>out.push((c?'OK ':'NG ')
   {id:'道路中心線色1',type:'line','source-layer':'RdCL',paint:{'line-color':'rgba(255,230,190,1)','line-width':2}},{id:'地名',type:'symbol','source-layer':'Anno',paint:{}}]});
  const a=JSON.stringify(q.vCalm(mk()));ok('calmAqua',a.includes('#a6dcf2')&&!a.includes('#ffe36b')&&a.includes('#e23b2e'));
  localStorage;const p=JSON.parse(localStorage.getItem('cockpitnav')||'{}');
- const ph=q.vPhoto(mk());ok('photoFirst',ph.layers[0].type==='raster'&&ph.sources.photo.tiles[0].includes('seamlessphoto'));
+ const ph=q.vPhoto(mk());ok('photoAqua',JSON.stringify(ph.layers).includes('#a6dcf2')&&!JSON.stringify(ph.layers).includes('#ffe36b'));ok('photoFirst',ph.layers[0].type==='raster'&&ph.sources.photo.tiles[0].includes('seamlessphoto'));
  ok('photoKeep',!ph.layers.some(l=>l.type==='fill'||l.type==='background'||l['source-layer']==='Cntr')&&ph.layers.some(l=>l['source-layer']==='RdCL')&&ph.layers.some(l=>l.type==='symbol'));
  ok('stdKept',q.baseCands().some(b=>b.n==='標準')&&q.baseCands().some(b=>b.n==='おだやか')&&q.baseCands().some(b=>b.n==='航空写真＋道路'));
  const bs=[...document.querySelectorAll('#bsel [data-bsel]')];ok('bselList',bs.length===q.baseCands().length);

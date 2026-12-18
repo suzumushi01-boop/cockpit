@@ -546,7 +546,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
  <h3>画面</h3><div class="rrow"><button id="scr-diag">画面の診断</button></div><pre id="scr-out" class="note" style="white-space:pre-wrap;margin:4px 0"></pre><div class="note" style="margin:6px 0 2px">横向きの位置の調整（この iPhone だけ・切れる／黒い帯が出るときに）</div><div class="rrow" id="adj-row"><span style="white-space:nowrap">左<button data-adj="l" data-d="-4">−</button><b id="adj-l" style="display:inline-block;min-width:2.6em;text-align:center">0</b><button data-adj="l" data-d="4">＋</button></span><span style="white-space:nowrap">右<button data-adj="r" data-d="-4">−</button><b id="adj-r" style="display:inline-block;min-width:2.6em;text-align:center">0</b><button data-adj="r" data-d="4">＋</button></span><span style="white-space:nowrap">上<button data-adj="t" data-d="-4">−</button><b id="adj-t" style="display:inline-block;min-width:2.6em;text-align:center">0</b><button data-adj="t" data-d="4">＋</button></span><span style="white-space:nowrap">下<button data-adj="b" data-d="-4">−</button><b id="adj-b" style="display:inline-block;min-width:2.6em;text-align:center">0</b><button data-adj="b" data-d="4">＋</button></span><button id="adj-0">元に戻す</button></div>
  <label class="chk"><input type="checkbox" id="set-edge">画面のふちの黒い余白をなくして、地図を画面いっぱいに広げる（横向きでは切り欠きの側だけ少し空けます）</label>
  <h3>画面の地図の候補（地図ボタンで順に切り替える地図）</h3><p class="note">チェックした地図だけを「地図」ボタンで順に出します。使い道に合わせて絞ってね（全部外すことはできません）。</p><div id="bsel" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 10px"></div><div class="rrow"><button id="bsel-all">全部の地図を候補にする</button></div>
- <div class="rrow"><label>「おだやか」の細い道の色 <select id="calm-rd" aria-label="おだやかの地図の細い道の色"><option value="aqua">薄い水色</option><option value="mint">薄い緑</option></select></label></div>
+ <div class="rrow"><label>「おだやか」「航空写真＋道路」の細い道の色 <select id="calm-rd" aria-label="おだやかの地図の細い道の色"><option value="aqua">薄い水色</option><option value="mint">薄い緑</option></select></label></div>
  <h3>画面の分け方</h3><p class="note">縦向き・横向きそれぞれで、大地図と小地図の2画面にするか、大地図だけの1画面にするかを選べます（地図のメニューの「画面」ボタンでも、今の向きの分け方を切り替えられます）。</p><div class="rrow"><label>縦向き <select id="lay-p" aria-label="縦向きの画面の分け方"><option value="2">2画面（大地図＋小地図）</option><option value="1">1画面（大地図だけ）</option></select></label><label>横向き <select id="lay-l" aria-label="横向きの画面の分け方"><option value="2">2画面（小地図＋大地図）</option><option value="1">1画面（大地図だけ）</option></select></label></div>
  <h3>メニュー</h3><label class="chk"><input type="checkbox" id="set-menu">下の操作メニューを表示する（上の MENU ボタンでも切り替え）</label>
 </div></div>
@@ -724,7 +724,8 @@ const CALM={aqua:['#a6dcf2','rgba(120,190,225,.5)','水色'],mint:['#bfe8b8','rg
 const calmK=()=>CALM[pref.calmRd]?pref.calmRd:'aqua';
 function vCalm(st){const k=calmK();vCool(st,{c:CALM[k][0],t:CALM[k][1]});return st}
 /* 航空写真＋道路：地図の地（背景・面・等高線・建物など）は外して、いちばん下に航空写真を敷く。道路・鉄道・文字だけを上に残す */
-function vPhoto(st){vRoadRail(st);const keep=l=>l.type==='symbol'||['RdCL','RailCL','RailTrCL'].includes(l['source-layer']);
+/* 2026-12-18 総司令「（航空写真＋道路で）細かい道路の色は黄色ではなく、薄い水色がいい」：細い道は「おだやか」と同じ色（設定の薄い水色／薄い緑）にする */
+function vPhoto(st){const ck=calmK();vRoadRail(st,{c:CALM[ck][0],t:CALM[ck][1]});const keep=l=>l.type==='symbol'||['RdCL','RailCL','RailTrCL'].includes(l['source-layer']);
  st.layers=(st.layers||[]).filter(keep);
  for(const l of st.layers)if(l.type==='symbol'){l.paint=l.paint||{};l.paint['text-halo-color']='rgba(255,255,255,.9)';l.paint['text-halo-width']=Math.max(1.5,+l.paint['text-halo-width']||0)}
  st.sources=st.sources||{};st.sources.photo={type:'raster',tiles:['https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg'],tileSize:256,maxzoom:18};
@@ -1113,7 +1114,7 @@ $('bsel').addEventListener('change',e=>{const n=e.target.dataset.bsel;if(!n)retu
  if(e.target.checked){if(!on.includes(n))on.push(n)}else{on=on.filter(x=>x!==n);if(!on.length){e.target.checked=true;msg('地図の候補は1つ以上残してね');return}}
  pref.baseOn=on.length===BASEDEF.length?undefined:BASEDEF.map(b=>b.n).filter(x=>on.includes(x));save()});
 $('bsel-all').addEventListener('click',()=>{pref.baseOn=undefined;save();bselDraw()});
-$('calm-rd').addEventListener('change',e=>{pref.calmRd=e.target.value;save();delete vstyleCache['おだやか'];VS.forEach(v=>{if(v.vbase==='おだやか')v.vbase=null;applyView(v)})});
+$('calm-rd').addEventListener('change',e=>{pref.calmRd=e.target.value;save();for(const n of['おだやか','航空写真＋道路'])delete vstyleCache[n];VS.forEach(v=>{if(v.vbase==='おだやか'||v.vbase==='航空写真＋道路')v.vbase=null;applyView(v)})});
 bselDraw();
 $('b-day').addEventListener('click',()=>{const c=SV().cfg;c.cm=CMS[(CMS.indexOf(c.cm)+1)%3];upd()});
 const SRC=['AUTO','GYRO','GPS'];st.src=pref.src||'AUTO';const sB=$('b-src');sB.textContent='方位 '+st.src;
@@ -4476,7 +4477,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612182000',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612182230',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
