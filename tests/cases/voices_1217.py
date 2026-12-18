@@ -21,7 +21,7 @@ async def main():
     o=await pg.evaluate("[...document.getElementById('v-ac').options].map(x=>x.textContent).join('|')")
     print('OK nativeList' if o=='案内と同じ声|Otoya（拡張）（高音質）|Kyoko|O-ren' else 'NG nativeList %s'%o)
     await pg.evaluate("""(()=>{const s=(id,v)=>{const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('change'))};s('v-ja','Kyoko');s('v-ac','O-ren');s('v-ac-p','1.25');s('v-ac-r','1.15');s('v-ja-p','0.9')})()""")
-    await pg.evaluate("window.__sp=[];say('次を右です');acOut('全日空 84便')")
+    await pg.evaluate("window.__sp=[];say('次を右です');acOut('全日空 84便')");await pg.wait_for_timeout(4200)   # 2026-12-18 ナビの声のあいだは飛行機の声を待たせる
     r=await pg.evaluate("window.__sp.join('|')")
     print('OK perRole' if r=='0:0.9:1.05:次を右で|2:1.25:1.15:全日空 ' else 'NG perRole %s'%r)
     print('ERR',errs[:3]);await b.close()
