@@ -96,7 +96,15 @@ jobs:
           else
             TRIG='${{ github.event.workflow_run.head_sha }}'
             if [ -n "$TRIG" ] && [ "$TRIG" != "$HEAD" ] && [ '${{ github.event.workflow_run.name }}' != 'soramame' ]; then
-              echo "::notice::検査されたコミット $TRIG は main の最新 $HEAD ではないので配備しない（最新の検査を待つ）"; echo "go=0" >> "$GITHUB_OUTPUT"; exit 0
+              # 2026-12-19：検査中にそらまめくんの更新（許可したファイルだけ）が main に重なると、検査の合格では「最新ではない」、
+              #   そらまめくんでは「検査がまだ」となり、どちらも配備せず止まったままだった（#249 が本番に出なかった）。
+              #   検査されたコミットから最新までの差が許可したファイルだけなら、最新を配備してよい（下の照合でもう一度確かめる）
+              EXTRA=''
+              if git merge-base --is-ancestor "$TRIG" "$HEAD" 2>/dev/null; then EXTRA=$(git diff --name-only "$TRIG" "$HEAD" | grep -Ev "$ALLOW" || true); else EXTRA='(履歴にない)'; fi
+              if [ -n "$EXTRA" ]; then
+                echo "::notice::検査されたコミット $TRIG は main の最新 $HEAD ではないので配備しない（最新の検査を待つ）"; echo "go=0" >> "$GITHUB_OUTPUT"; exit 0
+              fi
+              echo "::notice::検査されたコミット $TRIG から最新 $HEAD までの差は許可したファイルだけなので、最新を配備する"
             fi
           fi
           OK=''
