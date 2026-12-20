@@ -31,7 +31,7 @@ async def main():
     print('OK recPortrait' if t['n']==1 and t['walk'] and t['pts']>=4 and float(t['d'])>0.15 and int(t['st'].replace(',',''))>200 else 'NG recPortrait %s'%t)
     # 歩いた道は紫系で描く（古さの見せ方は車と同じ）
     st=await E("[__qa.pastStyle(86400000,false,true).color,__qa.pastStyle(86400000,false,false).color,__qa.pastStyle(200*86400000,false,true).color]")
-    print('OK walkColor' if st==['#b48cff','#2ecc71','#d9c2ff'] else 'NG walkColor %s'%st)
+    print('OK walkColor' if st==['#b48cff','#10d8a0','#d9c2ff'] else 'NG walkColor %s'%st)
     # 歩く道の道案内（徒歩用の経路）・渋滞の比較や裏道は使わない
     R.clear();await E("__qa.osrm([[35.60,139.80],[35.603,139.802]])")
     print('OK footRoute' if R and 'routing.openstreetmap.de/routed-foot/' in R[0] else 'NG footRoute %s'%R)
