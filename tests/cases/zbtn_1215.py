@@ -19,7 +19,7 @@ async def main():
     await pg.click('#nd .zbx [data-zd="1"]');await pg.click('#mwrap .zbx [data-zd="-1"]');await pg.wait_for_timeout(1500)
     b1,m1=await pg.evaluate(Zb),await pg.evaluate(Zm)
     await pg.screenshot(path='/tmp/zb_l.png')
-    print('OK zoomBtns' if b1==min(18,b0+1) and m1==max(5,m0-1) else 'NG zoomBtns %s>%s %s>%s'%(b0,b1,m0,m1))
+    print('OK zoomBtns' if b1==min(18,b0+0.5) and m1==max(5,m0-0.5) else 'NG zoomBtns %s>%s %s>%s'%(b0,b1,m0,m1))   # 2026-12-21 縮尺は0.5段ずつ
     await pg.set_viewport_size({'width':390,'height':844});await pg.wait_for_timeout(500)
     vis=await pg.evaluate("(()=>{const r=document.querySelector('#nd .zbx').getBoundingClientRect();return r.width>0&&r.bottom<=innerHeight})()")
     await pg.screenshot(path='/tmp/zb_p.png')
