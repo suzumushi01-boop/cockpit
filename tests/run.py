@@ -86,6 +86,7 @@ CASES = [
  ('aqua_1216', '水槽モード（時刻・気温・飛行機・字幕だけ、もう一度で元どおり）・表示パターン①〜⑩', [r"OK aquaNoPlaceholder", r"OK aquaMute", r"OK aquaSubHide", r"OK aquaOneByOne", r"OK aqua", r"OK aquaSub", r"OK aquaLay", r"OK pattern", r"ERR \[\]"]),
  ('acdiag_1216', '飛行機の取得先が全部だめなとき、📡にどこがだめだったかを出す（OpenSkyの空の答えは失敗扱い）', [r"OK acDiag", r"ERR \[\]"]),
  ('sync3_1217', '3台の同期：パターン①〜⑩・各端末の今の設定・歩き道を足し合わせ。キーは入れない。設定は押したときだけ取り込む', [r"OK upA", r"OK noKeyInDevs", r"OK downB", r"OK importDev", r"OK bothPats", r"ERR \[\]"]),
+('sun_1221', '西日の声は晴れのときだけ／🌗昼夜（夜の地域と日の出・日の入りの線）のON/OFF／お気に入りをCSV（ジャンル・名前・住所・電話番号・備考）から登録', [r"OK sunnyOnly",r"OK dayNight",r"OK csvImport",r"ERR \[\]"]),
 ('marks_1221', '地図の上のマーク：🈁・🛰️は🈁の下・❎・絵を変えられる・🚧長押しで動かす／歩行者信号は交差点に1つ／縮尺は0.5段ずつ', [r"OK icons",r"OK icoCustom",r"OK mover",r"OK moverReset",r"OK zoomHalf",r"OK pedOne",r"ERR \[\]"]),
 ('xwroad_1221', '横断歩道・踏切：今の道の直進方向だけ・1か所1回（約100m手前）・曲がってから知らせる・ナビ中はルートの先（曲がった先も）／🚸の後付け登録と表示ON/OFF／走行履歴の線の色・種類・太さ・定義', [r"OK straightOnly",r"OK oncePerSpot",r"OK turnThenSay",r"OK navTurn",r"OK userAdd",r"OK showToggle",r"OK pastDef",r"ERR \[\]"]),
 ('splitbar_1219', '真ん中のつまみで大地図と小地図の大きさを変える（縦・横）／地図ごとの🛰️で地図の種類／お気に入りは💜／方向板の輪をタップで隠し、🌏で戻す', [r"OK dragP",r"OK satMini",r"OK satBig",r"OK roseTap",r"OK dragL",r"ERR \[\]"]),
