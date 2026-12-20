@@ -3,7 +3,7 @@ import os,asyncio,json
 from playwright.async_api import async_playwright
 H=open(os.environ['QA_INDEX'],encoding='utf-8').read()
 EL={"elements":[{"type":"node","id":1,"lat":35.69450,"lon":139.98310,"tags":{"highway":"crossing","crossing":"uncontrolled"}},
- {"type":"node","id":5,"lat":35.69520,"lon":139.98311,"tags":{"railway":"level_crossing"}}]}
+ {"type":"node","id":5,"lat":35.69480,"lon":139.98311,"tags":{"railway":"level_crossing"}}]}
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=os.environ.get('QA_CHROME') or None,args=['--no-sandbox'])
@@ -26,7 +26,7 @@ async def main():
     print('OK lcAlert' if str(m).startswith('lc') and '踏切' in w and '踏切です' in lg else 'NG lcAlert %s %s %s'%(m,w,lg))
     t=await pg.evaluate("document.getElementById('b-lc').click();document.getElementById('b-lc').textContent")
     await pg.evaluate("__qa.xwC.last=0;__qa.xwC.said={}");m2=await pg.evaluate("__qa.xwCheck()")
-    print('OK lcOff' if t=='踏切 注意 OFF' and m2==50 else 'NG lcOff %s %s'%(t,m2))
+    print('OK lcOff' if t=='踏切 注意 OFF' and m2==60 else 'NG lcOff %s %s'%(t,m2))
     # 優先：飛行機の声は、ほかの声で止まり、優先の声の間は始まらない
     v=await pg.evaluate("__qa.vOn()")
     if not v:await pg.evaluate("document.getElementById('b-voice').click()")

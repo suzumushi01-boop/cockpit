@@ -26,7 +26,7 @@ async def main():
     E=pg.evaluate
     T=[trip(1,2*DAY,35.70),trip(2,15*DAY,35.71),trip(3,200*DAY,35.72),trip(4,400*DAY,35.73)]
     await E("T=>__qa.setTrips(T)",T);st=await E("__qa.pastStyles()")
-    big=st[0];print('OK ageStyles' if len(big)==3 and big[2]==['#2ecc71','',3.5] and big[1][0]=='#2ecc71' and big[1][1] and big[0][0]=='#8fd3ff' else 'NG ageStyles %s'%big)
+    big=st[0];print('OK ageStyles' if len(big)==3 and big[2]==['#10d8a0','',3.5] and big[1][0]=='#10d8a0' and big[1][1] and big[0][0]=='#8fd3ff' else 'NG ageStyles %s'%big)
     await E("document.getElementById('b-past').click()");c=await E("__qa.pastCount()");lb=await E("document.getElementById('b-past').textContent")
     print('OK toggleBigOnly' if c==[0,3] and '大地図' in lb and 'OFF' in lb else 'NG toggleBigOnly %s %s'%(c,lb))
     await E("document.getElementById('t-mini').click()");await E("document.getElementById('b-past').click()");c2=await E("__qa.pastCount()")

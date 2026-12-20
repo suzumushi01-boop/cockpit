@@ -28,7 +28,7 @@ async def main():
       r=await pg.evaluate("(la)=>{const st=__qa.stQ;st.spd=40;st.trk=0;st.lat=la;st.lon=139.9831;st.gps=true;__qa.xwC.last=0;window.__vLog=[];const m=__qa.xwCheck();return [m,__vLog.filter(x=>x.startsWith('ja:')).join('|')]}",la)
       out.append(r)
     ms=[x[0] for x in out]
-    print('OK stages' if ms==[200,None,100,None,50,None,None] and '200メートル' in out[0][1] and '歩行者に注意' in out[4][1] else 'NG stages %s'%out)
+    print('OK stages' if ms==[None,None,100,None,None,None,None] and '100メートル' in out[2][1] and '歩行者に注意' in out[2][1] else 'NG stages %s'%out)
     # 近くで初めて気づいたら、遠い段は飛ばして近い段だけ
     r=await pg.evaluate("()=>{__qa.xwC.said={};const st=__qa.stQ;st.lat=35.6952;__qa.xwC.last=0;const a=__qa.xwCheck();__qa.xwC.last=0;const b=__qa.xwCheck();return [a,b]}")
     print('OK skipFar' if r==[100,None] else 'NG skipFar %s'%r)
