@@ -31,7 +31,7 @@ async def main():
       q.onVoice(['終わり'],false);const s2=q.vSessOn(),d=__vLog.slice();clr();
       q.onVoice(['ねえコックピット、縮小'],false);const e=__vLog.slice();
       return{a,b,s1,c,s2,d,e,n:q.vNorm('ヘイ、コックピット')}})()""")
-    ok=v['a']==0 and any('どうぞ' in x for x in v['b']) and v['s1'] and any('拡大します' in x for x in v['c']) and not v['s2'] and any('会話を終わります' in x for x in v['d']) and any('縮小' in x for x in v['e']) and v['n']=='へいこっくぴっと'
+    ok=v['a']==0 and any('どうしましたか' in x for x in v['b']) and v['s1'] and any('拡大します' in x for x in v['c']) and not v['s2'] and any('会話を終わります' in x for x in v['d']) and any('縮小' in x for x in v['e']) and v['n']=='へいこっくぴっと'   # 2026-12-21 呼びかけだけのときは「どうしましたか？」
     print('OK voiceSession' if ok else 'NG voiceSession %s'%v)
     # 走行線：行って戻るだけのとがった点を抜く
     d=await E("__qa.despike([[35.68,139.77],[35.6805,139.77],[35.6830,139.7720],[35.6806,139.77],[35.6810,139.77]]).length")
