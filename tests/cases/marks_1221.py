@@ -41,9 +41,9 @@ async def main():
     await E("document.getElementById('mvpos-rst').click()");await pg.wait_for_timeout(100)
     f3=await E("(()=>{const r=document.getElementById('favq').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
     print('OK moverReset' if abs(f3[0]-f[0])<2 and abs(f3[1]-f[1])<2 else 'NG moverReset %s %s'%(f,f3))
-    # 縮尺：0.5 段ずつ
+    # 縮尺：1/6 段ずつ（2026-12-21 夜 総司令「もっと細かく」）
     z0=await E("__qa.viewCfg('big').z");await E("document.querySelector('#zbx-big [data-zd=\"1\"]').click()");await pg.wait_for_timeout(200);z1=await E("__qa.viewCfg('big').z")
-    print('OK zoomHalf' if abs(z1-z0-0.5)<1e-6 else 'NG zoomHalf %s %s'%(z0,z1))
+    print('OK zoomHalf' if abs(z1-z0-1/6)<1e-6 else 'NG zoomHalf %s %s'%(z0,z1))
     # 歩行者信号：四隅の4つは1つに
     await E("__qa.gpsOk({timestamp:Date.now(),coords:{latitude:35.6940,longitude:139.9830,accuracy:5,altitude:5,speed:0,heading:0}})")
     await E("(()=>{const c=__qa.viewCfg('big');c.z=17})()");await E("__qa.setBig&&__qa.setBig({z:17})");await pg.wait_for_timeout(300)

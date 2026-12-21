@@ -87,6 +87,7 @@ CASES = [
  ('acdiag_1216', '飛行機の取得先が全部だめなとき、📡にどこがだめだったかを出す（OpenSkyの空の答えは失敗扱い）', [r"OK acDiag", r"ERR \[\]"]),
  ('sync3_1217', '3台の同期：パターン①〜⑩・各端末の今の設定・歩き道を足し合わせ。キーは入れない。設定は押したときだけ取り込む', [r"OK upA", r"OK noKeyInDevs", r"OK downB", r"OK importDev", r"OK bothPats", r"ERR \[\]"]),
 ('setgq_1221', '検索エンジン・本番とゲスト版の欄は「設定」に（検索で「本番」「Google」で出る）・目的地の画面からも開ける', [r"OK find 本番",r"OK find Google",r"OK find 検索エンジン",r"OK openFromDest",r"ERR \[\]"]),
+('xwmute_1221', '🔕 横断歩道のアラートを止める登録（知らせの中のボタン・長押しで付け外し・踏切は止めない）／制限速度の目安（生活道路30・一般道60・高速100）／縮尺は1回1/6', [r"OK muteFromAlert",r"OK lcNotMuted",r"OK pinUnmute",r"OK limEst",r"OK zoomStep",r"ERR \[\]"]),
 ('gmore_1221', 'Google の部品を追加：空気・花粉・時差（レポート）／ストリートビュー・空からの動画は押したときだけ／何分で行ける範囲を塗る／走行記録を道路に合わせる（2回押す）／住所→位置は Google から／Google の地図はオンのときだけ候補に／ゲストは自分のキーで直接', [r"OK airPollenTz",r"OK quotaKinds",r"OK svAerial",r"OK isochrone",r"OK snap",r"OK geocode",r"OK tilesOn",r"OK tilesOff",r"OK guestDirect",r"ERR \[\]"]),
 ('garc_1221', '調べた結果のアーカイブ：検索・レポートの2回目は Google に問い合わせない／🔄で新しく／Google を使わない設定でも見られる／運行予定から一覧で見る／開き直しても残る', [r"OK searchArc",r"OK reportArc",r"OK arcWhenOff",r"OK arcList",r"OK persist",r"ERR \[\]"]),
 ('plan_1221', '運行予定：クルマ・公共交通機関の予定を作る／レポートで到着予想・途中と近くの人気店・人気スポット・イベント会場（Google は種類ごとに上限・同じ問い合わせは使い回す）／通勤経路の遅延／残り回数の表と月替わり／ゲストは自分のキーで別に数える', [r"OK carPlan",r"OK carReport",r"OK quotaTable",r"OK cached",r"OK ptPlan",r"OK limit",r"OK guestOwn",r"ERR \[\]"]),
