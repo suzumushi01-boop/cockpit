@@ -4,3 +4,12 @@ main = "worker.js"
 compatibility_date = "2024-09-23"
 workers_dev = true
 keep_vars = true
+
+# 2026-12-21 Google の検索回数を月ごとに数える（無料枠を超えないための上限）
+[[durable_objects.bindings]]
+name = "QUOTA"
+class_name = "Quota"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Quota"]

@@ -86,6 +86,7 @@ CASES = [
  ('aqua_1216', '水槽モード（時刻・気温・飛行機・字幕だけ、もう一度で元どおり）・表示パターン①〜⑩', [r"OK aquaNoPlaceholder", r"OK aquaMute", r"OK aquaSubHide", r"OK aquaOneByOne", r"OK aqua", r"OK aquaSub", r"OK aquaLay", r"OK pattern", r"ERR \[\]"]),
  ('acdiag_1216', '飛行機の取得先が全部だめなとき、📡にどこがだめだったかを出す（OpenSkyの空の答えは失敗扱い）', [r"OK acDiag", r"ERR \[\]"]),
  ('sync3_1217', '3台の同期：パターン①〜⑩・各端末の今の設定・歩き道を足し合わせ。キーは入れない。設定は押したときだけ取り込む', [r"OK upA", r"OK noKeyInDevs", r"OK downB", r"OK importDev", r"OK bothPats", r"ERR \[\]"]),
+('gplace_1221', 'Google 検索（中継・毎月1,000回で止める）：結果に電話番号・営業中、上に残り回数（消せる）、OFFや中継にキーが無いときは無料の検索', [r"OK google",r"OK noKeyFree",r"ERR \[\]"]),
 ('rlsch_1221', '鉄道：🚃 路線図（簡略）で今の路線の駅を線の順に並べ、今いる駅を黄色・押した駅の周りへ地図を動かす', [r"OK schOrder",r"OK schJump",r"ERR \[\]"]),
 ('voice_1221', '声：はい、コックピット→どうしましたか？／目的地→施設名・住所・電話番号で検索→番号で選んで案内／設定の変更→飛行機の音・地図の種類・縮尺／○○を探して', [r"OK wakeAsk",r"OK destPick",r"OK setCmd",r"OK freeSearch",r"OK vNum",r"ERR \[\]"]),
 ('sat_1221', '🛰 ISS・気象衛星・明るい人工衛星を地図に（TLE を中継から・ケプラー＋J2 で位置計算）／押したものだけ／ISSが高い空に来たら声', [r"OK satMath",r"OK satToggle",r"OK satOff",r"ERR \[\]"]),

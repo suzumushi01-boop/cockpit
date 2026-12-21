@@ -31,6 +31,32 @@ export default {
     // 2026-12-13 総司令「信号が出ない」：公開の Overpass が混んでいてアプリから直接取れない → ここで取って12時間ためる
     // 2026-12-21 総司令「表示する飛行機の種類の中に ISS とか気象衛星とか人工衛星も選べるように」：
     //   CelesTrak の軌道要素（TLE）を中継する（6時間キャッシュ）。決めたグループだけ受け付ける
+    // 2026-12-21 総司令「Google にする。エンタープライズ。無料枠を上限に設定。枠が後何回あるかを一番上に表示」：
+    //   Google Places API（New）の Text Search を、ここで中継する（キーはアプリに入れず、Cloudflare の秘密の値 GPLACES_KEY に置く）
+    //   毎月の回数を Durable Object（QUOTA）で数え、GPLACES_LIMIT（初期 1000＝Enterprise の無料分）に達したら Google に問い合わせない（月は米国太平洋時間で区切る）
+    if (u.pathname === '/gquota' || u.pathname === '/gplace') {
+      const J = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+      const limit = Math.max(0, Math.min(1000, +(env.GPLACES_LIMIT || 1000)));
+      if (!env.GPLACES_KEY || !env.QUOTA) return J({ error: 'nokey', limit, used: 0 }, 503);
+      const stub = env.QUOTA.get(env.QUOTA.idFromName('gplace'));
+      if (u.pathname === '/gquota') return J(await (await stub.fetch('https://q/get?limit=' + limit)).json());
+      const q = (u.searchParams.get('q') || '').trim().slice(0, 100);
+      const la = +u.searchParams.get('lat'), lo = +u.searchParams.get('lon');
+      if (!q) return J({ error: 'noq' }, 400);
+      const t = await (await stub.fetch('https://q/take?limit=' + limit)).json();
+      if (!t.ok) return J({ error: 'limit', ...t }, 429);
+      try {
+        const body = { textQuery: q, languageCode: 'ja', regionCode: 'JP', pageSize: 8 };
+        if (isFinite(la) && isFinite(lo) && la && lo) body.locationBias = { circle: { center: { latitude: la, longitude: lo }, radius: 50000 } };
+        const r = await fetch('https://places.googleapis.com/v1/places:searchText', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': env.GPLACES_KEY,
+          'X-Goog-FieldMask': 'places.displayName,places.formattedAddress,places.location,places.nationalPhoneNumber,places.currentOpeningHours.openNow' }, body: JSON.stringify(body) });
+        const j = await r.json();
+        if (!r.ok) return J({ error: 'google', status: r.status, used: t.used, limit, month: t.month }, 502);
+        const places = (j.places || []).map(p => ({ name: (p.displayName && p.displayName.text) || '', addr: p.formattedAddress || '', lat: p.location && p.location.latitude, lon: p.location && p.location.longitude,
+          tel: p.nationalPhoneNumber || '', open: p.currentOpeningHours ? !!p.currentOpeningHours.openNow : null }));
+        return J({ places, used: t.used, limit, month: t.month });
+      } catch (e) { return J({ error: 'google', used: t.used, limit, month: t.month }, 502); }
+    }
     if (u.pathname === '/tle') {
       const g = u.searchParams.get('g') || '';
       if (!['stations', 'weather', 'visual'].includes(g)) {
@@ -125,3 +151,21 @@ export default {
     return out;
   },
 };
+
+// 2026-12-21 Google の検索回数を月ごとに数える（1か所で数えるので、3台の iPhone から使っても合計で上限を守る）
+export class Quota {
+  constructor(state) { this.state = state; }
+  async fetch(req) {
+    const u = new URL(req.url), limit = +(u.searchParams.get('limit') || 1000);
+    const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Los_Angeles' }));
+    const month = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    let c = (await this.state.storage.get('c')) || { month, used: 0 };
+    if (c.month !== month) c = { month, used: 0 };
+    if (u.pathname === '/take') {
+      if (c.used >= limit) return Response.json({ ok: false, used: c.used, limit, month });
+      c.used++; await this.state.storage.put('c', c);
+      return Response.json({ ok: true, used: c.used, limit, month });
+    }
+    return Response.json({ used: c.used, limit, month });
+  }
+}

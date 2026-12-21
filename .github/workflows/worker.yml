@@ -26,6 +26,16 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: worker
+      - name: Google 検索のキーを中継に渡す（GitHub の Secrets に GOOGLE_PLACES_KEY があるときだけ。キーは表示しない）
+        env:
+          K: ${{ secrets.GOOGLE_PLACES_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        working-directory: worker
+        run: |
+          if [ -z "$K" ]; then echo "GOOGLE_PLACES_KEY は未登録（Google 検索は使わない）"; exit 0; fi
+          printf '%s' "$K" | npx --yes wrangler@3 secret put GPLACES_KEY >/dev/null
+          echo "Google 検索のキーを中継に設定しました"
       - name: 動いているか確かめる
         run: |
           sleep 5
