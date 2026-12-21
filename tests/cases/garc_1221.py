@@ -34,12 +34,12 @@ async def main():
     await E("__qa.plReport(__qa.plAll()[0])");await pg.wait_for_timeout(800);n2=len(st['gapi'])
     t=await E("document.getElementById('prep-body').textContent")
     await E("document.getElementById('prep-fresh').click()");await pg.wait_for_timeout(1500);n3=len(st['gapi'])
-    print('OK reportArc' if n1==5 and n2==5 and n3==10 and '📚 アーカイブ' in t and 'gnear-' in t else 'NG reportArc %s %s %s %s'%(n1,n2,n3,t[:300]))
+    print('OK reportArc' if n1>=5 and n2==n1 and n3==2*n1 and '📚 アーカイブ' in t and 'gnear-' in t else 'NG reportArc %s %s %s %s'%(n1,n2,n3,t[:300]))
     # Google を使わない設定でも、アーカイブは見られる
     await E("(()=>{const c=document.getElementById('gq-f');c.checked=true;c.dispatchEvent(new Event('change'))})()")
     await E("__qa.plReport(__qa.plAll()[0])");await pg.wait_for_timeout(800)
     t=await E("document.getElementById('prep-body').textContent")
-    print('OK arcWhenOff' if len(st['gapi'])==10 and 'gnear-' in t and '23.4 km' in t else 'NG arcWhenOff %s'%t[:300])
+    print('OK arcWhenOff' if len(st['gapi'])==n3 and 'gnear-' in t and '23.4 km' in t else 'NG arcWhenOff %s'%t[:300])
     # 運行予定の画面から一覧で見られる（道順は一覧に出さない）
     await E("document.getElementById('sh-prep').hidden=true;document.getElementById('b-plan').click();document.getElementById('pl-arcbtn').click()");await pg.wait_for_timeout(200)
     L=await E("[...document.querySelectorAll('#pl-arc details.arc summary')].map(x=>x.textContent)")

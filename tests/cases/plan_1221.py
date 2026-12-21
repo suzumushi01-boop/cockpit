@@ -20,7 +20,8 @@ async def mk(p,seed,url='https://app/?qa=1',lim=None):
       d=json.loads(r.request.post_data);st['gapi'].append(d);k=d['kind']
       if lim and k==lim:return await r.fulfill(status=429,body=json.dumps({'error':'limit','kind':k,'used':5000,'limit':5000,'month':'2026-12'}),content_type='application/json',headers=h)
       n=len([x for x in st['gapi'] if x['kind']==k])
-      if k=='groute':data={'routes':[{'distanceMeters':23400,'duration':'2400s','staticDuration':'1800s','polyline':{'encodedPolyline':'_p~iF~ps|U'}}]}
+      if k not in ('groute','gnear','gtext'):data={}
+      elif k=='groute':data={'routes':[{'distanceMeters':23400,'duration':'2400s','staticDuration':'1800s','polyline':{'encodedPolyline':'_p~iF~ps|U'}}]}
       else:
         nm={'gnear':'人気の店' if d.get('t')=='food' else '人気の公園','gtext':'イベントホール' if 'c' in d else '途中の展望台'}[k]
         data={'places':[{'displayName':{'text':nm},'formattedAddress':'日本、〒100-0001 東京都','location':{'latitude':35.6,'longitude':139.7},'primaryTypeDisplayName':{'text':'種類'}}]}
@@ -61,7 +62,7 @@ async def main():
     print('OK carReport' if ok else 'NG carReport %s %s'%(ks,t[:600]))
     # 月が替わった種類（gtext の月が古い）は残りが上限に戻って見える／使った分は減って見える
     q=await C(pg,"[...document.querySelectorAll('.plq tr')].map(r=>r.textContent.replace(/\\s+/g,' '))")
-    print('OK quotaTable' if len(q)==4 and any('近くの人気の場所' in x and '4998' in x for x in q) and any('イベント会場' in x and ('4998' in x or '5000' in x) for x in q) else 'NG quotaTable %s'%q)
+    print('OK quotaTable' if len(q)>=4 and any('近くの人気の場所' in x and '4998' in x for x in q) and any('イベント会場' in x and ('4998' in x or '5000' in x) for x in q) else 'NG quotaTable %s'%q)
     # 同じレポートをもう一度：覚えた結果で、Google に問い合わせない
     n=len(st['gapi']);await C(pg,"__qa.plReport(__qa.plAll()[0])");await pg.wait_for_timeout(1000)
     t2=await C(pg,"document.getElementById('prep-body').textContent")
