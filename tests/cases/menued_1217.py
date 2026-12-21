@@ -16,12 +16,12 @@ async def main():
     await pg.evaluate("document.getElementById('b-menued').click()");await pg.wait_for_timeout(300)
     rows="[...document.querySelectorAll('#mn-items [data-mrow]')].map(e=>e.dataset.mrow)"
     R=await pg.evaluate(rows)
-    # 置き場所の順：最初は 道路▸案内 の先頭（目的地）
-    print('OK placeOrder' if R[:2]==['#b-dest','#b-rp'] else 'NG placeOrder %s'%R[:4])
+    # 置き場所の順：最初は 道路▸案内 の先頭（目的地、次に 2026-12-21 足した 🗓 運行予定）
+    print('OK placeOrder' if R[:2]==['#b-dest','#b-plan'] else 'NG placeOrder %s'%R[:4])
     await pg.evaluate("document.querySelector('#mn-items [data-id=\"#b-dest\"]').click()");await pg.wait_for_timeout(300)
     R2=await pg.evaluate(rows);m=await pg.evaluate("document.getElementById('msg')?document.getElementById('msg').textContent:''")
     U=await pg.evaluate("[...document.querySelectorAll('.pg[data-p=u0] [data-mk]')].slice(0,2).map(e=>e.dataset.mk).join(',')")
-    print('OK arrowMoves' if R2[:2]==['#b-rp','#b-dest'] and U=='#b-rp,#b-dest' else 'NG arrowMoves %s %s'%(R2[:3],U))
+    print('OK arrowMoves' if R2[:2]==['#b-plan','#b-dest'] and U=='#b-plan,#b-dest' else 'NG arrowMoves %s %s'%(R2[:3],U))
     # グループの端で ▼ → となりのグループの先頭へ
     await pg.evaluate("document.querySelector('#mn-items [data-id=\"#b-crs\"]').click()");await pg.wait_for_timeout(300)
     g=await pg.evaluate("[...document.querySelectorAll('.pg[data-p=u0]>*')].map(e=>e.dataset.mk||'|'+e.textContent).join(',')")
