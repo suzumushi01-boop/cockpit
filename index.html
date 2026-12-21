@@ -169,7 +169,7 @@ html.fixins #wxg{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 .lgrg{border:1px solid #1f4d33;border-radius:10px;padding:6px 10px;margin:6px 0;background:#06140c}.lgrg summary{cursor:pointer;padding:4px 0}#rgchip{position:absolute;left:8px;top:calc(50% + 62px);z-index:654;padding:3px 9px;border-radius:10px;border:1.5px solid #3ddc84;background:#06140cee;color:#3ddc84;font:700 11px 'B612',sans-serif;cursor:pointer}.lgtab{margin:4px 0 8px}.lgtab button.on{color:var(--c);border-color:var(--c)}.lgbar rect{cursor:pointer}.lgbar rect:hover{fill:#7fe3ff}
 #lg-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:4px 0 8px}#lg-cal i{font:10px 'B612',sans-serif;color:#7d8995;text-align:center;font-style:normal}#lg-cal button{min-height:38px;border-radius:8px;border:1px solid #1a222b;background:#04070a;color:#56616c;font:700 13px 'B612 Mono',monospace;padding:0}#lg-cal button.has{color:#eef3f6;border-color:#2d5f73;background:#0c2530}#lg-cal button.sel{border:2px solid var(--c);color:var(--c)}#lg-cal button.td{box-shadow:inset 0 -3px 0 #ffd23a}
 #lg-cal button.hd{background-image:radial-gradient(circle at 50% 86%,#b388ff 2.4px,transparent 2.8px)}
-#xwarn{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:700;padding:8px 14px;border-radius:12px;border:3px solid #ffd400;background:#2a2200f2;color:#fff;font:700 17px 'B612',sans-serif;white-space:nowrap;box-shadow:0 0 14px #ffd40088;pointer-events:none}#xwarn small{font-size:13px;color:#ffe680;margin-left:6px}
+#xwarn{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:700;padding:8px 14px;border-radius:12px;border:3px solid #ffd400;background:#2a2200f2;color:#fff;font:700 17px 'B612',sans-serif;white-space:nowrap;box-shadow:0 0 14px #ffd40088;pointer-events:none}#xwarn button{pointer-events:auto;margin-left:10px;min-height:40px;font-size:14px}#xwarn small{font-size:13px;color:#ffe680;margin-left:6px}
 #stwarn{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 6px);transform:translateX(-50%);z-index:3000;max-width:92vw;padding:8px 12px;border-radius:10px;border:2px solid #ff4d4d;background:#2a0808f2;color:#ffd0d0;font:700 13px 'B612',sans-serif;cursor:pointer;text-align:left}
 /* 2026-12-14 総司令「エラーの文字が重なっている」：渋滞確認の知らせは地図の上の真ん中に1行で。電車モード・案内していないときは出さない */
 #ttmon{position:absolute;left:50%;transform:translateX(-50%);top:8px;max-width:56%;z-index:654;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 9px;border-radius:10px;border:1.5px solid #ff9f2e;background:#1a1006ee;color:#ff9f2e;font:700 11px 'B612',sans-serif}
@@ -693,7 +693,9 @@ let msgT=0;const msg=t=>{const e=$('msg');e.textContent=t;e.classList.remove('hi
 /* ---------- map ---------- */
 const GSI_HZ='https://disaportaldata.gsi.go.jp/raster/';   // 名前を GSI_HZ に（地理院の muni.js が使う GSI という名前とぶつからないように）
 const HZ={flood:['01_flood_l2_shinsuishin_data'],dosha:['05_dosekiryukeikaikuiki','05_kyukeishakeikaikuiki','05_jisuberikeikaikuiki'],tsunami:['04_tsunami_newlegend_data'],takashio:['03_hightide_l2_shinsuishin_data']};
-const MOPT={zoomSnap:0.5,zoomDelta:0.5,zoomControl:false,attributionControl:false,dragging:false,touchZoom:'center',bounceAtZoomLimits:false,minZoom:5,maxZoom:18,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false};
+/* 2026-12-21 総司令「縮尺、この二枚の間も細かく、あと2段階くらい刻んで」：拡大・縮小の1回を 0.5 → 1/6（前の1回の間に2段階増やした） */
+const ZSTEP=1/6;
+const MOPT={zoomSnap:ZSTEP,zoomDelta:ZSTEP,zoomControl:false,attributionControl:false,dragging:false,touchZoom:'center',bounceAtZoomLimits:false,minZoom:5,maxZoom:18,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false};
 const BASEDEF=[
  {n:'道路',vs:'https://tiles.openfreemap.org/styles/liberty',a:'© OpenStreetMap contributors / OpenFreeMap',u:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',o:{maxNativeZoom:19,maxZoom:18,className:'base'}},
  {n:'標準',vs:'gsi',tw:'cool',a:'国土地理院最適化ベクトルタイル',u:'https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',o:{maxNativeZoom:18,maxZoom:18,className:'base'}},
@@ -1151,7 +1153,7 @@ $('op').addEventListener('input',()=>{SV().cfg.op=+$('op').value;upd()});
 $('b-rt').addEventListener('click',()=>{const c=SV().cfg;c.rm=(c.rm+1)%3;upd();if(c.rm&&!rainUrls[c.rm])msg('雨雲の予報データを待っています');updRt()});
 $('b-up').addEventListener('click',()=>{const c=SV().cfg;c.hup=!c.hup;upd();try{roseUi()}catch(e){}});
 /* 2026-12-21 総司令「縮尺の大小のレンジを今の倍に小刻みに」：拡大・縮小は 0.5 段ずつ（地図の段も 0.5 刻み） */
-const zoom=d=>{const v=SV(),z=Math.max(5,Math.min(18,v.m.getZoom()+d*0.5));v.m.setView(ctrOf(v.id),z,{animate:false})}; // 見ている場所のまま拡大・縮小（現在地に引き戻さない）
+const zoom=d=>{const v=SV(),z=Math.max(5,Math.min(18,v.m.getZoom()+d*ZSTEP));v.m.setView(ctrOf(v.id),z,{animate:false})}; // 見ている場所のまま拡大・縮小（現在地に引き戻さない）
 $('b-zi').addEventListener('click',()=>zoom(1));$('b-zo').addEventListener('click',()=>zoom(-1));
 /* 2026-12-18 総司令「地図の候補が増えてきたので、地図ボタンで出す候補を設定で選んだものだけにしたい。使い道によってベストな地図は変わる」：
    pref.baseOn（名前の一覧）に入っている地図だけを順に回す。未設定・全部外したときは全部 */
@@ -2374,8 +2376,8 @@ function vSetCmd(t){const has=(...w)=>w.some(x=>t.includes(x));
  if(has('飛行機','ひこうき')&&has('音','声','読み上げ','よみあげ','しゃべ')){if(off(t)){$('accat-none').click();say('飛行機の読み上げを止めました')}else{$('accat-all').click();say('飛行機の読み上げを出します')}return 1}
  {const b=BASEDEF.slice().sort((a,b)=>b.n.length-a.n.length).find(b=>t.includes(b.n));if(b&&has('地図')){SV().cfg.base=b.n;upd();return say('地図を'+b.n+'にしました'),1}}
  if(has('地図')&&has('変え','かえ','次','つぎ','種類')){satNext(sel==='mini'?'mini':'big');return say('地図を'+SV().cfg.base+'にしました'),1}
- if(has('縮尺','しゅくしゃく','地図')&&has('大きく','おおきく','拡大','詳しく','くわしく')){zoom(1);return say('拡大しました'),1}
- if(has('縮尺','しゅくしゃく','地図')&&has('小さく','ちいさく','縮小','広く','ひろく')){zoom(-1);return say('縮小しました'),1}
+ if(has('縮尺','しゅくしゃく','地図')&&has('大きく','おおきく','拡大','詳しく','くわしく')){zoom(3);return say('拡大しました'),1}
+ if(has('縮尺','しゅくしゃく','地図')&&has('小さく','ちいさく','縮小','広く','ひろく')){zoom(-3);return say('縮小しました'),1}
  if(has('検索','けんさく')&&has('グーグル','google','Google','ぐーぐる')){gqSet(1);return say('検索をグーグルにしました'),1}
  if(has('検索','けんさく')&&has('無料','むりょう')){gqSet(0);return say('検索を無料の検索にしました'),1}
  return 0}
@@ -3006,7 +3008,7 @@ $('favq').addEventListener('click',e=>{e.stopPropagation();favOpen()});
 setInterval(()=>{const z=document.querySelector('#nd .zbx'),t=$('trn'),n=$('nd');if(!z)return;if(!document.body.classList.contains('trnon')||!t||t.hidden){z.style.top='';return}
  const y=Math.round(t.getBoundingClientRect().bottom-n.getBoundingClientRect().top+6);if(isFinite(y)&&y>0)z.style.top=y+'px'},700);
 document.querySelectorAll('.zbx').forEach(w=>{['pointerdown','touchstart','mousedown','dblclick'].forEach(k=>w.addEventListener(k,e=>e.stopPropagation()));w.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-zd]');if(!b)return;
- const v=V[w.dataset.zv];if(!v)return;const z=Math.max(5,Math.min(18,v.m.getZoom()+(+b.dataset.zd)*0.5));v.m.setView(ctrOf(v.id),z,{animate:false})})});
+ const v=V[w.dataset.zv];if(!v)return;const z=Math.max(5,Math.min(18,v.m.getZoom()+(+b.dataset.zd)*ZSTEP));v.m.setView(ctrOf(v.id),z,{animate:false})})});
 setTimeout(drawFav,800);
 
 
@@ -3126,7 +3128,7 @@ menuBuild();
   else{const tgt=sc.scrollLeft-W;for(const b of bs){const bx=sc.scrollLeft+(b.getBoundingClientRect().left-L0);if(bx>=tgt-1){x=bx;break}}}
   if(x==null)x=d>0?sc.scrollWidth:0;sc.scrollTo({left:Math.max(0,x-4),behavior:'smooth'})};L.addEventListener('click',()=>go(-1));R.addEventListener('click',()=>go(1));
  sc.addEventListener('scroll',up,{passive:true});window.addEventListener('resize',up);document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{sc.scrollLeft=0;setTimeout(up,50)}));setTimeout(up,300)}
-$('b-zo2').addEventListener('click',()=>zoomB(-1));$('b-zi2').addEventListener('click',()=>zoomB(1));
+$('b-zo2').addEventListener('click',()=>zoomB(-ZSTEP));$('b-zi2').addEventListener('click',()=>zoomB(ZSTEP));
 $('b-stop').addEventListener('click',()=>{if(guide)stopGuide('案内を中止しました','案内を中止します');else msg('案内していません')});
 const pB=$('b-past');const setPast=()=>{const on=pastOn(sel);pB.classList.toggle('on',on);pB.textContent=(sel==='mini'?'小地図':'大地図')+'の過去の走行 '+(on?'ON':'OFF')};setPast();   // 「設定中」の地図だけを切り替える
 pB.addEventListener('click',()=>{if(sel==='mini'){pref.hshowM=!pastOn('mini');$('h-show-m').checked=pref.hshowM}else{pref.hshowB=!pastOn('big');$('h-show').checked=pref.hshowB}save();drawPast();setPast()});
@@ -3210,7 +3212,7 @@ function replaceData(d){if(!d||d.app!=='cockpit-nav')return false;const ok=p=>Ar
  if(Array.isArray(d.walks)){const tw=(d.tomb&&d.tomb.walks)||{},have=new Set(walks.map(w=>String(w.id)));for(const w of d.walks)if(w&&w.id!=null&&ok(w.pts)&&!have.has(String(w.id)))walks.push({id:+w.id,name:String(w.name||'歩き道').slice(0,40),o:w.o,pts:w.pts.map(q=>[+q[0],+q[1]]),marks:Array.isArray(w.marks)?w.marks:[],len:w.len,steps:+w.steps||0});walks=walks.filter(w=>!tw[String(w.id)]).sort((a,b)=>b.id-a.id);wkSaveAll()}}catch(e){}
  try{gaMerge(d.garc)}catch(e){}
  if(Array.isArray(d.plans)){const tp=(d.tomb&&d.tomb.plans)||{},M=new Map(plAll().map(p=>[String(p.id),p]));for(const p of d.plans)if(p&&p.id!=null&&Array.isArray(p.stops)&&(!M.has(String(p.id))||(+p.u||0)>(+M.get(String(p.id)).u||0)))M.set(String(p.id),p);try{localStorage.setItem(PLK,JSON.stringify([...M.values()].filter(p=>!tp[String(p.id)])))}catch(e){}try{plBtn()}catch(e){}}
- if(Array.isArray(d.xwu)){const tx=(d.tomb&&d.tomb.xwu)||{},have=new Set(XWU.map(u=>String(u.id)));for(const u of d.xwu)if(u&&u.id!=null&&isFinite(u.lat)&&isFinite(u.lon)&&!have.has(String(u.id)))XWU.push({id:+u.id,lat:+u.lat,lon:+u.lon});XWU=XWU.filter(u=>!tx[String(u.id)]);try{localStorage.setItem(XUK,JSON.stringify(XWU))}catch(e){}try{xwDraw()}catch(e){}}
+ if(Array.isArray(d.xwu)){const tx=(d.tomb&&d.tomb.xwu)||{},have=new Set(XWU.map(u=>String(u.id)));for(const u of d.xwu)if(u&&u.id!=null&&isFinite(u.lat)&&isFinite(u.lon)&&!have.has(String(u.id)))XWU.push({id:+u.id,lat:+u.lat,lon:+u.lon,...(u.m?{m:1}:{})});XWU=XWU.filter(u=>!tx[String(u.id)]);try{localStorage.setItem(XUK,JSON.stringify(XWU))}catch(e){}try{xwDraw()}catch(e){}}
  if(Array.isArray(d.routes))routes=d.routes.filter(r=>r&&ok(r.pts)).map(r=>({id:+r.id,name:String(r.name||'裏道').slice(0,30),pts:r.pts.map(q=>[+q[0],+q[1]]),dist:+r.dist||lenOf(r.pts),created:+r.created||Date.now(),memo:String(r.memo||'').slice(0,200),bands:Array.isArray(r.bands)?r.bands.filter(b=>BANDS.includes(b)):[],runs:Array.isArray(r.runs)?r.runs.filter(z=>z&&isFinite(z.dur)):[],elev:Array.isArray(r.elev)?r.elev:undefined}));
  if(Array.isArray(d.favs))favs=d.favs.filter(f=>f&&isFinite(f.lat)&&isFinite(f.lon)).map(f=>({id:+f.id,name:String(f.name||'地点').slice(0,30),lat:+f.lat,lon:+f.lon,cat:Math.max(0,Math.min(9,+f.cat||0)),addr:String(f.addr||'').slice(0,60),...(f.tel?{tel:String(f.tel).slice(0,20)}:{}),...(f.memo?{memo:String(f.memo).slice(0,200)}:{})}));
  if(Array.isArray(d.cats)&&d.cats.length===10)pref.cats=d.cats.map((c,i)=>String(c||CDEF[i]).slice(0,10));keysIn(d);
@@ -3847,18 +3849,30 @@ async function warnTick(){if(pref.warn===false||!(st.gps||st.demo))return;
 setInterval(()=>{if(Date.now()-warnAt>600000){warnAt=Date.now();warnTick()}},20000);setTimeout(()=>{warnAt=Date.now();warnTick()},6000);
 function warnHTML(){return `<h3>気象警報・注意報${warnNow.place?'（'+esc(warnNow.place)+'）':''}</h3>`+(warnNow.length?`<div class="chips">${warnNow.map(x=>`<div class="chip"><b style="color:${x.name.includes('特別')?'#c86bff':x.name.includes('警報')?'#ff4d4d':'#ffb02e'}">${esc(x.name)}</b> ${esc(x.st)}</div>`).join('')}</div>`:'<p class="note">今いる市町村に、警報・注意報は出ていません。</p>')}
 
-/* ---------- 制限速度（OpenStreetMap） ---------- */
-let lim=null,limAt=null,limT=0,limBusy=false,ovN=0,ovSaid=0;pref.lim=pref.lim!==false;
+/* ---------- 制限速度（OpenStreetMap） ----------
+   2026-12-21 総司令「目安のやつ、お願い」：OpenStreetMap に制限速度が無い道は、道の種類から法定速度の目安を出す（数字に「?」・灰色）
+   ・2026年9月1日から、中央線・車両通行帯・中央分離帯のない一般道路（生活道路）の法定速度は30km/h。それ以外の一般道路は60km/h、高速道路の本線は100km/h
+   ・中央線の有無は地図データ（車線の数 lanes・車線の線 lane_markings・一方通行・道の格）から推し量る。標識で決まっている道は地図の数字が優先
+   ・目安のときは声の注意はしない（色だけ） */
+let lim=null,limEst=false,limAt=null,limT=0,limBusy=false,ovN=0,ovSaid=0;pref.lim=pref.lim!==false;
+function limOf(t){const v=parseInt(t.maxspeed,10);if(isFinite(v)&&v>0)return{v,e:false};const hw=String(t.highway||'').replace(/_link$/,''),link=/_link$/.test(t.highway||''),ln=parseInt(t.lanes,10),lm=t.lane_markings;
+ if(hw==='motorway')return{v:link?60:100,e:true};if(t.motorroad==='yes')return{v:60,e:true};
+ if(lm==='yes'||ln>=2)return{v:60,e:true};if(lm==='no'||ln===1&&t.oneway!=='yes')return{v:30,e:true};
+ if(/^(trunk|primary|secondary)$/.test(hw))return{v:60,e:true};if(hw==='tertiary')return{v:ln===1?30:60,e:true};
+ return{v:30,e:true}}
 async function limTick(){if(!pref.lim||!(st.gps||st.demo)||limBusy)return;const me=[st.lat,st.lon];
  if(limAt&&map.distance(limAt,me)<120&&Date.now()-limT<60000)return;limBusy=true;limAt=me;limT=Date.now();
- try{const q=`[out:json][timeout:10];way(around:35,${me[0].toFixed(5)},${me[1].toFixed(5)})[highway][maxspeed];out tags geom;`;
+ try{const q=`[out:json][timeout:10];way(around:30,${me[0].toFixed(5)},${me[1].toFixed(5)})[highway~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|road)(_link)?$"];out tags geom;`;
   const j=await(await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q))).json();let best=null,bd=1e9;
-  for(const w of j.elements||[])for(const g of w.geometry||[]){const d=map.distance(me,[g.lat,g.lon]);if(d<bd){bd=d;best=w}}
-  const v=best&&parseInt(best.tags.maxspeed,10);lim=isFinite(v)?v:null}catch(e){}limBusy=false}
+  // 一番近い道。走っている向きが分かるときは、向きの合う道を選びやすくする（交差点で横の道を拾わないように）
+  for(const w of j.elements||[]){const G=w.geometry||[];for(let i=0;i<G.length;i++){let d=map.distance(me,[G[i].lat,G[i].lon]);
+   if(st.trk!=null&&st.spd>=10&&G.length>1){const a=G[Math.max(0,i-1)],b=G[Math.min(G.length-1,i+1)],h=brg([a.lat,a.lon],[b.lat,b.lon]),df=Math.abs(((h-st.trk)+540)%360-180);if(Math.min(df,180-df)>35)d+=25}
+   if(d<bd){bd=d;best=w}}}
+  if(best){const r=limOf(best.tags||{});lim=r.v;limEst=r.e}else{lim=null;limEst=false}}catch(e){}limBusy=false}
 setInterval(limTick,5000);
-setInterval(()=>{const e=$('n-lim');if(!pref.lim||!lim){e.parentNode.style.display='none';$('a-spd').className='an';return}e.parentNode.style.display='';e.textContent=lim;
- const over=st.spd>lim+10;ovN=over?ovN+1:0;e.style.color=over?'#ff4d4d':'';$('a-spd').className='an'+(over?' warn':' on');
- if(ovN>=3&&Date.now()-ovSaid>60000){ovSaid=Date.now();sayEnAuto('Speed limit, '+lim,'warn')}},1000);
+setInterval(()=>{const e=$('n-lim');if(!pref.lim||!lim){e.parentNode.style.display='none';$('a-spd').className='an';return}e.parentNode.style.display='';e.textContent=lim+(limEst?'?':'');e.title=limEst?'地図に制限速度が無いので、道の種類からの目安（法定速度）':'';
+ const over=st.spd>lim+10;ovN=over?ovN+1:0;e.style.color=over?'#ff4d4d':limEst?'#9aa6b2':'';$('a-spd').className='an'+(over?' warn':' on');
+ if(ovN>=3&&!limEst&&Date.now()-ovSaid>60000){ovSaid=Date.now();sayEnAuto('Speed limit, '+lim,'warn')}},1000);
 const lmB=$('b-lim');const setLm=()=>{lmB.textContent='制限速度 '+(pref.lim?'ON':'OFF');lmB.classList.toggle('on',pref.lim)};setLm();lmB.addEventListener('click',()=>{pref.lim=!pref.lim;save();setLm()});
 
 /* ---------- 信号（2026-12-11 総司令「信号がわかるといいな」） ----------
@@ -4035,7 +4049,12 @@ const xwOn=()=>pref.xw!==false;
    ・「🚸 表示」ON のとき、大地図・小地図に🚸（自分で登録＝ピンクの丸つき）と、地図データの信号のない横断歩道・踏切🚃を出す（拡大16以上） */
 function xwuSave(){try{localStorage.setItem(XUK,JSON.stringify(XWU))}catch(e){}try{pref.chgAt=Date.now();save();schedUp()}catch(e){}try{xwDraw()}catch(e){}}
 function xwuAdd(lat,lon){const u={id:Date.now(),lat:+(+lat).toFixed(6),lon:+(+lon).toFixed(6)};XWU.push(u);xwuSave();return u}
-function xwuNear(lat,lon,r){let b=null,bd=r||25;for(const u of XWU){const d=map.distance([lat,lon],[u.lat,u.lon]);if(d<=bd){bd=d;b=u}}return b}
+function xwuNear(lat,lon,r){let b=null,bd=r||25;for(const u of XWU){if(u.m)continue;const d=map.distance([lat,lon],[u.lat,u.lon]);if(d<=bd){bd=d;b=u}}return b}
+/* 2026-12-21 総司令「進行方向ではない、曲がった先の信号のない横断歩道をアラートしてしまう箇所がある。そこはアラートをキャンセルする登録を出来るように」：
+   🔕＝ここ（半径30m）の横断歩道は知らせない。地図を長押し→「🔕 ここの横断歩道を知らせない」、または知らせが出ている間に「🔕 ここは止める」。OneDrive で同期。踏切は止めない（安全のため） */
+function xwmAdd(lat,lon){const u={id:Date.now(),lat:+(+lat).toFixed(6),lon:+(+lon).toFixed(6),m:1};XWU.push(u);xwuSave();return u}
+function xwmNear(lat,lon,r){let b=null,bd=r||40;for(const u of XWU){if(!u.m)continue;const d=map.distance([lat,lon],[u.lat,u.lon]);if(d<=bd){bd=d;b=u}}return b}
+const xwMuted=(la,lo)=>XWU.some(u=>u.m&&map.distance([la,lo],[u.lat,u.lon])<=30);
 function xwuDel(u){XWU=XWU.filter(x=>x.id!==u.id);try{tombAdd('xwu',u.id)}catch(e){}xwuSave()}
 const xwShowOn=()=>pref.xwShow!==false;
 /* 2026-12-18 総司令「踏切注意もアナウンスして」：OpenStreetMap の踏切（railway=level_crossing）も横断歩道と一緒に取り、進む先にあれば「踏切です。一時停止」と知らせる。ON/OFF は「踏切 注意」 */
@@ -4045,7 +4064,7 @@ function xwDraw(){xwLs.forEach(g=>g.clearLayers());const b=$('b-xwshow');if(b){b
  VS.forEach((v,vi)=>{if(v.m.getZoom()<16)return;const B=v.m.getBounds().pad(0.1),g=xwLs[vi];let n=0;
   const mk=(la,lo,h,cls)=>{if(n>300||!B.contains([la,lo]))return;n++;g.addLayer(L.marker([la,lo],{interactive:false,keyboard:false,icon:L.divIcon({className:'xwm '+cls,iconSize:[22,22],iconAnchor:[11,11],html:h})}))};
   for(const k in XW.c)for(const p of XW.c[k].p)mk(p[0],p[1],p[3]===1?'🚃':'🚸',p[3]===1?'xwl':'xwo');
-  for(const u of XWU)mk(u.lat,u.lon,'🚸','xwu')})}
+  for(const u of XWU)mk(u.lat,u.lon,u.m?'🔕':'🚸',u.m?'xwmu':'xwu')})}
 const lcUi=()=>{const b=$('b-lc');if(!b)return;b.textContent='踏切 注意 '+(lcOn()?'ON':'OFF');b.classList.toggle('on',lcOn())};
 const xwUi=()=>{const b=$('b-xw');b.textContent='横断歩道 注意 '+(xwOn()?'ON':'OFF');b.classList.toggle('on',xwOn())};xwUi();lcUi();
 $('b-xwshow').addEventListener('click',()=>{pref.xwShow=!xwShowOn();save();xwDraw();if(xwShowOn()){xwLoad(true);msg('🚸 信号のない横断歩道を地図に出します（大きく拡大したとき）')}else msg('🚸 の表示を消しました')});VS.forEach(v=>v.m.on('moveend zoomend',()=>{clearTimeout(v.__xwT);v.__xwT=setTimeout(xwDraw,250)}));setTimeout(xwDraw,1500);
@@ -4082,7 +4101,7 @@ async function xwLoad(force){if(!xlOn()&&!xwShowOn()||XW.busy||!st.gps&&!force)r
 const XWST=[100];
 function xwPts(){const out=[];const ci=Math.floor(st.lat/0.01),cj=Math.floor(st.lon/0.01);
  for(let i=ci-1;i<=ci+1;i++)for(let j=cj-1;j<=cj+1;j++){const e=XW.c[i+'_'+j];if(e)for(const p of e.p)out.push(p)}
- for(const u of XWU)out.push([u.lat,u.lon,'u'+u.id,0,1]);return out}
+ for(const u of XWU)if(!u.m)out.push([u.lat,u.lon,'u'+u.id,0,1]);return out.filter(p=>p[3]===1||!xwMuted(p[0],p[1]))}
 function xwAhead(me,P,cum,i0,pt){const k=Math.cos(me[0]*D2R)*111320,X=q=>[(q[1]-me[1])*k,(q[0]-me[0])*110540],c=X(pt),base=cum[i0];
  for(let i=i0;i<P.length-1&&cum[i]-base<160;i++){const a=X(P[i]),b=X(P[i+1]),dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((c[0]-a[0])*dx+(c[1]-a[1])*dy)/L2)),
   px=a[0]+t*dx-c[0],py=a[1]+t*dy-c[1];if(px*px+py*py<=225)return cum[i]+t*Math.sqrt(L2)-base}return null}
@@ -4093,10 +4112,11 @@ function xwCheck(now){now=now||Date.now();if(!xlOn()||!st.gps||pref.walk||pref.t
   if(nav){al=xwAhead(me,nav.P,nav.cum,nav.prog,pt);if(al==null)continue}
   else{const d=map.distance(me,pt);if(d>130)continue;const a=(((brg(me,pt)-st.trk)+540)%360-180)*D2R;al=d*Math.cos(a);const cr=Math.abs(d*Math.sin(a));if(cr>14+al*0.08)continue}
   if(al<15||al>110)continue;const k=p[0]+','+p[1];const sd=XW.said[k];if(sd&&now-(typeof sd==='object'?sd.t:sd)<180000)continue;
-  if(!best||(lc&&!best.lc)||(lc===!!best.lc&&al<best.d))best={d:al,k,lc}}
+  if(!best||(lc&&!best.lc)||(lc===!!best.lc&&al<best.d))best={d:al,k,lc,pt}}
  if(!best)return null;XW.said[best.k]={t:now,s:100};XW.last=now;const m=best.d>=60?100:Math.max(20,Math.round(best.d/10)*10);
- const w=$('xwarn');w.innerHTML=best.lc?`🚃 踏切<small>約${m}m先・一時停止</small>`:`🚸 信号のない横断歩道<small>約${m}m先</small>`;w.hidden=false;clearTimeout(XW.hideT);XW.hideT=setTimeout(()=>{w.hidden=true},7000);
+ const w=$('xwarn');XW.lastPt=best.lc?null:best.pt;w.innerHTML=best.lc?`🚃 踏切<small>約${m}m先・一時停止</small>`:`🚸 信号のない横断歩道<small>約${m}m先</small><button id="xw-mute" type="button">🔕 ここは止める</button>`;w.hidden=false;clearTimeout(XW.hideT);XW.hideT=setTimeout(()=>{w.hidden=true},best.lc?7000:12000);
  try{cue('info')}catch(e){}say.cat='nav';say(best.lc?`この先${m}メートル、踏切です。一時停止して、左右を確認してください`:`この先${m}メートル、信号のない横断歩道です。歩行者に注意`);return best.lc?'lc'+m:m}
+$('xwarn').addEventListener('click',e=>{if(!e.target.closest('#xw-mute')||!XW.lastPt)return;const[la,lo]=XW.lastPt;if(!xwmNear(la,lo,10))xwmAdd(la,lo);XW.lastPt=null;$('xwarn').hidden=true;msg('🔕 ここの横断歩道は、これから知らせません（地図を長押しで戻せます）')});
 setInterval(()=>{try{xwCheck()}catch(e){}},1000);setInterval(()=>xwLoad(),20000);setTimeout(()=>xwLoad(),4000);
 /* ---------- 2点間の距離（2026-12-15 総司令「この2点間距離計いいね。直線距離と道なりの距離を出せるといい」） ----------
    『📏 2点間』を押して大地図の2点をタップ：A・Bのピン、赤い直線、青い点線の道なり（クルマ／徒歩モードは歩く道）、直線距離・道なりの距離・それぞれの海抜と高さの差を上に出す。3回目のタップでAから測り直し */
@@ -4690,7 +4710,7 @@ let pinT=0;
 function pinRender(reg){const p=pinP;if(!p){$('pin').hidden=true;return}pinT=Date.now();const pe=$('pin');pe.style.pointerEvents='none';setTimeout(()=>{if(pe)pe.style.pointerEvents=''},450);const d=map.distance([st.lat,st.lon],[p.lat,p.lon]);
  $('pin').innerHTML=`<div class="pt">${esc(p.name)}</div><div class="pd">${esc(p.addr||'')} ・ 現在地から${fmtM(d)}</div>`+(p.sw?`<div class="pd" id="pin-sw">${swHTML(p.sw)}</div>`:'')+(reg?
   `<div class="acts" style="margin-bottom:6px"><select id="pin-cat">${pref.cats.map((c,i)=>`<option value="${i}">${esc(c)}</option>`).join('')}</select><input id="pin-name" value="${esc(p.name)}" maxlength="30" style="flex:1 1 120px"></div><div class="acts"><button id="pin-save" class="on">登録する</button><button id="pin-back">戻る</button></div>`:
-  `<div class="acts"><button id="pin-go" class="on">ここへ案内</button><button id="pin-rpb">ここへのルート比較</button><button id="pin-rpa">ここから出発</button><button id="pin-fav">★お気に入り</button>${xwuNear(p.lat,p.lon)?'<button id="pin-xwdel">🚸を消す</button>':'<button id="pin-xw">🚸 横断歩道を登録</button>'}<button id="pin-x">閉じる</button></div>`);$('pin').hidden=false}
+  `<div class="acts"><button id="pin-go" class="on">ここへ案内</button><button id="pin-rpb">ここへのルート比較</button><button id="pin-rpa">ここから出発</button><button id="pin-fav">★お気に入り</button>${xwuNear(p.lat,p.lon)?'<button id="pin-xwdel">🚸を消す</button>':'<button id="pin-xw">🚸 横断歩道を登録</button>'}${xwmNear(p.lat,p.lon)?'<button id="pin-xwmdel">🔕 知らせるのに戻す</button>':'<button id="pin-xwm">🔕 ここの横断歩道を知らせない</button>'}<button id="pin-x">閉じる</button></div>`);$('pin').hidden=false}
 $('pin').addEventListener('click',e=>{e.stopPropagation();if(Date.now()-pinT<450){e.preventDefault();return}const b=e.target.closest('button');if(!b||!pinP)return;
  if(b.id==='pin-go'&&orig){const p=pinP;prevRoute({name:p.name,lat:p.lat,lon:p.lon}).then(ok=>{if(ok)pinClose()});return}
  if(b.id==='pin-go'){const p=pinP;b.textContent='ルート検索中…';navTo({name:p.name,lat:p.lat,lon:p.lon}).then(ok=>{if(ok){pinClose();brwOff()}else b.textContent='ここへ案内'})}
@@ -4700,6 +4720,8 @@ $('pin').addEventListener('click',e=>{e.stopPropagation();if(Date.now()-pinT<450
  else if(b.id==='pin-fav'){b.blur();setTimeout(()=>pinRender(true),60)}else if(b.id==='pin-back')pinRender();
  else if(b.id==='pin-save'){const f=addFav(pinP,+$('pin-cat').value,$('pin-name').value.trim());try{drawFav()}catch(_){}msg('★「'+f.name+'」を登録しました');say('お気に入りに登録しました');pinClose()}
  else if(b.id==='pin-xw'){xwuAdd(pinP.lat,pinP.lon);msg('🚸 信号のない横断歩道を登録しました（3台に同期）');say('信号のない横断歩道を登録しました');pinClose()}
+ else if(b.id==='pin-xwm'){xwmAdd(pinP.lat,pinP.lon);msg('🔕 ここ（半径30m）の信号のない横断歩道は、これから知らせません（3台に同期）');pinClose()}
+ else if(b.id==='pin-xwmdel'){const u=xwmNear(pinP.lat,pinP.lon);if(u)xwuDel(u);msg('🔕 を外しました。ここの横断歩道もまた知らせます');pinClose()}
  else if(b.id==='pin-xwdel'){const u=xwuNear(pinP.lat,pinP.lon);if(u)xwuDel(u);msg('🚸 を消しました');pinClose()}
  else if(b.id==='pin-x')pinClose()});
 $('pin').addEventListener('touchstart',e=>{e.stopPropagation()},{passive:true});   // 案内板の上のタップで、下の地図の長押し（地点の選び直し）を始めない
@@ -5019,7 +5041,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612212000',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612212100',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
@@ -5965,7 +5987,7 @@ function laneRec(){RI.rec='';const g=guide;if(!pref.rinfo.lane||pref.walk||pref.
  const m=Math.max(50,Math.round(dd/50)*50);RI.rec=`🛣 約${m}m先 ${t.w}：${txt}がおすすめ（${n}車線）`;g.lrSaid=g.lrSaid||{};
  if(!g.lrSaid[t.i]&&dd<=600&&Date.now()>(window.__sayUntil||0)){g.lrSaid[t.i]=1;riSay(`${t.w}に備えて、${txt}を走ってください`,RI.rec)}}
 setInterval(()=>{riAddr();riRoad();if(RI.ways.length)riNow();laneRec();riDraw()},4000);riUi();
-/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,isoShow,snapPlan,fiGeo,trips:()=>trips,gaAll,plReport,plAll,gCall,vSetCmd,gqFetch,gSearch,searchPlace,GQ:()=>GQ,setRlD:d=>{rlD=d},rlParse,rlsStations,mapCenter:()=>{const c=map.getCenter();return[c.lat,c.lng]},onVoice,vNum,vDest,getVAsk:()=>vAsk,setFindAny:f=>{window.__fa=f},tleParse,satPos,satLook,satTick,favCsv,csvRows,dnPoly,sunSub,sunnyNow,setFc:x=>{fc=x},sigLoad,ICO,mvApply,setGuide:g=>{guide=g},pastStyle,xwuAdd,xwuNear,xwDraw,xwPts,splitApply,roseHit,viewCfg:id=>V[id].cfg,devSnap,devApply,devPick,devAll,acStop,acSayNow,xwParse,xwCheck,baseNext,baseCands,vCalm,vPhoto,vOn,acTyKey,rlParse,trParse,trPaste,trSched,acRestore,acKeep,acDispM,acOutT:t=>acOut(t),aquaSet,patSnap,wfRGB,altNow,altTickT:()=>{ALT.at=0;ALT.p=null;return altTick()},rlSetT:j=>{rlD=rlParse(j);rlDraw(true)},rlN:()=>V.big.rlL.getLayers().reduce((a,l)=>a+(l.getLatLngs?l.getLatLngs().length:0),0),elevAt,measSet,measAdd:p=>{MEAS.p.push(p);return measDraw()},sigLoadT:f=>sigLoad(f),sndOK,setCourse,setMute,sayT2:(t,c)=>{say.cat=c;say(t)},favOpen,setMode,curMode,prefQ:pref,stQ:st,xwParse,xwCheck,xwC:XW,xwLoad,sigPts:()=>SIG.pts,vHouse,BASEDEF,miniMap:()=>V.mini.m,snowU:()=>SNW.u,tcN:()=>TCS.Ls[0].getLayers().length,regParse,regLab,regDraw,regN:()=>REG.vis||0,regC:REG,regQ,osrmT:osrm,sayT:(t)=>say(t),rcEx,rcTT,dLineDraw,dLineN:()=>dLineL.reduce((a,g)=>a+g.getLayers().length,0),dLineTry:d=>{const g=guide;guide={nav:{dest:d}};dLineDraw();const n=dLineL.reduce((a,x)=>a+x.getLayers().length,0);guide=g;return n},setDraw,fbCat,fbDraw,FB,acSetList:L=>{acList=L},ttAsk,ttAnswer,ttMonO:()=>ttMon,ttPrevN:()=>ttPrevL.getLayers().length,laneRec,stepTurns,guideRestore,guideN:()=>[guideL.getLayers().length,guideLm.getLayers().length],acTxtC,acOut,riName,riLanes,riNow,riSet:w=>{RI.ways=w;RI.said={}},RI:()=>RI,brwOn:()=>brwOn(),fiParse,favs:()=>favs,acCat,acOwnSet:(id,o)=>{acOwn[id]={o,t:Date.now()}},acSpAdd,acSpTick:()=>{acSpAt=0;return acSpTick()},bgIngest,trips:()=>trips,target,seatOff,setCmp:v=>{st.cmpRaw=v},acRouteGuess,trFar,trEcoWant,trE:()=>trE,trBattTxt,setBattLv:a=>{trE.lv=a},origSet,origClr,prevRoute,orig:()=>orig,mockRail:(d,od)=>{rlD=d;odInfo=od},setSpd:v=>{st.spd=v},setGps:v=>{st.gps=v},parkUndo,undoShow,fxParkTest:()=>{parkPrev=pref.park?{...pref.park}:null},acDispM,acDAltOk,trSet:(me,last)=>{rlMe=me;if(last!==undefined)rlLast=last;rlD=rlD||{R:{},W:{},S:[],seq:0};trDraw()},trUnder,trGoalReset:()=>{trSaid={}},trLoad,trSuggest,trAlt,trAltHtml,trTargets,pat:()=>pref.trPat,route:()=>pref.trRoute,trSugReset:()=>{trSugAt=0},fxOn,vpoiFind,fxRainNext,fxWashPick,poiAlong,setGuideP:P=>{guide=P?{P}:null},isHeli,acNearM,acAltOk,despike,onVoice,vNorm,vSessOn,poiMap:()=>map,poiLoad,poiDraw,poiMatch,poiChain,PSUB:()=>PSUB,wInT:(now,i,h)=>wIn({now,hist:h},i),acRoutes2,acRtGet:c=>acRt[c],acListSet:L=>{acList=L},pastDedup,annFit,adjApply,acRtSet:(c,v)=>{acRt[c]=v},diParse,diFind,diHow,diRail,diFuel,dtFeat,dtIndex,dtExifTime,dtLoad,dtRun,dtWx,dtAdvice,dtPush,dtObs:()=>dtObs,dtSetRoi:r=>{if(dtCur)dtCur.roi=r},dtOpen,wxdPush,wxdPull,wxdDays,wxdSum,wxdSave,wxdSearch,wxdSimilar,wxdShow,wxdBack,wxdIdx:()=>wxdIdx,wxdMoGet,bigZ:()=>V.big.m.getZoom(),vOn,tripsNow:()=>trips,walkDist,pastStyle,osrm,sayEnAuto,carSay,sayAuto,drawPast,pastAll,dpSimp,arcSync,setTrips:T=>{trips=T;cur=null;drawPast()},setArc:A=>{arcT=A;drawPast()},pastCount:()=>[pastL.getLayers().length,pastLm.getLayers().length],pastStyles:()=>[pastL,pastLm].map(g=>g.getLayers().map(l=>[l.options.color,l.options.dashArray||'',l.options.weight])),acPhase,acTrSet:(id,t)=>{acTr[id]=t},acAge:ms=>{for(const k in acSaid)acSaid[k]-=ms;for(const k in acPhSaid)acPhSaid[k].t-=ms},getSt:()=>({trk:st.trk,spd:st.spd,rec:st.rec,trkShow:st.trkShow,trkN:VS.map(v=>v.track.getLatLngs().length),trkOn:VS.map(v=>v.m.hasLayer(v.track)&&v.m.hasLayer(v.dots))}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,bigCfg:()=>V.big.cfg,setBig:o=>{Object.assign(V.big.cfg,o);save();applyView(V.big);syncBar()},trLayers:()=>VS.map(v=>Object.values(v.trLs||{}).filter(Boolean).length),hAdd,vClean,vNavy,acTest:L=>{VS.forEach(v=>v.cfg.wx.ac=true);acList=L;drawAc()},accTick,mvState:()=>mvSt,qaRun,qaCheck,pbRun,pbScan,pbVerify,pbAutoOk,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
+/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={gpsOk,pinOpen,bigM:()=>V.big.m,limOf,xwmAdd,isoShow,snapPlan,fiGeo,trips:()=>trips,gaAll,plReport,plAll,gCall,vSetCmd,gqFetch,gSearch,searchPlace,GQ:()=>GQ,setRlD:d=>{rlD=d},rlParse,rlsStations,mapCenter:()=>{const c=map.getCenter();return[c.lat,c.lng]},onVoice,vNum,vDest,getVAsk:()=>vAsk,setFindAny:f=>{window.__fa=f},tleParse,satPos,satLook,satTick,favCsv,csvRows,dnPoly,sunSub,sunnyNow,setFc:x=>{fc=x},sigLoad,ICO,mvApply,setGuide:g=>{guide=g},pastStyle,xwuAdd,xwuNear,xwDraw,xwPts,splitApply,roseHit,viewCfg:id=>V[id].cfg,devSnap,devApply,devPick,devAll,acStop,acSayNow,xwParse,xwCheck,baseNext,baseCands,vCalm,vPhoto,vOn,acTyKey,rlParse,trParse,trPaste,trSched,acRestore,acKeep,acDispM,acOutT:t=>acOut(t),aquaSet,patSnap,wfRGB,altNow,altTickT:()=>{ALT.at=0;ALT.p=null;return altTick()},rlSetT:j=>{rlD=rlParse(j);rlDraw(true)},rlN:()=>V.big.rlL.getLayers().reduce((a,l)=>a+(l.getLatLngs?l.getLatLngs().length:0),0),elevAt,measSet,measAdd:p=>{MEAS.p.push(p);return measDraw()},sigLoadT:f=>sigLoad(f),sndOK,setCourse,setMute,sayT2:(t,c)=>{say.cat=c;say(t)},favOpen,setMode,curMode,prefQ:pref,stQ:st,xwParse,xwCheck,xwC:XW,xwLoad,sigPts:()=>SIG.pts,vHouse,BASEDEF,miniMap:()=>V.mini.m,snowU:()=>SNW.u,tcN:()=>TCS.Ls[0].getLayers().length,regParse,regLab,regDraw,regN:()=>REG.vis||0,regC:REG,regQ,osrmT:osrm,sayT:(t)=>say(t),rcEx,rcTT,dLineDraw,dLineN:()=>dLineL.reduce((a,g)=>a+g.getLayers().length,0),dLineTry:d=>{const g=guide;guide={nav:{dest:d}};dLineDraw();const n=dLineL.reduce((a,x)=>a+x.getLayers().length,0);guide=g;return n},setDraw,fbCat,fbDraw,FB,acSetList:L=>{acList=L},ttAsk,ttAnswer,ttMonO:()=>ttMon,ttPrevN:()=>ttPrevL.getLayers().length,laneRec,stepTurns,guideRestore,guideN:()=>[guideL.getLayers().length,guideLm.getLayers().length],acTxtC,acOut,riName,riLanes,riNow,riSet:w=>{RI.ways=w;RI.said={}},RI:()=>RI,brwOn:()=>brwOn(),fiParse,favs:()=>favs,acCat,acOwnSet:(id,o)=>{acOwn[id]={o,t:Date.now()}},acSpAdd,acSpTick:()=>{acSpAt=0;return acSpTick()},bgIngest,trips:()=>trips,target,seatOff,setCmp:v=>{st.cmpRaw=v},acRouteGuess,trFar,trEcoWant,trE:()=>trE,trBattTxt,setBattLv:a=>{trE.lv=a},origSet,origClr,prevRoute,orig:()=>orig,mockRail:(d,od)=>{rlD=d;odInfo=od},setSpd:v=>{st.spd=v},setGps:v=>{st.gps=v},parkUndo,undoShow,fxParkTest:()=>{parkPrev=pref.park?{...pref.park}:null},acDispM,acDAltOk,trSet:(me,last)=>{rlMe=me;if(last!==undefined)rlLast=last;rlD=rlD||{R:{},W:{},S:[],seq:0};trDraw()},trUnder,trGoalReset:()=>{trSaid={}},trLoad,trSuggest,trAlt,trAltHtml,trTargets,pat:()=>pref.trPat,route:()=>pref.trRoute,trSugReset:()=>{trSugAt=0},fxOn,vpoiFind,fxRainNext,fxWashPick,poiAlong,setGuideP:P=>{guide=P?{P}:null},isHeli,acNearM,acAltOk,despike,onVoice,vNorm,vSessOn,poiMap:()=>map,poiLoad,poiDraw,poiMatch,poiChain,PSUB:()=>PSUB,wInT:(now,i,h)=>wIn({now,hist:h},i),acRoutes2,acRtGet:c=>acRt[c],acListSet:L=>{acList=L},pastDedup,annFit,adjApply,acRtSet:(c,v)=>{acRt[c]=v},diParse,diFind,diHow,diRail,diFuel,dtFeat,dtIndex,dtExifTime,dtLoad,dtRun,dtWx,dtAdvice,dtPush,dtObs:()=>dtObs,dtSetRoi:r=>{if(dtCur)dtCur.roi=r},dtOpen,wxdPush,wxdPull,wxdDays,wxdSum,wxdSave,wxdSearch,wxdSimilar,wxdShow,wxdBack,wxdIdx:()=>wxdIdx,wxdMoGet,bigZ:()=>V.big.m.getZoom(),vOn,tripsNow:()=>trips,walkDist,pastStyle,osrm,sayEnAuto,carSay,sayAuto,drawPast,pastAll,dpSimp,arcSync,setTrips:T=>{trips=T;cur=null;drawPast()},setArc:A=>{arcT=A;drawPast()},pastCount:()=>[pastL.getLayers().length,pastLm.getLayers().length],pastStyles:()=>[pastL,pastLm].map(g=>g.getLayers().map(l=>[l.options.color,l.options.dashArray||'',l.options.weight])),acPhase,acTrSet:(id,t)=>{acTr[id]=t},acAge:ms=>{for(const k in acSaid)acSaid[k]-=ms;for(const k in acPhSaid)acPhSaid[k].t-=ms},getSt:()=>({trk:st.trk,spd:st.spd,rec:st.rec,trkShow:st.trkShow,trkN:VS.map(v=>v.track.getLatLngs().length),trkOn:VS.map(v=>v.m.hasLayer(v.track)&&v.m.hasLayer(v.dots))}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,bigCfg:()=>V.big.cfg,setBig:o=>{Object.assign(V.big.cfg,o);save();applyView(V.big);syncBar()},trLayers:()=>VS.map(v=>Object.values(v.trLs||{}).filter(Boolean).length),hAdd,vClean,vNavy,acTest:L=>{VS.forEach(v=>v.cfg.wx.ac=true);acList=L;drawAc()},accTick,mvState:()=>mvSt,qaRun,qaCheck,pbRun,pbScan,pbVerify,pbAutoOk,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
 /* 2026-12-07 総司令：横向きで MENU が画面の外に出る（11 Pro）・右端が切れて左に黒い帯（16 Pro）。
    ①上の帯は、入りきらないときに湿度→気温→気圧→日没→日の出の順に隠して、ボタンを必ず画面に残す
    ②横向きの位置を iPhone ごとに手で調整できる（＋で内側へ、−で外側へ。この iPhone の中だけに覚える） */
