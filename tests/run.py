@@ -94,6 +94,7 @@ CASES = [
 ('xwroad_1221', '横断歩道・踏切：今の道の直進方向だけ・1か所1回（約100m手前）・曲がってから知らせる・ナビ中はルートの先（曲がった先も）／🚸の後付け登録と表示ON/OFF／走行履歴の線の色・種類・太さ・定義', [r"OK straightOnly",r"OK oncePerSpot",r"OK turnThenSay",r"OK navTurn",r"OK userAdd",r"OK showToggle",r"OK pastDef",r"ERR \[\]"]),
 ('splitbar_1219', '真ん中のつまみで大地図と小地図の大きさを変える（縦・横）／地図ごとの🛰️で地図の種類／お気に入りは💜／方向板の輪をタップで隠し、🌏で戻す', [r"OK dragP",r"OK satMini",r"OK satBig",r"OK roseTap",r"OK dragL",r"ERR \[\]"]),
 ('onepane_1219', '2画面→1画面：小地図を選んでいたら、1画面の大地図を小地図の表示（縮尺・地図の種類など）にする／2画面に戻すと前の大地図／大地図を選んでいたら今まで通り', [r"OK oneFromMini",r"OK backTo2",r"OK oneFromBig",r"ERR \[\]"]),
+('dev5_1221', '端末を5台に：④iPad ⑤iPhone16Pro赤 を追加／ほかの端末の行で名前とボタンが重ならない（縦・横・iPad）', [r"OK five 390",r"OK noOverlap 390",r"OK five 844",r"OK noOverlap 844",r"OK five 1024",r"OK noOverlap 1024",r"ERR \[\]"]),
 ('dev3_1218', '3台：①iPhone16Pro ②iPhone11Pro黒 ③iPhone11Pro赤 から選び、台ごとの設定を覚える／ほかの台からメニュー・画面の大きさ・飛行機の案内・声・全部を写す（キーは写さない）／元に戻す', [r"OK askPick",r"OK pick",r"OK impMenu",r"OK impAc",r"OK impScr",r"OK impVoice",r"OK impAll",r"OK undo",r"ERR \[\]"]),
 ('xwstage_1218', '横断歩道：信号機の40m以内は「信号のない横断歩道」と言わない／知らせるのは約100m手前の1回だけ（2026-12-21 に3回から変更）', [r"OK sigNear",r"OK stages",r"OK skipFar",r"ERR \[\]"]),
 ('lcprio_1218', '声の優先：飛行機の読み上げはナビ・速度コール・横断歩道で止まり、その間は始まらない／踏切の手前で知らせる（ON/OFF）', [r"OK lcLoad",r"OK lcAlert",r"OK lcOff",r"OK acStopByNav",r"OK acWait",r"OK acStopBySpd",r"ERR \[\]"]),
