@@ -31,7 +31,7 @@ async def run(p,vw,shot):
   if port:
     fv=await E("document.getElementById('favq').textContent")
     s=await E("(()=>{const a=__qa.viewCfg('big').base,b=__qa.viewCfg('mini').base;document.getElementById('b-satm').click();return [a,b,__qa.viewCfg('big').base,__qa.viewCfg('mini').base]})()")
-    print('OK satMini' if fv=='💜' and s[0]==s[2] and s[1]!=s[3] else 'NG satMini %s %s'%(fv,s))
+    print('OK satMini' if fv=='🈁' and s[0]==s[2] and s[1]!=s[3] else 'NG satMini %s %s'%(fv,s))
     s=await E("(()=>{const a=__qa.viewCfg('big').base;document.getElementById('b-sat').click();return [a,__qa.viewCfg('big').base]})()")
     print('OK satBig' if s[0]!=s[1] else 'NG satBig %s'%s)
     # 方向板：輪をタップ→隠れて🌏、🌏→戻る（中心のタップでは隠れない）
