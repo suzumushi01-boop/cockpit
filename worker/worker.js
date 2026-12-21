@@ -52,11 +52,15 @@ export default {
     }
     if (u.pathname === '/gquota' || u.pathname === '/gplace') {
       const J = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
-      const limit = Math.max(0, Math.min(1000, +(env.GPLACES_LIMIT || 1000)));
+      const limit = glim(env, 'gplace');
       if (!env.GPLACES_KEY || !env.QUOTA) return J({ error: 'nokey', limit, used: 0 }, 503);
       const stub = env.QUOTA.get(env.QUOTA.idFromName('gplace'));
       const owner = await ownerOk(req, env);
-      if (u.pathname === '/gquota') return J({ ...(await (await stub.fetch('https://q/get?limit=' + limit)).json()), needAuth: !owner });
+      if (u.pathname === '/gquota') {
+        const all = {};
+        for (const k of Object.keys(GK)) all[k] = await (await env.QUOTA.get(env.QUOTA.idFromName(k)).fetch('https://q/get?limit=' + glim(env, k))).json();
+        return J({ ...all.gplace, all, needAuth: !owner });
+      }
       if (!owner) return J({ error: 'auth', limit }, 401);
       const q = (u.searchParams.get('q') || '').trim().slice(0, 100);
       const la = +u.searchParams.get('lat'), lo = +u.searchParams.get('lon');
@@ -74,6 +78,27 @@ export default {
           tel: p.nationalPhoneNumber || '', open: p.currentOpeningHours ? !!p.currentOpeningHours.openNow : null }));
         return J({ places, used: t.used, limit, month: t.month });
       } catch (e) { return J({ error: 'google', used: t.used, limit, month: t.month }, 502); }
+    }
+    // 2026-12-21 総司令「運行予定のレポートで、途中や行き先の近くの人気店・人気スポット・イベントも。到着予想も。上限管理は厳格に、あと何回かも表示」
+    //   種類ごとに Google の無料分（月ごと）で止める。問い合わせる前に1回分を数える。返す項目（＝料金の段階）はここで固定し、アプリからは変えられない
+    if (u.pathname === '/gapi') {
+      const J = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+      if (req.method !== 'POST') return J({ error: 'method' }, 405);
+      if (!env.GPLACES_KEY || !env.QUOTA) return J({ error: 'nokey' }, 503);
+      if (!await ownerOk(req, env)) return J({ error: 'auth' }, 401);
+      let a = {}; try { a = (await req.json()) || {}; } catch (e) { }
+      const k = String(a.kind || ''), g = GK[k];
+      if (!g || k === 'gplace') return J({ error: 'kind' }, 400);
+      const body = gBody(k, a);
+      if (!body) return J({ error: 'bad' }, 400);
+      const limit = glim(env, k), t = await (await env.QUOTA.get(env.QUOTA.idFromName(k)).fetch('https://q/take?limit=' + limit)).json();
+      if (!t.ok) return J({ error: 'limit', kind: k, used: t.used, limit, month: t.month }, 429);
+      try {
+        const r = await fetch(g.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': env.GPLACES_KEY, 'X-Goog-FieldMask': g.fm }, body: JSON.stringify(body) });
+        const j = await r.json();
+        if (!r.ok) return J({ error: 'google', status: r.status, kind: k, used: t.used, limit, month: t.month }, 502);
+        return J({ kind: k, data: j, used: t.used, limit, month: t.month });
+      } catch (e) { return J({ error: 'google', kind: k, used: t.used, limit, month: t.month }, 502); }
     }
     if (u.pathname === '/tle') {
       const g = u.searchParams.get('g') || '';
@@ -171,6 +196,37 @@ export default {
 };
 
 // 2026-12-21 Google の検索回数を月ごとに数える（1か所で数えるので、3台の iPhone から使っても合計で上限を守る）
+// Google の種類ごと：無料分（月）・問い合わせ先・返す項目
+const PF = 'places.displayName,places.formattedAddress,places.location,places.primaryTypeDisplayName';
+const GK = {
+  gplace: { free: 1000 },   // 場所の検索（電話番号・営業中まで＝Enterprise）
+  groute: { free: 5000, url: 'https://routes.googleapis.com/directions/v2:computeRoutes', fm: 'routes.duration,routes.staticDuration,routes.distanceMeters,routes.polyline.encodedPolyline' },   // 渋滞を考えた道順（Pro）
+  gnear: { free: 5000, url: 'https://places.googleapis.com/v1/places:searchNearby', fm: PF },   // 近くの人気の場所（Pro）
+  gtext: { free: 5000, url: 'https://places.googleapis.com/v1/places:searchText', fm: PF },   // イベント会場・途中のスポット（Pro）
+};
+const glim = (env, k) => Math.max(0, Math.min(GK[k].free, +(env['LIMIT_' + k.toUpperCase()] || (k === 'gplace' ? env.GPLACES_LIMIT : 0) || GK[k].free)));
+const ll = p => Array.isArray(p) && isFinite(p[0]) && isFinite(p[1]) && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180 ? { latitude: +(+p[0]).toFixed(3), longitude: +(+p[1]).toFixed(3) } : null;
+const NEAR = { food: ['restaurant', 'cafe'], spot: ['tourist_attraction', 'park', 'museum', 'shopping_mall'] };
+function gBody(k, a) {
+  if (k === 'groute') {
+    const o = ll(a.o), d = ll(a.d); if (!o || !d) return null;
+    return { origin: { location: { latLng: o } }, destination: { location: { latLng: d } }, travelMode: 'DRIVE', routingPreference: 'TRAFFIC_AWARE', languageCode: 'ja', regionCode: 'JP' };
+  }
+  if (k === 'gnear') {
+    const c = ll(a.c), ty = NEAR[a.t]; if (!c || !ty) return null;
+    return { includedTypes: ty, maxResultCount: 6, rankPreference: 'POPULARITY', languageCode: 'ja', regionCode: 'JP', locationRestriction: { circle: { center: c, radius: 1500 } } };
+  }
+  if (k === 'gtext') {
+    const q = String(a.q || '').trim().slice(0, 40); if (!q) return null;
+    const b = { textQuery: q, languageCode: 'ja', regionCode: 'JP', pageSize: 6 };
+    const poly = String(a.poly || '');
+    if (poly) { if (poly.length > 20000) return null; b.searchAlongRouteParameters = { polyline: { encodedPolyline: poly } }; }
+    else { const c = ll(a.c); if (!c) return null; b.locationBias = { circle: { center: c, radius: 5000 } }; }
+    return b;
+  }
+  return null;
+}
+
 async function sha(t) { return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))); }
 function same(a, b) { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i]; return d === 0; }
 async function ownerTok(env) {
