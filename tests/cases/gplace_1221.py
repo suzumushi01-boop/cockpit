@@ -34,13 +34,15 @@ async def run(p,nokey):
   out['st']=dict(st)
   await E("(()=>{const c=document.getElementById('gq-show');c.checked=false;c.dispatchEvent(new Event('change'))})()")
   out['hide']=await E("document.getElementById('t-gq').hidden")
-  await E("(()=>{const c=document.getElementById('gq-on');c.checked=false;c.dispatchEvent(new Event('change'))})()")
+  await E("(()=>{const c=document.getElementById('gq-f');c.checked=true;c.dispatchEvent(new Event('change'))})()")
+  out['radio']=await E("[document.getElementById('gq-g').checked,document.getElementById('gq-f').checked]")
   g0=st['g'];await E("__qa.searchPlace('テスト')");out['offUsesFree']=st['g']==g0
+  await E("window.__qa.vSetCmd&&__qa.vSetCmd('検索をグーグルにして')");out['voiceG']=await E("document.getElementById('gq-g').checked")
   out['errs']=errs[:3];await b.close();return out
 async def main():
   async with async_playwright() as p:
     o=await run(p,False)
-    ok=o['chip']==[False,'990'] and o['res'] and o['res'][0].startswith('オートバックス テスト店|千葉県船橋市1-1・☎ 047-000-0000・営業中') and o['chip2']=='989' and o['st']['nom']==0 and o['hide'] and o['offUsesFree']
+    ok=o['chip']==[False,'990'] and o['res'] and o['res'][0].startswith('オートバックス テスト店|千葉県船橋市1-1・☎ 047-000-0000・営業中') and o['chip2']=='989' and o['st']['nom']==0 and o['hide'] and o['offUsesFree'] and o['radio']==[False,True] and o['voiceG']
     print('OK google' if ok else 'NG google %s'%o)
     n=await run(p,True)
     ok2=n['chip'][0] is True and n['res'] and n['res'][0].startswith('無料の結果')
