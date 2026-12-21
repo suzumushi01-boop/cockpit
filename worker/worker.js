@@ -6,7 +6,7 @@ const OVP = ['https://overpass-api.de/api/interpreter', 'https://overpass.osm.jp
 const ORIGIN = '*';
 export default {
   async fetch(req, env, ctx) {
-    const cors = { 'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Vary': 'Origin' };
+    const cors = { 'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, X-CN-Token', 'Vary': 'Origin' };
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     const u = new URL(req.url);
     // 鉄道の遅延情報（鉄道com の情報をまとめた公開JSON）を中継（60秒キャッシュ）
@@ -34,12 +34,30 @@ export default {
     // 2026-12-21 総司令「Google にする。エンタープライズ。無料枠を上限に設定。枠が後何回あるかを一番上に表示」：
     //   Google Places API（New）の Text Search を、ここで中継する（キーはアプリに入れず、Cloudflare の秘密の値 GPLACES_KEY に置く）
     //   毎月の回数を Durable Object（QUOTA）で数え、GPLACES_LIMIT（初期 1000＝Enterprise の無料分）に達したら Google に問い合わせない（月は米国太平洋時間で区切る）
+    // 2026-12-21 総司令「本番にはパスワードを入れないと入れない。ゲスト版はたなのデータと無関係」：
+    //   パスワードは Cloudflare の秘密の値 COCKPIT_PASS（GitHub の Secrets から渡す）。合えば本番のしるし（トークン）を返す
+    //   COCKPIT_PASS があるときは、Google の回数（本番の無料分）はしるしを持つ端末だけが使える。間違いは1時間に20回まで
+    if (u.pathname === '/auth') {
+      const J = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+      if (req.method !== 'POST') return J({ error: 'method' }, 405);
+      if (!env.COCKPIT_PASS || !env.QUOTA) return J({ error: 'nopass' }, 503);
+      const fail = env.QUOTA.get(env.QUOTA.idFromName('authfail'));
+      const f = await (await fail.fetch('https://q/get?per=hour&limit=20')).json();
+      if (f.used >= 20) return J({ error: 'busy' }, 429);
+      let p = '';
+      try { p = String(((await req.json()) || {}).p || '').slice(0, 200); } catch (e) { }
+      if (p && await same(await sha(p), await sha(env.COCKPIT_PASS))) return J({ token: await ownerTok(env) });
+      await fail.fetch('https://q/take?per=hour&limit=20');
+      return J({ error: 'wrong' }, 401);
+    }
     if (u.pathname === '/gquota' || u.pathname === '/gplace') {
       const J = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
       const limit = Math.max(0, Math.min(1000, +(env.GPLACES_LIMIT || 1000)));
       if (!env.GPLACES_KEY || !env.QUOTA) return J({ error: 'nokey', limit, used: 0 }, 503);
       const stub = env.QUOTA.get(env.QUOTA.idFromName('gplace'));
-      if (u.pathname === '/gquota') return J(await (await stub.fetch('https://q/get?limit=' + limit)).json());
+      const owner = await ownerOk(req, env);
+      if (u.pathname === '/gquota') return J({ ...(await (await stub.fetch('https://q/get?limit=' + limit)).json()), needAuth: !owner });
+      if (!owner) return J({ error: 'auth', limit }, 401);
       const q = (u.searchParams.get('q') || '').trim().slice(0, 100);
       const la = +u.searchParams.get('lat'), lo = +u.searchParams.get('lon');
       if (!q) return J({ error: 'noq' }, 400);
@@ -153,12 +171,24 @@ export default {
 };
 
 // 2026-12-21 Google の検索回数を月ごとに数える（1か所で数えるので、3台の iPhone から使っても合計で上限を守る）
+async function sha(t) { return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))); }
+function same(a, b) { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i]; return d === 0; }
+async function ownerTok(env) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.COCKPIT_PASS), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return [...new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('cockpit-owner-v1')))].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function ownerOk(req, env) {
+  if (!env.COCKPIT_PASS) return true;
+  const t = String(req.headers.get('X-CN-Token') || '');
+  return t.length === 64 && same(await sha(t), await sha(await ownerTok(env)));
+}
+
 export class Quota {
   constructor(state) { this.state = state; }
   async fetch(req) {
     const u = new URL(req.url), limit = +(u.searchParams.get('limit') || 1000);
     const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Los_Angeles' }));
-    const month = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    const month = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + (u.searchParams.get('per') === 'hour' ? 'T' + String(now.getDate()).padStart(2, '0') + String(now.getHours()).padStart(2, '0') : '');
     let c = (await this.state.storage.get('c')) || { month, used: 0 };
     if (c.month !== month) c = { month, used: 0 };
     if (u.pathname === '/take') {
