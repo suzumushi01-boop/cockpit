@@ -164,7 +164,7 @@ html.fixins #wxg{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 #dewal{position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:1400;padding:max(0px,env(safe-area-inset-top)) 12px 1px;border-radius:0 0 10px 10px;border-top:0!important;border-width:1.5px!important;font:700 11px/1.35 'B612',sans-serif;white-space:nowrap;box-shadow:0 2px 8px #000a;max-width:70vw;overflow:hidden;text-overflow:ellipsis}#dewal small{opacity:.75;font-size:10px}
 #newver{position:fixed;left:50%;bottom:max(6px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1500;padding:8px 16px;border-radius:18px;border:2px solid #3be36a;background:#0b2014f0;color:#3be36a;font:700 13px 'B612',sans-serif;box-shadow:0 2px 10px #000a}
 #dewal.y{background:#2b2408f0;border:2px solid #ffd23a;color:#ffd23a}#dewal.r{background:#2b0b0bf0;border:2px solid #ff4d4d;color:#ff6b6b;animation:dwp 1.6s ease-in-out infinite}@keyframes dwp{50%{box-shadow:0 0 16px #ff4d4d88}}#dewal.m{animation:none;opacity:.6;padding-left:10px;padding-right:10px;font-size:12px}
-.tinfo{cursor:pointer}.tinfo>span{flex:none}.ann .tinfo{gap:12px}@media (min-aspect-ratio:1/1){.ann .tinfo{flex:none!important;overflow:visible!important}}@media (max-aspect-ratio:1/1){.ann .tinfo{gap:6px}}.tinfo .th{display:none!important}@media (max-aspect-ratio:1/1){.tinfo span:has(#t-rise),.tinfo span:has(#t-set){display:none!important}.tinfo .tq>small{display:none}#t-pop::before{content:'☂';font:400 11px sans-serif;color:#9aa6b2;margin-right:1px}}   /* 2026-12-13 総司令「上の文字が重なってカオス」：項目が縮んで隣に重ならないように（flex:none）・下の住所の帯はマイクと風の行より上に。横＝年月日・時刻・日の出・日没・気温・降水確率／縦＝年月日・時刻・気温・降水確率 */
+.tinfo{cursor:pointer}.tinfo>span{flex:none}.ann .tinfo{gap:12px}@media (min-aspect-ratio:1/1){.ann .tinfo{flex:none!important;overflow:visible!important}}@media (max-aspect-ratio:1/1){.ann .tinfo{gap:6px}}.tinfo .th{display:none!important}@media (max-aspect-ratio:1/1){.tinfo span:has(#t-rise),.tinfo span:has(#t-set){display:none!important}.tinfo .tq>small{display:none}.tguest{color:#ffb347;border:1px solid #ffb347;border-radius:6px;padding:0 4px;font-weight:700}#t-pop::before{content:'☂';font:400 11px sans-serif;color:#9aa6b2;margin-right:1px}}   /* 2026-12-13 総司令「上の文字が重なってカオス」：項目が縮んで隣に重ならないように（flex:none）・下の住所の帯はマイクと風の行より上に。横＝年月日・時刻・日の出・日没・気温・降水確率／縦＝年月日・時刻・気温・降水確率 */
 #exchip{position:absolute;left:8px;top:calc(50% + 24px);z-index:655;padding:4px 10px;border-radius:12px;border:2px solid #ff4fd8;background:#1a0b18ee;color:#ff8be6;font:700 13px 'B612',sans-serif;cursor:pointer;max-width:46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#exchip i{display:inline-block;font-style:normal;color:#fff}.exm{font:700 11px 'B612',sans-serif;color:#fff;white-space:nowrap}.exm b{display:inline-block;padding:1px 5px;border-radius:5px;background:#ff4fd8;border:1.5px solid #fff;box-shadow:0 1px 4px #000a}.exm.sub b{background:#6b2a60;opacity:.85}.exm.dst b{background:#0b1016;color:#ffd27a;border-color:#ffd27a}#ex-hubs button.on{color:var(--c);border-color:var(--c)}
 .lgrg{border:1px solid #1f4d33;border-radius:10px;padding:6px 10px;margin:6px 0;background:#06140c}.lgrg summary{cursor:pointer;padding:4px 0}#rgchip{position:absolute;left:8px;top:calc(50% + 62px);z-index:654;padding:3px 9px;border-radius:10px;border:1.5px solid #3ddc84;background:#06140cee;color:#3ddc84;font:700 11px 'B612',sans-serif;cursor:pointer}.lgtab{margin:4px 0 8px}.lgtab button.on{color:var(--c);border-color:var(--c)}.lgbar rect{cursor:pointer}.lgbar rect:hover{fill:#7fe3ff}
 #lg-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:4px 0 8px}#lg-cal i{font:10px 'B612',sans-serif;color:#7d8995;text-align:center;font-style:normal}#lg-cal button{min-height:38px;border-radius:8px;border:1px solid #1a222b;background:#04070a;color:#56616c;font:700 13px 'B612 Mono',monospace;padding:0}#lg-cal button.has{color:#eef3f6;border-color:#2d5f73;background:#0c2530}#lg-cal button.sel{border:2px solid var(--c);color:var(--c)}#lg-cal button.td{box-shadow:inset 0 -3px 0 #ffd23a}
@@ -304,7 +304,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
   <div class="anns"><span class="an" id="a-gps">GPS</span><span class="an" id="a-hdg">方位</span><span class="an" id="a-att">姿勢</span>
   <span class="an" id="a-haz">災害</span><span class="an" id="a-rec">記録</span><span class="an" id="a-wake">点灯</span>
   <span class="an" id="a-rain" hidden>雨</span><span class="an" id="a-dew" hidden>結露</span><span class="an" id="a-air" hidden>空気</span><span class="an" id="a-sun" hidden>日差</span><span class="an" id="a-tfc">飛行機</span><span class="an" id="a-warn">警報</span><span class="an" id="a-spd">速度</span><span class="an" id="a-demo" hidden>デモ</span></div>
-  <div class="tinfo"><span id="t-date">----/--/--</span><span id="clk">--:--:--</span><span><small>日の出</small><span id="t-rise">--:--</span></span><span><small>日没</small><span id="t-set">--:--</span></span><span class="tq"><small>気温</small><span id="t-temp">--</span>℃</span><span class="tq"><small>降水</small><span id="t-pop">--</span>%</span><span class="tq" id="t-gq" hidden title="Google検索の今月の残り回数（無料分）"><small>G残</small><span id="t-gqn">--</span>回</span><span class="th"><small>気圧</small><span id="t-pres">----</span>hPa</span><span class="th"><small>湿度</small><span id="t-hum">--</span>%</span></div><span id="modeseg" role="group" aria-label="乗り方"><button data-mode="car" aria-label="クルマ">🚗<i>クルマ</i></button><button data-mode="walk" aria-label="徒歩">🚶<i>徒歩</i></button><button data-mode="train" aria-label="電車">🚃<i>電車</i></button><button data-mode="radio" aria-label="飛行機ラジオ">📻<i>ラジオ</i></button></span><button id="b-wmode" aria-label="徒歩モードの切り替え" hidden>🚶 徒歩</button><button id="b-lay2" aria-label="1画面と2画面の切り替え">◫ 2画面</button><button id="b-menu" aria-label="メニューの表示切り替え">MENU</button>
+  <div class="tinfo"><span id="t-date">----/--/--</span><span id="clk">--:--:--</span><span><small>日の出</small><span id="t-rise">--:--</span></span><span><small>日没</small><span id="t-set">--:--</span></span><span class="tq"><small>気温</small><span id="t-temp">--</span>℃</span><span class="tq"><small>降水</small><span id="t-pop">--</span>%</span><span class="tq tguest" id="t-guest" hidden title="ゲスト版（たなのデータとは別）">ゲスト</span><span class="tq" id="t-gq" hidden title="Google検索の今月の残り回数（無料分）"><small>G残</small><span id="t-gqn">--</span>回</span><span class="th"><small>気圧</small><span id="t-pres">----</span>hPa</span><span class="th"><small>湿度</small><span id="t-hum">--</span>%</span></div><span id="modeseg" role="group" aria-label="乗り方"><button data-mode="car" aria-label="クルマ">🚗<i>クルマ</i></button><button data-mode="walk" aria-label="徒歩">🚶<i>徒歩</i></button><button data-mode="train" aria-label="電車">🚃<i>電車</i></button><button data-mode="radio" aria-label="飛行機ラジオ">📻<i>ラジオ</i></button></span><button id="b-wmode" aria-label="徒歩モードの切り替え" hidden>🚶 徒歩</button><button id="b-lay2" aria-label="1画面と2画面の切り替え">◫ 2画面</button><button id="b-menu" aria-label="メニューの表示切り替え">MENU</button>
  </header>
  <section class="pfd" aria-label="PFD">
   <div class="pfdrow">
@@ -463,6 +463,14 @@ body.trnon #nd>.tgtb{bottom:96px!important}
  <h3>お気に入り地点</h3><div class="bands" id="f-chips"></div><div id="f-list"></div><div class="rrow"><button id="f-here">今いる場所を登録</button><button id="fi-open">ほかのアプリから取り込む</button><label class="fbtn" style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--c);border-radius:8px;color:var(--c)">📄 CSVから登録<input type="file" id="fi-csv" accept=".csv,text/csv,text/plain" hidden></label></div><p class="note" id="fi-csvnote">CSVの列：ジャンル, 名前, 住所, 電話番号, 備考（1行目が見出しでも可。緯度・経度の列があれば住所の代わりに使います）。ジャンルが分類の名前と同じならその分類、違えば「その他」に入れて備考にジャンルを残します。</p><div id="fi-box" hidden><h3>ほかのアプリの一覧から取り込む</h3><p class="note">1行に1か所。「名前　住所」の形で貼り付けてね（住所がなければ名前だけでも可）。ほかのアプリの一覧の画面をClaudeに見せると、この形に書き出してもらえます。</p><div class="rrow">分類<select id="fi-cat" aria-label="分類"></select></div><textarea id="fi-txt" rows="7" placeholder="例：カインズ 船橋習志野店　千葉県船橋市習志野4-12-40" style="width:100%;box-sizing:border-box;min-height:44px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:6px 8px"></textarea><div class="rrow"><button id="fi-go">取り込む</button><span class="note" id="fi-st"></span></div></div>
  <h3>最近の目的地</h3><div id="d-recent"></div>
  <h3>検索エンジン（目的地・声の検索）</h3><div class="seg" id="gq-eng" role="radiogroup" aria-label="検索エンジン"><label class="chk"><input type="radio" name="gqeng" id="gq-g" value="g">Google（電話番号・営業中も出る・毎月1,000回まで）</label><label class="chk"><input type="radio" name="gqeng" id="gq-f" value="f">無料の検索（OpenStreetMap・国土地理院・回数の制限なし）</label></div><label class="chk"><input type="checkbox" id="gq-show">今月の残り回数を一番上に出す</label><p class="note" id="gq-st">確認しています…</p>
+ <h3 id="gm-h">本番・ゲスト版</h3><p class="note" id="gm-st"></p>
+ <div id="gm-owner" hidden><div class="rrow"><input id="gm-pass1" type="password" autocomplete="current-password" placeholder="本番のパスワード（Google を使うとき1回だけ）" style="flex:1;min-width:200px;min-height:44px;font-size:16px"><button id="gm-auth1">確かめる</button></div><div class="rrow"><button id="gm-toguest">この端末をゲスト版にする</button></div></div>
+ <div id="gm-guest" hidden>
+  <div class="note">OneDrive（データの保存・同期）</div><div class="seg"><label class="chk"><input type="radio" name="gmod" id="gm-od0">使わない（この端末の中だけ）</label><label class="chk"><input type="radio" name="gmod" id="gm-od1">自分の別の Microsoft アカウントで使う（たなとは別のデータ）</label></div>
+  <div class="note">Google の検索</div><div class="seg"><label class="chk"><input type="radio" name="gmgs" id="gm-gs0">使わない（無料の検索だけ）</label><label class="chk"><input type="radio" name="gmgs" id="gm-gs1">自分の Google のキーで使う（回数は別に数える）</label></div>
+  <div class="rrow" id="gm-keyrow"><input id="gm-key" type="password" autocomplete="off" placeholder="自分の Google のAPIキー（Places API (New)）" style="flex:1;min-width:200px;min-height:44px;font-size:16px"><label class="note">毎月の上限 <input id="gm-lim" type="number" min="1" max="1000" step="1" style="width:80px;min-height:44px;font-size:16px"> 回</label></div>
+  <div class="rrow"><input id="gm-pass2" type="password" autocomplete="current-password" placeholder="本番のパスワード" style="flex:1;min-width:200px;min-height:44px;font-size:16px"><button id="gm-auth2">本番に入る</button></div>
+ </div>
  <details style="margin-top:14px"><summary style="min-height:44px;line-height:44px;color:#9aa6b2">カテゴリー名を変える</summary><div id="c-edit"></div><div class="rrow"><button id="c-save" class="on">カテゴリー名を保存</button></div></details>
  <p class="note">声で「船橋駅まで案内」「自宅に帰る」「洗車場へ行きたい」「郵便番号273-0005」「今の場所をお気に入りに登録」と言えます。データ：国土地理院・OpenStreetMap／Nominatim・HeartRails Geo API／zipcloud（郵便番号）・OSRM（ルート）。</p>
 </div></div>
@@ -595,6 +603,23 @@ body.trnon #nd>.tgtb{bottom:96px!important}
   <p style="font-size:13px">GPS・コンパス・地図は HTTPS で開いたブラウザで動きます。使えない環境では自動でデモ表示になります。</p>
  </div>
 </div>
+<script>
+/* 2026-12-21 総司令「任意の別端末で実験できるようゲスト版も。本番にはパスワードを入れないと入れない。ゲスト版はたなのデータとは全く無関係」：
+   ・この端末が本番かゲストかを cnMode に覚える。初めての端末（コックピットのデータが無い）はゲストで始まる。前から使っている端末は本番のまま
+   ・ゲストのときは、この端末の保存（localStorage・sessionStorage）を全部「guest:」付きの別の名前にする → 本番のデータは読まない・書かない・消さない
+   ・本番のときは「guest:」の付いた保存を見ない（ゲストの Microsoft のサインインなどが混ざらない）
+   ・?guest=1 を付けて開くと、その時だけゲストで試せる（覚えない）。テスト（?qa=1）は本番で動く */
+(()=>{const S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=localStorage,P='guest:',q=new URLSearchParams(location.search);
+ let m=null;try{m=g.call(L,'cnMode')}catch(e){}
+ if(q.get('guest')==='1')m='guest';
+ else if(m!=='owner'&&m!=='guest'){if(q.get('qa')==='1')m='owner';else{let had=false;try{for(let i=0;i<L.length;i++){const k=L.key(i);if(k==='cockpitnav'||/^cockpitnav-/.test(k||'')){had=true;break}}}catch(e){}m=had?'owner':'guest';try{s.call(L,'cnMode',m)}catch(e){}}}
+ const G=m==='guest',pk=k=>{k=String(k);return k.startsWith(P)?k:P+k};
+ if(G){S.getItem=function(k){return g.call(this,pk(k))};S.setItem=function(k,v){return s.call(this,pk(k),v)};S.removeItem=function(k){return r.call(this,pk(k))}}
+ else{S.getItem=function(k){return String(k).startsWith(P)?null:g.call(this,k)};S.setItem=function(k,v){if(!String(k).startsWith(P))return s.call(this,k,v)};S.removeItem=function(k){if(!String(k).startsWith(P))return r.call(this,k)}}
+ window.CN_GUEST=G;window.CN_TRY=q.get('guest')==='1';
+ window.cnRaw={get:k=>{try{return g.call(L,k)}catch(e){return null}},set:(k,v)=>{try{s.call(L,k,v)}catch(e){}},del:k=>{try{r.call(L,k)}catch(e){}}};
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -2524,20 +2549,56 @@ pref.dests=Array.isArray(pref.dests)?pref.dests:[];
    ・検索は中継（/gplace）経由で Google Places（Text Search・Enterprise：名前・住所・場所・電話番号・営業中か）。キーはアプリに入れない
    ・回数は中継が3台分まとめて数え、毎月1,000回で止める（それ以降は無料の検索だけ）。残り回数を上の帯に「G残 ○回」と出す（設定で消せる）
    ・中継にキーが無いとき・止まったときは、今までの無料の検索（OpenStreetMap・国土地理院）だけを使う */
-const GQ={used:null,limit:1000,month:'',ok:null,at:0};const gqOn=()=>pref.gplace!==false,gqShow=()=>pref.gqShow!==false;
+const GQ={used:null,limit:1000,month:'',ok:null,at:0,auth:null};const gqOn=()=>pref.gplace!==false,gqShow=()=>pref.gqShow!==false;
 const gqPx=()=>(pref.acProxy==null?'https://cockpit-ac.suzumushi03.workers.dev':pref.acProxy||'').replace(/\/+$/,'');
-function gqUi(){const left=GQ.used==null?null:Math.max(0,GQ.limit-GQ.used),e=$('t-gq');e.hidden=!(gqShow()&&gqOn()&&GQ.ok&&left!=null);$('t-gqn').textContent=left==null?'--':left;e.classList.toggle('warn',left!=null&&left<50);
- const st2=$('gq-st');if(st2)st2.textContent=GQ.ok===false?'中継に Google のキーがまだ設定されていないので、無料の検索を使っています':GQ.ok?`今月（${GQ.month}）の残り ${left} 回／${GQ.limit} 回。0回になると来月まで無料の検索だけになります`:'確認しています…';
+// Google の無料分は米国太平洋時間の月で区切られる。月が替わったら表示も0回から（日本時間では1日の16〜17時ごろ）
+const ptMonth=()=>{const d=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Los_Angeles'}));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+/* 2026-12-21 総司令「ゲスト版の検索は ①Google は使わない ②任意の別アカウントで別管理」：
+   ゲストが自分のキーを入れたときだけ、この端末から直接 Google に問い合わせる。回数はこの端末で数え、問い合わせる前に1回分を数えて上限で止める */
+const gOwn=()=>!!window.CN_GUEST&&pref.gsOwn===1&&!!String(pref.gKeyOwn||'').trim(),gOwnLim=()=>Math.max(1,Math.min(1000,Math.round(+pref.gOwnLim||1000)));
+function gOwnCnt(){let c={};try{c=JSON.parse(localStorage.getItem('cockpitnav-gown')||'{}')||{}}catch(e){}const m=ptMonth();return c.month===m?c:{month:m,used:0}}
+const gTok=()=>window.cnRaw&&cnRaw.get('cnTok')||'',gHdr=()=>gTok()?{headers:{'X-CN-Token':gTok()}}:{};
+function gqUi(){if(GQ.month&&GQ.month!==ptMonth()){GQ.used=0;GQ.month=ptMonth()}
+ const left=GQ.used==null?null:Math.max(0,GQ.limit-GQ.used),e=$('t-gq');e.hidden=!(gqShow()&&gqOn()&&GQ.ok&&GQ.auth!==false&&left!=null);$('t-gqn').textContent=left==null?'--':left;e.classList.toggle('warn',left!=null&&left<50);
+ const st2=$('gq-st');if(st2)st2.textContent=window.CN_GUEST?(gOwn()?`ゲスト版・自分のキー：今月（${GQ.month||ptMonth()}）の残り ${left??'--'} 回／${GQ.limit} 回（この端末で数えています）`:'ゲスト版：Google は使わず、無料の検索を使っています'):
+  GQ.ok===false?'中継に Google のキーがまだ設定されていないので、無料の検索を使っています':GQ.auth===false?'本番のパスワードを下の「本番・ゲスト版」で1回入れると Google を使えます（それまでは無料の検索）':GQ.ok?`今月（${GQ.month}）の残り ${left} 回／${GQ.limit} 回。0回になると来月まで無料の検索だけになります`:'確認しています…';
  $('gq-g').checked=gqOn();$('gq-f').checked=!gqOn();$('gq-show').checked=gqShow()}
-async function gqFetch(){try{const r=await fetchTO(gqPx()+'/gquota',{},8000),j=await r.json();if(j.error==='nokey'){GQ.ok=false}else if(r.ok){Object.assign(GQ,{used:+j.used,limit:+j.limit||1000,month:j.month||'',ok:true})}}catch(e){}GQ.at=Date.now();gqUi()}
-async function gSearch(q){if(!gqOn()||GQ.ok===false||!q)return null;if(GQ.used!=null&&GQ.used>=GQ.limit)return null;
- try{const me=[st.lat,st.lon],r=await fetchTO(gqPx()+'/gplace?q='+encodeURIComponent(q)+(isFinite(me[0])?`&lat=${me[0].toFixed(3)}&lon=${me[1].toFixed(3)}`:''),{},12000),j=await r.json();
-  if(j.error==='nokey'){GQ.ok=false;gqUi();return null}if(j.used!=null)Object.assign(GQ,{used:+j.used,limit:+j.limit||GQ.limit,month:j.month||GQ.month,ok:true});gqUi();
+async function gqFetch(){if(window.CN_GUEST){if(gOwn()){const c=gOwnCnt();Object.assign(GQ,{used:c.used,limit:gOwnLim(),month:c.month,ok:true,auth:true})}else GQ.ok=false;GQ.at=Date.now();gqUi();return}
+ try{const r=await fetchTO(gqPx()+'/gquota',gHdr(),8000),j=await r.json();if(j.error==='nokey'){GQ.ok=false}else if(r.ok){Object.assign(GQ,{used:+j.used,limit:+j.limit||1000,month:j.month||'',ok:true,auth:!j.needAuth})}}catch(e){}GQ.at=Date.now();gqUi()}
+function gMap(P,q){const me=[st.lat,st.lon];return(P||[]).filter(p=>isFinite(p.lat)&&isFinite(p.lon)).map(p=>({name:String(p.name||q).slice(0,40),addr:[String(p.addr||'').replace(/^日本、(〒\d{3}-\d{4} )?/,''),p.tel?'☎ '+p.tel:'',p.open===true?'営業中':p.open===false?'営業時間外':''].filter(Boolean).join('・').slice(0,90),tel:p.tel||'',lat:+p.lat,lon:+p.lon,d:map.distance(me,[p.lat,p.lon]),g:1}))}
+const G_FM='places.displayName,places.formattedAddress,places.location,places.nationalPhoneNumber,places.currentOpeningHours.openNow';
+async function gOwnSearch(q){const c=gOwnCnt(),lim=gOwnLim();if(c.used>=lim){msg('自分の Google キーの今月の上限に達しました。来月まで無料の検索に切り替えます');return null}
+ c.used++;try{localStorage.setItem('cockpitnav-gown',JSON.stringify(c))}catch(e){return null}Object.assign(GQ,{used:c.used,limit:lim,month:c.month,ok:true,auth:true});gqUi();
+ try{const me=[st.lat,st.lon],body={textQuery:q,languageCode:'ja',regionCode:'JP',pageSize:8};if(isFinite(me[0])&&me[0])body.locationBias={circle:{center:{latitude:+me[0].toFixed(3),longitude:+me[1].toFixed(3)},radius:50000}};
+  const r=await fetchTO('https://places.googleapis.com/v1/places:searchText',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':String(pref.gKeyOwn).trim(),'X-Goog-FieldMask':G_FM},body:JSON.stringify(body)},12000),j=await r.json();
+  if(!r.ok){msg('自分の Google キーで検索できませんでした（キーと「Places API (New)」の有効化を確かめてね）');return null}
+  return gMap((j.places||[]).map(p=>({name:p.displayName&&p.displayName.text,addr:p.formattedAddress,lat:p.location&&p.location.latitude,lon:p.location&&p.location.longitude,tel:p.nationalPhoneNumber,open:p.currentOpeningHours?!!p.currentOpeningHours.openNow:null})),q)}catch(e){return null}}
+async function gSearch(q){if(!gqOn()||!q)return null;if(window.CN_GUEST)return gOwn()?gOwnSearch(q):null;
+ if(GQ.ok===false||GQ.auth===false)return null;if(GQ.used!=null&&GQ.used>=GQ.limit&&GQ.month===ptMonth())return null;
+ try{const me=[st.lat,st.lon],r=await fetchTO(gqPx()+'/gplace?q='+encodeURIComponent(q)+(isFinite(me[0])?`&lat=${me[0].toFixed(3)}&lon=${me[1].toFixed(3)}`:''),gHdr(),12000),j=await r.json();
+  if(j.error==='nokey'){GQ.ok=false;gqUi();return null}if(j.error==='auth'){GQ.auth=false;gqUi();return null}if(j.used!=null)Object.assign(GQ,{used:+j.used,limit:+j.limit||GQ.limit,month:j.month||GQ.month,ok:true,auth:true});gqUi();
   if(j.error==='limit'){msg('Google 検索の今月の無料分を使い切りました。来月まで無料の検索に切り替えます');return null}if(!r.ok||!Array.isArray(j.places))return null;
-  return j.places.filter(p=>isFinite(p.lat)&&isFinite(p.lon)).map(p=>({name:String(p.name||q).slice(0,40),addr:[String(p.addr||'').replace(/^日本、(〒\d{3}-\d{4} )?/,''),p.tel?'☎ '+p.tel:'',p.open===true?'営業中':p.open===false?'営業時間外':''].filter(Boolean).join('・').slice(0,90),tel:p.tel||'',lat:+p.lat,lon:+p.lon,d:map.distance(me,[p.lat,p.lon]),g:1}))}catch(e){return null}}
+  return gMap(j.places,q)}catch(e){return null}}
 // 2026-12-21 総司令「検索エンジンに Google を使うか、無料の仕組みを使うかは選べるように」
 const gqSet=g=>{pref.gplace=!!g;save();gqUi()};$('gq-g').addEventListener('change',e=>{if(e.target.checked)gqSet(1)});$('gq-f').addEventListener('change',e=>{if(e.target.checked)gqSet(0)});$('gq-show').addEventListener('change',e=>{pref.gqShow=e.target.checked;save();gqUi()});
-setTimeout(gqFetch,3000);setInterval(()=>{if(Date.now()-GQ.at>30*60000)gqFetch()},60000);
+setTimeout(gqFetch,3000);setInterval(()=>{if(Date.now()-GQ.at>30*60000||(GQ.month&&GQ.month!==ptMonth()))gqFetch()},60000);
+/* ---------- 本番・ゲスト版 ---------- */
+async function cnAuth(inp){const p=String($(inp).value||'');if(!p)return;$(inp).value='';$('gm-st').textContent='確かめています…';
+ try{const r=await fetchTO(gqPx()+'/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p})},10000),j=await r.json().catch(()=>({}));
+  if(r.ok&&/^[0-9a-f]{64}$/.test(j.token||'')){cnRaw.set('cnTok',j.token);if(window.CN_GUEST){cnRaw.set('cnMode','owner');msg('本番に入ります…');setTimeout(()=>location.replace(location.pathname),400)}else{gqFetch();gmUi('パスワードが合いました。Google を使えます')}return}
+  gmUi(j.error==='wrong'?'パスワードが違います':j.error==='busy'?'間違いが続いたので、1時間ほど待ってからにしてね':j.error==='nopass'?'本番のパスワードがまだ中継に設定されていません（GitHub の Secrets に COCKPIT_PASS を登録）':'中継につながりません')}catch(e){gmUi('中継につながりません')}}
+function gmUi(t){const G=!!window.CN_GUEST;$('t-guest').hidden=!G;$('gm-owner').hidden=G;$('gm-guest').hidden=!G;
+ $('gm-st').textContent=t||(G?(window.CN_TRY?'ゲスト版を試しています（この時だけ）。':'この端末はゲスト版です。')+'たなのデータとは別で、本番のデータは読みも書きもしません。':'この端末は本番（たな）です。'+(gTok()?'':'Google を使うときは、本番のパスワードを1回入れてね。'));
+ if(G){$('gm-od0').checked=pref.gOd!==1;$('gm-od1').checked=pref.gOd===1;$('gm-gs0').checked=pref.gsOwn!==1;$('gm-gs1').checked=pref.gsOwn===1;$('gm-keyrow').hidden=pref.gsOwn!==1;$('gm-lim').value=gOwnLim();if(!$('gm-key').value&&pref.gKeyOwn)$('gm-key').placeholder='キーは入っています（変えるときだけ入れる）';
+  document.querySelectorAll('[data-odsec]').forEach(x=>x.hidden=pref.gOd!==1)}}
+{const h=[...document.querySelectorAll('h3')].find(x=>/^OneDrive/.test(x.textContent));if(h){let x=h;do{x.dataset.odsec=1;x=x.nextElementSibling}while(x&&x.tagName!=='H3')}}
+$('gm-auth1').addEventListener('click',()=>cnAuth('gm-pass1'));$('gm-auth2').addEventListener('click',()=>cnAuth('gm-pass2'));
+$('gm-toguest').addEventListener('click',e=>{const b=e.target;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='もう一度押すとゲスト版にします（本番のデータは消えません。戻るときはパスワード）';return}cnRaw.set('cnMode','guest');cnRaw.del('cnTok');msg('ゲスト版にします…');setTimeout(()=>location.replace(location.pathname),400)});
+$('gm-od0').addEventListener('change',()=>{pref.gOd=0;save();gmUi()});$('gm-od1').addEventListener('change',()=>{pref.gOd=1;save();gmUi()});
+$('gm-gs0').addEventListener('change',()=>{pref.gsOwn=0;save();gqFetch();gmUi()});$('gm-gs1').addEventListener('change',()=>{pref.gsOwn=1;save();gqFetch();gmUi()});
+$('gm-key').addEventListener('change',e=>{const v=e.target.value.trim();e.target.value='';if(v){pref.gKeyOwn=v;save();msg('自分の Google キーを入れました（この端末だけ）')}gqFetch();gmUi()});
+$('gm-lim').addEventListener('change',e=>{pref.gOwnLim=Math.max(1,Math.min(1000,Math.round(+e.target.value||1000)));save();gqFetch();gmUi()});
+gmUi();
 async function searchPlace(q){
  {const G=await gSearch(q);if(G&&G.length)return G.sort((a,b)=>a.d-b.d)}
  const me=[st.lat,st.lon],out=[];
@@ -2908,7 +2969,8 @@ if(pref.odClient==null)pref.odClient='bd7d066f-16ef-4311-8a3e-5ee3f72ab778'; // 
 let msalApp=null,odAcct=null,odReady=false,odUpT=0;const OD_SCOPES=['Files.ReadWrite','User.Read'],OD_PATH='https://graph.microsoft.com/v1.0/me/drive/root:/Apps/CockpitNav/cockpit-nav.json:/content';
 const loadJs=u=>new Promise((ok,ng)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ng;document.head.appendChild(s)});
 const odSt=t=>{$('od-st').textContent=t};
-async function odInit(){if(!pref.odClient)return null;if(msalApp)return msalApp;
+async function odInit(){if(!pref.odClient)return null;if(window.CN_GUEST&&(pref.gOd!==1||window.CN_TRY))return null;   // ゲスト版で「OneDrive を使わない」とき・その時だけ試しているときはサインインしない
+if(msalApp)return msalApp;
  try{if(!window.msal){try{await loadJs('https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.39.0/lib/msal-browser.min.js')}catch(e){await loadJs('https://alcdn.msauth.net/browser/2.39.0/js/msal-browser.min.js')}}
   msalApp=new msal.PublicClientApplication({auth:{clientId:pref.odClient,authority:'https://login.microsoftonline.com/'+(pref.odTenant||'common'),redirectUri:location.origin+location.pathname},cache:{cacheLocation:'localStorage'}});
   if(msalApp.initialize)await msalApp.initialize();const r=await msalApp.handleRedirectPromise();odAcct=(r&&r.account)||msalApp.getAllAccounts()[0]||null;
@@ -4739,7 +4801,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612211540',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612211600',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
