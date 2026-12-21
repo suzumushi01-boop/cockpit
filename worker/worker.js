@@ -29,6 +29,33 @@ export default {
       return out;
     }
     // 2026-12-13 総司令「信号が出ない」：公開の Overpass が混んでいてアプリから直接取れない → ここで取って12時間ためる
+    // 2026-12-21 総司令「表示する飛行機の種類の中に ISS とか気象衛星とか人工衛星も選べるように」：
+    //   CelesTrak の軌道要素（TLE）を中継する（6時間キャッシュ）。決めたグループだけ受け付ける
+    if (u.pathname === '/tle') {
+      const g = u.searchParams.get('g') || '';
+      if (!['stations', 'weather', 'visual'].includes(g)) {
+        return new Response('bad group', { status: 400, headers: { ...cors, 'Content-Type': 'text/plain' } });
+      }
+      const key = new Request('https://cache.local/tle?g=' + g);
+      const cache = caches.default;
+      let res = await cache.match(key);
+      if (!res) {
+        try {
+          const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 15000);
+          const r = await fetch('https://celestrak.org/NORAD/elements/gp.php?GROUP=' + g + '&FORMAT=tle', { headers: { 'User-Agent': 'cockpit-nav-relay' }, signal: ac.signal }).finally(() => clearTimeout(tm));
+          if (!r.ok) throw new Error('upstream ' + r.status);
+          const tx = await r.text();
+          if (!/^\S.*\n1 /m.test(tx)) throw new Error('not tle');
+          res = new Response(tx, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'max-age=21600' } });
+          ctx.waitUntil(cache.put(key, res.clone()));
+        } catch (e) {
+          return new Response('upstream', { status: 502, headers: { ...cors, 'Content-Type': 'text/plain' } });
+        }
+      }
+      const out = new Response(res.body, res);
+      for (const [k, v] of Object.entries(cors)) out.headers.set(k, v);
+      return out;
+    }
     if (u.pathname === '/ovp') {
       const q = u.searchParams.get('data') || '';
       if (!/^\[out:json\]/.test(q) || !/traffic_signals|maxheight/.test(q) || q.length > 1500) {
