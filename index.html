@@ -3165,7 +3165,8 @@ setInterval(()=>{if(!$('sh-set').hidden)setPx()},1500);setDraw();
 function favOpen(){renderDest();$('sh-fav').hidden=false}
 $('favq').addEventListener('click',e=>{e.stopPropagation();favOpen()});
 /* 電車モード：縮尺ボタンを TRAIN の帯のすぐ下・右へ（下の操作盤や現在地と重ならないように） */
-setInterval(()=>{const z=document.querySelector('#nd .zbx'),t=$('trn'),n=$('nd');if(!z)return;if(!document.body.classList.contains('trnon')||!t||t.hidden){z.style.top='';return}
+/* 2026-12-23 総司令「右上の縮尺のボタンが上下に張り付いてしまう」：🚧で動かした縮尺ボタンは、この位置合わせで上書きしない（top を消していたので上か下に飛んでいた） */
+setInterval(()=>{const z=document.querySelector('#nd .zbx'),t=$('trn'),n=$('nd');if(!z)return;if((pref.mvpos||{})[z.id])return;if(!document.body.classList.contains('trnon')||!t||t.hidden){if(z.style.top)z.style.top='';return}
  const y=Math.round(t.getBoundingClientRect().bottom-n.getBoundingClientRect().top+6);if(isFinite(y)&&y>0)z.style.top=y+'px'},700);
 document.querySelectorAll('.zbx').forEach(w=>{['pointerdown','touchstart','mousedown','dblclick'].forEach(k=>w.addEventListener(k,e=>e.stopPropagation()));w.addEventListener('click',e=>{e.stopPropagation();const t=e.target.closest('[data-zt]');if(t){const v=V[w.dataset.zv];if(!v)return;const cz=v.m.getZoom();let z;if(t.dataset.zt==='max'){if(v.ztPrev!=null&&cz>=17.99){z=v.ztPrev;v.ztPrev=null}else{v.ztPrev=cz<17.99?cz:null;z=18}}else{v.ztPrev=null;z=Math.max(5,cz-6*ZSTEP)}v.m.setView(ctrOf(v.id),z,{animate:false});return} // ⏫＝最大まで（もう一度で元の縮尺）、⏬＝－を6回（2026-12-23）
  const b=e.target.closest('[data-zd]');if(!b)return;
