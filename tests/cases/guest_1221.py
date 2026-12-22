@@ -72,8 +72,10 @@ async def main():
     # ゲストから本番へ：違うパスワード → 入れない。合う → 本番
     await pg.evaluate("document.getElementById('gm-pass2').value='bad';document.getElementById('gm-auth2').click()");await pg.wait_for_timeout(300)
     t=await pg.evaluate("[document.getElementById('gm-st').textContent,cnRaw.get('cnMode'),document.getElementById('gm-pass2').value]")
-    print('OK wrongPass' if 'パスワードが違います' in t[0] and t[1]=='guest' and t[2]=='' else 'NG wrongPass %s'%t)
-    await pg.evaluate("document.getElementById('gm-pass2').value='neko';document.getElementById('gm-auth2').click()");await pg.wait_for_timeout(1800)
+    toast=await pg.evaluate("[document.body.innerText.includes('⚠ パスワードが違います'),document.getElementById('gm-auth2').textContent,document.getElementById('gm-auth2').disabled]")
+    print('OK wrongPass' if 'パスワードが違います' in t[0] and t[1]=='guest' and t[2]=='' and toast==[True,'本番に入る',False] else 'NG wrongPass %s %s'%(t,toast))
+    # 2026-12-22 総司令「入れても無反応」：キーボードの改行（開く）でも送る
+    await pg.evaluate("(()=>{const i=document.getElementById('gm-pass2');i.value='neko';i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))})()");await pg.wait_for_timeout(1800)
     r=await pg.evaluate("[window.CN_GUEST,localStorage.getItem('cnMode'),localStorage.getItem('cnTok'),JSON.parse(localStorage.getItem('cockpitnav')).ttKey]")
     print('OK toOwner' if r==[False,'owner',TOK,'TT-SECRET'] else 'NG toOwner %s'%r)
     await b.close()
