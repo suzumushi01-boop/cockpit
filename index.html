@@ -50,13 +50,15 @@ html.fixins #ck{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 .pfd.rst #hdgt,.pfd.rst #adi{animation:rstf .6s}@keyframes rstf{0%{filter:brightness(2.2) drop-shadow(0 0 8px #39d0ff)}100%{filter:none}}#hdgt,#adi{cursor:pointer}.pfd{grid-area:pfd;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:8px;display:grid;grid-template-rows:minmax(0,.62fr) auto minmax(0,1.5fr);gap:5px}
 .pfdrow{display:grid;grid-template-columns:58px minmax(0,1fr) 58px;gap:6px;min-height:0}
 .pfdrow svg{width:100%;height:100%;display:block}
+.pfdi{min-width:0;min-height:0}#pi-spd{grid-area:1/1}#pi-adi{grid-area:1/2}#pi-alt{grid-area:1/3}.pfdi.mvd{position:absolute!important;z-index:3!important;grid-area:auto!important}.pfdi.mvd>svg{width:100%;height:100%}
+body.ni-spd #pi-spd,body.ni-adi #pi-adi,body.ni-alt #pi-alt,body.ni-hdgt #pi-hdgt{display:none!important} /* 2026-12-22 総司令「左上の計器は全て各々にオンオフ。場所も変更出来るように」 */
 #hdgt{width:100%;height:30px;display:block}
 .info{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:center}
 #gb{width:70px;height:70px}
 .ro{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:12px}
 .ro b{color:#7d8995;font-weight:400}.ro span{font-family:'B612 Mono',monospace;color:var(--w);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-aspect-ratio:1/1){.pfdrow,#hdgt{display:none}.pfd{grid-template-rows:minmax(0,1fr);padding:0;overflow:hidden}.pfd>#mwrap{border:0;border-radius:inherit}}
-@media (min-aspect-ratio:1/1){.pfd{position:relative;padding:0;overflow:hidden}.pfd>#mwrap{position:absolute;inset:0;border:0;border-radius:inherit;z-index:0}.pfdrow,#hdgt{position:relative;z-index:2}.pfdrow{padding:6px 8px 0}#mwrap .mlab{top:calc(var(--mtop,0px) + 4px)}#mwrap #mback{top:calc(var(--mtop,0px) + 6px)}} /* 横向き：小地図をパネルいっぱいに敷き、計器はその上に重ねる */ /* 縦向きはジャイロを隠して地図を上下に */
+@media (max-aspect-ratio:1/1){.pfdrow,#pi-hdgt{display:none}.pfd{grid-template-rows:minmax(0,1fr);padding:0;overflow:hidden}.pfd>#mwrap{border:0;border-radius:inherit}}
+@media (min-aspect-ratio:1/1){.pfd{position:relative;padding:0;overflow:hidden}.pfd>#mwrap{position:absolute;inset:0;border:0;border-radius:inherit;z-index:0}.pfdi{position:relative;z-index:2}.pfdrow{padding:6px 8px 0}#mwrap .mlab{top:calc(var(--mtop,0px) + 4px)}#mwrap #mback{top:calc(var(--mtop,0px) + 6px)}} /* 横向き：小地図をパネルいっぱいに敷き、計器はその上に重ねる */ /* 縦向きはジャイロを隠して地図を上下に */
 .nd{grid-area:nd;position:relative;overflow:hidden;border-radius:10px;border:1px solid var(--ln);background:#04070a;
  background-image:linear-gradient(#0e1922 1px,transparent 1px),linear-gradient(90deg,#0e1922 1px,transparent 1px);background-size:44px 44px}
 .mapw:not(.mapnight){background-color:#cfd7de}
@@ -310,11 +312,11 @@ body.trnon #nd>.tgtb{bottom:96px!important}
  </header>
  <section class="pfd" aria-label="PFD">
   <div class="pfdrow">
-   <svg id="spd" viewBox="0 0 64 240" preserveAspectRatio="xMidYMid meet"></svg>
-   <svg id="adi" viewBox="-120 -120 240 240" preserveAspectRatio="xMidYMid meet"></svg>
-   <svg id="alt" viewBox="0 0 64 240" preserveAspectRatio="xMidYMid meet"></svg>
+   <div class="pfdi mvok" id="pi-spd"><svg id="spd" viewBox="0 0 64 240" preserveAspectRatio="xMidYMid meet"></svg></div>
+   <div class="pfdi mvok" id="pi-adi"><svg id="adi" viewBox="-120 -120 240 240" preserveAspectRatio="xMidYMid meet"></svg></div>
+   <div class="pfdi mvok" id="pi-alt"><svg id="alt" viewBox="0 0 64 240" preserveAspectRatio="xMidYMid meet"></svg></div>
   </div>
-  <svg id="hdgt" viewBox="0 0 300 38" preserveAspectRatio="xMidYMid meet"></svg>
+  <div class="pfdi mvok" id="pi-hdgt"><svg id="hdgt" viewBox="0 0 300 38" preserveAspectRatio="xMidYMid meet"></svg></div>
   <div class="mapw mini" id="mwrap"><div id="mmap"></div><button id="b-satm" class="mbtn mvok" aria-label="小地図の地図の種類を変える" title="地図の種類">🛰️</button><button id="b-earthm" class="mbtn mvok" aria-label="小地図の方向板を出す" title="方向板を出す">🌏</button><svg id="mrose" viewBox="-100 -100 200 200"></svg><div class="mlab">小地図 <span id="m-up"></span> <span id="m-rng" style="color:var(--c)"></span></div><button class="tgtb" data-v="mini" aria-label="小地図を設定対象にする">設定</button><button id="mback" data-mvp="1" aria-label="小地図を現在地へ戻す">◎ 現在地</button><button id="mv-mini" class="mvbtn mvok" aria-label="小地図のマークを動かす（長押し）" title="長押しでマークを動かす">🚧</button><div class="zbx mvok" id="zbx-mini" data-zv="mini"><button data-zd="-1" aria-label="小地図を縮小（広く）">－</button><button data-zd="1" aria-label="小地図を拡大（詳しく）">＋</button></div></div>
  </section>
  <section class="nd mapw" id="nd" aria-label="ナビゲーションディスプレイ"><button class="tgtb" data-v="big" aria-label="大地図を設定対象にする">設定</button>
@@ -362,7 +364,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
   <div class="pg" data-p="nav"><button id="b-dest">目的地・★</button><button id="b-plan">🗓 運行予定</button><button id="b-crs">音 フル</button><button id="b-xw">横断歩道 注意 ON</button><button id="b-lc">踏切 注意 ON</button><button id="b-xwshow">🚸 表示 ON</button><button id="b-busc">バス停（クルマ）</button><button id="b-rp">ルート比較</button><button id="b-route">裏道</button><button id="b-trlv">渋滞 全部</button><button id="b-stop">案内中止</button><button id="b-poi">施設</button><button id="b-park">駐車</button><button id="b-ck">チェック</button><button id="b-cal2">水平器リセット</button><button id="b-zo2" aria-label="広域">縮尺 −</button><button id="b-zi2" aria-label="詳細">縮尺 ＋</button><button id="b-voice">音声 ON</button><button id="b-vol">音量 100%</button></div>
   <div class="pg" data-p="walk"><button id="b-sig">信号</button><button id="b-sigp">歩行者信号 ON</button><button id="b-busw">バス停（徒歩）</button><button id="b-walk">歩き道</button><button id="b-car">車へ</button><button id="b-exit">駅の出口</button><button data-px="b-dest">目的地・★</button><button data-px="b-poi">施設</button><button data-px="b-stop">案内中止</button></div>
   <div class="pg" data-p="train"><button id="b-train">電車</button><button id="b-trsel">🚃 経路を選ぶ</button><button id="b-rlsch">🚃 路線図（簡略）</button><button id="b-trp">🚃 経路・パターン</button><button data-px="b-exit">駅の出口</button><button data-px="b-dest">目的地・★</button><button data-px="b-stop">案内中止</button></div>
-  <div class="pg" data-p="map"><button id="b-up">HDG UP</button><button data-px="b-sig">信号</button><button id="b-reg">規制 OFF</button><button id="b-sgnm">交差点名 ON</button><button id="b-sgst">信号の絵 🚦</button><button id="b-rose">方向板（大）</button><button id="b-rosem">方向板（小）</button><button id="b-pat">🎛 表示パターン</button><button id="b-meas">📏 2点間</button><button id="b-addr">住所</button><button id="b-road">道路名</button><button id="b-lane">車線の知らせ</button><button id="b-zo" aria-label="広域">縮尺 −</button><button id="b-zi" aria-label="詳細">縮尺 ＋</button><button id="b-base">地図 道路</button><button id="b-lay">画面 2</button><button id="b-day">明るさ AUTO</button><button id="b-cvs">施設 OFF</button><button id="b-ow">一方通行</button><button data-wx="fav">お気に入り</button><button data-wx="rail">路線図</button><button id="b-rlr">地上の鉄道 ON</button><button id="b-rls">地下鉄 ON</button><button data-hz="flood">洪水</button><button data-hz="dosha">土砂</button><button data-hz="tsunami">津波</button><button data-hz="takashio">高潮</button><label>濃さ<input id="op" type="range" min="0.3" max="1" step="0.05" value="0.55"></label></div>
+  <div class="pg" data-p="map"><button id="b-up">HDG UP</button><button data-px="b-sig">信号</button><button id="b-reg">規制 OFF</button><button id="b-sgnm">交差点名 ON</button><button id="b-sgst">信号の絵 🚦</button><button id="b-rose">方向板（大）</button><button id="b-rosem">方向板（小）</button><button data-ins="spd">速度テープ</button><button data-ins="adi">姿勢指示器</button><button data-ins="alt">高度テープ</button><button data-ins="hdgt">方位テープ</button><button id="b-pat">🎛 表示パターン</button><button id="b-meas">📏 2点間</button><button id="b-addr">住所</button><button id="b-road">道路名</button><button id="b-lane">車線の知らせ</button><button id="b-zo" aria-label="広域">縮尺 −</button><button id="b-zi" aria-label="詳細">縮尺 ＋</button><button id="b-base">地図 道路</button><button id="b-lay">画面 2</button><button id="b-day">明るさ AUTO</button><button id="b-cvs">施設 OFF</button><button id="b-ow">一方通行</button><button data-wx="fav">お気に入り</button><button data-wx="rail">路線図</button><button id="b-rlr">地上の鉄道 ON</button><button id="b-rls">地下鉄 ON</button><button data-hz="flood">洪水</button><button data-hz="dosha">土砂</button><button data-hz="tsunami">津波</button><button data-hz="takashio">高潮</button><label>濃さ<input id="op" type="range" min="0.3" max="1" step="0.05" value="0.55"></label></div>
   <div class="pg" data-p="lay" id="pg-lay"></div>
   <div class="pg" data-p="wx"><button id="b-dn">🌗 昼夜 OFF</button><button id="b-wxp">気象</button><button id="b-wxg">グラフ</button><button data-wx="wind">風</button><button data-wx="rain">雨</button><button id="b-rt">雨雲 今</button><button data-wx="pm">PM2.5</button><button id="b-snow">積雪 OFF</button><button id="b-tc">台風 OFF</button></div>
   <div class="pg" data-p="run"><button id="b-hist">履歴</button><button id="b-log">履歴照会</button><button id="b-rec">航跡 表示</button><button id="b-past">大地図の過去の走行 ON</button><button id="b-log">ログ</button><button id="b-lim">制限速度 ON</button><button data-wx="gm">Gマップ</button><button id="b-spc">速度コール OFF</button></div>
@@ -904,7 +906,7 @@ let roseR=100;
 function sizeV(v){const w=v.wrap.clientWidth,h=v.wrap.clientHeight;if(!w||!h)return;const d=Math.ceil(2*Math.hypot(w/2,h/2+Math.abs(v.moff||0)));
  v.el.style.width=v.el.style.height=d+'px';v.m.invalidateSize(false);v.m.setView(ctrOf(v.id),v.m.getZoom(),{animate:false})}
 function size(){
- try{const mw=$('mwrap'),full=getComputedStyle(mw).position==='absolute',ht=$('hdgt');let mt=0;if(full&&ht&&ht.getClientRects().length){mt=Math.max(0,Math.round(ht.getBoundingClientRect().bottom-mw.getBoundingClientRect().top))}mw.style.setProperty('--mtop',mt+'px');mw.style.setProperty('--moff',Math.round(mt/2)+'px');V.mini.moff=Math.round(mt/2)}catch(e){} /* 計器の下の見えている部分の真ん中を現在地に */
+ try{const mw=$('mwrap'),full=getComputedStyle(mw).position==='absolute',mwt=mw.getBoundingClientRect().top;let mt=0;if(full)for(const id of['pi-spd','pi-adi','pi-alt','pi-hdgt']){const e=$(id);if(e&&!e.classList.contains('mvd')&&e.getClientRects().length)mt=Math.max(mt,Math.round(e.getBoundingClientRect().bottom-mwt))}mw.style.setProperty('--mtop',mt+'px');mw.style.setProperty('--moff',Math.round(mt/2)+'px');V.mini.moff=Math.round(mt/2)}catch(e){} /* 計器の下の見えている部分の真ん中を現在地に */
  VS.forEach(sizeV);const nd=$('nd'),w=nd.clientWidth,h=nd.clientHeight;
  const r=Math.min(w,h)*0.92;$('rose').style.width=$('rose').style.height=r+'px';roseR=r/2*0.82;rng();
  {const mw=$('mwrap'),mt=parseFloat(mw.style.getPropertyValue('--mtop'))||0,mr=Math.min(mw.clientWidth,mw.clientHeight-mt)*0.9;$('mrose').style.width=$('mrose').style.height=Math.max(0,mr)+'px'}
@@ -3932,7 +3934,12 @@ function roseUi(){document.body.classList.toggle('norose',pref.rose===false||pre
  for(const[id,on]of[['b-rose',pref.rose!==false],['b-rosem',pref.roseM!==false]]){const b=$(id);b.textContent=`方向板（${id==='b-rose'?'大':'小'}） ${id==='b-rose'&&pref.rose==='hup'?'HDG UPのときだけ':on?'ON':'OFF'}`;b.classList.toggle('on',on)}}
 /* 2026-12-18 総司令「NORTH UPのときは無くてもいい。そうでないときは丸い方向板をオンオフ」：大の方向板は ON → HDG UPのときだけ → OFF の3つ */
 $('b-rose').addEventListener('click',()=>{pref.rose=pref.rose===false?true:pref.rose==='hup'?false:'hup';save();roseUi();msg('大地図の方向板：'+(pref.rose==='hup'?'HDG UPのときだけ出します':pref.rose?'いつも出します':'隠しました'))});
-$('b-rosem').addEventListener('click',()=>{pref.roseM=pref.roseM===false;save();roseUi();msg('小地図の方向板を'+(pref.roseM?'出しました':'隠しました'))});roseUi();
+/* 2026-12-22 総司令「左上のコンパスはオンオフ可能？」「全て各々にオンオフ可能だと嬉しい。場所も変更出来るように」：
+   速度テープ・姿勢指示器・高度テープ・方位テープをそれぞれ ON/OFF（pref.insOff）。場所は🚧の長押し（移動モード）で動かす（pref.mvpos・大きさは動かす前のまま） */
+const INS=[['spd','速度テープ'],['adi','姿勢指示器'],['alt','高度テープ'],['hdgt','方位テープ']];
+function insUi(){const o=pref.insOff||{};for(const[k,n]of INS){document.body.classList.toggle('ni-'+k,!!o[k]);document.querySelectorAll(`[data-ins="${k}"]`).forEach(b=>{b.textContent=`${n} ${o[k]?'OFF':'ON'}`;b.classList.toggle('on',!o[k])})}try{size()}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ins]');if(!b)return;const k=b.dataset.ins,n=(INS.find(x=>x[0]===k)||[])[1];if(!n)return;pref.insOff=pref.insOff||{};pref.insOff[k]=!pref.insOff[k];save();insUi();msg(n+'を'+(pref.insOff[k]?'隠しました':'出しました'))});
+$('b-rosem').addEventListener('click',()=>{pref.roseM=pref.roseM===false;save();roseUi();msg('小地図の方向板を'+(pref.roseM?'出しました':'隠しました'))});roseUi();insUi();
 /* 2026-12-19 総司令「ジャイロのマークもオンオフ。オフのときは🌏マーク、オンのときはジャイロをタップ」：
    方向板が隠れているときは地図に🌏を出し、押すと出す。出ているときは方向板の輪（外側の目盛りのあたり）をタップすると隠す。地図を動かす指の操作はふさがない */
 function roseSet(id,on){if(id==='big'){pref.rose=on?true:false}else pref.roseM=!!on;save();roseUi();msg((id==='big'?'大':'小')+'地図の方向板を'+(on?'出しました':'隠しました（🌏で戻せます）'))}
@@ -3952,7 +3959,8 @@ function ICO(k){const I=pref.icons||{};const D={fav:'🈁',sat:'🛰️',earth:'
 function icoApply(){$('favq').textContent=ICO('fav');$('b-sat').textContent=$('b-satm').textContent=ICO('sat');$('b-earth').textContent=$('b-earthm').textContent=ICO('earth');$('mv-big').textContent=$('mv-mini').textContent=ICO('mover');
  if(!document.body.classList.contains('aqua'))$('b-aqua').textContent=ICO('aqua')}
 function mvApply(){const P=pref.mvpos||{};document.querySelectorAll('.mvok').forEach(e=>{const q=P[e.id];if(!q){['left','top','right','bottom','transform'].forEach(k=>e.style.removeProperty(k));return}
- e.style.setProperty('left',(q.x*100).toFixed(2)+'%','important');e.style.setProperty('top',(q.y*100).toFixed(2)+'%','important');e.style.setProperty('right','auto','important');e.style.setProperty('bottom','auto','important');e.style.setProperty('transform','none','important')})}
+ e.style.setProperty('left',(q.x*100).toFixed(2)+'%','important');e.style.setProperty('top',(q.y*100).toFixed(2)+'%','important');e.style.setProperty('right','auto','important');e.style.setProperty('bottom','auto','important');e.style.setProperty('transform','none','important');if(e.classList.contains('pfdi')&&q.w){e.style.setProperty('width',(q.w*100).toFixed(2)+'%','important');e.style.setProperty('height',(q.h*100).toFixed(2)+'%','important')}})
+ document.querySelectorAll('.pfdi').forEach(e=>{const q=P[e.id];e.classList.toggle('mvd',!!q);if(!q)['width','height'].forEach(k=>e.style.removeProperty(k))})}
 (()=>{let drag=null,lp=0,lpT=0;const ed=()=>document.body.classList.contains('mvedit');
  const setEd=on=>{document.body.classList.toggle('mvedit',on);msg(on?`${ICO('mover')} マークの移動：点線のマークを指で動かしてね。終わったら${ICO('mover')}をタップ`:'マークの位置を覚えました')};
  for(const id of['mv-big','mv-mini']){const b=$(id);L.DomEvent.disableClickPropagation(b);
@@ -3960,15 +3968,16 @@ function mvApply(){const P=pref.mvpos||{};document.querySelectorAll('.mvok').for
   ['pointerup','pointercancel','pointerleave'].forEach(k=>b.addEventListener(k,()=>clearTimeout(lpT)));
   b.addEventListener('click',e=>{e.stopPropagation();if(lp){lp=0;return}if(ed())setEd(false);else msg(`${ICO('mover')} を長押しすると、地図の上のマークを動かせます`)})}
  document.addEventListener('pointerdown',e=>{if(!ed())return;const t=e.target.closest('.mvok');if(!t||t.classList.contains('mvbtn')&&!drag&&e.target.closest('.mvbtn')===t&&0)return;if(!t)return;
-  const par=t.offsetParent;if(!par)return;e.preventDefault();e.stopPropagation();const r=t.getBoundingClientRect(),pr=par.getBoundingClientRect();drag={t,par,dx:e.clientX-r.left,dy:e.clientY-r.top,pr,x0:e.clientX,y0:e.clientY,moved:false}},true);
+  const par=t.offsetParent;if(!par)return;e.preventDefault();e.stopPropagation();const r=t.getBoundingClientRect(),pr=par.getBoundingClientRect();drag={t,par,dx:e.clientX-r.left,dy:e.clientY-r.top,pr,x0:e.clientX,y0:e.clientY,moved:false};
+  if(t.classList.contains('pfdi')){const o=(pref.mvpos||{})[t.id];drag.w=o&&o.w||r.width/pr.width;drag.h=o&&o.h||r.height/pr.height}},true);
  document.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();const{t,pr}=drag;if(Math.abs(e.clientX-drag.x0)+Math.abs(e.clientY-drag.y0)>6)drag.moved=true;if(!drag.moved)return;
   const x=Math.min(Math.max(0,(e.clientX-drag.dx-pr.left)/pr.width),0.97),y=Math.min(Math.max(0,(e.clientY-drag.dy-pr.top)/pr.height),0.97);
-  pref.mvpos=pref.mvpos||{};pref.mvpos[t.id]={x:+x.toFixed(4),y:+y.toFixed(4)};mvApply()},true);
- document.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(d.moved){save();e.preventDefault();e.stopPropagation();d.t.__mvAt=Date.now()}else if(d.t.classList.contains('mvbtn')){d.t.__mvAt=Date.now();setEd(false)}},true);
+  pref.mvpos=pref.mvpos||{};pref.mvpos[t.id]=Object.assign({x:+x.toFixed(4),y:+y.toFixed(4)},drag.w?{w:+drag.w.toFixed(4),h:+drag.h.toFixed(4)}:{});mvApply()},true);
+ document.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(d.moved){save();if(d.t.classList.contains('pfdi'))try{size()}catch(_){}e.preventDefault();e.stopPropagation();d.t.__mvAt=Date.now()}else if(d.t.classList.contains('mvbtn')){d.t.__mvAt=Date.now();setEd(false)}},true);
  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.mvok');if(t&&(ed()&&!t.classList.contains('mvbtn')||Date.now()-(t.__mvAt||0)<500)){e.preventDefault();e.stopPropagation()}},true)})();
 icoApply();mvApply();document.querySelectorAll('#ico-set [data-ico]').forEach(i=>{i.value=(pref.icons||{})[i.dataset.ico]||''});
 $('ico-set')&&$('ico-set').addEventListener('change',e=>{const k=e.target.dataset.ico;if(!k)return;pref.icons=pref.icons||{};pref.icons[k]=e.target.value.trim().slice(0,4);save();icoApply()});
-$('mvpos-rst')&&$('mvpos-rst').addEventListener('click',()=>{delete pref.mvpos;save();mvApply();msg('地図の上のマークを元の位置に戻しました')});
+$('mvpos-rst')&&$('mvpos-rst').addEventListener('click',()=>{delete pref.mvpos;save();mvApply();try{size()}catch(_){}msg('地図の上のマークを元の位置に戻しました')});
 /* 2026-12-19 総司令「真ん中のバーをスライドすると、上下の地図の大きさが変わるように。横の時もね」：
    大地図と小地図の境目につまみ（#splitbar）を置き、ドラッグで比率を変える。縦向き＝上下（pref.splitP：大地図の割合）、横向き＝左右（pref.splitL：小地図の幅の割合）。向きごとに覚える */
 const SPL={P:[0.25,0.8],L:[0.22,0.65]};
@@ -5043,7 +5052,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612221030',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612221540',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
