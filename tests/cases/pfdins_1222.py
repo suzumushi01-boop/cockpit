@@ -17,6 +17,9 @@ async def main():
     R="id=>{const e=document.getElementById(id);if(!e.getClientRects().length)return null;const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]}"
     a0=await E("(R=>['pi-spd','pi-adi','pi-alt','pi-hdgt'].map(R))("+R+")")
     labs=await E("[...document.querySelectorAll('[data-ins]')].map(b=>b.textContent)")
+    # 2026-12-23 総司令「コンパスや姿勢のオンオフはどうやるの？」：いつものメニュー（道路・鉄道・飛行機・天気・その他）の「その他」に並ぶ
+    um=await pg.evaluate("(()=>{const t=[...document.querySelectorAll('.tabs [data-pg^=u]')].find(b=>b.textContent==='その他'),d=[...document.querySelectorAll('.tabs [data-pg^=u]')].find(b=>b.textContent==='道路');if(!t||!d)return null;const tx=id=>(document.querySelector('.bsc .pg[data-p='+id+']')||{}).textContent||'';return[tx(t.dataset.pg),tx(d.dataset.pg)]})()")
+    print('OK inMenu' if um is None or (all(x in um[0] for x in ['方向板（小）','速度テープ ON','姿勢指示器 ON','高度テープ ON','方位テープ ON']) and all(x in um[1] for x in ['💴 高速と下道','🛣 出口を比べる'])) else 'NG inMenu %s'%[x[-300:] for x in um])
     print('OK shown' if all(a0) and labs==['速度テープ ON','姿勢指示器 ON','高度テープ ON','方位テープ ON'] else 'NG shown %s %s'%(a0,labs))
     # それぞれ別々に隠せる。速度を隠しても姿勢指示器の場所はずれない
     await E("document.querySelector('[data-ins=spd]').click()");await pg.wait_for_timeout(200)
