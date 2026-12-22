@@ -235,7 +235,8 @@ export default {
 // Google の種類ごと：無料分（月）・問い合わせ先・返す項目
 const GK = {
   gplace: { free: 1000 },   // 場所の検索（電話番号・営業中まで＝Enterprise）
-  groute: { free: 5000 },   // 渋滞を考えた道順（Routes Pro）
+  groute: { free: 5000 },   // 渋滞を考えた道順（Routes Pro）。下道だけ・出発時刻・経由地もここ
+  gtoll: { free: 1000 },    // 2026-12-22 高速料金つきの道順（Routes Enterprise＝料金の計算）
   gnear: { free: 5000 },    // 近くの人気の場所（Nearby Search Pro）
   gtext: { free: 5000 },    // イベント会場・途中のスポット（Text Search Pro）
   // 2026-12-21 総司令「チャレンジしてみよう」：無料分は Google の料金表（Essentials 10,000／Pro 5,000／2D 地図 100,000）
@@ -254,9 +255,23 @@ const ll = (p, n) => Array.isArray(p) && isFinite(p[0]) && isFinite(p[1]) && Mat
 const NEAR = { food: ['restaurant', 'cafe'], spot: ['tourist_attraction', 'park', 'museum', 'shopping_mall'] };
 const PF = 'places.displayName,places.formattedAddress,places.location,places.primaryTypeDisplayName';
 const enc = encodeURIComponent;
+// 2026-12-22 総司令「有料や高速を使用した場合は時間と料金、使用しなかった場合は時間。出発時間を変えればどうなるか」
+// groute：渋滞を考えた道順（Pro）。avoid で有料・高速を使わない道、dep で出発時刻（30日先まで・渋滞予測）、v で経由地（8か所まで）
+// gtoll ：同じ道順に高速料金（ETC・ETC2.0・現金）を足す（料金の計算は Enterprise）
+function rtSpec(k, a) {
+  const o = ll(a.o), d = ll(a.d); if (!o || !d) return null;
+  const V = Array.isArray(a.v) ? a.v.slice(0, 8).map(q => ll(q)).filter(Boolean) : [];
+  const b = { origin: { location: { latLng: o } }, destination: { location: { latLng: d } }, travelMode: 'DRIVE', routingPreference: 'TRAFFIC_AWARE', languageCode: 'ja', regionCode: 'JP' };
+  if (V.length) b.intermediates = V.map(x => ({ location: { latLng: x } }));
+  const dep = Date.parse(a.dep || ''); if (isFinite(dep) && dep > Date.now() + 60000 && dep < Date.now() + 30 * 864e5) b.departureTime = new Date(dep).toISOString();
+  let fm = 'routes.duration,routes.staticDuration,routes.distanceMeters';
+  if (k === 'gtoll') { b.extraComputations = ['TOLLS']; const P = { etc: ['JP_ETC'], etc2: ['JP_ETC2'], cash: [] }[a.pay] || ['JP_ETC']; if (P.length) b.routeModifiers = { tollPasses: P }; fm += ',routes.travelAdvisory.tollInfo'; }
+  else { fm += ',routes.polyline.encodedPolyline'; if (a.avoid) b.routeModifiers = { avoidTolls: true, avoidHighways: true }; }
+  return { m: 'POST', url: 'https://routes.googleapis.com/directions/v2:computeRoutes', fm, body: b };
+}
 // 問い合わせ先と中身はここで決め、アプリからは変えられない（料金の段階が変わらないように）
 function gSpec(k, a) {
-  if (k === 'groute') { const o = ll(a.o), d = ll(a.d); return o && d ? { m: 'POST', url: 'https://routes.googleapis.com/directions/v2:computeRoutes', fm: 'routes.duration,routes.staticDuration,routes.distanceMeters,routes.polyline.encodedPolyline', body: { origin: { location: { latLng: o } }, destination: { location: { latLng: d } }, travelMode: 'DRIVE', routingPreference: 'TRAFFIC_AWARE', languageCode: 'ja', regionCode: 'JP' } } : null; }
+  if (k === 'groute' || k === 'gtoll') return rtSpec(k, a);
   if (k === 'gnear') { const c = ll(a.c), ty = NEAR[a.t]; return c && ty ? { m: 'POST', url: 'https://places.googleapis.com/v1/places:searchNearby', fm: PF, body: { includedTypes: ty, maxResultCount: 6, rankPreference: 'POPULARITY', languageCode: 'ja', regionCode: 'JP', locationRestriction: { circle: { center: c, radius: 1500 } } } } : null; }
   if (k === 'gtext') {
     const q = String(a.q || '').trim().slice(0, 40); if (!q) return null;
