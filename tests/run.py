@@ -93,7 +93,7 @@ CASES = [
 ('plan_1221', '運行予定：クルマ・公共交通機関の予定を作る／レポートで到着予想・途中と近くの人気店・人気スポット・イベント会場（Google は種類ごとに上限・同じ問い合わせは使い回す）／通勤経路の遅延／残り回数の表と月替わり／ゲストは自分のキーで別に数える', [r"OK carPlan",r"OK carReport",r"OK quotaTable",r"OK cached",r"OK ptPlan",r"OK limit",r"OK guestOwn",r"ERR \[\]"]),
 ('guest_1221', 'ゲスト版：初めての端末はゲスト・本番のデータを読まない書かない／OneDrive・Google を使わない・自分のキーで上限まで／本番はパスワード（違うと入れない）・本番⇄ゲストの切り替え／月替わりの表示', [r"OK newGuest",r"OK oldOwner",r"OK isolate",r"OK guestFree",r"OK guestOwn",r"OK wrongPass",r"OK toOwner",r"OK ownerNeedPass",r"OK ownerGoogle",r"OK toGuest",r"ERR \[\]"]),
 ('gplace_1221', 'Google 検索（中継・毎月1,000回で止める）：結果に電話番号・営業中、上に残り回数（消せる）、OFFや中継にキーが無いときは無料の検索', [r"OK google",r"OK noKeyFree",r"ERR \[\]"]),
-('rlsch_1221', '鉄道：🚃 路線図（簡略）で今の路線の駅を線の順に並べ、今いる駅を黄色・押した駅の周りへ地図を動かす', [r"OK schOrder",r"OK schJump",r"ERR \[\]"]),
+('rlsch_1221', '鉄道：首都圏の路線の全体図（地上・地下鉄・全部）から路線を選び、その路線の停車駅だけを順番に並べる（他の路線の駅が混ざらない）・今いる駅を黄色・押した駅の周りへ・端末に覚える／戻るのマークも動かせる', [r"OK overview",r"OK typeTabs",r"OK schOrder",r"OK noMix",r"OK schJump",r"OK cached",r"OK vbackMove",r"ERR \[\]"]),
 ('voice_1221', '声：はい、コックピット→どうしましたか？／目的地→施設名・住所・電話番号で検索→番号で選んで案内／設定の変更→飛行機の音・地図の種類・縮尺／○○を探して', [r"OK wakeAsk",r"OK destPick",r"OK setCmd",r"OK freeSearch",r"OK vNum",r"ERR \[\]"]),
 ('sat_1221', '🛰 ISS・気象衛星・明るい人工衛星を地図に（TLE を中継から・ケプラー＋J2 で位置計算）／押したものだけ／ISSが高い空に来たら声', [r"OK satMath",r"OK satToggle",r"OK satOff",r"ERR \[\]"]),
 ('sun_1221', '西日の声は晴れのときだけ／🌗昼夜（夜の地域と日の出・日の入りの線）のON/OFF／お気に入りをCSV（ジャンル・名前・住所・電話番号・備考）から登録', [r"OK sunnyOnly",r"OK dayNight",r"OK csvImport",r"ERR \[\]"]),
