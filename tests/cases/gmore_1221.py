@@ -26,7 +26,7 @@ async def run(p,seed,url='https://app/?qa=1'):
          'groad':{'snappedPoints':[{'location':{'latitude':q[0]+0.00001,'longitude':q[1]}} for q in d.get('path',[])]},
          'ggeo':{'results':[{'geometry':{'location':{'lat':35.1234,'lng':139.5678}}}]},
          'gaerial':{'state':'ACTIVE','uris':{'MP4_MEDIUM':{'landscapeUri':'https://v/aer.mp4'}}},
-         'gnear':{'places':[]},'gtext':{'places':[]}}[k]
+         'gnear':{'places':[]},'gtext':{'places':[]},'gtoll':{'routes':[{'distanceMeters':10000,'duration':'800s','staticDuration':'800s'}]}}[k]
       return await r.fulfill(body=json.dumps({'kind':k,'data':D,'used':len(st['gapi']),'limit':5000,'month':'2026-12'}),content_type='application/json',headers=h)
     if 'googleapis.com' in u:st['own'].append(u);return await r.fulfill(body=json.dumps({'dailyInfo':[]}),content_type='application/json',headers=h)
     return await r.abort()
@@ -45,7 +45,7 @@ async def main():
     ok='空気：Universal AQI 80' in t and 'スギ 少ない' in t and '現地時刻' in t and '日本と-14時間' in t and t.count('現地時刻')==1 and '空からの動画' in t
     print('OK airPollenTz' if ok else 'NG airPollenTz %s %s'%(st['gapi'],t[:800]))
     q=await C("[...document.querySelectorAll('.plq tr')].map(r=>r.textContent)")
-    print('OK quotaKinds' if all(any(n in x for x in q) for n in ['花粉','空気','時差','何分で行ける範囲','走行記録を道路に合わせる','空からの動画','ストリートビュー','住所→位置']) and any('Google の地図' in x for x in q) and len(q)==13 else 'NG quotaKinds %s'%q)
+    print('OK quotaKinds' if all(any(n in x for x in q) for n in ['花粉','空気','時差','何分で行ける範囲','走行記録を道路に合わせる','空からの動画','ストリートビュー','住所→位置']) and any('Google の地図' in x for x in q) and len(q)==14 else 'NG quotaKinds %s'%q)
     # ストリートビュー・空からの動画は押したときだけ
     n=st['gsv'];await C("document.querySelectorAll('.plmore')[0].querySelector('[data-sv]').click()");await pg.wait_for_timeout(500)
     img=await C("!!document.querySelector('#prep-body img[alt=ストリートビュー]')")
