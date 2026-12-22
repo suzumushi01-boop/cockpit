@@ -2618,10 +2618,11 @@ const gqSet=g=>{pref.gplace=!!g;save();gqUi()};$('gq-g').addEventListener('chang
 $('gt-on').checked=pref.gTiles===true;$('gt-on').addEventListener('change',e=>{pref.gTiles=e.target.checked;save();msg(e.target.checked?'コックピットを開き直すと、Google の地図が地図の候補に入ります':'開き直すと、Google の地図を候補から外します')});
 setTimeout(gqFetch,3000);setInterval(()=>{if(Date.now()-GQ.at>30*60000||(GQ.month&&GQ.month!==ptMonth()))gqFetch()},60000);
 /* ---------- 本番・ゲスト版 ---------- */
-async function cnAuth(inp){const p=String($(inp).value||'');if(!p)return;$(inp).value='';$('gm-st').textContent='確かめています…';
+/* 2026-12-22 総司令「入れても無反応」：結果は欄の上だけでなく、画面のお知らせとボタンにも出す。キーボードの「開く／改行」でも送る */
+async function cnAuth(inp){const b=$(inp==='gm-pass1'?'gm-auth1':'gm-auth2'),bt=b.textContent,p=String($(inp).value||'');if(!p){msg('パスワードを入れてから押してね');$(inp).focus();return}if(b.disabled)return;$(inp).value='';$(inp).blur();b.disabled=true;b.textContent='確かめています…';$('gm-st').textContent='確かめています…';const ui=t=>{b.disabled=false;b.textContent=bt;gmUi(t);if(t)msg((/合いました/.test(t)?'✅ ':'⚠ ')+t)};
  try{const r=await fetchTO(gqPx()+'/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p})},10000),j=await r.json().catch(()=>({}));
-  if(r.ok&&/^[0-9a-f]{64}$/.test(j.token||'')){cnRaw.set('cnTok',j.token);if(window.CN_GUEST){cnRaw.set('cnMode','owner');msg('本番に入ります…');setTimeout(()=>location.replace(location.pathname),400)}else{gqFetch();gmUi('パスワードが合いました。Google を使えます')}return}
-  gmUi(j.error==='wrong'?'パスワードが違います':j.error==='busy'?'間違いが続いたので、1時間ほど待ってからにしてね':j.error==='nopass'?'本番のパスワードがまだ中継に設定されていません（GitHub の Secrets に COCKPIT_PASS を登録）':'中継につながりません')}catch(e){gmUi('中継につながりません')}}
+  if(r.ok&&/^[0-9a-f]{64}$/.test(j.token||'')){cnRaw.set('cnTok',j.token);if(window.CN_GUEST){cnRaw.set('cnMode','owner');b.textContent='✅ 本番に入ります…';msg('✅ パスワードが合いました。本番に入ります…');setTimeout(()=>location.replace(location.pathname),400)}else{gqFetch();ui('パスワードが合いました。Google を使えます')}return}
+  ui(j.error==='wrong'?'パスワードが違います':j.error==='busy'?'間違いが続いたので、1時間ほど待ってからにしてね':j.error==='nopass'?'本番のパスワードがまだ中継に設定されていません（GitHub の Secrets に COCKPIT_PASS を登録）':'中継につながりません')}catch(e){ui('中継につながりません')}}
 function gmUi(t){const G=!!window.CN_GUEST;$('t-guest').hidden=!G;$('gm-owner').hidden=G;$('gm-guest').hidden=!G;
  $('gm-st').textContent=t||(G?(window.CN_TRY?'ゲスト版を試しています（この時だけ）。':'この端末はゲスト版です。')+'たなのデータとは別で、本番のデータは読みも書きもしません。':'この端末は本番（たな）です。'+(gTok()?'':'Google を使うときは、本番のパスワードを1回入れてね。'));
  if(G){$('gm-od0').checked=pref.gOd!==1;$('gm-od1').checked=pref.gOd===1;$('gm-gs0').checked=pref.gsOwn!==1;$('gm-gs1').checked=pref.gsOwn===1;$('gm-keyrow').hidden=pref.gsOwn!==1;$('gm-lim').value=gOwnLim();if(!$('gm-key').value&&pref.gKeyOwn)$('gm-key').placeholder='キーは入っています（変えるときだけ入れる）';
@@ -2629,6 +2630,7 @@ function gmUi(t){const G=!!window.CN_GUEST;$('t-guest').hidden=!G;$('gm-owner').
 {const h=[...document.querySelectorAll('h3')].find(x=>/^OneDrive/.test(x.textContent));if(h){let x=h;do{x.dataset.odsec=1;x=x.nextElementSibling}while(x&&x.tagName!=='H3')}}
 $('gq-open').addEventListener('click',()=>{$('sh-dest').hidden=true;$('sh-set').hidden=false;$('set-q').value='Google';setDraw()});   // 2026-12-21 Google・本番の設定は「設定」へ移した（目的地の画面からも開ける）
 $('gm-auth1').addEventListener('click',()=>cnAuth('gm-pass1'));$('gm-auth2').addEventListener('click',()=>cnAuth('gm-pass2'));
+for(const id of['gm-pass1','gm-pass2'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cnAuth(id)}});
 $('gm-toguest').addEventListener('click',e=>{const b=e.target;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='もう一度押すとゲスト版にします（本番のデータは消えません。戻るときはパスワード）';return}cnRaw.set('cnMode','guest');cnRaw.del('cnTok');msg('ゲスト版にします…');setTimeout(()=>location.replace(location.pathname),400)});
 $('gm-od0').addEventListener('change',()=>{pref.gOd=0;save();gmUi()});$('gm-od1').addEventListener('change',()=>{pref.gOd=1;save();gmUi()});
 $('gm-gs0').addEventListener('change',()=>{pref.gsOwn=0;save();gqFetch();gmUi()});$('gm-gs1').addEventListener('change',()=>{pref.gsOwn=1;save();gqFetch();gmUi()});
@@ -5181,7 +5183,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612221945',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612222050',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
