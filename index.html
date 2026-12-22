@@ -78,7 +78,9 @@ body.night .pfd,body.night .ann,body.night .bar{filter:brightness(.82)}
 .lg i{display:inline-block;width:14px;height:10px;margin-right:5px;vertical-align:-1px;border:1px solid #0006}
 .attr{position:absolute;right:6px;bottom:4px;font-size:10px;color:#9aa6b2;text-shadow:0 0 3px #000}
 .bar{grid-area:bar;display:flex;gap:6px;overflow:hidden;align-items:center}.bfix{display:flex;gap:6px;flex:none;align-items:center}.bsc{display:flex;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;align-items:center;scrollbar-width:none;padding-left:6px;border-left:1px solid var(--ln)}.bfix::-webkit-scrollbar,.bsc::-webkit-scrollbar{display:none}
-/* メニューの左右ボタン（指で横に滑らせると iPhone のアプリ切り替えになってしまうため・2026-12-02） */.bscw{display:flex;gap:4px;flex:1 1 auto;min-width:0;align-items:center}.bscw .bsc{flex:1 1 auto}.bar button.bsa{flex:none;min-width:52px;min-height:48px;padding:0;color:var(--c);font-size:22px} /* 画面の右端が押せない iPhone があるため、◀▶は左端に並べて少し大きく（2026-12-03） */.bar button.bsa:disabled{opacity:.25}
+/* メニューの左右ボタン（指で横に滑らせると iPhone のアプリ切り替えになってしまうため・2026-12-02） */
+/* 2026-12-23 総司令「第一階層を選んだら、第二階層が2段目に出てきて、それも◀▶とスワイプで移動」：横向きでもメニューを2段に。1段目＝クルマ・徒歩…（第一階層）、2段目＝その中のボタン（第二階層）。どちらの段も左端の◀▶と指で横に送れる */.bar{flex-wrap:wrap!important;row-gap:4px}.bfix{flex:1 1 100%!important;min-width:0;display:flex;gap:4px;align-items:center;overflow:hidden!important}.bfs{display:flex;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;align-items:center;scrollbar-width:none;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}.bfs::-webkit-scrollbar{display:none}.bscw{flex:1 1 100%!important}.bsc{border-left:0!important;padding-left:0!important;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}.bfix .bsa{flex:none}
+.bscw{display:flex;gap:4px;flex:1 1 auto;min-width:0;align-items:center}.bscw .bsc{flex:1 1 auto}.bar button.bsa{flex:none;min-width:52px;min-height:48px;padding:0;color:var(--c);font-size:22px} /* 画面の右端が押せない iPhone があるため、◀▶は左端に並べて少し大きく（2026-12-03） */.bar button.bsa:disabled{opacity:.25}
 .bar button{min-height:44px;min-width:44px;padding:0 12px;background:#121920;color:var(--w);border:1px solid var(--ln);border-radius:8px;font:700 14px 'B612',sans-serif;flex:none;cursor:pointer}
 .bar button.on{border-color:var(--c);color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
 .bar button:focus-visible,#go:focus-visible{outline:2px solid var(--a);outline-offset:2px}
@@ -358,8 +360,8 @@ body.trnon #nd>.tgtb{bottom:96px!important}
   <div class="attr">国土地理院 / ハザードマップポータルサイト</div>
  </section>
  <nav class="bar" aria-label="操作">
-  <div class="bfix"><span class="tabs"><button data-pg="nav">クルマ</button><button data-pg="walk">徒歩</button><button data-pg="train">電車</button><button data-pg="sky">空</button><button data-pg="lay">重ねる</button><button data-pg="map">地図</button><button data-pg="wx">天気</button><button data-pg="run">走行</button><button data-pg="sys">設定</button></span>
-  <span class="seg" id="segw"><button id="t-big">右 大地図</button><button id="t-mini">左下 小地図</button></span></div>
+  <div class="bfix"><button class="bsa" id="bfl" aria-label="上の段を左へ">◀</button><button class="bsa" id="bfr" aria-label="上の段を右へ">▶</button><div class="bfs"><span class="tabs"><button data-pg="nav">クルマ</button><button data-pg="walk">徒歩</button><button data-pg="train">電車</button><button data-pg="sky">空</button><button data-pg="lay">重ねる</button><button data-pg="map">地図</button><button data-pg="wx">天気</button><button data-pg="run">走行</button><button data-pg="sys">設定</button></span>
+  <span class="seg" id="segw"><button id="t-big">右 大地図</button><button id="t-mini">左下 小地図</button></span></div></div>
   <div class="bscw"><button class="bsa" id="bsl" aria-label="メニューを左へ">◀</button><button class="bsa" id="bsr" aria-label="メニューを右へ">▶</button><div class="bsc">
   <div class="pg" data-p="nav"><button id="b-dest">目的地・★</button><button id="b-plan">🗓 運行予定</button><button id="b-crs">音 フル</button><button id="b-xw">横断歩道 注意 ON</button><button id="b-lc">踏切 注意 ON</button><button id="b-xwshow">🚸 表示 ON</button><button id="b-busc">バス停（クルマ）</button><button id="b-rp">ルート比較</button><button id="b-route">裏道</button><button id="b-trlv">渋滞 全部</button><button id="b-stop">案内中止</button><button id="b-poi">施設</button><button id="b-park">駐車</button><button id="b-ck">チェック</button><button id="b-cal2">水平器リセット</button><button id="b-zo2" aria-label="広域">縮尺 −</button><button id="b-zi2" aria-label="詳細">縮尺 ＋</button><button id="b-voice">音声 ON</button><button id="b-vol">音量 100%</button></div>
   <div class="pg" data-p="walk"><button id="b-sig">信号</button><button id="b-sigp">歩行者信号 ON</button><button id="b-busw">バス停（徒歩）</button><button id="b-walk">歩き道</button><button id="b-car">車へ</button><button id="b-exit">駅の出口</button><button data-px="b-dest">目的地・★</button><button data-px="b-poi">施設</button><button data-px="b-stop">案内中止</button></div>
@@ -3278,13 +3280,11 @@ $('sh-menu').addEventListener('click',e=>{const b=e.target.closest('button');if(
    if(j>=0&&j<o.g.i.length){sw(o.g.i,i,j);menuSave(c);return msg(`${mLab(k)}：${o.n} の ${j+1}番目へ`)}
    const N=G[up?x-1:x+1];if(!N)return msg(up?'いちばん上です':'いちばん下です');o.g.i.splice(i,1);if(up)N.g.i.push(k);else N.g.i.unshift(k);menuSave(c);return msg(`${mLab(k)}：${N.n} へ移しました`)}}});
 menuBuild();
-{const sc=document.querySelector('.bsc'),L=$('bsl'),R=$('bsr');const up=()=>{L.disabled=sc.scrollLeft<=2;R.disabled=sc.scrollLeft+sc.clientWidth>=sc.scrollWidth-2};
- const go=d=>{/* 2026-12-15 総司令「スクロールは行きすぎて大変」：◀▶はちょうど1ページずつ。見切れたボタンが先頭に来るように止める */
-  const pg=sc.querySelector('.pg.on');const bs=pg?[...pg.children]:[];const L0=sc.getBoundingClientRect().left,W=sc.clientWidth;let x=null;
-  if(d>0){for(const b of bs){const r=b.getBoundingClientRect();if(r.right-L0>W+1){x=sc.scrollLeft+(r.left-L0);break}}}
-  else{const tgt=sc.scrollLeft-W;for(const b of bs){const bx=sc.scrollLeft+(b.getBoundingClientRect().left-L0);if(bx>=tgt-1){x=bx;break}}}
-  if(x==null)x=d>0?sc.scrollWidth:0;sc.scrollTo({left:Math.max(0,x-4),behavior:'smooth'})};L.addEventListener('click',()=>go(-1));R.addEventListener('click',()=>go(1));
- sc.addEventListener('scroll',up,{passive:true});window.addEventListener('resize',up);document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{sc.scrollLeft=0;setTimeout(up,50)}));setTimeout(up,300)}
+function arrows(sc,L,R){if(!sc||!L||!R)return()=>{};const up=()=>{L.disabled=sc.scrollLeft<=2;R.disabled=sc.scrollLeft+sc.clientWidth>=sc.scrollWidth-2};
+ const go=d=>{sc.scrollBy({left:d*Math.max(120,sc.clientWidth*0.7),behavior:'smooth'})};L.addEventListener('click',()=>go(-1));R.addEventListener('click',()=>go(1));
+ sc.addEventListener('scroll',up,{passive:true});window.addEventListener('resize',up);setTimeout(up,300);return up}
+{const up2=arrows(document.querySelector('.bsc'),$('bsl'),$('bsr')),up1=arrows(document.querySelector('.bfs'),$('bfl'),$('bfr'));
+ document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{const sc=document.querySelector('.bsc');sc.scrollLeft=0;try{b.scrollIntoView({inline:'nearest',block:'nearest'})}catch(_){}setTimeout(()=>{up1();up2()},80)}))}
 $('b-zo2').addEventListener('click',()=>zoomB(-ZSTEP));$('b-zi2').addEventListener('click',()=>zoomB(ZSTEP));
 $('b-stop').addEventListener('click',()=>{if(guide)stopGuide('案内を中止しました','案内を中止します');else msg('案内していません')});
 const pB=$('b-past');const setPast=()=>{const on=pastOn(sel);pB.classList.toggle('on',on);pB.textContent=(sel==='mini'?'小地図':'大地図')+'の過去の走行 '+(on?'ON':'OFF')};setPast();   // 「設定中」の地図だけを切り替える
@@ -4844,13 +4844,26 @@ $('vback').addEventListener('click',e=>{e.stopPropagation();clearTimeout(vhT);vh
  vhSkip=Date.now()+2000;brwOn();brw.c=p.c;map.setView(p.c,p.z,{animate:false});vH.push(p);rng();vhBtn();msg('前に見ていた場所に戻りました')});$('mback').addEventListener('click',e=>{e.stopPropagation();lgFitV=null;const v=V.mini;miniHold=Date.now()+30000;$('mwrap').classList.add('hold');clearTimeout(miniHT);miniHT=setTimeout(()=>{miniHold=0;$('mwrap').classList.remove('hold');setPos(st.lat,st.lon)},30000);v.m.setView([st.lat,st.lon],v.cfg.z||v.m.getZoom(),{animate:false});msg('小地図を現在地に戻しました')});
 function ptLL(cx,cy){const r=ndEl.getBoundingClientRect(),[x,y]=rotS(cx-r.left-r.width/2,cy-r.top-r.height/2),d=V.big.el.clientWidth;return map.containerPointToLatLng([d/2+x,d/2+y])}
 const skipT=t=>t.closest&&t.closest('button,#pin,.gd,.lg,input,select');
-ndEl.addEventListener('touchstart',e=>{if(skipT(e.target))return;if(e.touches.length!==1){tch=null;clearTimeout(lpT);return}
+/* 2026-12-23 総司令「市販の地図アプリより感度・反応速度・なめらかさが悪い」：
+   ① 指が動き始めたと判断する距離を 10px → 5px に（反応を早く）
+   ② 指の動きを画面の書き換え1回分（requestAnimationFrame）にまとめて地図を動かす（重い処理が指の動きの回数だけ走らない）
+   ③ 指を離したときの勢いで少し滑らせる（慣性）。指を置くと止まる */
+const PAN={big:{dx:0,dy:0,raf:0,vx:0,vy:0,t:0,fl:0},mini:{dx:0,dy:0,raf:0,vx:0,vy:0,t:0,fl:0}},PANTH=5;
+function panDo(k,dx,dy){if(!dx&&!dy)return;if(k==='big'){const[x,y]=rotS(dx,dy);map.panBy([-x,-y],{animate:false});brw.c=map.getCenter()}else{const[x,y]=rotM(dx,dy);V.mini.m.panBy([-x,-y],{animate:false});brwM.c=V.mini.m.getCenter()}}
+function panQ(k,dx,dy){const p=PAN[k],now=performance.now(),dt=Math.max(4,now-(p.t||now-16));p.t=now;const a=Math.min(1,dt/40);p.vx=p.vx*(1-a)+dx/dt*a;p.vy=p.vy*(1-a)+dy/dt*a;p.dx+=dx;p.dy+=dy;
+ if(!p.raf)p.raf=requestAnimationFrame(()=>{p.raf=0;const x=p.dx,y=p.dy;p.dx=p.dy=0;panDo(k,x,y)})}
+function panStop(k){const p=PAN[k];if(p.fl){cancelAnimationFrame(p.fl);p.fl=0}p.vx=p.vy=0}
+function panEnd(k,done){const p=PAN[k];if(p.raf){cancelAnimationFrame(p.raf);p.raf=0;const x=p.dx,y=p.dy;p.dx=p.dy=0;panDo(k,x,y)}
+ if(performance.now()-p.t>90){p.vx=p.vy=0;done&&done();return}let vx=Math.max(-60,Math.min(60,p.vx*16.7)),vy=Math.max(-60,Math.min(60,p.vy*16.7));p.vx=p.vy=0;
+ const st=()=>{vx*=0.9;vy*=0.9;if(Math.abs(vx)+Math.abs(vy)<0.5){p.fl=0;done&&done();return}panDo(k,vx,vy);p.fl=requestAnimationFrame(st)};if(Math.abs(vx)+Math.abs(vy)<1.5){done&&done();return}p.fl=requestAnimationFrame(st)}
+
+ndEl.addEventListener('touchstart',e=>{if(skipT(e.target))return;panStop('big');if(e.touches.length!==1){tch=null;clearTimeout(lpT);return}
  const t=e.touches[0];tch={x:t.clientX,y:t.clientY,lx:t.clientX,ly:t.clientY,mv:false};clearTimeout(lpT);
  lpT=setTimeout(()=>{if(tch&&!tch.mv){const ll=ptLL(tch.x,tch.y);tch=null;try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}pinOpen(ll)}},600)},{passive:true});
 ndEl.addEventListener('touchmove',e=>{if(!tch||e.touches.length!==1){clearTimeout(lpT);return}const t=e.touches[0];
- if(!tch.mv&&Math.hypot(t.clientX-tch.x,t.clientY-tch.y)>10){tch.mv=true;clearTimeout(lpT);brwOn()}
- if(tch.mv){const[dx,dy]=rotS(t.clientX-tch.lx,t.clientY-tch.ly);map.panBy([-dx,-dy],{animate:false});brw.c=map.getCenter();tch.lx=t.clientX;tch.ly=t.clientY;brwKick();e.preventDefault()}},{passive:false});
-ndEl.addEventListener('touchend',()=>{clearTimeout(lpT);if(tch&&tch.mv)rng();tch=null},{passive:true});
+ if(!tch.mv&&Math.hypot(t.clientX-tch.x,t.clientY-tch.y)>PANTH){tch.mv=true;clearTimeout(lpT);brwOn();PAN.big.t=performance.now()}
+ if(tch.mv){panQ('big',t.clientX-tch.lx,t.clientY-tch.ly);tch.lx=t.clientX;tch.ly=t.clientY;e.preventDefault()}},{passive:false});
+ndEl.addEventListener('touchend',()=>{clearTimeout(lpT);if(tch&&tch.mv)panEnd('big',rng);tch=null},{passive:true});
 ndEl.addEventListener('contextmenu',e=>{if(skipT(e.target))return;e.preventDefault();pinOpen(ptLL(e.clientX,e.clientY))}); // パソコンでは右クリック
 /* 明治の低湿地：長押しした地点が明治期に何だったか（国土地理院の凡例 swale.csv の色とタイルの色を照合。地理院地図と同じ方式・2026-12-01 総司令の希望） */
 let swLg=null,swLgT=0;
@@ -5207,7 +5220,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612230720',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612230800',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
@@ -5438,13 +5451,13 @@ const rotM=(x,y)=>{const a=(V.mini.cfg.hup?st.hdg:0)*D2R,c=Math.cos(a),s=Math.si
 function brwMOn(){if(!brwM.on){brwM.on=true;brwM.c=V.mini.m.getCenter();mwEl.classList.add('browse')}clearTimeout(brwMT)} // 小地図も自動では戻さない
 function brwMOff(){if(!brwM.on)return;brwM.on=false;brwM.c=null;mwEl.classList.remove('browse');clearTimeout(brwMT);const v=V.mini,f=miniFit();v.m.setView(f?f.c:[st.lat,st.lon],f?f.z:v.m.getZoom(),{animate:false});rng()}
 function ptLLm(cx,cy){const v=V.mini,r=mwEl.getBoundingClientRect(),[x,y]=rotM(cx-r.left-r.width/2,cy-r.top-r.height/2),d=v.el.clientWidth;return v.m.containerPointToLatLng([d/2+x,d/2+y])}
-mwEl.addEventListener('touchstart',e=>{if(skipT(e.target))return;if(e.touches.length!==1){mtch=null;clearTimeout(mlpT);return}
+mwEl.addEventListener('touchstart',e=>{if(skipT(e.target))return;panStop('mini');if(e.touches.length!==1){mtch=null;clearTimeout(mlpT);return}
  const t=e.touches[0];mtch={x:t.clientX,y:t.clientY,lx:t.clientX,ly:t.clientY,mv:false};clearTimeout(mlpT);
  mlpT=setTimeout(()=>{if(mtch&&!mtch.mv){const ll=ptLLm(mtch.x,mtch.y);mtch=null;try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}pinOpen(ll);map.setView(ll,map.getZoom(),{animate:false});brw.c=map.getCenter()}},600)},{passive:true});
 mwEl.addEventListener('touchmove',e=>{if(!mtch||e.touches.length!==1){clearTimeout(mlpT);return}const t=e.touches[0];
- if(!mtch.mv&&Math.hypot(t.clientX-mtch.x,t.clientY-mtch.y)>10){mtch.mv=true;clearTimeout(mlpT);brwMOn()}
- if(mtch.mv){const[dx,dy]=rotM(t.clientX-mtch.lx,t.clientY-mtch.ly);V.mini.m.panBy([-dx,-dy],{animate:false});brwM.c=V.mini.m.getCenter();mtch.lx=t.clientX;mtch.ly=t.clientY;brwMOn();e.preventDefault()}},{passive:false});
-mwEl.addEventListener('touchend',()=>{clearTimeout(mlpT);if(mtch&&mtch.mv)rng();mtch=null},{passive:true});
+ if(!mtch.mv&&Math.hypot(t.clientX-mtch.x,t.clientY-mtch.y)>PANTH){mtch.mv=true;clearTimeout(mlpT);brwMOn();PAN.mini.t=performance.now()}
+ if(mtch.mv){panQ('mini',t.clientX-mtch.lx,t.clientY-mtch.ly);mtch.lx=t.clientX;mtch.ly=t.clientY;e.preventDefault()}},{passive:false});
+mwEl.addEventListener('touchend',()=>{clearTimeout(mlpT);if(mtch&&mtch.mv)panEnd('mini',rng);mtch=null},{passive:true});
 mwEl.addEventListener('contextmenu',e=>{if(skipT(e.target))return;e.preventDefault();const ll=ptLLm(e.clientX,e.clientY);pinOpen(ll);map.setView(ll,map.getZoom(),{animate:false});brw.c=map.getCenter()});
 $('mback').addEventListener('click',()=>{brwM.on=false;brwM.c=null;mwEl.classList.remove('browse');clearTimeout(brwMT)},true);
 
