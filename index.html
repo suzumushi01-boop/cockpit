@@ -5240,7 +5240,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612231320',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612231915',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
@@ -5944,9 +5944,11 @@ async function pbRun(folder,opt){opt=opt||{};const out=$('pb-st'),say=t=>{if(out
  let qok=false,qs='';try{const r=await qaPut(rep);qok=r.ok;qs=r.ok?'qa/'+r.path.split('/qa/')[1]:'保存できず（'+r.why+'）'}catch(e){qs='保存できず'}
  const warn=items.filter(i=>i.notify);if(warn.length||acc.status!=='合格'){delete stWarnOff.pb;stWarn('写真の照合：'+(acc.status!=='合格'?'受入'+acc.status+'。':'')+warn.map(i=>i.name).join('・')+(warn.length?' に異常があります':'')+'（設定 → 写真の照合）','pb')}
  const done=qok&&!cs.ng&&!cs.differs&&!cs.held;try{const D=JSON.parse(localStorage.getItem(PBK)||'{}');D[folder]={fp,at:Date.now(),acc:acc.status,done};localStorage.setItem(PBK,JSON.stringify(D))}catch(e){}   // 証跡・撮影文脈の保存に失敗したら、次の機会にやり直す
- say([`${folder}：受入 ${acc.status}`,...items.map(i=>`${{PASS:'◯',FAIL:'✕',BLOCKED:'？',SKIP:'－',HUMAN_REQUIRED:'👤'}[i.result]} ${i.name}：${i.why}`),`照合の結果：${qs}`].join('\n'));
+ {const t=[`${folder}：受入 ${acc.status}`,...items.map(i=>`${{PASS:'◯',FAIL:'✕',BLOCKED:'？',SKIP:'－',HUMAN_REQUIRED:'👤'}[i.result]} ${i.name}：${i.why}`),`照合の結果：${qs}`].join('\n');say(t);try{localStorage.setItem('pbLast',JSON.stringify({at:Date.now(),t}))}catch(e){}}
  return{ok:acc.status==='合格'&&done,acceptance:acc,items,ctx:cs,qa:qs,done}}
-async function pbScan(force){if(!odAcct)return[];let tk;try{tk=await odToken()}catch(e){return[]}const root=String(pref.pbRoot||'').replace(/^\/+|\/+$/g,'');let kids;try{kids=await pbList(tk,root)}catch(e){return[]}
+/* 2026-12-23 総司令（電車で 115km/h のとき「見つかりません」）：見つからない理由を分けて伝える。前回の照合の結果は残して、設定を開いたときに見られるように */
+let pbWhy='';
+async function pbScan(force){pbWhy='';if(!odAcct){pbWhy='account';return[]}if(pbMoving()){pbWhy='moving';return[]}let tk;try{tk=await odToken()}catch(e){pbWhy='token';return[]}const root=String(pref.pbRoot||'').replace(/^\/+|\/+$/g,'');let kids;try{kids=await pbList(tk,root)}catch(e){pbWhy='net';return[]}if(!kids){pbWhy='noroot';return[]}if(!kids.some(k=>k.folder&&PB_DIR.test(k.name)))pbWhy='none';
  const D=(()=>{try{return JSON.parse(localStorage.getItem(PBK)||'{}')}catch(e){return{}}})(),out=[];
  for(const k of(kids||[]).filter(k=>k.folder&&PB_DIR.test(k.name)).slice(-5)){if(pbMoving())break;const P=D[k.name];
   if(!force&&P&&P.done&&P.acc==='合格'&&Date.now()-P.at<7*864e5){try{const L=await pbList(tk,root+'/'+k.name),r=await fetch(pbPath(root+'/'+k.name+'/manifest.json')+':/content',{headers:{Authorization:'Bearer '+tk},cache:'no-store'});
@@ -5954,7 +5956,8 @@ async function pbScan(force){if(!odAcct)return[];let tk;try{tk=await odToken()}c
   out.push(await pbRun(k.name))}return out}
 $('pb-root').value=pref.pbRoot||'';$('pb-root').addEventListener('change',e=>{pref.pbRoot=e.target.value.trim();save()});
 $('pb-osm').checked=pref.pbOsm===true;$('pb-osm').addEventListener('change',e=>{pref.pbOsm=!!e.target.checked;if(pref.pbOsm)pref.pbOsmAt=Date.now();save()});
-$('pb-go').addEventListener('click',async()=>{$('pb-st').textContent='搬送先を探しています…';const r=await pbScan(true);if(!r.length&&!/受入/.test($('pb-st').textContent))$('pb-st').textContent='Photo Bridge のフォルダ（VEZEL_PhotoBridge_…）が見つかりません。場所を確かめてね'});
+$('pb-go').addEventListener('click',async()=>{$('pb-st').textContent='搬送先を探しています…';const r=await pbScan(true);if(!r.length&&!/受入/.test($('pb-st').textContent))$('pb-st').textContent={account:'OneDrive にサインインしてね',moving:'走行中・案内中は照合しません（電車の中も速さで走行中になります）。止まってからもう一度押してね',token:'OneDrive のサインインの更新が必要です',net:'OneDrive につながりません（電波を確かめて、少し待ってもう一度）',noroot:`「${pref.pbRoot}」のフォルダが OneDrive にありません。場所を確かめてね`}[pbWhy]||`「${pref.pbRoot}」の中に Photo Bridge のフォルダ（VEZEL_PhotoBridge_…）が見つかりません。場所を確かめてね`});
+{const L=(()=>{try{return JSON.parse(localStorage.getItem('pbLast')||'null')}catch(e){return null}})();if(L&&L.t&&$('pb-st')&&!$('pb-st').textContent)$('pb-st').textContent=`前回の照合（${new Date(L.at).toLocaleString('ja-JP')}）\n`+L.t}
 let pbAutoAt=0;setInterval(()=>{if(!odAcct||odNeed||Date.now()-pbAutoAt<30*60e3||Date.now()-PB_T0<90000)return;if(!pbAutoOk())return;pbAutoAt=Date.now();pbScan(false)},60000);const PB_T0=Date.now();   // 起動から90秒以降、停車中に30分ごと：新しい・変わった・未完了の搬送だけ照合
 /* ---------- 電車の経路とパターン（2026-12-07 総司令）----------
    ・経路＝出発駅＋乗換駅／寄り道の駅（いくつでも。1つ入れると空欄が1つ増える）＋降りる駅
