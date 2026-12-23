@@ -149,6 +149,10 @@ async def main():
     print('OK interrupt' if r['ctx'].get('held',0)>=1 and ci['result']=='BLOCKED' and r['done'] is False else 'NG interrupt %s %s'%(r['ctx'],ci['result']))
     await pg.evaluate("__qa.setSt({spd:0})");r=await pg.evaluate("__qa.pbRun('%s')"%F6)
     print('OK resume' if r['done'] and len(ctxs(F6))==2 else 'NG resume %s'%r['ctx'])
+    # 2026-12-23「事務所にいても出た」：中身が変わらない同じ不合格は、自動では2回目から知らせない。手動なら出す
+    await pg.evaluate("__qa.setSt({gps:true,acc:10,spd:0});document.getElementById('stwarn').hidden=true");await pg.evaluate("__qa.pbRun('%s')"%F2)
+    w1=await pg.evaluate("!document.getElementById('stwarn').hidden");await pg.evaluate("__qa.pbRun('%s',{manual:true})"%F2);w2=await pg.evaluate("!document.getElementById('stwarn').hidden")
+    print('OK warnOnce' if not w1 and w2 else 'NG warnOnce %s %s'%(w1,w2))
     # 2026-12-23 総司令（電車で走っていて「見つかりません」）：見つからない理由を分けて出す。前回の結果は開き直しても見られる
     await pg.evaluate("__qa.setSt({spd:60})");await pg.evaluate("document.getElementById('pb-go').click()");await pg.wait_for_timeout(300)
     t1=await pg.evaluate("document.getElementById('pb-st').textContent")
