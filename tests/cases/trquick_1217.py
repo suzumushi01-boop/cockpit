@@ -22,7 +22,7 @@ async def main():
     await pg.evaluate("document.getElementById('go').click()");await pg.wait_for_timeout(300)
     J=pg.evaluate
     k=await J("[...document.querySelectorAll('.pg[data-p=u0] [data-mk]')].map(e=>e.dataset.mk).join(',')")
-    print('OK menuMig' if k.startswith('#b-train,#b-trsel,#b-trp') else 'NG menuMig %s'%k)
+    print('OK menuMig' if k.startswith('#b-train,#b-trsel,#b-rlsch,#b-trp') else 'NG menuMig %s'%k)
     await J("__qa.gpsOk({timestamp:Date.now(),coords:{latitude:35.694,longitude:139.98,accuracy:5,altitude:5,speed:0,heading:0}})");await pg.wait_for_timeout(300)
     await J("document.querySelector('#trn [data-trselbtn]').click()")
     L=await J("[document.getElementById('sh-trsel').hidden,[...document.querySelectorAll('#trsel-list [data-tsel]')].map(e=>e.textContent).join('|')].join(';')")
