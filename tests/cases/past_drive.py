@@ -24,6 +24,7 @@ async def main():
       return await r.abort()
     await pg.route('**/*',route);await pg.goto('https://app/?qa=1');await pg.wait_for_timeout(900)
     E=pg.evaluate
+    await E("__qa.setPref({pastEver:false})")   # 2026-12-24 から既定は「ずっと残す」。ここでは日数で消える前の動きを確かめる
     T=[trip(1,2*DAY,35.70),trip(2,15*DAY,35.71),trip(3,200*DAY,35.72),trip(4,400*DAY,35.73)]
     await E("T=>__qa.setTrips(T)",T);st=await E("__qa.pastStyles()")
     big=st[0];print('OK ageStyles' if len(big)==3 and big[2]==['#10d8a0','',3.5] and big[1][0]=='#10d8a0' and big[1][1] and big[0][0]=='#8fd3ff' else 'NG ageStyles %s'%big)
