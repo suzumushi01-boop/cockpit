@@ -55,6 +55,7 @@ CASES = [
  ('map_bases', '地図の種類の追加（航空写真・地形〔色別標高＋陰影〕・夜〔黒地〕・明治の低湿地）：順に切り替えて正しいタイルを読み、出典を出す', [r"OK cycleAll", r"OK tiles", r"OK attribution", r"OK darkClass", r"ERR \[\]"]),
  ('map_clean', '地図「すっきり」（明るい灰色の地・白い道路・細い道の名前と小さな目印は出さない）と「ネイビー」（紺の地に建物の形・白い文字）：実際の Liberty の層で確かめる', [r"OK colors", r"OK lessClutter", r"OK railNotWhite", r"OK navy", r"OK inCycle", r"ERR \[\]"]),
  ('layout_one', '画面の分け方：縦向き・横向きそれぞれで2画面（大地図＋小地図）か1画面（大地図だけ）を選べて、向きごとに覚える', [r"OK portraitTwo", r"OK portraitOne", r"OK landscapeKeepsOwn", r"OK landscapeOne", r"OK remembered", r"ERR \[\]"]),
+ ('mapx_1224', '地図に重ねる：🏢建物・施設の名前（向きで起き上がる）・🛣通り名（逆さにしない）・🗾行政区分の線とタップで囲む（都道府県/市区町村/町丁目・広さ）・⭕距離の円（つまみ・＋−）・⛰起伏（陰影/色＋陰影・濃さ）', [r"OK bnames", r"OK bnZoomOut", r"OK bnUpright", r"OK street", r"OK admin", r"OK adminLevel", r"OK adminRound", r"OK circle", r"OK circleOff", r"OK relief", r"OK inMenu", r"ERR \[\]"]),
  ('trkkeep_1224', '走行履歴：古い走行も点線のままずっと残す（60日で一覧から消えても線は間引いて残す）・🧹 点線だけ消す／全部消す（記録は残し、元に戻せる）', [r"OK purgeKeepsLine", r"OK oldShown", r"OK foreverDotted", r"OK resetDot", r"OK resetAll", r"OK everOff", r"OK inMenu", r"ERR \[\]"]),
  ('past_drive', '過去の走行：大地図・小地図それぞれで ON/OFF・7日以内＝緑の実線／1か月以内＝緑の点線／1年以内＝薄い青・縦向きは残さない・2台分を OneDrive の月別ファイルで合わせる（間引いて送り、古い走行は残す）', [r"OK ageStyles", r"OK toggleBigOnly", r"OK toggleMini", r"OK mergeDevices", r"OK noRecPortrait", r"OK uploadSimplified", r"OK readOthers", r"OK noResend", r"ERR \[\]"]),
  ('layout_cfg', '渋滞の「オフ」も同じ切り替えで選べる・上の帯のボタン1回で1画面／2画面・1画面と2画面それぞれで縮尺・地図の種類・渋滞の段階を覚えて戻す', [r"OK trafficOff", r"OK headerToggle", r"OK perLayout", r"OK remembered", r"ERR \[\]"]),
