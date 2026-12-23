@@ -81,6 +81,10 @@ body.night .pfd,body.night .ann,body.night .bar{filter:brightness(.82)}
 /* メニューの左右ボタン（指で横に滑らせると iPhone のアプリ切り替えになってしまうため・2026-12-02） */
 /* 2026-12-23 総司令「第一階層を選んだら、第二階層が2段目に出てきて、それも◀▶とスワイプで移動」：横向きでもメニューを2段に。1段目＝クルマ・徒歩…（第一階層）、2段目＝その中のボタン（第二階層）。どちらの段も左端の◀▶と指で横に送れる */.bar{flex-wrap:wrap!important;row-gap:4px}.bfix{flex:1 1 100%!important;min-width:0;display:flex;gap:4px;align-items:center;overflow:hidden!important}.bfs{display:flex;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;align-items:center;scrollbar-width:none;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}.bfs::-webkit-scrollbar{display:none}.bscw{flex:1 1 100%!important}.bsc{border-left:0!important;padding-left:0!important;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}.bfix .bsa{flex:none}
 
+/* 2026-12-23 総司令「第二階層も第一階層と同じように見出しだけ表示して3段目に項目を入れてみて」：1段目＝道路・鉄道…、2段目＝見出し（案内・地図…）、3段目＝その見出しの項目 */
+.bgw{display:none;flex:1 1 100%;min-width:0;gap:4px;align-items:center}body.umenu.m3 .bgw{display:flex}.bgs{display:flex;gap:4px;flex:1 1 auto;min-width:0;overflow-x:auto;align-items:center;scrollbar-width:none;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;border:1px solid var(--ln);border-radius:9px;padding:2px;background:#05080b}.bgs::-webkit-scrollbar{display:none}
+.bgs button{flex:none;min-height:38px;min-width:52px;padding:0 12px;border:0!important;font-size:15px;white-space:nowrap}.bgs button.on{background:#1b2a36;color:var(--c);box-shadow:none}.bgw .bsa{min-height:38px!important}
+body.m3 .bsc .pg .mgx{display:none!important}body.m3 .bsc .pg[data-p^=u] .lgh{display:none!important}
 /* 2026-12-23 横向きで高さが足りない画面（メニュー2段で地図が低くなる）：メニューの段を少し低く、縮尺は2×2に、🚧と🔇の位置をずらして重ならないように */@media (orientation:landscape) and (max-height:520px){.bar button{min-height:38px;font-size:13px}.bar{row-gap:3px}#nd .zbx{display:grid!important;grid-template-columns:44px 44px;grid-template-areas:'p mx' 'm mn';bottom:26px}#nd .zbx button{height:38px}#nd .zbx [data-zd='1']{grid-area:p}#nd .zbx [data-zt='max']{grid-area:mx}#nd .zbx [data-zd='-1']{grid-area:m}#nd .zbx [data-zt='out']{grid-area:mn}#mv-big{left:110px!important}#b-mute{right:66px!important}#nd #b-sat{top:8px;left:auto;right:246px}#nd #b-earth{top:8px;left:auto;right:294px}}
 .bscw{display:flex;gap:4px;flex:1 1 auto;min-width:0;align-items:center}.bscw .bsc{flex:1 1 auto}.bar button.bsa{flex:none;min-width:52px;min-height:48px;padding:0;color:var(--c);font-size:22px} /* 画面の右端が押せない iPhone があるため、◀▶は左端に並べて少し大きく（2026-12-03） */.bar button.bsa:disabled{opacity:.25}
 .bar button{min-height:44px;min-width:44px;padding:0 12px;background:#121920;color:var(--w);border:1px solid var(--ln);border-radius:8px;font:700 14px 'B612',sans-serif;flex:none;cursor:pointer}
@@ -364,6 +368,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
  <nav class="bar" aria-label="操作">
   <div class="bfix"><button class="bsa" id="bfl" aria-label="上の段を左へ">◀</button><button class="bsa" id="bfr" aria-label="上の段を右へ">▶</button><div class="bfs"><span class="tabs"><button data-pg="nav">クルマ</button><button data-pg="walk">徒歩</button><button data-pg="train">電車</button><button data-pg="sky">空</button><button data-pg="lay">重ねる</button><button data-pg="map">地図</button><button data-pg="wx">天気</button><button data-pg="run">走行</button><button data-pg="sys">設定</button></span>
   <span class="seg" id="segw"><button id="t-big">右 大地図</button><button id="t-mini">左下 小地図</button></span></div></div>
+  <div class="bgw" id="bgw"><button class="bsa" id="bgl" aria-label="見出しを左へ">◀</button><button class="bsa" id="bgr" aria-label="見出しを右へ">▶</button><div class="bgs" id="bgs"></div></div>
   <div class="bscw"><button class="bsa" id="bsl" aria-label="メニューを左へ">◀</button><button class="bsa" id="bsr" aria-label="メニューを右へ">▶</button><div class="bsc">
   <div class="pg" data-p="nav"><button id="b-dest">目的地・★</button><button id="b-plan">🗓 運行予定</button><button id="b-crs">音 フル</button><button id="b-xw">横断歩道 注意 ON</button><button id="b-lc">踏切 注意 ON</button><button id="b-xwshow">🚸 表示 ON</button><button id="b-busc">バス停（クルマ）</button><button id="b-rp">ルート比較</button><button id="b-route">裏道</button><button id="b-trlv">渋滞 全部</button><button id="b-stop">案内中止</button><button id="b-poi">施設</button><button id="b-park">駐車</button><button id="b-ck">チェック</button><button id="b-cal2">水平器リセット</button><button id="b-zo2" aria-label="広域">縮尺 −</button><button id="b-zi2" aria-label="詳細">縮尺 ＋</button><button id="b-voice">音声 ON</button><button id="b-vol">音量 100%</button></div>
   <div class="pg" data-p="walk"><button id="b-sig">信号</button><button id="b-sigp">歩行者信号 ON</button><button id="b-busw">バス停（徒歩）</button><button id="b-walk">歩き道</button><button id="b-car">車へ</button><button id="b-exit">駅の出口</button><button data-px="b-dest">目的地・★</button><button data-px="b-poi">施設</button><button data-px="b-stop">案内中止</button></div>
@@ -373,7 +378,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
   <div class="pg" data-p="wx"><button id="b-dn">🌗 昼夜 OFF</button><button id="b-wxp">気象</button><button id="b-wxg">グラフ</button><button data-wx="wind">風</button><button data-wx="rain">雨</button><button id="b-rt">雨雲 今</button><button data-wx="pm">PM2.5</button><button id="b-snow">積雪 OFF</button><button id="b-tc">台風 OFF</button></div>
   <div class="pg" data-p="run"><button id="b-hist">履歴</button><button id="b-log">履歴照会</button><button id="b-rec">航跡 表示</button><button id="b-past">大地図の過去の走行 ON</button><button id="b-log">ログ</button><button id="b-lim">制限速度 ON</button><button data-wx="gm">Gマップ</button><button id="b-spc">速度コール OFF</button></div>
   <div class="pg" data-p="sky"><button data-wx="ac">飛行機</button><button id="b-acst">📡 －</button><button id="b-acv">飛行機の声 普通</button><button class="acvs" data-acvs="detail">声 詳細</button><button class="acvs" data-acvs="normal">声 普通</button><button class="acvs" data-acvs="min">声 最小</button><button id="b-accat">読み上げる種類</button><button id="b-acsub">飛行機の字幕 ON</button><button id="b-acsubw">字幕の場所 上の地図</button><button id="b-fb">🛫 空港の発着</button><button id="b-acradio">飛行機ラジオ</button><button id="b-acsp">飛行機の場所</button><button id="b-acview">見ている所の飛行機 ON</button><button id="b-acfs">飛行機の字 ふつう</button><button id="b-acsm">広い縮尺の字 詳しく</button><label class="acin">地図の範囲<input id="ac-dr" type="number" inputmode="decimal" min="1" max="15000" step="1">km</label><label class="acin">地図の高度下限<input id="ac-dmin" type="number" inputmode="numeric" min="0" max="14000" step="50" placeholder="なし">m</label><label class="acin">地図の高度上限<input id="ac-dalt" type="number" inputmode="numeric" min="100" max="15000" step="100" placeholder="なし">m</label><label class="acin">読み上げ範囲<input id="ac-r" type="number" inputmode="decimal" min="1" max="100" step="1">km</label><label class="acin">高度の上限<input id="ac-alt" type="number" inputmode="numeric" min="100" max="15000" step="100" placeholder="なし">m</label></div>   <!-- 2026-12-07 総司令：飛行機のコーナーを「空」に分ける -->
-  <div class="pg" data-p="sys"><button data-fx="wash"></button><button data-fx="rain"></button><button data-fx="park"></button><button data-fx="tap"></button><button data-fx="along"></button><button data-fx="vpoi"></button><button id="b-set">設定</button><button id="b-mnt">手入れ</button><button id="b-wash">洗車記録</button><button id="b-sync">同期</button><button id="b-vc">声で操作 タップ</button><button id="b-src">方位 AUTO</button><button id="b-cal">水平リセット</button><button id="b-menued">🧩 メニューを編集</button><button id="b-exp2">書き出し</button></div>
+  <div class="pg" data-p="sys"><button data-fx="wash"></button><button data-fx="rain"></button><button data-fx="park"></button><button data-fx="tap"></button><button data-fx="along"></button><button data-fx="vpoi"></button><button id="b-set">設定</button><button id="b-mnt">手入れ</button><button id="b-wash">洗車記録</button><button id="b-sync">同期</button><button id="b-vc">声で操作 タップ</button><button id="b-src">方位 AUTO</button><button id="b-cal">水平リセット</button><button id="b-menued">🧩 メニューを編集</button><button id="b-menu3">メニュー 3段</button><button id="b-exp2">書き出し</button></div>
  </div></div></nav>
 </div>
 <div class="sheet" id="sh-wx" hidden><div class="shin"><header><b>気象</b><button data-close>閉じる</button></header><div id="wxbody"><p class="note">データを取得中…（GitHub Pages で開いたときに表示されます）</p></div>
@@ -3177,7 +3182,7 @@ setTimeout(drawFav,800);
 /* ---------- ページ切り替え（下のメニュー） ---------- */
 const PGS=['nav','walk','train','map','lay','wx','run','sky','sys'];pref.page=PGS.includes(pref.page)?pref.page:'nav';
 function setPage(p){pref.page=p;save();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.pg===p));
- document.querySelectorAll('.pg').forEach(d=>d.classList.toggle('on',d.dataset.p===p));}
+ document.querySelectorAll('.pg').forEach(d=>d.classList.toggle('on',d.dataset.p===p));try{mgDraw()}catch(e){}}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.pg)));setPage(pref.page);
 document.querySelectorAll('[data-px]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.px).click()));
 /* ---------- 乗り方の切り替えと『重ねる』（2026-12-15 総司令「メニューを理想の形に」①） ----------
@@ -3228,23 +3233,31 @@ const MENU0={tabs:[
  {n:'鉄道',g:[{n:'電車',i:['#b-train','#b-trsel','#b-trp','#b-exit']},{n:'路線図',i:['map:wx=rail','#b-rlr','#b-rls']}]},
  {n:'飛行機',g:[{n:'飛行機',i:['sky:wx=ac','#b-acst','sky:acvs=detail','sky:acvs=normal','sky:acvs=min','#b-accat','#b-acsub','#b-acsubw','#b-fb','#b-acradio','#b-acsp','#b-acfs','#b-acsm','#b-acview']},{n:'数字',i:['ctl:sky']}]},
  {n:'天気',g:[{n:'天気',i:['#b-wxp','#b-wxg','wx:wx=rain','#b-rt','wx:wx=wind','wx:wx=pm','#b-snow','#b-tc']},{n:'災害',i:['map:hz=flood','map:hz=dosha','map:hz=tsunami','map:hz=takashio','ctl:map']}]},
- {n:'その他',g:[{n:'地図',i:['#b-up','#b-base','#b-lay','#b-day','#b-rose','#b-rosem','#b-ins-spd','#b-ins-adi','#b-ins-alt','#b-ins-hdgt','#b-meas','#b-pat','map:wx=fav','#b-zo','#b-zi']},{n:'設定',i:['#b-menued','#b-set','#b-voice','#b-vol','#b-vc']},{n:'記録・システム',i:['#b-hist','#b-log','#b-log@2','#b-mnt','#b-wash','#b-sync','#b-exp2','#b-src','#b-cal','#b-ck','#b-cal2','sys:fx=wash','sys:fx=rain','sys:fx=park','sys:fx=tap','sys:fx=along','sys:fx=vpoi','#b-zo2','#b-zi2']}]}],hide:[]};
+ {n:'その他',g:[{n:'地図',i:['#b-up','#b-base','#b-lay','#b-day','#b-rose','#b-rosem','#b-ins-spd','#b-ins-adi','#b-ins-alt','#b-ins-hdgt','#b-meas','#b-pat','map:wx=fav','#b-zo','#b-zi']},{n:'設定',i:['#b-menued','#b-menu3','#b-set','#b-voice','#b-vol','#b-vc']},{n:'記録・システム',i:['#b-hist','#b-log','#b-log@2','#b-mnt','#b-wash','#b-sync','#b-exp2','#b-src','#b-cal','#b-ck','#b-cal2','sys:fx=wash','sys:fx=rain','sys:fx=park','sys:fx=tap','sys:fx=along','sys:fx=vpoi','#b-zo2','#b-zi2']}]}],hide:[]};
 /* 2026-12-17 あとから足したボタン（🚃 経路を選ぶ）は、自分で並べたメニューでも「電車」ボタンのすぐ後ろに入れる（未分類に落とさない） */
-function mMig(c){const has=k=>c.tabs.some(t=>t.g.some(g=>g.i.includes(k)))||(c.hide||[]).includes(k);for(const[k,after]of[['#b-trsel','#b-train'],['#b-lc','#b-xw'],['#b-xwshow','#b-lc'],['#b-dn','#b-wxg'],['#b-rlsch','#b-trsel'],['#b-plan','#b-dest']]){if(has(k))continue;for(const t of c.tabs)for(const g of t.g){const i=g.i.indexOf(after);if(i>=0){g.i.splice(i+1,0,k);return}}}}
+function mMig(c){const has=k=>c.tabs.some(t=>t.g.some(g=>g.i.includes(k)))||(c.hide||[]).includes(k);for(const[k,after]of[['#b-trsel','#b-train'],['#b-lc','#b-xw'],['#b-xwshow','#b-lc'],['#b-dn','#b-wxg'],['#b-rlsch','#b-trsel'],['#b-plan','#b-dest'],['#b-menu3','#b-menued'],['#b-ins-spd','#b-rosem'],['#b-ins-adi','#b-ins-spd'],['#b-ins-alt','#b-ins-adi'],['#b-ins-hdgt','#b-ins-alt'],['#b-tcmp','#b-plan'],['#b-icx','#b-tcmp']]){if(has(k))continue;ins:for(const t of c.tabs)for(const g of t.g){const i=g.i.indexOf(after);if(i>=0){g.i.splice(i+1,0,k);break ins}}}}   // 2026-12-23 1つ足すと抜けていたので、続けて足せるように
 const mCfg=()=>{const c=pref.menu2;if(c&&c.classic)return null;if(c&&Array.isArray(c.tabs)&&c.tabs.length){mMig(c);return c}return JSON.parse(JSON.stringify(MENU0))};
 const MPX=[];
-function menuBuild(){document.querySelectorAll('.tabs [data-pg^=u],.bsc .pg[data-p^=u]').forEach(e=>e.remove());MPX.length=0;const c=mCfg();document.body.classList.toggle('umenu',!!c);
+const MGR={};
+/* 3段メニュー：2段目に今のタブの見出し、3段目は選んだ見出しの項目だけ（見出しはタブごとに覚える） */
+function mgDraw(){const on=pref.menu3!==false&&document.body.classList.contains('umenu');document.body.classList.toggle('m3',on);const bx=$('bgs');if(!bx)return;const id=pref.page,G=MGR[id];
+ if(!on||!G){bx.innerHTML='';document.querySelectorAll('.bsc .mgx').forEach(e=>e.classList.remove('mgx'));return}
+ pref.mgSel=pref.mgSel||{};let sel=pref.mgSel[id];if(!G.some(g=>g.gi===sel))sel=G.length?G[0].gi:0;
+ const key=id+':'+sel+':'+G.map(g=>g.n).join('|');if(bx.__k!==key){bx.__k=key;bx.innerHTML=G.map(g=>`<button data-mgs="${g.gi}" class="${g.gi===sel?'on':''}">${esc(g.n)}</button>`).join('')}
+ const pg=document.querySelector(`.bsc .pg[data-p=${id}]`);if(pg)for(const e of pg.children){const m=e.dataset.mg;e.classList.toggle('mgx',m!=null&&+m!==sel)}
+ try{const b=bx.querySelector('.on');if(b)b.scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}}
+function menuBuild(){document.querySelectorAll('.tabs [data-pg^=u],.bsc .pg[data-p^=u]').forEach(e=>e.remove());MPX.length=0;for(const k in MGR)delete MGR[k];document.querySelectorAll('.bsc [data-mg]').forEach(e=>{delete e.dataset.mg;e.classList.remove('mgx')});const c=mCfg();document.body.classList.toggle('umenu',!!c);
  if(!c){for(const k in MREG){const r=MREG[k];if(r.ctl&&r.home)r.ctl.forEach(e=>r.home.appendChild(e))}if(/^u\d/.test(pref.page))setPage('map');return}
  const placed=new Set(c.tabs.flatMap(t=>t.g.flatMap(g=>g.i)).concat(c.hide||[])),rest=MKEYS.filter(k=>!placed.has(k));
  const tabs=JSON.parse(JSON.stringify(c.tabs));if(rest.length){const last=tabs[tabs.length-1];last.g.push({n:'未分類',i:rest})}
  const tb=document.querySelector('.tabs'),host=document.querySelector('.bsc');
  tabs.forEach((t,ti)=>{const id='u'+ti,b=document.createElement('button');b.dataset.pg=id;b.textContent=t.n||('タブ'+(ti+1));b.addEventListener('click',()=>{setPage(id);setTimeout(menuSync,30)});tb.appendChild(b);
   const pg=document.createElement('div');pg.className='pg';pg.dataset.p=id;host.appendChild(pg);
-  for(const g of t.g){if(!g.i.some(k=>MREG[k]))continue;const h=document.createElement('span');h.className='lgh';h.textContent=g.n||'';pg.appendChild(h);
-   for(const k of g.i){const r=MREG[k];if(!r)continue;if(r.ctl){if(!r.home)r.home=r.ctl[0].parentNode;r.ctl.forEach(e=>pg.appendChild(e));continue}
-    const x=document.createElement('button');x.dataset.mk=k;x.addEventListener('click',()=>{r.el.click();setTimeout(menuSync,60);setTimeout(menuSync,500)});pg.appendChild(x);MPX.push([x,r.el])}}});
+  MGR[id]=[];t.g.forEach((g,gi)=>{if(!g.i.some(k=>MREG[k]))return;MGR[id].push({n:g.n||('見出し'+(gi+1)),gi});const h=document.createElement('span');h.className='lgh';h.dataset.mg=gi;h.textContent=g.n||'';pg.appendChild(h);
+   for(const k of g.i){const r=MREG[k];if(!r)continue;if(r.ctl){if(!r.home)r.home=r.ctl[0].parentNode;r.ctl.forEach(e=>{e.dataset.mg=gi;pg.appendChild(e)});continue}
+    const x=document.createElement('button');x.dataset.mg=gi;x.dataset.mk=k;x.addEventListener('click',()=>{r.el.click();setTimeout(menuSync,60);setTimeout(menuSync,500)});pg.appendChild(x);MPX.push([x,r.el])}})});
  if(!PGS.includes('u0'))for(let i=0;i<10;i++)PGS.push('u'+i);
- if(!/^u\d/.test(pref.page)||!document.querySelector(`.pg[data-p=${pref.page}]`))setPage('u0');else setPage(pref.page);menuSync()}
+ if(!/^u\d/.test(pref.page)||!document.querySelector(`.pg[data-p=${pref.page}]`))setPage('u0');else setPage(pref.page);menuSync();mgDraw()}
 function menuSync(){for(const[b,o]of MPX){const t=o.textContent.trim()||o.getAttribute('aria-label')||'';if(b.textContent!==t)b.textContent=t;b.classList.toggle('on',o.classList.contains('on'));b.disabled=o.disabled}}
 setInterval(menuSync,1500);
 function menuSave(c){pref.menu2=c;save();menuBuild();menuEd()}
@@ -3286,7 +3299,11 @@ menuBuild();
 function arrows(sc,L,R){if(!sc||!L||!R)return()=>{};const up=()=>{L.disabled=sc.scrollLeft<=2;R.disabled=sc.scrollLeft+sc.clientWidth>=sc.scrollWidth-2};
  const go=d=>{sc.scrollBy({left:d*Math.max(120,sc.clientWidth*0.7),behavior:'smooth'})};L.addEventListener('click',()=>go(-1));R.addEventListener('click',()=>go(1));
  sc.addEventListener('scroll',up,{passive:true});window.addEventListener('resize',up);setTimeout(up,300);return up}
-{const up2=arrows(document.querySelector('.bsc'),$('bsl'),$('bsr')),up1=arrows(document.querySelector('.bfs'),$('bfl'),$('bfr'));
+{const up2=arrows(document.querySelector('.bsc'),$('bsl'),$('bsr')),up1=arrows(document.querySelector('.bfs'),$('bfl'),$('bfr')),up3=arrows($('bgs'),$('bgl'),$('bgr'));
+ $('b-menu3').addEventListener('click',()=>{pref.menu3=pref.menu3===false;save();m3Ui();mgDraw();setTimeout(()=>{up2();up3()},80);msg(pref.menu3?'メニューを3段に：2段目の見出しを押すと、3段目にその項目が出ます':'メニューを2段に戻しました')});
+ function m3Ui(){$('b-menu3').textContent='メニュー '+(pref.menu3===false?'2段':'3段');$('b-menu3').classList.toggle('on',pref.menu3!==false)}m3Ui();
+ $('bgs').addEventListener('click',e=>{const b=e.target.closest('[data-mgs]');if(!b)return;pref.mgSel=pref.mgSel||{};pref.mgSel[pref.page]=+b.dataset.mgs;save();mgDraw();const sc=document.querySelector('.bsc');sc.scrollLeft=0;setTimeout(()=>{up2();up3()},80)});
+ document.querySelectorAll('.tabs').forEach(t=>t.addEventListener('click',()=>setTimeout(up3,120)));
  document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{const sc=document.querySelector('.bsc');sc.scrollLeft=0;try{b.scrollIntoView({inline:'nearest',block:'nearest'})}catch(_){}setTimeout(()=>{up1();up2()},80)}))}
 $('b-zo2').addEventListener('click',()=>zoomB(-ZSTEP));$('b-zi2').addEventListener('click',()=>zoomB(ZSTEP));
 $('b-stop').addEventListener('click',()=>{if(guide)stopGuide('案内を中止しました','案内を中止します');else msg('案内していません')});
@@ -5223,7 +5240,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612230905',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612231320',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
