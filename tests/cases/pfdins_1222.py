@@ -16,7 +16,7 @@ async def main():
     await E("document.getElementById('go').click()");await pg.wait_for_timeout(500)
     R="id=>{const e=document.getElementById(id);if(!e.getClientRects().length)return null;const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]}"
     a0=await E("(R=>['pi-spd','pi-adi','pi-alt','pi-hdgt'].map(R))("+R+")")
-    labs=await E("[...document.querySelectorAll('[data-ins]')].map(b=>b.textContent)")
+    labs=await E("[...document.querySelectorAll('.pg [data-ins]')].map(b=>b.textContent)")
     # 2026-12-23 総司令「コンパスや姿勢のオンオフはどうやるの？」：いつものメニュー（道路・鉄道・飛行機・天気・その他）の「その他」に並ぶ
     um=await pg.evaluate("(()=>{const t=[...document.querySelectorAll('.tabs [data-pg^=u]')].find(b=>b.textContent==='その他'),d=[...document.querySelectorAll('.tabs [data-pg^=u]')].find(b=>b.textContent==='道路');if(!t||!d)return null;const tx=id=>(document.querySelector('.bsc .pg[data-p='+id+']')||{}).textContent||'';return[tx(t.dataset.pg),tx(d.dataset.pg)]})()")
     print('OK inMenu' if um is None or (all(x in um[0] for x in ['方向板（小）','速度テープ ON','姿勢指示器 ON','高度テープ ON','方位テープ ON']) and all(x in um[1] for x in ['💴 高速と下道','🛣 出口を比べる'])) else 'NG inMenu %s'%[x[-300:] for x in um])
@@ -28,7 +28,7 @@ async def main():
     for k in ['adi','alt','hdgt']:await E(f"document.querySelector('[data-ins={k}]').click()")
     await pg.wait_for_timeout(200)
     a2=await E("(R=>['pi-spd','pi-adi','pi-alt','pi-hdgt'].map(R))("+R+")")
-    labs=await E("[...document.querySelectorAll('[data-ins]')].map(b=>b.textContent)")
+    labs=await E("[...document.querySelectorAll('.pg [data-ins]')].map(b=>b.textContent)")
     mt=await E("document.getElementById('mwrap').style.getPropertyValue('--mtop')")
     print('OK hideAll' if a2==[None]*4 and all(x.endswith('OFF') for x in labs) and mt=='0px' else 'NG hideAll %s %s %s'%(a2,labs,mt))
     for k in ['spd','adi','alt','hdgt']:await E(f"document.querySelector('[data-ins={k}]').click()")
@@ -49,5 +49,13 @@ async def main():
     await E("document.getElementById('mvpos-rst').click();document.querySelector('[data-ins=hdgt]').click()");await pg.wait_for_timeout(200)
     a5=await E("("+R+")('pi-adi')")
     print('OK reset' if a5==a0[1] else 'NG reset %s %s'%(a5,a0[1]))
+    # 2026-12-24 計器を長押しすると ON/OFF の画面が開き、そこで隠せる
+    await E("(()=>{const s=document.getElementById('start');if(s)s.remove();document.body.classList.remove('mvedit');for(const k of['spd','adi','alt','hdgt'])document.body.classList.remove('ni-'+k);__qa.setPref&&__qa.setPref({insOff:{}})})()")
+    await E("document.querySelectorAll('.sheet').forEach(x=>x.hidden=true)")
+    await E("(()=>{const e=document.getElementById('pi-adi');e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:10,clientY:10}))})()");await pg.wait_for_timeout(900)
+    op=await E("!document.getElementById('sh-mbtn').hidden")
+    await E("document.querySelector('#sh-mbtn [data-ins=hdgt]').click()");off=await E("document.body.classList.contains('ni-hdgt')")
+    await E("document.querySelector('#sh-mbtn [data-ins=hdgt]').click()")
+    print('OK longPress' if op and off else 'NG longPress %s %s'%(op,off))
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())

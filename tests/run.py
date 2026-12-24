@@ -95,7 +95,7 @@ CASES = [
 ('plan_1221', '運行予定：クルマ・公共交通機関の予定を作る／レポートで到着予想・途中と近くの人気店・人気スポット・イベント会場（Google は種類ごとに上限・同じ問い合わせは使い回す）／通勤経路の遅延／残り回数の表と月替わり／ゲストは自分のキーで別に数える', [r"OK carPlan",r"OK carReport",r"OK quotaTable",r"OK cached",r"OK ptPlan",r"OK limit",r"OK guestOwn",r"ERR \[\]"]),
 ('guest_1221', 'ゲスト版：初めての端末はゲスト・本番のデータを読まない書かない／OneDrive・Google を使わない・自分のキーで上限まで／本番はパスワード（違うと入れない）・本番⇄ゲストの切り替え／月替わりの表示', [r"OK newGuest",r"OK oldOwner",r"OK isolate",r"OK guestFree",r"OK guestOwn",r"OK wrongPass",r"OK toOwner",r"OK ownerNeedPass",r"OK ownerGoogle",r"OK toGuest",r"ERR \[\]"]),
 ('gplace_1221', 'Google 検索（中継・毎月1,000回で止める）：結果に電話番号・営業中、上に残り回数（消せる）、OFFや中継にキーが無いときは無料の検索', [r"OK google",r"OK noKeyFree",r"ERR \[\]"]),
-('vkuk_1223', '地図「くっきり」：白い地に色を絞った見やすい地図（道は縁取りなし・建物に影）。地図の候補を絞った端末にも一度だけ足す。道路・水・緑・建物など31色を設定で1つずつ変えられ、すぐ描き直す・元に戻せる', [r"OK candidate",r"OK style",r"OK colorLive",r"OK reset",r"ERR \[\]"]),
+('vkuk_1223', '地図「くっきり」：白い地に色を絞った見やすい地図（道は縁取りなし・建物に影）。地図の候補を絞った端末にも一度だけ足す。道路・水・緑・建物など31色を設定で1つずつ変えられ、すぐ描き直す・元に戻せる', [r"OK candidate",r"OK style",r"OK colorLive",r"OK reset",r"OK longPress",r"ERR \[\]"]),
  ('menu3_1223', 'メニュー3段：1段目＝道路・鉄道…、2段目＝見出し、3段目＝選んだ見出しの項目だけ。見出しはタブごとに覚える・項目は今までどおり動く・「メニュー 3段/2段」で戻せる', [r"OK three",r"OK switch",r"OK setting",r"OK remember",r"OK works",r"OK back2",r"ERR \[\]"]),
  ('zbxmv_1223', '🚧で動かした大地図の縮尺ボタンが、少したっても上か下に飛ばない・開き直しても残る', [r"OK stays",r"OK kept",r"ERR \[\]"]),
  ('hist_1222', '過去の運行：目的地ナビで着いたら目的地（★ごと）に50回まで残す・祝日/振替/国民の休日/年末年始/お盆を休日に・k近傍で「ふつう」「混んだ日」と早い時間帯・出発地が違う回は使わない・運行予定の一覧とレポートに出す', [r"OK holidays",r"OK record",r"OK skip",r"OK cap50",r"OK predict",r"OK origin",r"OK planRow",r"OK report",r"ERR \[\]"]),
