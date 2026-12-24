@@ -3308,7 +3308,13 @@ const MENU0={tabs:[
  {n:'その他',g:[{n:'地図',i:['#b-up','#b-base','#b-lay','#b-day','#b-rose','#b-rosem','#b-ins-spd','#b-ins-adi','#b-ins-alt','#b-ins-hdgt','#b-meas','#b-circ','#b-bnm','#b-strn','#b-adm','#b-relief','#b-pat','map:wx=fav','#b-zo','#b-zi']},{n:'設定',i:['#b-menued','#b-menu3','#b-set','#b-voice','#b-vol','#b-vc']},{n:'記録・システム',i:['#b-hist','#b-log','#b-log@2','#b-mnt','#b-wash','#b-sync','#b-exp2','#b-src','#b-cal','#b-ck','#b-cal2','sys:fx=wash','sys:fx=rain','sys:fx=park','sys:fx=tap','sys:fx=along','sys:fx=vpoi','#b-zo2','#b-zi2']}]}],hide:[]};
 /* 2026-12-17 あとから足したボタン（🚃 経路を選ぶ）は、自分で並べたメニューでも「電車」ボタンのすぐ後ろに入れる（未分類に落とさない） */
 function mMig(c){const has=k=>c.tabs.some(t=>t.g.some(g=>g.i.includes(k)))||(c.hide||[]).includes(k);for(const[k,after]of[['#b-trsel','#b-train'],['#b-lc','#b-xw'],['#b-xwshow','#b-lc'],['#b-dn','#b-wxg'],['#b-rlsch','#b-trsel'],['#b-plan','#b-dest'],['#b-menu3','#b-menued'],['#b-ins-spd','#b-rosem'],['#b-ins-adi','#b-ins-spd'],['#b-ins-alt','#b-ins-adi'],['#b-ins-hdgt','#b-ins-alt'],['#b-tcmp','#b-plan'],['#b-icx','#b-tcmp'],['#b-preset','#b-past'],['#b-circ','#b-meas'],['#b-bnm','#b-circ'],['#b-strn','#b-bnm'],['#b-adm','#b-strn'],['#b-relief','#b-adm']]){if(has(k))continue;ins:for(const t of c.tabs)for(const g of t.g){const i=g.i.indexOf(after);if(i>=0){g.i.splice(i+1,0,k);break ins}}}}   // 2026-12-23 1つ足すと抜けていたので、続けて足せるように
-const mCfg=()=>{const c=pref.menu2;if(c&&c.classic)return null;if(c&&Array.isArray(c.tabs)&&c.tabs.length){mMig(c);return c}return JSON.parse(JSON.stringify(MENU0))};
+/* 2026-12-24 総司令「その他に『地図』の見出しが無い（計器・方向板などのボタンが見つからない）。自動で戻して」：
+   自分で並べたメニューに「地図」の見出しが無いときは、一度だけ「その他」の先頭に作る。中身は初めのメニューの「地図」のボタンのうち、
+   ほかの見出しに入っていないもの（隠していたものは隠すのをやめて入れる）。ほかの見出しに置いたボタンはそのまま */
+function mMapG(c){if(c.mapG)return;c.mapG=1;if(c.tabs.some(t=>t.g.some(g=>g.n==='地図'))){save();return}
+ const M0=(MENU0.tabs.find(t=>t.n==='その他')||{g:[]}).g.find(g=>g.n==='地図');if(!M0)return;const inG=k=>c.tabs.some(t=>t.g.some(g=>g.i.includes(k)));
+ const it=M0.i.filter(k=>!inG(k));if(!it.length){save();return}c.hide=(c.hide||[]).filter(k=>!it.includes(k));const T=c.tabs.find(t=>t.n==='その他')||c.tabs[c.tabs.length-1];T.g.unshift({n:'地図',i:it});pref.menu2=c;save()}
+const mCfg=()=>{const c=pref.menu2;if(c&&Array.isArray(c.tabs)&&c.tabs.length&&!c.classic)try{mMig(c);mMapG(c)}catch(e){}if(c&&c.classic)return null;if(c&&Array.isArray(c.tabs)&&c.tabs.length){mMig(c);return c}return JSON.parse(JSON.stringify(MENU0))};
 const MPX=[];
 const MGR={};
 /* 3段メニュー：2段目に今のタブの見出し、3段目は選んだ見出しの項目だけ（見出しはタブごとに覚える） */
@@ -5316,7 +5322,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612241200',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612241440',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
