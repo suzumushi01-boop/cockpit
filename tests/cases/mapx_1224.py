@@ -49,6 +49,12 @@ async def main():
     await E("window.__qa.MX.st.h=0");await E("(()=>{try{__qa.hdgSet&&__qa.hdgSet(180)}catch(e){}})()")
     vis=[ (r-0)%360 for _,r in s0]
     print('OK street' if ok1 and all(-90<((v+180)%360-180)<=90 for v in vis) else 'NG street %s'%s0)
+    # 回帰（2026-12-25）：OFF にしたら文字が地図から消える・地図を動かしても戻らない・もう一度 ON で出る
+    cnt="[document.querySelectorAll('.bnm').length,document.querySelectorAll('.stnm').length]"
+    f0=await E(cnt);await E("['b-bnm','b-strn'].forEach(i=>document.getElementById(i).click())");await pg.wait_for_timeout(200);f1=await E(cnt)
+    await E("__qa.bigM().panBy([5,5],{animate:false})");await pg.wait_for_timeout(800);f2=await E(cnt)
+    await E("['b-bnm','b-strn'].forEach(i=>document.getElementById(i).click())");await pg.wait_for_timeout(1500);f3=await E(cnt)
+    print('OK offClears' if min(f0)>0 and f1==[0,0] and f2==[0,0] and min(f3)>0 else 'NG offClears %s %s %s %s'%(f0,f1,f2,f3))
     # 行政区分：線を重ね、タップで囲む（町丁目を選ぶ）
     await E("document.getElementById('b-adm').click()");await pg.wait_for_timeout(1200)
     lines=await E("__qa.MX.adm.L.getLayers().length")
