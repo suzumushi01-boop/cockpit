@@ -55,6 +55,7 @@ CASES = [
  ('map_bases', '地図の種類の追加（航空写真・地形〔色別標高＋陰影〕・夜〔黒地〕・明治の低湿地）：順に切り替えて正しいタイルを読み、出典を出す', [r"OK cycleAll", r"OK tiles", r"OK attribution", r"OK darkClass", r"ERR \[\]"]),
  ('map_clean', '地図「すっきり」（明るい灰色の地・白い道路・細い道の名前と小さな目印は出さない）と「ネイビー」（紺の地に建物の形・白い文字）：実際の Liberty の層で確かめる', [r"OK colors", r"OK lessClutter", r"OK railNotWhite", r"OK navy", r"OK inCycle", r"ERR \[\]"]),
  ('layout_one', '画面の分け方：縦向き・横向きそれぞれで2画面（大地図＋小地図）か1画面（大地図だけ）を選べて、向きごとに覚える', [r"OK portraitTwo", r"OK portraitOne", r"OK landscapeKeepsOwn", r"OK landscapeOne", r"OK remembered", r"ERR \[\]"]),
+ ('satg_1224', '写真くっきり：写真を少し暗く・くっきり、道は半透明の線（黒の薄い縁）、文字は白に黒ふち、z20まで寄れる、写真の明るさ・道の濃さを設定で変えられる', [r"OK candidate", r"OK style", r"OK zoom20", r"OK slider", r"ERR \[\]"]),
  ('tap_1224', '画面の感度：指が少しずれても（16pxまで）ボタンは1回だけ押される・大きくずれたら押さない・長押しは今までどおり', [r"OK still", r"OK wobble", r"OK swipe", r"OK longHold", r"OK loaded", r"ERR \[\]"]),
  ('gocard_1224', '🚀 出発カード：よく行く目的地を回数順に・今出たら何時に着く（過去の運行）・着くころの目的地の雨（目的地の座標だけ）・高速と下道は押したときだけ測る・★からも開ける', [r"OK order", r"OK arrive", r"OK rain", r"OK noGoogle", r"OK wxDestOnly", r"OK noHist", r"OK measure", r"OK fromFav", r"OK inMenu", r"ERR \[\]"]),
  ('menumap_1224', '自分で並べたメニューに「地図」の見出しが無いとき、一度だけ「その他」に戻す（ほかに置いたボタンはそのまま・隠したものは出す）', [r"OK added", r"OK unhid", r"OK once", r"OK ui", r"ERR \[\]"]),
