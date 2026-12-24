@@ -784,7 +784,7 @@ function mkView(id,el,wrap){
  v.dots=L.polyline([],{color:'#fff',weight:5,opacity:.95,dashArray:'0 16',lineCap:'round',interactive:false}).addTo(m);
  v.ship=L.marker([st.lat,st.lon],{interactive:false,icon:L.divIcon({className:'ship',iconSize:[40,40],iconAnchor:[20,20],html:SHIP})}).addTo(m);
  setTimeout(()=>vInit(v),0);
- m.on('zoomend',()=>{if(id==='mini'&&lgFitV){lgFitV.z=m.getZoom();lgFitV.c=m.getCenter();rng();return}if(id==='mini'&&miniFit()){rng();return}cfg.z=m.getZoom();save();m.setView(ctrOf(id),cfg.z,{animate:false});rng();if(typeof drawAc==='function'&&cfg.wx.ac)drawAc();if(cfg.wx.fav)try{drawFav()}catch(e){}});
+ m.on('zoomend',()=>{if(id==='mini'&&lgFitV){lgFitV.z=m.getZoom();lgFitV.c=m.getCenter();rng();return}if(id==='mini'&&miniFit()){rng();return}cfg.z=m.getZoom();save();m.setView(ctrOf(id),cfg.z,{animate:false});rng();if(typeof drawAc==='function'&&cfg.wx.ac)try{drawAc()}catch(e){}if(cfg.wx.fav)try{drawFav()}catch(e){}});   // 起動の途中（飛行機の準備より前）に縮尺が変わっても止まらない
  return v;
 }
 
@@ -990,7 +990,7 @@ const nightOf=cm=>cm==='夜'||(cm==='AUTO'&&isNightSun);
 function applyView(v){
  try{const b0=BASEDEF.find(b=>b.n===v.cfg.base),A=b0&&b0.fb&&GQ.all&&GQ.all[b0.ef?'etile':'gtile'];if(A&&A.month===ptMonth()&&A.used>=A.limit){v.cfg.base='写真くっきり';setTimeout(()=>msg(`${b0.n}は今月の無料分を使い切ったので、国土地理院の「写真くっきり」にしました`),0)}}catch(e){}   // 使い切っているのが分かっていれば、最初から出さない
  const c=v.cfg,m=v.m,bi=Math.max(0,BASEDEF.findIndex(b=>b.n===c.base));
- {const mz=BASEDEF[bi].mz||18;if(m.getMaxZoom()!==mz){m.setMaxZoom(mz);if(m.getZoom()>mz)m.setZoom(mz,{animate:false})}}   // 写真くっきりだけ z20 まで寄れる
+ {const mz=BASEDEF[bi].mz||18;if(m.getMaxZoom()!==mz){if(m.getZoom()>mz)setTimeout(()=>{try{m.setMaxZoom(BASEDEF[Math.max(0,BASEDEF.findIndex(b=>b.n===c.base))].mz||18)}catch(e){}},0);else m.setMaxZoom(mz)}}   // 写真くっきりなどは z20 まで寄れる。縮める（寄りすぎを戻す）のは起動が終わってから（2026-12-25 起動が止まった件：起動中に縮尺が変わると飛行機の準備前に描こうとしていた）
  const useV=!!(v.vm&&!v.vfail&&BASEDEF[bi].vs);if(useV)vSetBase(v,BASEDEF[bi]);else if(v.vd)v.vd.style.display='none';
  v.bases.forEach((l,i)=>{if(i===bi&&!useV){if(!m.hasLayer(l))m.addLayer(l);l.bringToBack()}else m.removeLayer(l)});
  for(const k in v.hz){if(c.hz[k])m.addLayer(v.hz[k]);else m.removeLayer(v.hz[k]);v.hz[k].eachLayer(l=>l.setOpacity(c.op))}
@@ -5387,7 +5387,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612250023',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612250055',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}

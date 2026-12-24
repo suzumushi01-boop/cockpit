@@ -24,6 +24,22 @@ async def main():
     await pg.evaluate("window.__booted=0;window.dispatchEvent(new ErrorEvent('error',{message:'test boom',lineno:12}))")
     t=await pg.evaluate("document.getElementById('startv').textContent")
     print('OK showErr' if '起動エラー' in t and 'test boom' in t else 'NG showErr %s'%t)
+    # 2026-12-25（2回目）起動中に縮尺が変わると、飛行機の準備より前に描こうとして止まっていた（写真くっきりで z20 にしていた地図など）。どの地図・z20・重ね表示ぜんぶでも起動できること
+    names=await pg.evaluate("__qa&&__qa.BASEDEF?__qa.BASEDEF.map(b=>b.n):null") if False else None
+    await ctx.close()
+    bad=[]
+    NAMES=['写真くっきり（Esri）','写真くっきり','くっきり','標準','航空写真','航空写真＋道路','Google 航空写真','Google 地図','地形','夜','道路','淡色']
+    for n in NAMES:
+      c2=await b.new_context(viewport={'width':390,'height':844});p2=await c2.new_page();e2=[];p2.on('pageerror',lambda e:e2.append(str(e)[:120]))
+      await p2.route('**/*',route)
+      W={'ac':True,'fav':True,'rain':True,'tr':True,'rail':True}
+      pref={'eTiles':True,'gTiles':True,'v':{'big':{'base':n,'z':20,'wx':W},'mini':{'base':n,'z':20,'wx':W}}}
+      await c2.add_init_script("localStorage.setItem('cockpitnav',%s)"%json.dumps(json.dumps(pref,ensure_ascii=False)))
+      await p2.goto('https://app/');await p2.wait_for_timeout(1200)
+      v=await p2.evaluate("(document.getElementById('startv')||{}).textContent")
+      if not v.startswith('Ver.') or e2:bad.append((n,v,e2[:1]))
+      await c2.close()
+    print('OK bootAllBases' if not bad else 'NG bootAllBases %s'%bad)
     print('ERR',errs[:2])
     await b.close()
 asyncio.run(main())
