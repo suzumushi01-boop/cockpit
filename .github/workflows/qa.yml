@@ -39,9 +39,14 @@ concurrency:
   group: qa-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  qa:
+  # 2026-12-24 総司令「自動検査、長いよね」：1台で順番に流すと25〜40分かかり時間切れも出たので、4台に分けて同時に流し、最後に1つの結果にまとめる
+  shard:
     runs-on: ubuntu-24.04   # Playwright 1.48 の WebKit が動く版に固定（ubuntu-latest は 26.04 で部品が入らない・第052号）
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,15 +63,43 @@ jobs:
           mkdir -p /tmp/qa-nm && cd /tmp/qa-nm && npm init -y >/dev/null && npm i leaflet@1.9.4 maplibre-gl@4.7.1 >/dev/null
           python -m pip install playwright==1.48.0
           python -m playwright install --with-deps chromium webkit
-      - name: 検査
+      - name: 検査（分担）
         env:
           QA_NM: /tmp/qa-nm/node_modules
           QA_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD~1' }}
           QA_OUT: /tmp/qa-shots
           QA_WEBKIT: '1'
+          QA_SHARD: ${{ matrix.shard }}/4
         run: |
           mkdir -p /tmp/qa-shots
-          python tests/run.py --out qa-result.json
+          python tests/run.py --out qa-part-${{ matrix.shard }}.json
+      - name: 分担の結果を渡す
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-part-${{ matrix.shard }}-${{ github.sha }}
+          path: |
+            qa-part-${{ matrix.shard }}.json
+            /tmp/qa-shots/**
+          retention-days: 90
+  qa:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: qa-part-*-${{ github.sha }}
+          path: parts
+          merge-multiple: true
+      - name: 検査の結果をまとめる
+        run: |
+          python tests/run.py --out qa-result.json --merge parts/qa-part-0.json parts/qa-part-1.json parts/qa-part-2.json parts/qa-part-3.json
       - name: 結果を保存（Artifacts）
         if: always()
         uses: actions/upload-artifact@v4
@@ -75,7 +108,6 @@ jobs:
           path: |
             qa-result.json
             qa-result.md
-            /tmp/qa-shots/**
           retention-days: 90
       - name: 結果を表示
         if: always()

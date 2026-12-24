@@ -220,17 +220,24 @@ def build_check(base_ref):
 def main():
     out = 'qa-result.json'
     if '--out' in sys.argv: out = sys.argv[sys.argv.index('--out') + 1]
+    if '--merge' in sys.argv: return merge(sys.argv[sys.argv.index('--merge') + 1:], out)
+    # 2026-12-24 総司令「自動検査、長いよね」：QA_SHARD=i/n で n 台に分けて同時に流す（i 番目の台は i, i+n, i+2n… 番目の試験だけ）。静的な確認は 0 番の台だけ
+    sh = os.environ.get('QA_SHARD');si, sn = (int(x) for x in sh.split('/')) if sh else (0, 1)
     base = os.environ.get('QA_BASE')
     env = dict(os.environ, QA_INDEX=INDEX, QA_DIR=QA, QA_OUT=os.environ.get('QA_OUT', '/tmp'))
     items = []
-    t0 = time.time(); r, why = syntax(); items.append({'name': 'JavaScript の構文', 'result': r, 'why': why, 'mode': 'static', 'required': True, 'ms': int((time.time() - t0) * 1000)})
-    r, why = swallowed(); items.append({'name': '回帰：コメントにコードが飲み込まれていない', 'result': r, 'why': why, 'mode': 'static', 'ms': 0, 'required': True})
-    r, why = registry_check(); items.append({'name': '検査の登録一覧とファイルが1対1（重複なし）', 'result': r, 'why': why, 'mode': 'static', 'ms': 0, 'required': True})
-    r, why = env_check(); items.append({'name': '回帰：本番配備と自動検査で Python・playwright の版が同じ（第049号）', 'result': r, 'why': why, 'mode': 'static', 'ms': 0, 'required': True})
-    r, why = strip_check(); items.append({'name': '本番配備で検査用の窓口を取り除ける', 'result': r, 'why': why, 'mode': 'static', 'ms': 0, 'required': True})
-    build, r, why = build_check(base); items.append({'name': 'BUILD の更新', 'result': r, 'why': why, 'mode': 'static', 'ms': 0})
+    t0 = time.time()
+    if si == 0:
+     r, why = syntax(); items.append({'name': 'JavaScript の構文', 'result': r, 'why': why, 'mode': 'static', 'required': True, 'ms': int((time.time() - t0) * 1000)})
+     r, why = swallowed(); items.append({'name': '回帰：コメントにコードが飲み込まれていない', 'result': r, 'why': why, 'mode': 'static', 'ms': 0, 'required': True})
+     r, why = registry_check(); items.append({'name': '検査の登録一覧とファイルが1対1（重複なし）', 'result': r, 'why': why, 'mode': 'static', 'ms': 0, 'required': True})
+     r, why = env_check(); items.append({'name': '回帰：本番配備と自動検査で Python・playwright の版が同じ（第049号）', 'result': r, 'why': why, 'mode': 'static', 'ms': 0, 'required': True})
+     r, why = strip_check(); items.append({'name': '本番配備で検査用の窓口を取り除ける', 'result': r, 'why': why, 'mode': 'static', 'ms': 0, 'required': True})
+     build, r, why = build_check(base); items.append({'name': 'BUILD の更新', 'result': r, 'why': why, 'mode': 'static', 'ms': 0})
+    else: build = re.search(r"const BUILD='(\d+)'", open(INDEX, encoding='utf-8').read()).group(1)
     only = os.environ.get('QA_ONLY', '').split(',') if os.environ.get('QA_ONLY') else None
-    for f, name, pats in CASES:
+    for ci, (f, name, pats) in enumerate(CASES):
+        if ci % sn != si: continue
         if only and f not in only: items.append({'name': name, 'case': f, 'result': 'SKIP', 'why': '今回は対象外', 'mode': 'mock', 'required': True}); continue
         t0 = time.time();tries = 0
         while True:
@@ -252,6 +259,24 @@ def main():
         except subprocess.TimeoutExpired:
             res, why = 'BLOCKED', '時間切れ（240秒×2回）\n' + (partial or '')[-1500:]
         items.append({'name': name, 'case': f, 'result': res, 'why': (('（時間切れのため1回やり直し）' if tries > 1 else '') + why).strip(), 'mode': 'mock', 'required': True, 'tries': tries, 'ms': int((time.time() - t0) * 1000)})
+    return report(items, build, out, sh)
+
+def merge(files, out):
+    # 分けて流した結果を1つにまとめる。どの台の結果にも無い試験は BLOCKED（台が止まった・結果が上がらなかった）
+    items, build, got = [], None, {}
+    for fn in files:
+        try: J = json.load(open(fn, encoding='utf-8'))
+        except Exception as e: items.append({'name': f'結果ファイル {os.path.basename(fn)}', 'result': 'BLOCKED', 'why': str(e), 'mode': 'static', 'required': True, 'ms': 0}); continue
+        build = build or J.get('build')
+        for i in J.get('items', []):
+            if i.get('case'): got[i['case']] = i
+            else: items.append(i)
+    if not any(i['name'] == 'JavaScript の構文' for i in items): items.append({'name': '静的な確認（0番の台）', 'result': 'BLOCKED', 'why': '0番の台の結果がない', 'mode': 'static', 'required': True, 'ms': 0})
+    for f, name, pats in CASES:
+        items.append(got.get(f) or {'name': name, 'case': f, 'result': 'BLOCKED', 'why': 'この試験を流した台の結果がない（時間切れ・途中で止まった）', 'mode': 'mock', 'required': True, 'ms': 0})
+    return report(items, build, out, None)
+
+def report(items, build, out, sh):
     commit = os.environ.get('GITHUB_SHA') or subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True, cwd=ROOT).stdout.strip()
     at = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
     STATES = ('PASS', 'FAIL', 'BLOCKED', 'SKIP', 'HUMAN_REQUIRED')
@@ -259,7 +284,7 @@ def main():
            'at': at, 'apiCalls': {'live': 0}, 'summary': {k: sum(1 for i in items if i['result'] == k) for k in STATES}, 'items': items}
     json.dump(rep, open(out, 'w'), ensure_ascii=False, indent=1)
     icon = {'PASS': '◯ PASS', 'FAIL': '✕ FAIL', 'BLOCKED': '？ BLOCKED', 'SKIP': '－ SKIP', 'HUMAN_REQUIRED': '👤 HUMAN_REQUIRED'}
-    lines = [f"## 自動検査（模擬応答）BUILD {build}", '', '・'.join(f"{k} {rep['summary'][k]}" for k in STATES), '', '| 結果 | 項目 | 時間 |', '|---|---|---|']
+    lines = [f"## 自動検査（模擬応答）BUILD {build}" + (f"（分担 {sh}）" if sh else ''), '', '・'.join(f"{k} {rep['summary'][k]}" for k in STATES), '', '| 結果 | 項目 | 時間 |', '|---|---|---|']
     for i in items: lines.append(f"| {icon[i['result']]} | {i['name']} | {i.get('ms', 0) / 1000:.0f}秒 |")
     bad = [i for i in items if i['result'] in ('FAIL', 'BLOCKED') or (i.get('required') and i['result'] in ('SKIP', 'HUMAN_REQUIRED'))]   # 必須の HUMAN_REQUIRED も合格にしない（第046号）
     if bad:
@@ -269,7 +294,9 @@ def main():
     lines += ['', '実際の通信・APIキー・位置情報は使っていません（すべて模擬応答）。必須の項目が FAIL・BLOCKED・SKIP のときは不合格です。']
     open(os.path.splitext(out)[0] + '.md', 'w').write('\n'.join(lines))
     print('\n'.join(lines))
-    sys.exit(1 if bad or not any(i['result'] == 'PASS' for i in items if i.get('case')) else 0)   # 必須の試験が失敗・実行されなかったら不合格
+    code = 1 if bad or not any(i['result'] == 'PASS' for i in items if i.get('case')) else 0
+    if sh: return 0   # 分担の台は結果を出すだけ。合否はまとめる係（--merge）が決める
+    sys.exit(code)   # 必須の試験が失敗・実行されなかったら不合格
 
 if __name__ == '__main__':
     main()
