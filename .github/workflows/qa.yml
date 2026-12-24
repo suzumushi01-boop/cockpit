@@ -67,20 +67,18 @@ jobs:
         env:
           QA_NM: /tmp/qa-nm/node_modules
           QA_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD~1' }}
-          QA_OUT: /tmp/qa-shots
+          QA_OUT: /tmp/qa-out/shots
           QA_WEBKIT: '1'
           QA_SHARD: ${{ matrix.shard }}/4
         run: |
-          mkdir -p /tmp/qa-shots
-          python tests/run.py --out qa-part-${{ matrix.shard }}.json
+          mkdir -p /tmp/qa-out/shots
+          python tests/run.py --out /tmp/qa-out/qa-part-${{ matrix.shard }}.json
       - name: 分担の結果を渡す
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: qa-part-${{ matrix.shard }}-${{ github.sha }}
-          path: |
-            qa-part-${{ matrix.shard }}.json
-            /tmp/qa-shots/**
+          path: /tmp/qa-out/   # 1つの置き場にまとめる（置き場が2つだと、上げた中の道筋が深くなり、まとめ係が見つけられなかった）
           retention-days: 90
   qa:
     needs: shard
