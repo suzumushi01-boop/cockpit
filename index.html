@@ -6501,7 +6501,7 @@ function jzEnter(tg,label){if(JZ.on){JZ.tg=tg;return}if(Date.now()-JZ.offAt<2000
  const v=V.big;JZ.save={base:v.cfg.base,z:v.m.getZoom()};pref.jzSave=JZ.save;JZ.base=photoPick();JZ.on=true;JZ.tg=tg;JZ.n++;
  jzSet(JZ.base,Math.max(18,JZ.save.z));msg(`🔍 ${label}：写真で拡大します（${JZ.base}）`)}
 /* 案内中：曲がる所すべて。tg.at は経路の上の位置（m） */
-function jzTick(g,bi,nt,dn,at){if(!jzOk()||!window.__booted)return;if(at==null)at=g.cum[bi];
+function jzTick(g,bi,nt,dn,at){if(!jzOk()||!window.__booted||!st.gps||!isFinite(dn==null?0:dn))return;if(at==null)at=g.cum[bi];
  const slow=(+st.spd||0)<=10;
  if(JZ.on&&JZ.tg&&JZ.tg.kind==='turn'){if(at-JZ.tg.at<100||slow)return;
   if(nt&&dn!=null&&dn<=300){JZ.tg={kind:'turn',at:g.cum[nt.i]};return}   // 次の曲がる所が近い：戻さずにそのまま
