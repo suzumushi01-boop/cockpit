@@ -55,6 +55,7 @@ CASES = [
  ('map_bases', '地図の種類の追加（航空写真・地形〔色別標高＋陰影〕・夜〔黒地〕・明治の低湿地）：順に切り替えて正しいタイルを読み、出典を出す', [r"OK cycleAll", r"OK tiles", r"OK attribution", r"OK darkClass", r"ERR \[\]"]),
  ('map_clean', '地図「すっきり」（明るい灰色の地・白い道路・細い道の名前と小さな目印は出さない）と「ネイビー」（紺の地に建物の形・白い文字）：実際の Liberty の層で確かめる', [r"OK colors", r"OK lessClutter", r"OK railNotWhite", r"OK navy", r"OK inCycle", r"ERR \[\]"]),
  ('layout_one', '画面の分け方：縦向き・横向きそれぞれで2画面（大地図＋小地図）か1画面（大地図だけ）を選べて、向きごとに覚える', [r"OK portraitTwo", r"OK portraitOne", r"OK landscapeKeepsOwn", r"OK landscapeOne", r"OK remembered", r"ERR \[\]"]),
+ ('guestod_1225', 'ゲスト版（OneDrive を使わない）では、起動の自動検査で「OneDriveの認証状態に異常」と出さない（見送り）。本番は今までどおり確かめる', [r"OK guestSkip", r"OK ownerCheck", r"ERR \[\]"]),
  ('gsp_1225', '国土地理院の写真を OneDrive で共有：交差点で拡大した所の周り（z16〜18）を包みにして置く・二度置かない・毎日はじめて開いたときにほかの端末の包みを取り込む・60日より古い包みは消す・Esri/Google は置かない', [r"OK upload", r"OK noDup", r"OK download", r"OK oldDeleted", r"OK oncePerDay", r"OK gsiOnly", r"OK setting", r"ERR \[\]"]),
  ('tilesw_1225', '地図の画像をためる（tile-sw.js）：国土地理院・OpenFreeMap・中継の Esri/Google の画像だけためて次から使う・アプリ本体や問い合わせはためない', [r"OK tiles", r"OK notApp", r"ERR \[\]"]),
  ('jz_1225', '交差点の手前だけ自動で詳細表示（緩めた形）：案内中は曲がる所すべて・案内なしは信号のある交差点の300m手前で写真（Esri→Google→国土地理院・残り1割で次へ）に拡大・100m過ぎたら元に戻す・戻した直後20秒は切り替えない・時速10km以下は戻さない・続くときはそのまま次へ・案内終了で戻す・使い切りでも止まらない・オンオフ', [r"OK farNo", r"OK nearOn", r"OK keepUntil100", r"OK backAfter", r"OK cooldown", r"OK everyTurn", r"OK slowKeep", r"OK quota", r"OK stopBack", r"OK fallSafe", r"OK chain", r"OK freeSig", r"OK onoff", r"ERR \[\]"]),

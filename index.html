@@ -5390,7 +5390,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612250310',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612250725',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
@@ -5917,7 +5917,7 @@ async function qaCheck(){const I={},now=wxNow(),hr=+jst(Date.now()).slice(11,13)
  put('build','BUILDと配備版の一致',await qaBuildChk(),'live');
  put('gps','GPSの取得状態・精度',st.demo&&gpsErr&&gpsErr.code===1?['FAIL','位置情報が許可されていない（デモ表示中）',1]:st.demo?['SKIP','デモ表示中']:!st.gps?['BLOCKED','まだ位置を受け取っていない'+(gpsErr?'（エラー '+gpsErr.code+'）':'')]:
   accOk(st.acc)?['PASS','取得中・精度 約'+Math.round(st.acc)+'m',0,{acc:Math.round(st.acc)}]:st.acc==null||!isFinite(st.acc)?['BLOCKED','取得中・精度が不明（停車中とはみなさない）']:['FAIL','取得中・精度が低い 約'+Math.round(st.acc)+'m（屋内・地下なら正常）',0,{acc:Math.round(st.acc)}]);   // 位置そのものは記録しない
- put('od','OneDriveの認証状態',!pref.odClient?['SKIP','OneDrive 未設定']:odNeed?['FAIL','サインインの更新が必要（止まったら自動で行います）',1]:!odAcct?['FAIL','サインインしていない（記録がOneDriveに送られません）',1]:
+ put('od','OneDriveの認証状態',!pref.odClient?['SKIP','OneDrive 未設定']:window.CN_GUEST&&(pref.gOd!==1||window.CN_TRY)?['SKIP','ゲスト版（OneDrive は使わない設定）']:odNeed?['FAIL','サインインの更新が必要（止まったら自動で行います）',1]:!odAcct?['FAIL','サインインしていない（記録がOneDriveに送られません）',1]:
   odRes&&!odRes.ok&&Date.now()-odRes.at<600e3?['FAIL','サインイン中・直近の同期に失敗（'+keyRedact(odRes.why)+'）',0]:['PASS','サインイン中'+(odRes&&odRes.ok?'・同期 '+fmtT(odRes.at):'')]);   // アカウント名は記録しない
  {const lg=Object.keys(lgB).filter(k=>lgB[k].dirty),wx=Object.values(wxL.f).filter(F=>F.dirty).length,dw=Object.values(dwL).filter(D=>D.dirty).length,pk=Object.values(pkL).filter(M=>M.dirty).length,sq=Object.values(lgQ).filter(Q=>Q.dirty).length;
   let qq=[];try{qq=JSON.parse(localStorage.getItem(QAQK)||'[]')}catch(e){}
