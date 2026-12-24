@@ -136,6 +136,27 @@ export default {
       }
       const out = new Response(res.body, res); for (const [k2, v] of Object.entries(cors)) out.headers.set(k2, v); return out;
     }
+    // 2026-12-24 総司令「Esri をやる。無料枠内しか見れないようにして、いざという時は切り替えたい」：
+    //   Esri の航空写真（World Imagery）をここで中継する。キーは秘密の値 ESRI_KEY（アプリには入れない）。Esri に取りに行った枚数だけ数え、毎月の無料分（200万枚）で止める（止めたら 429 → アプリが国土地理院の写真に切り替える）
+    if (u.pathname.startsWith('/etile/')) {
+      const E = (st, e) => new Response(JSON.stringify({ error: e }), { status: st, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+      if (!env.ESRI_KEY || !env.QUOTA) return E(503, 'nokey');
+      if (!await ownerOk(req, env)) return E(401, 'auth');
+      const m = /^\/etile\/(\d{1,2})\/(\d+)\/(\d+)$/.exec(u.pathname); if (!m) return E(400, 'bad');
+      const [, z, x, y] = m; if (+z > 19) return E(400, 'bad');
+      const ck = new Request(`https://cache.local/etile/${z}/${x}/${y}`), cache = caches.default;
+      let res = await cache.match(ck);
+      if (!res) {
+        const t = await (await env.QUOTA.get(env.QUOTA.idFromName('etile')).fetch('https://q/take?limit=' + glim(env, 'etile'))).json();
+        if (!t.ok) return E(429, 'limit');
+        const r = await fetch(`https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?token=${enc(env.ESRI_KEY)}`);
+        const ct = r.headers.get('Content-Type') || '';
+        if (!r.ok || !ct.startsWith('image/')) return E(r.status === 404 ? 404 : 502, 'esri');
+        res = new Response(r.body, { headers: { 'Content-Type': ct, 'Cache-Control': 'public, max-age=86400' } });
+        ctx.waitUntil(cache.put(ck, res.clone()));
+      }
+      const out = new Response(res.body, res); for (const [k2, v] of Object.entries(cors)) out.headers.set(k2, v); return out;
+    }
     if (u.pathname === '/tle') {
       const g = u.searchParams.get('g') || '';
       if (!['stations', 'weather', 'visual'].includes(g)) {
@@ -249,6 +270,7 @@ const GK = {
   gaerial: { free: 5000 },  // 空からの動画（Aerial View・Pro。米国の住所だけ）
   gsv: { free: 10000 },     // ストリートビューの写真（Static Street View・Essentials。下調べの metadata は0円）
   gtile: { free: 100000 },  // Google の地図の画像（Map Tiles 2D・Essentials）
+  etile: { free: 2000000 }, // 2026-12-24 Esri の航空写真（ArcGIS Location Platform の地図の画像・毎月200万枚まで無料）。キーは秘密の値 ESRI_KEY
 };
 const glim = (env, k) => Math.max(0, Math.min(GK[k].free, +(env['LIMIT_' + k.toUpperCase()] || (k === 'gplace' ? env.GPLACES_LIMIT : 0) || GK[k].free)));
 const ll = (p, n) => Array.isArray(p) && isFinite(p[0]) && isFinite(p[1]) && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180 && (p[0] || p[1]) ? { latitude: +(+p[0]).toFixed(n || 3), longitude: +(+p[1]).toFixed(n || 3) } : null;
