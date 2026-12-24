@@ -662,6 +662,8 @@ body.trnon #nd>.tgtb{bottom:96px!important}
 /* 2026-12-24 総司令「他のアプリよりも画面の感度が悪い」：iPhone は指が少しでもずれる（車の揺れ・横に流れるメニュー）とボタンの「クリック」を取り消してしまう。
    ボタンは指を離した瞬間に押したことにする（16px までのずれは許す・0.5秒より長い押し方は長押しの機能があるので今までどおり）。あとから来る本来のクリックは二重にならないよう捨てる。
    入力欄・地図そのもの・🚧の移動中は今までどおり */
+/* 2026-12-25 総司令「バージョンが出なくなった・開けても固まってる」：起動の途中で止まったら、スタート画面にその理由（エラーの文と行）を出す。原因がすぐ分かるように */
+window.addEventListener('error',e=>{if(window.__booted)return;try{const t=`起動エラー：${String(e.message||e.error||'').slice(0,160)}（${e.lineno||'?'}行）`;window.__bootErr=t;const f=()=>{const v=document.getElementById('startv');if(v){v.textContent=t;v.style.color='#ff6b6b'}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f()}catch(_){}});
 (()=>{let d=null,skip=null,skipT=0;const SEL='button,[role=button],.tab,[data-pg]';
  const ok=t=>t&&!t.disabled&&!t.closest('input,select,textarea,label,.leaflet-pane,.leaflet-control-container')&&!document.body.classList.contains('mvedit');
  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!e.isPrimary){d=null;return}const t=e.target.closest&&e.target.closest(SEL);d=ok(t)?{t,x:e.clientX,y:e.clientY,at:Date.now()}:null},true);
@@ -1483,8 +1485,8 @@ const OLDK='trkOld';let oldT=[];try{oldT=JSON.parse(localStorage.getItem(OLDK)||
 const pastEver=()=>pref.pastEver!==false;
 function oldPut(){for(let i=0;i<5;i++){try{localStorage.setItem(OLDK,JSON.stringify(oldT));return}catch(e){oldT.sort((a,b)=>a.e-b.e);oldT.splice(0,Math.ceil(oldT.length/10)||1)}}}   // 入りきらないときは古い方から少しずつ手放す
 const rnd5=P=>P.map(q=>[Math.round(q[0]*1e5)/1e5,Math.round(q[1]*1e5)/1e5]);
-{const gone=trips.filter(t=>t&&Array.isArray(t.pts)&&!(t.keep||Date.now()-t.end<60*DAY));
- if(gone.length&&pastEver()){const have=new Set(oldT.map(o=>o.k));for(const t of gone){const k=(pref.devId||'me')+':'+t.id;if(have.has(k)||t.pts.length<2)continue;oldT.push({k,e:t.end,p:rnd5(dpSimp(t.walk?t.pts:despike(t.pts),15)),w:t.walk?1:0,tr:t.train?1:0})}oldPut()}}
+try{const gone=trips.filter(t=>t&&Array.isArray(t.pts)&&!(t.keep||Date.now()-t.end<60*DAY));   // 2026-12-25 起動が止まった件：古い記録に欠けた点があっても起動を止めない（点を確かめてから間引く・失敗しても先へ進む）
+ if(gone.length&&pastEver()){const have=new Set(oldT.map(o=>o.k));for(const t of gone){try{const k=(pref.devId||'me')+':'+t.id,P=t.pts.filter(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])&&q[0]!==null&&q[1]!==null);if(have.has(k)||P.length<2)continue;oldT.push({k,e:t.end,p:rnd5(dpSimp(t.walk?P:despike(P),15)),w:t.walk?1:0,tr:t.train?1:0})}catch(e){}}oldPut()}}catch(e){console.warn('trkOld',e)}
 trips=trips.filter(t=>t&&Array.isArray(t.pts)&&(t.keep||Date.now()-t.end<60*DAY));
 function hSave(){for(let n=0;n<50;n++){try{localStorage.setItem(HKEY,JSON.stringify(trips));hDirty=false;return}catch(e){const i=trips.findIndex(t=>!t.keep&&t!==cur);if(i<0)return;trips.splice(i,1)}}}
 function hAdd(lat,lon){
@@ -5385,8 +5387,8 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612242320',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
-{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
+const BUILD='202612250015',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
 $('newver').addEventListener('click',()=>{location.replace(location.pathname+'?u='+Date.now())});
