@@ -100,7 +100,7 @@ CASES = [
  ('zbxmv_1223', '🚧で動かした大地図の縮尺ボタンが、少したっても上か下に飛ばない・開き直しても残る', [r"OK stays",r"OK kept",r"ERR \[\]"]),
  ('hist_1222', '過去の運行：目的地ナビで着いたら目的地（★ごと）に50回まで残す・祝日/振替/国民の休日/年末年始/お盆を休日に・k近傍で「ふつう」「混んだ日」と早い時間帯・出発地が違う回は使わない・運行予定の一覧とレポートに出す', [r"OK holidays",r"OK record",r"OK skip",r"OK cap50",r"OK predict",r"OK origin",r"OK planRow",r"OK report",r"ERR \[\]"]),
  ('toll_1222', '高速と下道：運行予定の保存時・ナビ開始時に Google で高速（時間・ETC料金）と下道（時間・渋滞）を測り、時間の値打ちでおすすめ。下道が渋滞なら出発をずらした時も測る。アーカイブで回数を節約・5km未満は測らない・OFF。出口の比べっこ（手前で降りると安い）', [r"OK buttons",r"OK planCmp",r"OK planRow",r"OK report",r"OK value",r"OK nearSkip",r"OK navCmp",r"OK pay",r"OK exits",r"OK off",r"ERR \[\]"]),
- ('pfdins_1222', '左の計器（速度テープ・姿勢指示器・高度テープ・方位テープ）をそれぞれオンオフ（隠しても他はずれない）・🚧の移動モードで場所を変えられる（大きさそのまま・覚える・元に戻せる）', [r"OK shown",r"OK inMenu",r"OK hideOne",r"OK hideAll",r"OK moved",r"OK kept",r"OK reset",r"ERR \[\]"]),
+ ('pfdins_1222', '左の計器（速度テープ・姿勢指示器・高度テープ・方位テープ）をそれぞれオンオフ（隠しても他はずれない）・🚧の移動モードで場所を変えられる（大きさそのまま・覚える・元に戻せる）', [r"OK shown",r"OK inMenu",r"OK hideOne",r"OK hideAll",r"OK moved",r"OK kept",r"OK reset",r"OK longPress",r"ERR \[\]"]),
  ('rlsch_1221', '鉄道：首都圏の路線の全体図（地上・地下鉄・全部）から路線を選び、その路線の停車駅だけを順番に並べる（他の路線の駅が混ざらない）・今いる駅を黄色・押した駅の周りへ・端末に覚える／戻るのマークも動かせる', [r"OK overview",r"OK typeTabs",r"OK schOrder",r"OK noMix",r"OK schJump",r"OK cached",r"OK vbackMove",r"ERR \[\]"]),
 ('voice_1221', '声：はい、コックピット→どうしましたか？／目的地→施設名・住所・電話番号で検索→番号で選んで案内／設定の変更→飛行機の音・地図の種類・縮尺／○○を探して', [r"OK wakeAsk",r"OK destPick",r"OK setCmd",r"OK freeSearch",r"OK vNum",r"ERR \[\]"]),
 ('sat_1221', '🛰 ISS・気象衛星・明るい人工衛星を地図に（TLE を中継から・ケプラー＋J2 で位置計算）／押したものだけ／ISSが高い空に来たら声', [r"OK satMath",r"OK satToggle",r"OK satOff",r"ERR \[\]"]),
