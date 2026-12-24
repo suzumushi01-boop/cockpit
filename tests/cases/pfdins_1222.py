@@ -57,5 +57,16 @@ async def main():
     await E("document.querySelector('#sh-mbtn [data-ins=hdgt]').click()");off=await E("document.body.classList.contains('ni-hdgt')")
     await E("document.querySelector('#sh-mbtn [data-ins=hdgt]').click()")
     print('OK longPress' if op and off else 'NG longPress %s %s'%(op,off))
+    # 2026-12-24 総司令「左上のパーツの大きさを調整可能に」：移動モードで右下の黄色い丸を引くと、形を保って大きくなる・覚える
+    await E("document.querySelectorAll('.sheet').forEach(x=>x.hidden=true);document.body.classList.add('mvedit')");await pg.wait_for_timeout(100)
+    b0=await E("(()=>{const r=document.getElementById('pi-adi').getBoundingClientRect();return[r.x,r.y,r.width,r.height]})()")
+    hb=await E("(()=>{const r=document.querySelector('#pi-adi>.mvrs').getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2,r.width]})()")
+    await pg.mouse.move(hb[0],hb[1]);await pg.mouse.down();await pg.mouse.move(hb[0]+b0[2]*0.25,hb[1]+b0[3]*0.25,steps=4);await pg.mouse.move(hb[0]+b0[2]*0.5,hb[1]+b0[3]*0.5,steps=4);await pg.mouse.up();await pg.wait_for_timeout(200)
+    b1=await E("(()=>{const r=document.getElementById('pi-adi').getBoundingClientRect();return[r.x,r.y,r.width,r.height]})()")
+    q=await E("__qa.pref().mvpos['pi-adi']")
+    ok=hb[2]>=20 and 1.3<b1[2]/b0[2]<1.7 and abs(b1[2]/b0[2]-b1[3]/b0[3])<0.06 and abs(b1[0]-b0[0])<=3 and abs(b1[1]-b0[1])<=3 and q and q.get('w')
+    print('OK resize' if ok else 'NG resize %s %s %s %s'%(b0,b1,hb,q))
+    await E("document.body.classList.remove('mvedit')");hid=await E("getComputedStyle(document.querySelector('#pi-adi>.mvrs')).display")
+    print('OK handleHidden' if hid=='none' else 'NG handleHidden %s'%hid)   # 移動モードでないときは丸を出さない
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())
