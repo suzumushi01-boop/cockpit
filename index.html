@@ -603,7 +603,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
 <div class="sheet" id="sh-mbtn" hidden><div class="shin"><header><b>地図の上のボタン</b><button data-close>閉じる</button></header>
  <label class="chk"><input type="checkbox" id="mb-all">ぜんぶ出す（外すとまとめて隠す・🙈と同じ）</label>
  <h3>ひとつずつ</h3><div id="mb-list"></div>
- <p class="note">🙈を押すと、ここで出しているボタンをまとめて隠します（もう一度押すと元どおり）。🙈を長押しするとこの画面が開きます。場所は🚧の長押しで動かせます。</p></div></div>
+ <p class="note">🙈を押すと、ここで出しているボタンをまとめて隠します（もう一度押すと元どおり）。🙈を長押しするとこの画面が開きます。場所は🚧の長押しで動かせます。</p><h3>計器（速度テープ・姿勢指示器・高度テープ・方位テープ）</h3><div class="rrow"><button data-ins="spd">速度テープ</button><button data-ins="adi">姿勢指示器</button><button data-ins="alt">高度テープ</button><button data-ins="hdgt">方位テープ</button></div><p class="note">押すたびに ON/OFF。計器を長押ししてもこの画面が開きます。</p></div></div>
 <div class="sheet" id="sh-mnt" hidden><div class="shin"><header><b>手入れ</b><button data-close>閉じる</button></header>
  <h3>今の走行距離（オドメーター）</h3><div class="rrow"><input id="m-odo" type="number" inputmode="numeric" placeholder="例：12345" style="min-height:44px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="走行距離"><span>km</span><button id="m-odo-save">設定</button></div><p class="note">一度入れると、あとはGPSの走行距離を足して推定します。ずれたら入れ直してね。</p>
  <h3>メンテナンス</h3><div class="rrow"><input id="m-cost" type="number" inputmode="numeric" placeholder="費用（円）" style="min-height:44px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="費用"><input id="m-memo" placeholder="メモ（店・銘柄など）" style="min-height:44px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="メモ"></div><p class="note">費用・メモを入れて、項目の「記録」を押すと今日の日付で記録します。</p><div id="m-items"></div>
@@ -4184,6 +4184,10 @@ $('b-rose').addEventListener('click',()=>{pref.rose=pref.rose===false?true:pref.
 /* 2026-12-22 総司令「左上のコンパスはオンオフ可能？」「全て各々にオンオフ可能だと嬉しい。場所も変更出来るように」：
    速度テープ・姿勢指示器・高度テープ・方位テープをそれぞれ ON/OFF（pref.insOff）。場所は🚧の長押し（移動モード）で動かす（pref.mvpos・大きさは動かす前のまま） */
 const INS=[['spd','速度テープ'],['adi','姿勢指示器'],['alt','高度テープ'],['hdgt','方位テープ']];
+/* 2026-12-24 総司令のスクショ（小地図に計器が重なって、消し方が分からない）：計器を長押しすると「地図の上のボタン」画面（計器の ON/OFF つき）を開く。🚧で動かしているときは開かない */
+{let t=0,p0=null;const stop=()=>{clearTimeout(t);t=0};for(const id of['pi-spd','pi-adi','pi-alt','pi-hdgt']){const el=$(id);if(!el)continue;
+ el.addEventListener('pointerdown',e=>{if(document.body.classList.contains('mvedit'))return;p0=[e.clientX,e.clientY];stop();t=setTimeout(()=>{t=0;try{openSh('sh-mbtn')}catch(x){}},700)});
+ el.addEventListener('pointermove',e=>{if(t&&p0&&Math.hypot(e.clientX-p0[0],e.clientY-p0[1])>12)stop()});for(const k of['pointerup','pointercancel','pointerleave'])el.addEventListener(k,stop)}}
 function insUi(){const o=pref.insOff||{};for(const[k,n]of INS){document.body.classList.toggle('ni-'+k,!!o[k]);document.querySelectorAll(`[data-ins="${k}"]`).forEach(b=>{b.textContent=`${n} ${o[k]?'OFF':'ON'}`;b.classList.toggle('on',!o[k])})}try{size()}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ins]');if(!b)return;const k=b.dataset.ins,n=(INS.find(x=>x[0]===k)||[])[1];if(!n)return;pref.insOff=pref.insOff||{};pref.insOff[k]=!pref.insOff[k];save();insUi();msg(n+'を'+(pref.insOff[k]?'隠しました':'出しました'))});
 $('b-rosem').addEventListener('click',()=>{pref.roseM=pref.roseM===false;save();roseUi();msg('小地図の方向板を'+(pref.roseM?'出しました':'隠しました'))});roseUi();insUi();
@@ -5312,7 +5316,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612240200',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612241200',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 {const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
