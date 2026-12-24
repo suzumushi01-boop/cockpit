@@ -5387,7 +5387,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612250015',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612250023',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
@@ -6382,7 +6382,7 @@ function bnDraw(){const S=MX.bn,m=V.big.m;S.L.clearLayers();if(!S.on||m.getZoom(
  items.sort((a,b)=>b.p-a.p);const box=[],z=m.getZoom(),fs=z>=18?12.5:11.5;let n=0;
  for(const it of items){if(n>=160)break;const pt=m.latLngToContainerPoint([it.la,it.lo]),w=it.n.length*fs*0.95+8,h=fs+6,r=[pt.x-w/2,pt.y-h/2,pt.x+w/2,pt.y+h/2];if(box.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))continue;box.push(r);n++;
   S.L.addLayer(L.marker([it.la,it.lo],{interactive:false,keyboard:false,icon:L.divIcon({className:'bnm',iconSize:[0,0],html:`<b><span class="k${it.c}" style="font-size:${fs}px">${it.c==='h'?'✚ ':it.c==='s'?'文 ':''}${esc(it.n)}</span></b>`})}))}}
-async function bnUpd(){const S=MX.bn;if(!S.on)return;if(V.big.m.getZoom()<16){bnDraw();return}bnDraw();if(S.busy)return;S.busy=true;try{if(await mxLoad(S,0.01,bnQ,6))bnDraw()}finally{S.busy=false}}
+async function bnUpd(){const S=MX.bn;if(!S.on){bnDraw();return}/* 2026-12-25 回帰：OFF にしても文字が地図に残っていたので、OFF のときも描き直して消す */if(V.big.m.getZoom()<16){bnDraw();return}bnDraw();if(S.busy)return;S.busy=true;try{if(await mxLoad(S,0.01,bnQ,6))bnDraw()}finally{S.busy=false}}
 /* 🛣 通り名（黄色の札を道に沿わせ、地図をまわしても逆さにならないよう向きを直す） */
 const stQ=z=>bb=>`[out:json][timeout:25];way["highway"~"^(motorway|trunk|primary|secondary|tertiary${z>=15?'|unclassified|residential|living_street':''})$"]["name"](${bb});out geom tags 1500;`;
 function stDraw(){const S=MX.st,m=V.big.m;S.L.clearLayers();if(!S.on||m.getZoom()<13)return;const z=m.getZoom(),cr=mxCr(),sz=m.getSize(),box=[],byN={};S.h=cr;
@@ -6392,7 +6392,7 @@ function stDraw(){const S=MX.st,m=V.big.m;S.L.clearLayers();if(!S.on||m.getZoom(
    let s=Math.atan2(c.y-a.y,c.x-a.x)*180/Math.PI-cr;s=((s+180)%360+360)%360-180;if(s>90)s-=180;if(s<=-90)s+=180;lab.push({n,x,y,r:s+cr,w,ll:m.containerPointToLatLng([x,y])});last=[x,y];acc=0}}}
  lab.sort((a,b)=>b.w-a.w);let cnt=0;for(const l of lab){if(cnt>=70)break;const R=l.w/2+4,r=[l.x-R,l.y-R,l.x+R,l.y+R];if(box.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))continue;box.push(r);cnt++;
   S.L.addLayer(L.marker(l.ll,{interactive:false,keyboard:false,icon:L.divIcon({className:'stnm',iconSize:[0,0],html:`<b style="rotate:${l.r.toFixed(1)}deg"><span>${esc(l.n)}</span></b>`})}))}}
-async function stUpd(){const S=MX.st;if(!S.on)return;const z=V.big.m.getZoom();stDraw();if(z<13||S.busy)return;S.busy=true;try{const g=z>=15?0.01:0.03,c0=S.cells;if(S.g!==g){S.cells={};S.g=g}if(await mxLoad(S,g,stQ(z),z>=15?9:6))stDraw()}finally{S.busy=false}}
+async function stUpd(){const S=MX.st;if(!S.on){stDraw();return}const z=V.big.m.getZoom();stDraw();if(z<13||S.busy)return;S.busy=true;try{const g=z>=15?0.01:0.03,c0=S.cells;if(S.g!==g){S.cells={};S.g=g}if(await mxLoad(S,g,stQ(z),z>=15?9:6))stDraw()}finally{S.busy=false}}
 /* 🗾 行政区分：境界の線を重ね、タップした所の都道府県・市区町村・町丁目を囲む */
 const ADL=[['pref','都道府県','4'],['city','市区町村','7|8'],['town','町丁目','9|10']];
 const admQ=lv=>bb=>`[out:json][timeout:25];rel["boundary"="administrative"]["admin_level"~"^(${lv})$"](${bb})->.r;way(r.r)(${bb});out geom 3000;`;
