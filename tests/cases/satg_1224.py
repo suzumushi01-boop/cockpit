@@ -35,6 +35,12 @@ async def main():
     await E("(()=>{const i=document.getElementById('sg-ph');i.value=60;i.dispatchEvent(new Event('input',{bubbles:true}));const r=document.getElementById('sg-rd');r.value=40;r.dispatchEvent(new Event('input',{bubbles:true}))})()");await pg.wait_for_timeout(1800)
     c=await E(S)
     print('OK slider' if c and abs(c['ph']['raster-brightness-max']-0.6)<0.01 and '0.4' in c['pri'] else 'NG slider %s'%(c and (c['ph'],c['pri'][:120])))
+    # 2026-12-25 写真の上の道を出す・消す（文字は残す）
+    await E("document.getElementById('b-phrd').click()");await pg.wait_for_timeout(1800)
+    o=await E("(()=>{const s=__qa.bigVm().getStyle();return [s.layers.some(l=>/^g_r[dc]_|^g_rl/.test(l.id)),s.layers.some(l=>l.type==='symbol'),s.layers[1]&&s.layers[1].id,document.getElementById('b-phrd').textContent]})()")
+    await E("document.getElementById('b-phrd').click()");await pg.wait_for_timeout(1800)
+    o2=await E("(()=>{const s=__qa.bigVm().getStyle();return s.layers.some(l=>/^g_rd_/.test(l.id))})()")
+    print('OK roadToggle' if o[0]==False and o[1] and o[2]=='g_photo' and o[3].endswith('OFF') and o2 else 'NG roadToggle %s %s'%(o,o2))
     # ほかの地図に替えると、また z18 まで
     await E("__qa.bigM().setZoom(20,{animate:false})");await E("(()=>{const v=__qa.VS?__qa.VS.find(x=>x.id==='big'):null;})()")
     await E("(()=>{const P=__qa.pref();P.v.big.base='標準';})()")

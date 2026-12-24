@@ -5,7 +5,7 @@ set -euo pipefail
 SHA="$1"; OUT="$2"
 rm -rf "$OUT"; mkdir -p "$OUT"
 python3 scripts/strip_qa.py index.html "$OUT/index.html" "$SHA"
-for f in manifest.webmanifest icon-192.png icon-512.png soramame.json; do
+for f in manifest.webmanifest icon-192.png icon-512.png soramame.json tile-sw.js; do
   [ -s "$f" ] || { echo "::error::配備に必要なファイル $f がない"; exit 1; }
   cp "$f" "$OUT/"
 done
