@@ -496,7 +496,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
   <div class="rrow"><button id="pl-save">保存</button><button id="pl-cancel">やめる</button></div></div>
  <div class="rrow"><button id="pl-arcbtn">📚 調べた結果（アーカイブ）</button></div><div class="rrow"><button id="pl-here-air">🌲 今いる場所の花粉・空気</button><button id="pl-here-iso">⏱ 今いる場所から30分の範囲</button><button id="pl-iso-clr">範囲を消す</button></div><div id="pl-here"></div><div id="pl-arc" hidden></div><div id="pl-list"></div></div></div>
 <div class="sheet" id="sh-prep" hidden><div class="shin"><header><b id="prep-h">運行予定レポート</b><button data-close>閉じる</button></header><div id="prep-body"></div></div></div>
-<div class="sheet" id="sh-pat" hidden><div class="shin"><header><b>🎛 表示パターン ①〜⑩</b><button data-close>閉じる</button></header><p class="note">今の表示（地図の種類・重ねるもの・向き・信号や飛行機の表示・メニューの並びなど）を覚えておき、押すだけで戻せます。OneDrive で同期すると、どの端末でも同じ①〜⑩が使えます。キー・お気に入り・音の設定は変わりません。</p><div id="pat-undo"></div><h3>使っている端末と、ほかの端末の設定</h3><p class="note">今コックピットを使っている端末（iPhone・iPad）を①〜⑤から選んでね。それぞれの設定（メニュー・画面の大きさの調整・飛行機の案内・声・表示）は台ごとに覚えて OneDrive に保存します。ほかの端末の設定は、押したときだけ、選んだ分をこの端末に写します（キー・お気に入りは変わりません）。</p><div id="pat-dev"></div><h3>①〜⑩（どの端末からも同じ①〜⑩が使えます）</h3><div id="pat-list"></div></div></div>
+<div class="sheet" id="sh-pat" hidden><div class="shin"><header><b>🎛 表示パターン ①〜⑳</b><button data-close>閉じる</button></header><p class="note">今の表示（地図の種類・重ねるもの・向き・信号や飛行機の表示・メニューの並びなど）を覚えておき、押すだけで戻せます。OneDrive で同期すると、どの端末でも同じ①〜⑳が使えます。キー・お気に入り・音の設定は変わりません。</p><div id="pat-undo"></div><h3>使っている端末と、ほかの端末の設定</h3><p class="note">今コックピットを使っている端末（iPhone・iPad）を①〜⑤から選んでね。それぞれの設定（メニュー・画面の大きさの調整・飛行機の案内・声・表示）は台ごとに覚えて OneDrive に保存します。ほかの端末の設定は、押したときだけ、選んだ分をこの端末に写します（キー・お気に入りは変わりません）。</p><div id="pat-dev"></div><h3>①〜⑳（どの端末からも同じ①〜⑳が使えます）</h3><div id="pat-list"></div></div></div>
 <div class="sheet" id="sh-go" hidden><div class="shin"><header><b>🚀 出発カード</b><button data-close>閉じる</button></header><p class="note">よく行く目的地を、行った回数の多い順に並べます。着く時間は過去の運行から（実績がなければ「高速と下道を測る」で Google の時間）。雨は着くころの目的地の予報です。</p><div id="go-list"></div></div></div><div class="sheet" id="sh-fav" hidden><div class="shin"><header><b>★ お気に入り地点</b><button data-close>閉じる</button></header><div class="rrow"><button id="fav-go" class="on">🚀 出発カード（今出たら何時に着く？）</button></div><div id="fav-host"></div></div></div>
 <button id="dewal" hidden></button>
 <button id="newver" hidden>新しいバージョンが使用可能になりました。（タップで更新）</button>
@@ -3526,7 +3526,7 @@ function keysIn(d){if(!keyShareOn())return;const K=keysNorm(d);let got=[];   // 
  pref[kk(n)]=e.k;pref[ka(n)]=e.at;got.push(n==='tt'?'TomTom':'HERE');if(n==='tt'){delete pref.ttOrbis;delete pref.ttOrbisFix}}
  if(!got.length)return;save();try{$('tt-key').value=pref.ttKey||'';$('here-key').value=pref.hereKey||'';trOk={};VS.forEach(applyView);trChip();msg('ほかの端末から渋滞のキー（'+got.join('・')+'）を受け取りました')}catch(e){}}
 function replaceData(d){if(!d||d.app!=='cockpit-nav')return false;const ok=p=>Array.isArray(p)&&p.length>=2&&p.every(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1]));
- try{if(Array.isArray(d.pats)){const A=patAll(),P=d.pats.slice(0,10);let ch=0;for(let i=0;i<P.length;i++){const b=P[i];if(b&&b.p&&typeof b.p==='object'&&(!A[i]||(+b.t||0)>(+A[i].t||0))){A[i]={name:String(b.name||'パターン'+NUMS[i]).slice(0,16),t:+b.t||Date.now(),p:b.p,from:String(b.from||'').slice(0,20)};ch=1}}if(ch)try{localStorage.setItem(PATK,JSON.stringify(A))}catch(e){}}
+ try{if(Array.isArray(d.pats)){const A=patAll(),P=d.pats.slice(0,20);let ch=0;for(let i=0;i<P.length;i++){const b=P[i];if(b&&b.p&&typeof b.p==='object'&&(!A[i]||(+b.t||0)>(+A[i].t||0))){A[i]={name:String(b.name||'パターン'+NUMS[i]).slice(0,16),t:+b.t||Date.now(),p:b.p,from:String(b.from||'').slice(0,20)};ch=1}}if(ch)try{localStorage.setItem(PATK,JSON.stringify(A))}catch(e){}}
  if(d.devs&&typeof d.devs==='object'){const D=devAll(false);for(const id in d.devs){if(id===pref.devId)continue;const x=d.devs[id];if(x&&x.p&&typeof x.p==='object'&&(!D[id]||(+x.t||0)>(+D[id].t||0)))D[id]={name:String(x.name||'').slice(0,20),t:+x.t||0,p:x.p}}try{localStorage.setItem(DEVK,JSON.stringify(D))}catch(e){}}
  if(Array.isArray(d.walks)){const tw=(d.tomb&&d.tomb.walks)||{},have=new Set(walks.map(w=>String(w.id)));for(const w of d.walks)if(w&&w.id!=null&&ok(w.pts)&&!have.has(String(w.id)))walks.push({id:+w.id,name:String(w.name||'歩き道').slice(0,40),o:w.o,pts:w.pts.map(q=>[+q[0],+q[1]]),marks:Array.isArray(w.marks)?w.marks:[],len:w.len,steps:+w.steps||0});walks=walks.filter(w=>!tw[String(w.id)]).sort((a,b)=>b.id-a.id);wkSaveAll()}}catch(e){}
  try{gaMerge(d.garc)}catch(e){}
@@ -3555,8 +3555,8 @@ function mergeData(d){const tl=pref.tomb||{},tr=d.tomb||{},T={},cut=Date.now()-1
   out[k]=[...M.values()].filter(it=>!T[k][String(it.id)])}
  for(const k of['cats','dests','mnt','ck'])out[k]=rNew&&d[k]!=null?d[k]:loc[k];
  /* 2026-12-16 総司令「どの端末でも全ての設定・データを3台みんなで差分追加同期。設定はパターンから各自の端末で取り込む」：
-    パターン①〜⑩は番号ごとに新しいほう、各端末の今の設定（devs）は端末ごとに新しいほう、歩き道は足し合わせ（消したものは消す） */
- {const P=[],A=loc.pats||[],B=Array.isArray(d.pats)?d.pats:[];for(let i=0;i<10;i++){const a=A[i],b=B[i];P[i]=!a?(b||null):!b?a:((+b.t||0)>(+a.t||0)?b:a)}while(P.length&&!P[P.length-1])P.pop();out.pats=P}
+    パターン①〜⑳は番号ごとに新しいほう、各端末の今の設定（devs）は端末ごとに新しいほう、歩き道は足し合わせ（消したものは消す） */
+ {const P=[],A=loc.pats||[],B=Array.isArray(d.pats)?d.pats:[];for(let i=0;i<20;i++){const a=A[i],b=B[i];P[i]=!a?(b||null):!b?a:((+b.t||0)>(+a.t||0)?b:a)}while(P.length&&!P[P.length-1])P.pop();out.pats=P}
  {const D={};for(const src of[d.devs||{},loc.devs||{}])for(const id in src){const x=src[id];if(x&&x.p&&(+x.t||0)>Date.now()-180*DAY&&(!D[id]||(+x.t||0)>(+D[id].t||0)))D[id]=x}out.devs=D}
  {T.walks={};for(const src of[tl.walks||{},tr.walks||{}])for(const id in src)if(src[id]>cut)T.walks[id]=Math.max(T.walks[id]||0,src[id]);const M=new Map();for(const arr of[d.walks,loc.walks])for(const w of arr||[])if(w&&w.id!=null&&Array.isArray(w.pts)&&!M.has(String(w.id)))M.set(String(w.id),w);out.walks=[...M.values()].filter(w=>!T.walks[String(w.id)]).sort((a,b)=>b.id-a.id)}
  {const G={};for(const src of[loc.garc||{},d.garc||{}])for(const k in src){const e=src[k];if(e&&e.v&&(!G[k]||G[k].t<e.t))G[k]=e}const K=Object.keys(G).sort((a,b)=>G[b].t-G[a].t).slice(0,150);out.garc={};for(const k of K)out.garc[k]=G[k]}
@@ -4470,7 +4470,7 @@ function measSet(on){MEAS.on=!!on;$('measb').hidden=!on;$('b-meas').classList.to
 $('b-meas').addEventListener('click',()=>measSet(!MEAS.on));$('meas-x').addEventListener('click',e=>{e.stopPropagation();measSet(false)});$('meas-r').addEventListener('click',e=>{e.stopPropagation();MEAS.p=[];measDraw()});
 ['pointerdown','touchstart','dblclick','click'].forEach(k=>$('measb').addEventListener(k,e=>e.stopPropagation()));
 V.big.m.on('click',e=>{if(!MEAS.on)return;brwOn();if(MEAS.p.length>=2)MEAS.p=[];MEAS.p.push([e.latlng.lat,e.latlng.lng]);measDraw()});
-/* ---------- 水槽モード・表示パターン（2026-12-16 総司令「仕事中、水槽みたいに置いておきたい。年月日・時刻・気温・飛行機・読み上げの字幕以外を一括でオンオフ。すぐ元に戻せるように」「表示設定をパターン①〜⑩まで覚えて」） ----------
+/* ---------- 水槽モード・表示パターン（2026-12-16 総司令「仕事中、水槽みたいに置いておきたい。年月日・時刻・気温・飛行機・読み上げの字幕以外を一括でオンオフ。すぐ元に戻せるように」「表示設定をパターン①〜⑳まで覚えて」） ----------
    🐠 を押すと、大きい地図だけを画面いっぱいにして、上の年月日・時刻・気温、飛行機、字幕だけを残す（ほかは隠すだけで、設定は変えない）。もう一度押すと元どおり。
    飛行機を出していなかったときだけ一時的に出し、戻すときに消す。表示パターンは pref のうち表示にかかわるものを10個まで端末に覚える */
 const AQ={acOn:false,prev:null};
@@ -4493,7 +4493,7 @@ $('b-aqua').addEventListener('click',e=>{e.stopPropagation();aquaSet(!document.b
 if(pref.aqua)setTimeout(()=>aquaSet(true),1200);
 [['b-aqr','aqRain','rain','雨雲'],['b-aqw','aqWind','wind','風']].forEach(([id,k,w,n])=>{$(id).addEventListener('click',e=>{e.stopPropagation();pref[k]=!pref[k];save();aqLay(w,!!pref[k]);aqUi();msg(`水槽モード：${n}を${pref[k]?'重ねます':'消しました'}`)});['pointerdown','touchstart','dblclick'].forEach(t=>$(id).addEventListener(t,e=>e.stopPropagation()))});
 const PATK='cockpitnav-pat',PATX=/devName|key|Key|token|^od|dests|favs|cats|tomb|Log$|^sync|At$|seat|devId|pbRoot|pbOsm|quakeSeen|mntSaid|bgAuthMsg|wxHome|trRoute|trPat|^page$|setRoom|^mute$|course|^light$|^v(Ja|En|Ac|Rate|Vol)$|^amode|preChime|acVoice|walkTxt|trainTxt|^aqua$|^aqRain$|^aqWind$|lgBoxHide|acSpots|^fbF$/;
-const NUMS='①②③④⑤⑥⑦⑧⑨⑩';
+const NUMS='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';   // 2026-12-25 総司令「パターンを20まで増やして」
 function patAll(){try{const a=JSON.parse(localStorage.getItem(PATK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 /* ほかの端末の今の設定（OneDrive で届く）。自分の分は設定が変わったときだけ日時を新しくする */
 const DEVK='cockpitnav-devs';
@@ -5390,7 +5390,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612250725',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612250735',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
