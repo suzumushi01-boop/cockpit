@@ -28,7 +28,7 @@ async def main():
     await E("document.getElementById('go').click()");await pg.wait_for_timeout(400)
     await E("__qa.gpsOk({timestamp:Date.now(),coords:{latitude:35.70,longitude:139.98,accuracy:5,altitude:5,speed:0,heading:0}})");await pg.wait_for_timeout(2500)
     on=await E("JSON.parse(localStorage.getItem('cockpitnav')).baseOn")
-    print('OK candidate' if on and on[0]=='くっきり' and '標準' in on and len(on)==4 else 'NG candidate %s'%on)
+    print('OK candidate' if on and on[0]=='くっきり' and '標準' in on and '写真くっきり' in on and len(on)==5 else 'NG candidate %s'%on)
     S="(()=>{const m=__qa.bigVm();if(!m)return null;const s=m.getStyle();const g=id=>s.layers.find(l=>l.id===id);return {n:s.layers.length,ids:s.layers.map(l=>l.id).filter(i=>/^k_/.test(i)),bg:g('k_bg')&&g('k_bg').paint['background-color'],top:g('k_rd_top')&&JSON.stringify(g('k_rd_top').paint['line-color']),sym:s.layers.filter(l=>l.type==='symbol').length}})()"
     a=await E(S)
     ok=a and all(i in a['ids'] for i in ['k_bg','k_rd_top','k_rd_mn','k_rd_svc','k_bld','k_bls','k_rv','k_sea','k_fm','k_wd','k_gr','k_shp','k_rl','k_sw']) and a['sym']>0 and '#3fa66a' in a['top'] and '#f2a541' in a['top']
