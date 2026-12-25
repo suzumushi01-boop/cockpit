@@ -21,11 +21,10 @@ async def main():
     await pg.evaluate("__qa.xwLoad(true)");await pg.wait_for_timeout(800)
     n=await pg.evaluate("Object.values(__qa.xwC.c).reduce((a,e)=>a+e.p.filter(p=>p[3]===1).length,0)")
     print('OK lcLoad' if n==1 else 'NG lcLoad %s'%n)
-    await pg.evaluate("window.__vLog=[];const st=__qa.stQ;st.spd=60;st.trk=0;st.lat=35.6940;st.lon=139.9831;st.gps=true;__qa.xwC.last=0")
-    m=await pg.evaluate("__qa.xwCheck()");w=await pg.evaluate("document.getElementById('xwarn').textContent");lg=await pg.evaluate("__vLog.join('|')")
+    m=await pg.evaluate("(()=>{window.__vLog=[];const st=__qa.stQ;st.spd=60;st.trk=0;st.lat=35.6940;st.lon=139.9831;st.gps=true;__qa.xwC.last=0;return __qa.xwCheck()})()");w=await pg.evaluate("document.getElementById('xwarn').textContent");lg=await pg.evaluate("__vLog.join('|')")
     print('OK lcAlert' if str(m).startswith('lc') and '踏切' in w and '踏切です' in lg else 'NG lcAlert %s %s %s'%(m,w,lg))
     t=await pg.evaluate("document.getElementById('b-lc').click();document.getElementById('b-lc').textContent")
-    await pg.evaluate("__qa.xwC.last=0;__qa.xwC.said={}");m2=await pg.evaluate("__qa.xwCheck()")
+    m2=await pg.evaluate("(()=>{__qa.xwC.last=0;__qa.xwC.said={};const st=__qa.stQ;st.spd=60;st.trk=0;st.lat=35.6940;st.lon=139.9831;st.gps=true;return __qa.xwCheck()})()")   # 12/25：試験の画面では本物の GPS がエラーを返して st.gps が途中で false に戻ることがあり不安定だった。直前にそろえて同じ処理の中で確かめる
     print('OK lcOff' if t=='踏切 注意 OFF' and m2==60 else 'NG lcOff %s %s'%(t,m2))
     # 優先：飛行機の声は、ほかの声で止まり、優先の声の間は始まらない
     v=await pg.evaluate("__qa.vOn()")
