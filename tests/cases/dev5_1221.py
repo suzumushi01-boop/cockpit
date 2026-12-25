@@ -28,8 +28,8 @@ async def main():
   async with async_playwright() as p:
     for vw in [{'width':390,'height':844},{'width':844,'height':390},{'width':1024,'height':768}]:
       names,me,ov,errs=await run(p,vw)
-      ok=len(names)==5 and names[3].startswith('④ iPad') and names[4].startswith('⑤ iPhone16Pro赤') and me[0]=='ipad' and me[1]=='iPad' and '（この端末）' in me[2]
+      ok=len(names)==6 and names[5].startswith('⑥ Web版') and names[3].startswith('④ iPad') and names[4].startswith('⑤ iPhone16Pro赤') and me[0]=='ipad' and me[1]=='iPad' and '（この端末）' in me[2]
       print(('OK five' if ok else 'NG five %s %s'%(names,me))+' %d'%vw['width'])
-      print(('OK noOverlap' if ov[0]==4 and not ov[1] else 'NG noOverlap %s'%ov)+' %d'%vw['width'])
+      print(('OK noOverlap' if ov[0]==5 and not ov[1] else 'NG noOverlap %s'%ov)+' %d'%vw['width'])
       print('ERR',errs[:3])
 asyncio.run(main())

@@ -497,7 +497,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
   <div class="rrow"><button id="pl-save">保存</button><button id="pl-cancel">やめる</button></div></div>
  <div class="rrow"><button id="pl-arcbtn">📚 調べた結果（アーカイブ）</button></div><div class="rrow"><button id="pl-here-air">🌲 今いる場所の花粉・空気</button><button id="pl-here-iso">⏱ 今いる場所から30分の範囲</button><button id="pl-iso-clr">範囲を消す</button></div><div id="pl-here"></div><div id="pl-arc" hidden></div><div id="pl-list"></div></div></div>
 <div class="sheet" id="sh-prep" hidden><div class="shin"><header><b id="prep-h">運行予定レポート</b><button data-close>閉じる</button></header><div id="prep-body"></div></div></div>
-<div class="sheet" id="sh-pat" hidden><div class="shin"><header><b>🎛 表示パターン ①〜⑳</b><button data-close>閉じる</button></header><p class="note">今の表示（地図の種類・重ねるもの・向き・信号や飛行機の表示・メニューの並びなど）を覚えておき、押すだけで戻せます。OneDrive で同期すると、どの端末でも同じ①〜⑳が使えます。キー・お気に入り・音の設定は変わりません。</p><div id="pat-undo"></div><h3>使っている端末と、ほかの端末の設定</h3><p class="note">今コックピットを使っている端末（iPhone・iPad）を①〜⑤から選んでね。それぞれの設定（メニュー・画面の大きさの調整・飛行機の案内・声・表示）は台ごとに覚えて OneDrive に保存します。ほかの端末の設定は、押したときだけ、選んだ分をこの端末に写します（キー・お気に入りは変わりません）。</p><div id="pat-dev"></div><h3>①〜⑳（どの端末からも同じ①〜⑳が使えます）</h3><div id="pat-list"></div></div></div>
+<div class="sheet" id="sh-pat" hidden><div class="shin"><header><b>🎛 表示パターン ①〜⑳</b><button data-close>閉じる</button></header><p class="note">今の表示（地図の種類・重ねるもの・向き・信号や飛行機の表示・メニューの並びなど）を覚えておき、押すだけで戻せます。OneDrive で同期すると、どの端末でも同じ①〜⑳が使えます。キー・お気に入り・音の設定は変わりません。</p><div id="pat-undo"></div><h3>使っている端末と、ほかの端末の設定</h3><p class="note">今コックピットを使っている端末（iPhone・iPad）を①〜⑥から選んでね。それぞれの設定（メニュー・画面の大きさの調整・飛行機の案内・声・表示）は台ごとに覚えて OneDrive に保存します。ほかの端末の設定は、押したときだけ、選んだ分をこの端末に写します（キー・お気に入りは変わりません）。</p><div id="pat-dev"></div><h3>①〜⑳（どの端末からも同じ①〜⑳が使えます）</h3><div id="pat-list"></div></div></div>
 <div class="sheet" id="sh-go" hidden><div class="shin"><header><b>🚀 出発カード</b><button data-close>閉じる</button></header><p class="note">よく行く目的地を、行った回数の多い順に並べます。着く時間は過去の運行から（実績がなければ「高速と下道を測る」で Google の時間）。雨は着くころの目的地の予報です。</p><div id="go-list"></div></div></div><div class="sheet" id="sh-fav" hidden><div class="shin"><header><b>★ お気に入り地点</b><button data-close>閉じる</button></header><div class="rrow"><button id="fav-go" class="on">🚀 出発カード（今出たら何時に着く？）</button></div><div id="fav-host"></div></div></div>
 <button id="dewal" hidden></button>
 <button id="newver" hidden>新しいバージョンが使用可能になりました。（タップで更新）</button>
@@ -4552,7 +4552,7 @@ const DEVK='cockpitnav-devs';
    3台それぞれの設定は台ごとに記憶して OneDrive に保存。メニュー・画面サイズ・飛行機情報の案内の設定などは、①②③のいずれかから写して取り込めるように」
    ・選ぶと、この端末の番号（devId）を ip16／ip11k／ip11r にする。3台の設定は devs として OneDrive で同期（前からの仕組み）
    ・台ごとの設定（devSnap）は、表示パターンより広く、声・飛行機の声・横向きの位置の調整（cnAdj）も含める。キー・お気に入り・記録・同期の情報は含めない */
-const DEV3=[{id:'ip16',n:'①',name:'iPhone16Pro'},{id:'ip11k',n:'②',name:'iPhone11Pro黒'},{id:'ip11r',n:'③',name:'iPhone11Pro赤'},{id:'ipad',n:'④',name:'iPad'},{id:'ip16r',n:'⑤',name:'iPhone16Pro赤'}];   // 2026-12-21 総司令「iPad も使う。iPad と iPhone16Pro赤 も足して」
+const DEV3=[{id:'ip16',n:'①',name:'iPhone16Pro'},{id:'ip11k',n:'②',name:'iPhone11Pro黒'},{id:'ip11r',n:'③',name:'iPhone11Pro赤'},{id:'ipad',n:'④',name:'iPad'},{id:'ip16r',n:'⑤',name:'iPhone16Pro赤'},{id:'web',n:'⑥',name:'Web版'}];   /* 2026-12-25 総司令「WEB版はオリジナルで設定した方がいいかも」：Web版は⑥として、iPhone とは別に覚える */   // 2026-12-21 総司令「iPad も使う。iPad と iPhone16Pro赤 も足して」
 const DEVX=/key|Key|token|^od|dests|favs|cats|tomb|Log$|^sync|At$|devId|devName|devSlot|pbRoot|pbOsm|quakeSeen|mntSaid|bgAuthMsg|wxHome|trRoute|trPat|^page$|setRoom|^mute$|course|^light$|^aqua$|seat|walkTxt|trainTxt|lgBoxHide|acSpots|^fbF$|^ck$|^tt429$|^ttCnt/;
 const DEVCAT=[{k:'menu',l:'メニュー',re:/^menu/},{k:'scr',l:'画面の大きさ',re:/^(__adj|layCfg|layCur|layoutL|layoutP|edge|splitP|splitL)$/},{k:'ac',l:'飛行機の案内',re:/^(ac|radio$)/},
  {k:'voice',l:'声',re:/^(voice|amode|amodeN|v|vAc|vEn|vJa|vPac|vPja|vRac|vRate|vVol|vc|preChime|wkVoice|dewMute|fctMute)$/},{k:'all',l:'全部',re:/./}];
@@ -4580,8 +4580,8 @@ function patUndoDo(){const u=patUndoGet();if(!u)return;
  if(u.full)devApply(u.p,'all');else{const cur=patSnap();for(const k of Object.keys(cur))if(!(k in u.p))delete pref[k];Object.assign(pref,u.p);save()}   // 前の版で覚えた「戻す」は、声などを含まないので前のやり方で戻す
  try{localStorage.removeItem(PUK)}catch(e){}msg('前の表示に戻します…');setTimeout(()=>location.reload(),300)}
 function patDraw(){const A=patAll(),D=devAll(false),ids=Object.keys(D).sort((a,b)=>(D[b].t||0)-(D[a].t||0));
- const me=devMe();$('pat-dev').innerHTML=`<div class="rrow" id="dev3-pick">${DEV3.map(d=>`<button data-dpick="${d.id}" ${me&&me.id===d.id?'class="on"':''}>${d.n} ${d.name}${me&&me.id===d.id?'（この端末）':''}</button>`).join('')}</div>`+(me?'':'<p class="note" style="color:#ffd166">この iPhone がどれか、上の①〜③から選んでね。</p>')
-  +DEV3.filter(d=>!me||d.id!==me.id).map(d=>{const x=D[d.id];return`<div class="devr"><b>${d.n}</b><span>${d.name}<br><small>${x?fmtD(x.t)+' '+fmtT(x.t)+' の設定':'まだ届いていません（その端末で①〜⑤を選んで同期すると届きます）'}</small></span>${x?'<div class="devb">'+DEVCAT.map(c=>`<button data-dload="${d.id}" data-dcat="${c.k}">${c.l}</button>`).join('')+'</div>':''}</div>`}).join('');
+ const me=devMe();$('pat-dev').innerHTML=`<div class="rrow" id="dev3-pick">${DEV3.map(d=>`<button data-dpick="${d.id}" ${me&&me.id===d.id?'class="on"':''}>${d.n} ${d.name}${me&&me.id===d.id?'（この端末）':''}</button>`).join('')}</div>`+(me?'':'<p class="note" style="color:#ffd166">この端末がどれか、上の①〜⑥から選んでね。</p>')+(!CAP&&(!me||me.id!=='web')?'<p class="note" style="color:#ffd166">Web版は「⑥ Web版」を選ぶと、iPhone とは別の設定（メニュー・画面の配置・声など）として覚えます。iPhone の番号のままだと、その iPhone の設定を上書きしてしまいます。</p>':'')
+  +DEV3.filter(d=>!me||d.id!==me.id).map(d=>{const x=D[d.id];return`<div class="devr"><b>${d.n}</b><span>${d.name}<br><small>${x?fmtD(x.t)+' '+fmtT(x.t)+' の設定':'まだ届いていません（その端末で①〜⑥を選んで同期すると届きます）'}</small></span>${x?'<div class="devb">'+DEVCAT.map(c=>`<button data-dload="${d.id}" data-dcat="${c.k}">${c.l}</button>`).join('')+'</div>':''}</div>`}).join('');
  patUndoUi();
  $('pat-list').innerHTML=[...NUMS].map((n,i)=>{const p=A[i];return`<div class="patr"><b>${n}</b><input data-pn="${i}" value="${esc(p&&p.name||'')}" placeholder="名前（例：通勤・職場・ドライブ）" maxlength="16"><button data-psave="${i}">今の表示を覚える</button><button data-pload="${i}" ${p?'class="on"':'disabled'}>呼び出す</button>${p?`<small>覚えた日時 ${fmtD(p.t)} ${fmtT(p.t)}${p.from?'・'+esc(p.from):''}</small>`:''}</div>`}).join('')}
 $('b-pat').addEventListener('click',()=>{patDraw();$('sh-pat').hidden=false});
@@ -5575,7 +5575,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612252300',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612252335',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
