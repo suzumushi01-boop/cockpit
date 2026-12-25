@@ -47,6 +47,6 @@ async def main():
     w=await E("""(async()=>{document.getElementById('b-wxg').click();await new Promise(r=>setTimeout(r,300));document.getElementById('wxg-pick').click();const sel=document.getElementById('wxg-sel');
       const n=sel.querySelectorAll('input').length,on=[...sel.querySelectorAll('input')].filter(i=>i.checked).length;const i=sel.querySelector('[data-wxc=wc-uv]');i.checked=true;i.dispatchEvent(new Event('change',{bubbles:true}));
       const g=getComputedStyle(document.getElementById('wxg-grid'));return{n,on,show:JSON.parse(localStorage.getItem('cockpitnav')).wxShow,oy:g.overflowY}})()""")
-    print('OK wxPick' if w['n']==8 and w['on']==4 and w['show']==['wc-rain','wc-dew','wc-hum','wc-uv','wc-pres'] and w['oy']=='auto' else 'NG wxPick %s'%w)
+    print('OK wxPick' if w['n']==9 and w['on']==5 and w['show']==['wc-rain','wc-wind','wc-dew','wc-hum','wc-uv','wc-pres'] and w['oy']=='auto' else 'NG wxPick %s'%w)
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
