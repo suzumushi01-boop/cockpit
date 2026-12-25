@@ -85,7 +85,8 @@ async def main():
     print('OM calls',CNT,'gsi lat/lon',[re.findall(r'lat=([\d.]+)&lon=([\d.]+)',g) for g in GETS][:2])
     print('ST',await pg.evaluate("document.getElementById('wx-st').textContent"))
     for path,im,body in PUTS:
-      j=json.loads(body) if body else {}
+      try:j=json.loads(body) if body else {}
+      except Exception:j={}   # 12/25：予報の答え合わせのレポート（.md）も OneDrive に書くので、JSON でないものは飛ばす
       info={k:(len(v) if isinstance(v,(list,dict)) else v) for k,v in j.items() if k in('kind','runs','am','ev','chk','day','month','rows')}
       print('PUT',(path.split('/log/')+[path])[1][:60],'If-Match',im,info)
     fc=[json.loads(b) for p,i,b in PUTS if '/wx/fcst/' in p][-1]
