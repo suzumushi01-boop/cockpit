@@ -55,6 +55,7 @@ CASES = [
  ('map_bases', '地図の種類の追加（航空写真・地形〔色別標高＋陰影〕・夜〔黒地〕・明治の低湿地）：順に切り替えて正しいタイルを読み、出典を出す', [r"OK cycleAll", r"OK tiles", r"OK attribution", r"OK darkClass", r"ERR \[\]"]),
  ('map_clean', '地図「すっきり」（明るい灰色の地・白い道路・細い道の名前と小さな目印は出さない）と「ネイビー」（紺の地に建物の形・白い文字）：実際の Liberty の層で確かめる', [r"OK colors", r"OK lessClutter", r"OK railNotWhite", r"OK navy", r"OK inCycle", r"ERR \[\]"]),
  ('layout_one', '画面の分け方：縦向き・横向きそれぞれで2画面（大地図＋小地図）か1画面（大地図だけ）を選べて、向きごとに覚える', [r"OK portraitTwo", r"OK portraitOne", r"OK landscapeKeepsOwn", r"OK landscapeOne", r"OK remembered", r"ERR \[\]"]),
+ ('vconf_1225', '声：行き先は「クルマでN分先の〇〇にご案内します。いいですか？」と確かめる→はいで案内・いいえで「どうしましょうか」と聞き直す', [r"OK confirmAsk", r"OK noAgain", r"OK moreRequest", r"OK yesGo", r"ERR \[\]"]),
  ('fcv_1225', '予報の答え合わせ：8・16・24・36時間前の予報をグラフに（雨・風の線、結露の帯）・MSM の過去の回で補う・日ごとのレポートを OneDrive に（なぜ当たり・外れたか）', [r"OK msmFetch", r"OK leadLines", r"OK dewStrips", r"OK odPath", r"OK reportMd", r"OK reportWhy", r"OK reportJson", r"ERR \[\]"]),
  ('vdiag_1225', '声：聞き取れずに終わったら理由を画面に出す・🎤と「声で操作」は本来のタップ', [r"OK whyQuiet", r"OK whyNoVoice", r"OK whyErr", r"OK heard", r"OK nativeTap", r"ERR \[\]"]),
  ('wxsplit_1225', 'WX TREND の雨・風を「雨」と「風」の2枚に（前から雨を出していた人は風も出たまま）', [r"OK keepWind", r"OK noForce", r"ERR \[\]"]),
