@@ -42,11 +42,11 @@ async def main():
     print('OK menuSplit' if m['t'][:3]==['クルマ','徒歩','電車'] and m['won'] and m['walk'] and m['car'] and m['train'] and not m['navTrain'] else 'NG menuSplit %s'%m)
     # WX TREND：順番と凡例の形
     await E("document.getElementById('b-wxg').click()");await pg.wait_for_timeout(2500)
-    g=await E("""(()=>{const ids=[...document.querySelectorAll('#wxg-grid .wcv')].map(e=>e.id);const leg=document.querySelector('#wc-rain').closest('.wc').querySelector('.wlg');
-      return{ids,bar:!!leg.querySelector('i.k-bar'),dash:!!leg.querySelector('i.k-dash'),arrow:!!leg.querySelector('i.k-arrow'),arrows:document.querySelectorAll('#wc-rain g[transform*=rotate]').length}})()""")
-    want=['wc-rain','wc-dew','wc-hum','wc-pres']   # 12/7 以降：最初は4枚（ほかはチェックで表示）
+    g=await E("""(()=>{const ids=[...document.querySelectorAll('#wxg-grid .wcv')].map(e=>e.id);const leg=document.querySelector('#wc-rain').closest('.wc').querySelector('.wlg'),wl=document.querySelector('#wc-wind').closest('.wc').querySelector('.wlg');
+      return{ids,bar:!!leg.querySelector('i.k-bar'),dash:!!wl.querySelector('i.k-dash'),arrow:!!wl.querySelector('i.k-arrow'),rainNoWind:!leg.querySelector('i.k-dash'),arrows:document.querySelectorAll('#wc-wind g[transform*=rotate]').length}})()""")
+    want=['wc-rain','wc-wind','wc-dew','wc-hum','wc-pres']   # 12/25 以降：雨と風を分けて最初は5枚（ほかはチェックで表示）
     print('OK wxOrder' if g['ids']==want else 'NG wxOrder %s'%g['ids'])
-    print('OK wxLegend' if g['bar'] and g['dash'] and g['arrow'] and g['arrows']>5 else 'NG wxLegend %s'%g)
+    print('OK wxLegend' if g['bar'] and g['dash'] and g['arrow'] and g['rainNoWind'] and g['arrows']>5 else 'NG wxLegend %s'%g)
     await E("document.getElementById('b-wxg').click()")
     # 飛行機：範囲・高度の入力、ヘリの判定
     a=await E("""(()=>{const R=document.getElementById('ac-r'),A=document.getElementById('ac-alt');R.value='250';R.dispatchEvent(new Event('change'));const r1=R.value,m1=__qa.acNearM();

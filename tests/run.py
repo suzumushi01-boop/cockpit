@@ -55,6 +55,7 @@ CASES = [
  ('map_bases', '地図の種類の追加（航空写真・地形〔色別標高＋陰影〕・夜〔黒地〕・明治の低湿地）：順に切り替えて正しいタイルを読み、出典を出す', [r"OK cycleAll", r"OK tiles", r"OK attribution", r"OK darkClass", r"ERR \[\]"]),
  ('map_clean', '地図「すっきり」（明るい灰色の地・白い道路・細い道の名前と小さな目印は出さない）と「ネイビー」（紺の地に建物の形・白い文字）：実際の Liberty の層で確かめる', [r"OK colors", r"OK lessClutter", r"OK railNotWhite", r"OK navy", r"OK inCycle", r"ERR \[\]"]),
  ('layout_one', '画面の分け方：縦向き・横向きそれぞれで2画面（大地図＋小地図）か1画面（大地図だけ）を選べて、向きごとに覚える', [r"OK portraitTwo", r"OK portraitOne", r"OK landscapeKeepsOwn", r"OK landscapeOne", r"OK remembered", r"ERR \[\]"]),
+ ('wxsplit_1225', 'WX TREND の雨・風を「雨」と「風」の2枚に（前から雨を出していた人は風も出たまま）', [r"OK keepWind", r"OK noForce", r"ERR \[\]"]),
  ('pat20_1225', '表示パターンを①〜⑳の20個に（⑳に覚えて呼び出せる・同期も20個まで）', [r"OK twenty", r"OK save20", r"ERR \[\]"]),
  ('guestod_1225', 'ゲスト版（OneDrive を使わない）では、起動の自動検査で「OneDriveの認証状態に異常」と出さない（見送り）。本番は今までどおり確かめる', [r"OK guestSkip", r"OK ownerCheck", r"ERR \[\]"]),
  ('gsp_1225', '国土地理院の写真を OneDrive で共有：交差点で拡大した所の周り（z16〜18）を包みにして置く・二度置かない・毎日はじめて開いたときにほかの端末の包みを取り込む・60日より古い包みは消す・Esri/Google は置かない', [r"OK upload", r"OK noDup", r"OK download", r"OK oldDeleted", r"OK oncePerDay", r"OK gsiOnly", r"OK setting", r"ERR \[\]"]),

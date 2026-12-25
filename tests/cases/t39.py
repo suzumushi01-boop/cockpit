@@ -23,13 +23,13 @@ async def main():
     await pg.route('**/*',route)
     await pg.goto('https://app/');await pg.wait_for_timeout(800)
     await pg.evaluate("document.getElementById('b-wxg').click()");await pg.wait_for_timeout(2500)
-    r=await pg.evaluate("Object.fromEntries(['wc-dew','wc-hum','wc-rain','wc-pres'].map(id=>{const e=document.getElementById(id);return[id,e?[e.querySelectorAll('path.lv1').length,e.querySelectorAll('path.lv2').length]:null]}))")
+    r=await pg.evaluate("Object.fromEntries(['wc-dew','wc-hum','wc-rain','wc-wind','wc-pres'].map(id=>{const e=document.getElementById(id);return[id,e?[e.querySelectorAll('path.lv1').length,e.querySelectorAll('path.lv2').length]:null]}))")
     print(r)
     if soft:
-      lv=await pg.evaluate("document.querySelector('#wc-rain').closest('.wc').querySelector('.lv').textContent")
-      print('OK strictWind' if r['wc-rain'][0]>=1 and r['wc-rain'][1]==0 and lv=='注意' else 'NG strictWind',lv)
+      lv=await pg.evaluate("document.querySelector('#wc-wind').closest('.wc').querySelector('.lv').textContent")
+      print('OK strictWind' if r['wc-wind'][0]>=1 and r['wc-wind'][1]==0 and lv=='注意' else 'NG strictWind',lv)
     else:
-      print('OK rainColored' if r['wc-rain'] and r['wc-rain'][0]>0 and r['wc-rain'][1]>0 else 'NG rain')
+      print('OK rainColored' if r['wc-wind'] and r['wc-wind'][0]>0 and r['wc-wind'][1]>0 else 'NG rain')   # 12/25 雨と風を分けた：強い風・突風の色は「風」のカード
       print('OK humColored' if r['wc-hum'] and r['wc-hum'][0]>0 and r['wc-hum'][1]>0 else 'NG hum')
       print('OK calmPlain' if r['wc-pres']==[0,0] else 'NG pres')
     print('ERR',errs[:2]);await b.close()
