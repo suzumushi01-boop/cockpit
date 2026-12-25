@@ -171,7 +171,7 @@ html.fixins #wxg{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 .wc .hd{display:flex;align-items:center;gap:8px;font-family:'B612',sans-serif}.wc .hd b{font-size:13px;letter-spacing:.06em}
 .wc .lv{margin-left:auto;font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid currentColor;font-weight:700}
 .wc .wlg{display:flex;flex-wrap:wrap;gap:4px 12px;font:11px 'B612 Mono',monospace;color:#9aa6b2;margin:3px 0 2px}.wc .wlg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}.wlg i.k-bar{width:9px;height:9px;border-radius:2px}.wlg i.k-dash{height:0;background:none!important;border-top:2.5px dashed;border-radius:0}.wlg i.k-arrow{width:auto;height:auto;background:none!important;font-style:normal;font-size:11px;transform:rotate(-90deg)}
-.wc .wlg em{font-style:normal;color:#eef3f6}
+.wc .wlg em{font-style:normal;color:#eef3f6}.wc .wlg .fcvbr{flex-basis:100%;height:0}.wc .wlg .fcvlg{color:#ffd166}
 .wc .wcv{position:relative;min-height:0}.wc svg{display:block}.wc .ax{position:absolute;top:0;bottom:0;height:100%;pointer-events:none}.wc .scr{position:absolute;top:0;bottom:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}.wc .scr::-webkit-scrollbar{display:none}
 #wxtab{position:fixed;right:0;top:40%;z-index:640;width:26px;height:96px;border-radius:12px 0 0 12px;border:1px solid var(--c);border-right:0;background:#0b1016e6;color:var(--c);font:700 11px 'B612',sans-serif;padding:0;display:grid;place-items:center;line-height:1.1;writing-mode:vertical-rl;letter-spacing:.1em}
 #dewal{position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:1400;padding:max(0px,env(safe-area-inset-top)) 12px 1px;border-radius:0 0 10px 10px;border-top:0!important;border-width:1.5px!important;font:700 11px/1.35 'B612',sans-serif;white-space:nowrap;box-shadow:0 2px 8px #000a;max-width:70vw;overflow:hidden;text-overflow:ellipsis}#dewal small{opacity:.75;font-size:10px}
@@ -5126,9 +5126,135 @@ const WLC=['#3be36a','#ffd23a','#ff4d4d'],WLN=['正常','注意','警戒'];
 const WTH={w1:5,w2:10,g1:7,g2:15}; /* 風・突風の注意と警戒（m/s）。青空の砂利の駐車場なので注意は厳しめ（風5・突風7） */
 /* 3日前〜2日先（1時間ごと）を取得：グラフ・アラート用 */
 let tr=null,trAt=0,trBusy=false,wxgPos=null;
+/* ---------- 予報の答え合わせ（2026-12-25 総司令「雨と風、結露予報の8・16・24・36時間前の予報が結局どうだったのかをグラフに」「日別の予報と実際の天候が、なぜ当たり、なぜ外れたのか、レポートを OneDrive に記録してアーカイブ」）
+   予報の元：①このアプリが WX TREND で取った予報（best_match）を1時間ごとに40時間先まで覚えておく ②足りない時間は気象庁 MSM の過去の回（Open-Meteo の Single Runs API・無料・キー不要・3時間ごと）
+   位置は今までどおり小数2けた（約1km）だけ送る。実績はグラフの「実績」と同じ Open-Meteo の解析値（その場所の実測ではない）
+   レポート：前の日（と2〜3日前の書いていない日）を1日1回、OneDrive /Apps/CockpitNav/wx/verify/年/月/日付-端末.md と .json に。ゲスト版は書かない */
+const FCVL=[8,16,24,36],FCVC={8:'#ffffff',16:'#c58cff',24:'#ffb02e',36:'#7d8b99'},FCVH='temperature_2m,dew_point_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_gusts_10m,cloud_cover,shortwave_radiation,is_day';
+const fcvLoad=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+let fcvS=fcvLoad('fcvSnap'),fcvR=fcvLoad('fcvRun'),fcvBusy=false,fcvFillAt=0;
+const fcvKey=(R,la,lo)=>R+'|'+la+'|'+lo;
+function fcvSave(){for(const[k,O]of[['fcvSnap',fcvS],['fcvRun',fcvR]])for(let n=0;n<60;n++){try{localStorage.setItem(k,JSON.stringify(O));break}catch(e){const ks=Object.keys(O).filter(x=>x!=='_bad').sort();if(!ks.length)break;delete O[ks[0]]}}}
+function fcvPack(h,i0,i1){const N=(k,i,d)=>{const a=h[k],v=a&&a[i];return v==null||!isFinite(+v)?null:+(+v).toFixed(d)},o={t0:wxSec(h.time[i0]),pr:[],ws:[],wg:[],cc:[],td:[],dr:[]};
+ for(let i=i0;i<i1&&i<h.time.length;i++){o.pr.push(N('precipitation',i,1));o.ws.push(N('wind_speed_10m',i,1));o.wg.push(N('wind_gusts_10m',i,1));o.cc.push(N('cloud_cover',i,0));o.td.push(N('dew_point_2m',i,1));
+  let r=null;try{if(N('temperature_2m',i,1)!=null&&N('dew_point_2m',i,1)!=null&&N('relative_humidity_2m',i,0)!=null&&h.cloud_cover){const v=dewRisk(h,i);r=isFinite(v)?v:null}}catch(e){}o.dr.push(r)}
+ return o}
+/* WX TREND の予報を取るたびに、今の時刻から40時間先までを「この時刻に出た予報」として覚える（6日分） */
+function fcvSnap(h,q){try{if(st.demo||!h||!h.time||!q||!isFinite(q.la))return;const iss=Math.floor(Date.now()/3600e3)*3600,i0=h.time.findIndex(t=>wxSec(t)>=iss);if(i0<0)return;
+ fcvS[iss]={la:+(+q.la).toFixed(2),lo:+(+q.lo).toFixed(2),...fcvPack(h,i0,i0+40)};const old=iss-6*86400;for(const k in fcvS)if(+k<old)delete fcvS[k];fcvSave()}catch(e){}}
+/* 過去の各時刻について「L時間前に出ていた予報」を並べる（自分で覚えた予報を優先、無ければ MSM の回） */
+function fcvGet(D){if(!D||D.hist||!D._q)return null;const la=+(+D._q.la).toFixed(2),lo=+(+D._q.lo).toFixed(2),near=o=>Math.abs(o.la-la)<=0.03&&Math.abs(o.lo-lo)<=0.03,out={};
+ for(const L of FCVL){const S={pr:[],ws:[],wg:[],cc:[],td:[],dr:[],src:[],n:0};
+  for(let i=0;i<D.n;i++){let o=null,j=-1,sr='';if(i<=D.now){const T=wxSec(D.times[i]),tg=T-L*3600;
+    for(const dh of[0,-1,1,-2]){const s=fcvS[tg+dh*3600];if(s&&near(s)){const k=(T-s.t0)/3600;if(k>=0&&k<s.pr.length){o=s;j=k;sr='app';break}}}
+    if(!o){const m=fcvR[fcvKey(Math.floor(tg/10800)*10800,la,lo)];if(m&&m.t0!=null){const k=(T-m.t0)/3600;if(k>=0&&k<m.pr.length){o=m;j=k;sr='msm'}}}}
+   for(const f of['pr','ws','wg','cc','td','dr'])S[f].push(o&&o[f][j]!=null?o[f][j]:NaN);S.src.push(sr);if(o)S.n++}
+  out[L]=S}return out}
+/* 足りない時間の MSM の回を取る（WX TREND を開いたとき・10分に1回まで・1回に40回分まで・3本ずつ） */
+async function fcvFill(D){if(fcvBusy||!D||D.hist||!D._q||st.demo||Date.now()-fcvFillAt<10*60e3)return;if(fcvR._bad&&Date.now()-fcvR._bad<24*3600e3){try{fcvDaily(D)}catch(e){}return}
+ fcvBusy=true;fcvFillAt=Date.now();const la=+(+D._q.la).toFixed(2),lo=+(+D._q.lo).toFixed(2),need=new Set(),nowS=Date.now()/1000,cur=fcvGet(D);let ch=0;
+ try{for(const L of FCVL)for(let i=0;i<=D.now;i++){if(isFinite(cur[L].pr[i]))continue;const R=Math.floor((wxSec(D.times[i])-L*3600)/10800)*10800,m=fcvR[fcvKey(R,la,lo)];
+   if(R+4*3600>nowS||R<nowS-6*86400)continue;if(m&&(m.t0!=null||Date.now()-(m.fail||0)<6*3600e3))continue;need.add(R)}
+  const one=async R=>{const iso=new Date(R*1000).toISOString().slice(0,16);
+   try{const r=await fetch(`https://single-runs-api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&run=${encodeURIComponent(iso)}&hourly=${FCVH}&models=jma_msm&wind_speed_unit=ms&timezone=Asia%2FTokyo`);
+    const j=await r.json().catch(()=>null);
+    if(!r.ok||!j||!j.hourly||!j.hourly.time){const why=String(j&&j.reason||r.status).slice(0,80);fcvR[fcvKey(R,la,lo)]={fail:Date.now(),why};if(r.status===400&&/model|not (?:available|supported)|invalid/i.test(why))fcvR._bad=Date.now();return}
+    const i0=j.hourly.time.findIndex(t=>wxSec(t)>=R);if(i0<0)return;fcvR[fcvKey(R,la,lo)]={...fcvPack(j.hourly,i0,i0+42),at:Date.now()};ch++}catch(e){}};
+  const Q=[...need].sort((a,b)=>b-a).slice(0,40);for(let k=0;k<Q.length;k+=3){if(fcvR._bad)break;await Promise.all(Q.slice(k,k+3).map(one))}
+  const old=nowS-7*86400;for(const k in fcvR)if(k!=='_bad'&&+k.split('|')[0]<old)delete fcvR[k];fcvSave();
+  if(ch&&wxgOn&&tr===D)drawWxg()}finally{fcvBusy=false}
+ try{await fcvDaily(D)}catch(e){}}
+/* 1日分の答え合わせ（その日の24時間がすべて過去で、どれかの予報が12時間以上そろっているときだけ） */
+function fcvReport(D,day){const FV=fcvGet(D);if(!FV)return null;const I=[];for(let i=0;i<=D.now;i++)if(D.times[i].slice(0,10)===day)I.push(i);if(I.length<24)return null;
+ const cov=L=>I.filter(i=>isFinite(FV[L].pr[i])).length;if(Math.max(...FCVL.map(cov))<12)return null;
+ const f1=v=>isFinite(v)?(+v).toFixed(1):'—',sum=a=>a.reduce((s,v)=>s+(isFinite(v)?v:0),0),hh=k=>k==null?'—':D.times[I[k]].slice(11,13)+'時',av=(a,ks)=>{const v=ks.map(k=>a[k]).filter(isFinite);return v.length?v.reduce((s,x)=>s+x,0)/v.length:NaN};
+ const aPR=I.map(i=>isFinite(D.PR[i])?D.PR[i]:0),aW=I.map(i=>D.W[i]),aG=I.map(i=>D.G[i]),aDR=I.map(i=>D.dr[i]),aCC=I.map(i=>D.CC[i]),aTD=I.map(i=>D.D[i]),ngt=I.map((_,k)=>k).filter(k=>!D.isDay[I[k]]);
+ const cnt=(A,F,th)=>{let h=0,m=0,fa=0,cn=0,n=0;A.forEach((a,k)=>{const f=F[k];if(!isFinite(f))return;n++;const x=a>=th,y=f>=th;if(x&&y)h++;else if(x)m++;else if(y)fa++;else cn++});return{h,m,fa,cn,n,sc:n?Math.round((h+cn)/n*100):null}};
+ const first=(a,th)=>{const k=a.findIndex(v=>v>=th);return k<0?null:k},res={},W={rain:{},wind:{},dew:{}},add=(el,L,t)=>{(W[el][t]=W[el][t]||[]).push(L)};
+ for(const L of FCVL){const V=FV[L],g=k=>I.map(i=>V[k][i]),fPR=g('pr'),fW=g('ws'),fG=g('wg'),fDR=g('dr'),fCC=g('cc'),fTD=g('td');
+  const wk=I.map((_,k)=>k).filter(k=>isFinite(fW[k])&&isFinite(aW[k])),mae=wk.length?wk.reduce((s,k)=>s+Math.abs(fW[k]-aW[k]),0)/wk.length:NaN,bias=wk.length?wk.reduce((s,k)=>s+fW[k]-aW[k],0)/wk.length:NaN;
+  const r={...cnt(aPR,fPR,0.5),aSum:+sum(aPR).toFixed(1),fSum:+sum(fPR).toFixed(1),aOn:first(aPR,0.5),fOn:first(fPR,0.5)},
+   w={n:wk.length,mae:isFinite(mae)?+mae.toFixed(1):null,bias:isFinite(bias)?+bias.toFixed(1):null,aMax:aG.some(isFinite)?Math.max(...aG.filter(isFinite)):null,fMax:fG.some(isFinite)?Math.max(...fG.filter(isFinite)):null,sc:isFinite(mae)?Math.max(0,Math.round(100-mae*25)):null},
+   d={...cnt(aDR,fDR,2),ccA:av(aCC,ngt),ccF:av(fCC,ngt),tdA:av(aTD,ngt),tdF:av(fTD,ngt),wsA:av(aW,ngt),wsF:av(fW,ngt)};
+  res[L]={cov:cov(L),src:{app:I.filter(i=>V.src[i]==='app').length,msm:I.filter(i=>V.src[i]==='msm').length},rain:r,wind:w,dew:d};
+  if(r.n){if(r.aSum<0.5&&r.fSum<0.5)add('rain',L,'雨なしの予報どおり');
+   else{if(r.h>0&&r.aOn!=null&&r.fOn!=null&&Math.abs(r.fOn-r.aOn)>=2)add('rain',L,`降り始めを${Math.abs(r.fOn-r.aOn)}時間${r.fOn>r.aOn?'遅く':'早く'}見ていた（雨雲や前線の進む速さのずれ）`);
+    if(r.m>=2&&r.fSum<r.aSum*0.4)add('rain',L,'予報にない雨が降った（にわか雨や狭い範囲の雨雲は、予報モデルではとらえにくい）');
+    else if(r.fa>=2&&r.aSum<r.fSum*0.4)add('rain',L,'予報ほど降らなかった（雨雲がそれたか、途中で弱まった）');
+    else if(r.aSum>=1&&r.fSum>=1&&r.fSum/r.aSum>1.5)add('rain',L,'雨の量を多めに見ていた');
+    else if(r.aSum>=1&&r.fSum>=1&&r.fSum/r.aSum<0.67)add('rain',L,'雨の量を少なめに見ていた');
+    if(r.sc>=90)add('rain',L,'降る時間帯もほぼ当たった')}}
+  if(w.n){if(w.mae<1)add('wind',L,'ほぼ当たった（平均の差が1m/s未満）');else if(w.bias>=1)add('wind',L,`風を強めに予報していた（平均 +${w.bias}m/s）`);else if(w.bias<=-1)add('wind',L,`風を弱めに予報していた（平均 ${w.bias}m/s）`);else add('wind',L,'強い・弱いの時間がずれた（平均すると同じくらい）');
+   if(w.aMax!=null&&w.fMax!=null&&Math.abs(w.fMax-w.aMax)>=3)add('wind',L,`いちばん強い突風がずれた（予報 ${f1(w.fMax)}・実績 ${f1(w.aMax)}m/s。突風は地形や建物の影響が大きく当てにくい）`)}
+  if(d.n){if(!d.h&&!d.m&&!d.fa)add('dew',L,'結露なしの予報どおり');else if(!d.m&&!d.fa)add('dew',L,'結露する時間帯を当てた');
+   if(d.m>=2){let k=0;if(d.ccF-d.ccA>=25){add('dew',L,'夜の雲が予報より少なく、放射冷却でボディがよく冷えた');k++}if(d.wsF-d.wsA>=1){add('dew',L,'風が予報より弱く、ボディが冷えやすかった');k++}if(d.tdA-d.tdF>=1){add('dew',L,'空気が予報より湿っていた（露点が高かった）');k++}if(!k)add('dew',L,'予報より少し冷え込んだ（結露するかしないかの境目で、わずかな差で結露した）')}
+   if(d.fa>=2){let k=0;if(d.ccA-d.ccF>=25){add('dew',L,'雲が予報より多く、冷え込みが弱かった');k++}if(d.wsA-d.wsF>=1){add('dew',L,'風が予報より強く、ボディが冷えにくかった');k++}if(d.tdF-d.tdA>=1){add('dew',L,'空気が予報より乾いていた（露点が低かった）');k++}if(!k)add('dew',L,'予報ほど冷え込まなかった（境目で、わずかな差で結露しなかった）')}}}
+ const gen={rain:[],wind:[],dew:[]},PS=I.map(i=>D.PS[i]);let dp=0;for(let k=3;k<PS.length;k++)if(isFinite(PS[k])&&isFinite(PS[k-3]))dp=Math.max(dp,PS[k-3]-PS[k]);
+ if(dp>=2)gen.rain.push(`気圧が3時間で${dp.toFixed(1)}hPa下がった（低気圧や前線が通った日。降り始めの時刻がずれやすい）`);
+ {const A=I.map(i=>D.WD[i]);let big=false;for(let k=3;k<A.length;k++){if(!isFinite(A[k])||!isFinite(A[k-3])||!(aW[k]>2))continue;const x=Math.abs(A[k]-A[k-3])%360;if(Math.min(x,360-x)>=90)big=true}if(big)gen.wind.push('風向きが大きく変わった時間があった（前線の通過など。変わる時刻のずれが風の誤差になる）')}
+ const sc=(el,L)=>res[L][el].sc,tr2=el=>{const a=sc(el,8),b=sc(el,36);if(a==null||b==null)return;if(a-b>=15)gen[el].push('直前の予報ほど当たった（時間が近いほど正確になる、ふつうの日）');else if(b-a>=15)gen[el].push('前日の予報のほうが当たった（直前の予報が揺れた）')};tr2('rain');tr2('wind');tr2('dew');
+ const WDJ='日月火水木金土',dw=WDJ[new Date(day+'T12:00:00+09:00').getUTCDay()],pc=v=>v==null?'—':v+'%',ls=L=>L.map(x=>x+'').join('・')+'時間前',bl=el=>[...gen[el].map(t=>'- '+t),...Object.entries(W[el]).map(([t,L])=>`- 〔${ls(L)}〕${t}`)].join('\n')||'- （予報がそろわず判断できません）';
+ const aOn=first(aPR,0.5),rh=aPR.filter(v=>v>=0.5).length,dh=aDR.filter(v=>v>=2).length;
+ const md=`# 予報の答え合わせ ${day}（${dw}）
+
+端末 ${pref.devId}・作成 ${jst(Date.now()).slice(0,16).replace('T',' ')}
+
+## まとめ（当たりの割合）
+
+| | 8時間前 | 16時間前 | 24時間前 | 36時間前 |
+|---|---|---|---|---|
+| 雨 | ${FCVL.map(L=>pc(res[L].rain.sc)).join(' | ')} |
+| 風（目安） | ${FCVL.map(L=>res[L].wind.sc==null?'—':res[L].wind.sc).join(' | ')} |
+| 結露 | ${FCVL.map(L=>pc(res[L].dew.sc)).join(' | ')} |
+| 予報がそろった時間 | ${FCVL.map(L=>res[L].cov+'/24').join(' | ')} |
+
+## 雨
+
+実績：合計 ${f1(sum(aPR))}mm・降った時間 ${rh}時間${aOn!=null?`（降り始め ${hh(aOn)}）`:''}
+
+${FCVL.map(L=>{const r=res[L].rain;return r.n?`- ${L}時間前の予報：合計 ${f1(r.fSum)}mm${r.fOn!=null?`（降り始め ${hh(r.fOn)}）`:''}・当たり ${r.h+r.cn}時間・見逃し ${r.m}・空振り ${r.fa}`:`- ${L}時間前の予報：なし`}).join('\n')}
+
+### なぜ
+
+${bl('rain')}
+
+## 風
+
+実績：平均 ${f1(av(aW,aW.map((_,k)=>k)))}m/s・最大の突風 ${f1(res[8].wind.aMax)}m/s
+
+${FCVL.map(L=>{const w=res[L].wind;return w.n?`- ${L}時間前の予報：平均の差 ${f1(w.mae)}m/s（${w.bias>0?'+':''}${f1(w.bias)}）・最大の突風 ${f1(w.fMax)}m/s`:`- ${L}時間前の予報：なし`}).join('\n')}
+
+### なぜ
+
+${bl('wind')}
+
+## 結露
+
+実績：結露 ${dh}時間（夜の雲 ${isFinite(res[8].dew.ccA)?Math.round(res[8].dew.ccA):'—'}%・露点 ${f1(res[8].dew.tdA)}℃・風 ${f1(res[8].dew.wsA)}m/s）
+
+${FCVL.map(L=>{const d=res[L].dew;return d.n?`- ${L}時間前の予報：当たり ${d.h+d.cn}時間・見逃し ${d.m}・空振り ${d.fa}（夜の雲 ${isFinite(d.ccF)?Math.round(d.ccF):'—'}%・露点 ${f1(d.tdF)}℃・風 ${f1(d.wsF)}m/s）`:`- ${L}時間前の予報：なし`}).join('\n')}
+
+### なぜ
+
+${bl('dew')}
+
+## 読み方
+
+- 実績は Open-Meteo の解析値（観測をもとにした1時間ごとの推定）で、その場所の実測ではありません
+- 予報は、このアプリが取った予報（best_match）か、気象庁 MSM の過去の回（Open-Meteo）です
+- 当たり＝雨は1時間0.5mm以上か未満か、結露は「結露」以上か未満かが一致した時間の割合。風の目安は平均の差から（差0で100、1m/sで75）
+`;
+ return{md,json:{app:'cockpit-nav-fcv',ver:1,dev:pref.devId,day,tz:'Asia/Tokyo',leads:FCVL,res,why:{gen,rain:W.rain,wind:W.wind,dew:W.dew}}}}
+/* 前の日から3日前まで、書いていない日を OneDrive に書く（1日1回で足りる。書けたら覚える） */
+async function fcvDaily(D){if(!D||D.hist||typeof odAcct==='undefined'||!odAcct||odNeed||window.CN_GUEST||pref.fcvRep===false)return;const done=fcvLoad('fcvDone');
+ for(const k of[1,2,3]){const day=jst(Date.now()-k*864e5).slice(0,10);if(done[day])continue;const rep=fcvReport(D,day);if(!rep)continue;
+  try{const tk=await odToken(),H={Authorization:'Bearer '+tk},p=`/Apps/CockpitNav/wx/verify/${day.slice(0,4)}/${day.slice(5,7)}/${day}-${pref.devId}`;
+   const r1=await fetch(GR+p+'.md:/content',{method:'PUT',headers:{...H,'Content-Type':'text/markdown; charset=utf-8'},body:rep.md});
+   const r2=await fetch(GR+p+'.json:/content',{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(rep.json)});
+   if(r1.ok&&r2.ok){done[day]=Date.now();const old=jst(Date.now()-40*864e5).slice(0,10);for(const x in done)if(x<old)delete done[x];try{localStorage.setItem('fcvDone',JSON.stringify(done))}catch(e){}}}catch(e){}}}
 async function fetchTrend(force){if(trBusy||(!force&&tr&&Date.now()-trAt<20*60000))return;trBusy=true;const q={la:st.lat,lo:st.lon};
  try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${st.lat.toFixed(2)}&longitude=${st.lon.toFixed(2)}&hourly=temperature_2m,dew_point_2m,relative_humidity_2m,precipitation_probability,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,is_day,visibility,pressure_msl,shortwave_radiation,apparent_temperature,uv_index,cape,soil_temperature_0cm&past_days=3&forecast_days=3&wind_speed_unit=ms&timezone=Asia%2FTokyo`;
-  const j=await(await fetch(u)).json();if(j&&j.hourly&&j.hourly.time){tr=prepTr(j.hourly);tr._raw=j.hourly;trAt=Date.now();aqFetch(tr,q);try{wxdSave(j.hourly,'fc',q.la,q.lo)}catch(e){}wxAlerts();if(wxgOn)drawWxg();let wid=null;try{wid=wxFromTrend(j,q)}catch(e){}try{dewRun(j.hourly,true,{...q,gla:j.latitude,glo:j.longitude,wx:wid})}catch(e){}}else dewRun(null,false,q)}catch(e){try{dewRun(null,false,q)}catch(e2){}}finally{trBusy=false}}
+  const j=await(await fetch(u)).json();if(j&&j.hourly&&j.hourly.time){tr=prepTr(j.hourly);tr._raw=j.hourly;tr._q=q;fcvSnap(j.hourly,q);trAt=Date.now();aqFetch(tr,q);try{wxdSave(j.hourly,'fc',q.la,q.lo)}catch(e){}wxAlerts();if(wxgOn)drawWxg();let wid=null;try{wid=wxFromTrend(j,q)}catch(e){}try{dewRun(j.hourly,true,{...q,gla:j.latitude,glo:j.longitude,wx:wid})}catch(e){}}else dewRun(null,false,q)}catch(e){try{dewRun(null,false,q)}catch(e2){}}finally{trBusy=false}}
 /* 2026-12-07 総司令：黄砂・PM2.5 もグラフに（Open-Meteo の大気質。無料・登録不要。座標は小数2桁＝約1km） */
 async function aqFetch(T,q){try{const j=await(await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${q.la.toFixed(2)}&longitude=${q.lo.toFixed(2)}&hourly=pm2_5,dust&past_days=3&forecast_days=3&timezone=Asia%2FTokyo`)).json();
  const h=j&&j.hourly;if(!h||!h.time||!h.pm2_5)return;const ix={};h.time.forEach((t,i)=>ix[t]=i);T.PM=T.times.map(t=>ix[t]!=null&&h.pm2_5[ix[t]]!=null?+h.pm2_5[ix[t]]:NaN);T.DU=T.times.map(t=>ix[t]!=null&&h.dust&&h.dust[ix[t]]!=null?+h.dust[ix[t]]:NaN);
@@ -5162,6 +5288,7 @@ function wchart(box,o,D){if(!box)return;const el=box,H=Math.max(90,el.clientHeig
   g+=`<path d="${p}" fill="none" stroke="${l.c}" stroke-width="${l.w||2}" ${l.dash?`stroke-dasharray="${l.dash}"`:''} stroke-linejoin="round" stroke-linecap="round"/>`;
   if(l.lv)for(const k of[1,2]){let q='';for(let i=0;i<n-1;i++)if(Math.max(l.lv[i]|0,l.lv[i+1]|0)===k&&wIn(D,i)&&isFinite(l.v[i])&&isFinite(l.v[i+1]))q+=`M${xs(i).toFixed(1)},${ys(l.v[i],l.axis).toFixed(1)}L${xs(i+1).toFixed(1)},${ys(l.v[i+1],l.axis).toFixed(1)}`; /* 注意は黄・警戒は赤で線を塗り替える */
    if(q)g+=`<path class="lv${k}" d="${q}" fill="none" stroke="${WLC[k]}" stroke-width="${(l.w||2)+.6}" ${l.dash?`stroke-dasharray="${l.dash}"`:''} stroke-linecap="round"/>`}}
+ if(o.strips)o.strips.forEach((s,k)=>{const y=T+ph-5-k*6;s.v.forEach((v,i)=>{if(!isFinite(v)||i>=n-1)return;g+=`<rect class="fcvs" x="${xs(i)}" y="${y}" width="${PXH+.5}" height="4" fill="${v>=1?DEWC[v]:'#ffffff'}" opacity="${v>=1?.9:.12}"/>`})});   /* 答え合わせ：下から 実績・8・16・24・36時間前の結露予報の帯 */
  if(o.arrows)o.arrows.forEach((v,i)=>{if(i%3||!isFinite(v))return;g+=`<g transform="translate(${xs(i)},${T+ph-9}) rotate(${(v+180)%360})"><path d="M0,-6L3.5,4L0,2L-3.5,4Z" fill="#c9f06b" opacity="${i<D.now?.5:.95}"/></g>`});   // 風向：風が吹いていく向きの矢印（3時間ごと）
  const x0=xs(D.now+new Date().getMinutes()/60);if(!D.hist)g+=`<line x1="${x0}" x2="${x0}" y1="${T}" y2="${T+ph}" stroke="#ff4fd8" stroke-width="1.4"/><text x="${x0-4}" y="${T+10}" text-anchor="end" fill="#9aa6b2" font-size="9">◀ 実績</text><text x="${x0+4}" y="${T+10}" fill="#ff4fd8" font-size="9">予報 ▶</text>`;
  el.innerHTML=`<svg class="ax" style="left:0;width:${L}px" font-family="B612 Mono,monospace">${ax}</svg><div class="scr" style="left:${L}px;right:${R}px"><svg style="width:${pw+16}px;height:100%" font-family="B612 Mono,monospace">${g}</svg></div>`+(o.y2?`<svg class="ax" style="right:0;width:${R}px" font-family="B612 Mono,monospace">${ax2}</svg>`:'')}
@@ -5186,10 +5313,11 @@ function drawWxg(){const G=$('wxg-grid');if(!wxgOn)return;if(!tr&&!wxdView){G.in
  const worst=Math.min(...fut(D.BT).map((b,i)=>b-D.D[f0+i])),wet=Math.max(...fut(D.dr));
  /* 2026-12-07 総司令：順番は ①雨・風 ②気温・結露 ③湿度・視程 ④空（雲・日射）⑤UV ⑥雷 ⑦空気（黄砂・PM2.5）⑧気圧。凡例の印はグラフの形（■棒・━線・┅点線・➤矢印）に合わせる */
  const uLv=mx(D.UV.map(v=>v>=8?2:v>=6?1:0)),cLv=mx(D.CP.map(v=>v>=2000?2:v>=1000?1:0)),aLv=mx(D.PM.map((v,i)=>v>=70||D.DU[i]>=200?2:v>=35||D.DU[i]>=100?1:0));
+ const FV=fcvGet(D),fvOn=!!FV&&FCVL.some(L=>FV[L].n),fvLg=k=>fvOn?`<span class="fcvbr"></span><span class="fcvlg">答え合わせ</span>`+FCVL.map(L=>chip(FCVC[L],L+'h前','',k)).join(''):'';
  const rnL=D.PP.map((p,i)=>p>=80||D.PR[i]>=5?2:p>=50||D.PR[i]>=1?1:0),wnL=D.W.map((w,i)=>D.G[i]>=WTH.g2||w>=WTH.w2?2:D.G[i]>=WTH.g1||w>=WTH.w1?1:0),rnLv=Math.max(0,...fut(rnL)),wnLv=Math.max(0,...fut(wnL));
- let H=card('wc-rain','雨',rnLv,rnLv?(fut(D.PP).some(v=>v>=50)?'雨 '+span(D.PP,v=>v>=50):'雨 '+span(D.PR.map(v=>v||0),v=>v>=1)):'',(isFinite(D.PP[c])?chip('#2a86e8','降水確率',Math.round(D.PP[c])+'%','bar'):'')+chip('#7fc8ff','雨量',(D.PR[c]||0).toFixed(1)+'mm'))
-  +card('wc-wind','風',wnLv,wnLv?(mx(D.G)>=WTH.g1?'突風 最大'+mx(D.G).toFixed(0)+'m/s '+span(D.G,v=>v>=WTH.g1):'風 '+span(D.W,v=>v>=WTH.w1)):'',chip('#c9f06b','風',D.W[c].toFixed(1)+'m/s')+chip('#ff8a20','突風',D.G[c].toFixed(0)+'m/s','dash')+(has(D.WD)?chip('#c9f06b','風向',isFinite(D.WD[c])?['北','北北東','北東','東北東','東','東南東','南東','南南東','南','南南西','南西','西南西','西','西北西','北西','北北西'][Math.round(D.WD[c]/22.5)%16]+'から':'--','arrow'):''))
-  +card('wc-dew','気温 ・ 結露',dLv,dLv?(wet===3?'びっしょり ':'結露 ')+span(D.dr,r=>r>=2)+` 最悪 ${worst.toFixed(1)}℃差`:(wet?'注意 '+span(D.dr,r=>r>=1):''),chip('#ffb02e','気温',D.T[c].toFixed(1)+'℃')+chip('#39d0ff','露点',D.D[c].toFixed(1)+'℃')+chip('#eef3f6','ボディ推定',D.BT[c].toFixed(1)+'℃','dash')+(has(D.AT)?chip('#ff6fae','体感',fx(D.AT[c],1,'℃')):'')+(has(D.SO)?chip('#b08a5a','地面',fx(D.SO[c],1,'℃'),'dash'):''))
+ let H=card('wc-rain','雨',rnLv,rnLv?(fut(D.PP).some(v=>v>=50)?'雨 '+span(D.PP,v=>v>=50):'雨 '+span(D.PR.map(v=>v||0),v=>v>=1)):'',(isFinite(D.PP[c])?chip('#2a86e8','降水確率',Math.round(D.PP[c])+'%','bar'):'')+chip('#7fc8ff','雨量',(D.PR[c]||0).toFixed(1)+'mm')+fvLg('dash'))
+  +card('wc-wind','風',wnLv,wnLv?(mx(D.G)>=WTH.g1?'突風 最大'+mx(D.G).toFixed(0)+'m/s '+span(D.G,v=>v>=WTH.g1):'風 '+span(D.W,v=>v>=WTH.w1)):'',chip('#c9f06b','風',D.W[c].toFixed(1)+'m/s')+chip('#ff8a20','突風',D.G[c].toFixed(0)+'m/s','dash')+(has(D.WD)?chip('#c9f06b','風向',isFinite(D.WD[c])?['北','北北東','北東','東北東','東','東南東','南東','南南東','南','南南西','南西','西南西','西','西北西','北西','北北西'][Math.round(D.WD[c]/22.5)%16]+'から':'--','arrow'):'')+fvLg('dash'))
+  +card('wc-dew','気温 ・ 結露',dLv,dLv?(wet===3?'びっしょり ':'結露 ')+span(D.dr,r=>r>=2)+` 最悪 ${worst.toFixed(1)}℃差`:(wet?'注意 '+span(D.dr,r=>r>=1):''),chip('#ffb02e','気温',D.T[c].toFixed(1)+'℃')+chip('#39d0ff','露点',D.D[c].toFixed(1)+'℃')+chip('#eef3f6','ボディ推定',D.BT[c].toFixed(1)+'℃','dash')+(has(D.AT)?chip('#ff6fae','体感',fx(D.AT[c],1,'℃')):'')+(has(D.SO)?chip('#b08a5a','地面',fx(D.SO[c],1,'℃'),'dash'):'')+(fvOn?`<span class="fcvlg">下の帯：下から 実績・8・16・24・36時間前の結露予報</span>`:''))
   +card('wc-hum','湿度 ・ 視程',hLv,hLv?(fut(D.RH).some(v=>v>=90)?'湿度90%↑ '+span(D.RH,v=>v>=90)+' ':'')+(fut(D.VI).some(v=>v<5)?'視界'+(fut(D.VI).some(v=>v<1)?'1km未満':'5km未満')+' '+span(D.VI,v=>v<5):''):'',chip('#5aa8ff','湿度',Math.round(D.RH[c])+'%')+(isFinite(D.VI[c])?chip('#3be36a','視程',(D.VI[c]>=20?'20+':D.VI[c].toFixed(1))+'km'):''));
  if(has(D.CC)||has(D.SR))H+=card('wc-sky','空 ・ 雲 / 日射',0,'',chip('#8a96a3','雲の量',fx(D.CC[c],0,'%'),'bar')+chip('#ffd84a','日射',fx(D.SR[c],0,'W/㎡')));
  if(has(D.UV))H+=card('wc-uv','UV（紫外線）',uLv,uLv?'UV '+(uLv===2?'8':'6')+'以上 '+span(D.UV,v=>v>=6):'',chip('#b06bff','UV',fx(D.UV[c],1,'')));
@@ -5198,10 +5326,10 @@ function drawWxg(){const G=$('wxg-grid');if(!wxgOn)return;if(!tr&&!wxdView){G.in
  H+=card('wc-pres','気圧',pLv,pLv?'3時間で'+(pLv===2?'5':'3')+'hPa以上低下 '+span(D.lv.pres,v=>v>=1):'',chip('#c38bff','気圧',Math.round(D.PS[c])+'hPa')+chip('#7d8995','この先24h',(D.PS[Math.min(n-1,c+24)]-D.PS[c]>=0?'+':'')+(D.PS[Math.min(n-1,c+24)]-D.PS[c]).toFixed(1)));
  $('wxg-wday').innerHTML=D.hist?'':washDayHtml();G.innerHTML=H;
  const tA=[...D.T,...D.D,...D.BT,...(has(D.AT)?D.AT:[]),...(has(D.SO)?D.SO:[])].filter(isFinite);
- wchart($('wc-dew'),{y:mm(tA,1.5),fmt:v=>v.toFixed(0)+'°',band:D.lv.dew,fill:{a:D.BT,b:D.D,c:'#ff3b3b'},lines:[{v:D.T,c:'#ffb02e',w:2,glow:1,lv:D.lv.temp},{v:D.D,c:'#39d0ff',w:2,glow:1},{v:D.BT,c:'#eef3f6',w:1.5,dash:'4 3',lv:D.lv.dew},...(has(D.AT)?[{v:D.AT,c:'#ff6fae',w:1.4}]:[]),...(has(D.SO)?[{v:D.SO,c:'#b08a5a',w:1.4,dash:'2 3'}]:[])]},D);
+ wchart($('wc-dew'),{strips:fvOn?[{v:D.dr.map((v,i)=>i<=D.now?v:NaN)},...FCVL.map(L=>({v:FV[L].dr}))]:null,y:mm(tA,1.5),fmt:v=>v.toFixed(0)+'°',band:D.lv.dew,fill:{a:D.BT,b:D.D,c:'#ff3b3b'},lines:[{v:D.T,c:'#ffb02e',w:2,glow:1,lv:D.lv.temp},{v:D.D,c:'#39d0ff',w:2,glow:1},{v:D.BT,c:'#eef3f6',w:1.5,dash:'4 3',lv:D.lv.dew},...(has(D.AT)?[{v:D.AT,c:'#ff6fae',w:1.4}]:[]),...(has(D.SO)?[{v:D.SO,c:'#b08a5a',w:1.4,dash:'2 3'}]:[])]},D);
  wchart($('wc-hum'),{y:[0,100],y2:[0,20],fmt:v=>v.toFixed(0)+'%',fmt2:v=>v.toFixed(0)+'k',band:D.lv.hum,hlines:[{y:80,c:'#ffd23a'},{y:90,c:'#ff4d4d'}],lines:[{v:D.RH,c:'#5aa8ff',w:2,glow:1,lv:D.RH.map(v=>v>=90?2:v>=80?1:0)},{v:D.VI.map(v=>Math.min(20,v)),c:'#3be36a',w:1.6,axis:2,lv:D.VI.map(v=>v<1?2:v<5?1:0)}]},D);
- if($('wc-rain')){const rmax=Math.max(4,Math.ceil(Math.max(...D.PR.filter(isFinite))/4)*4);wchart($('wc-rain'),{y:[0,100],y2:[0,rmax],fmt:v=>v.toFixed(0)+'%',fmt2:v=>v.toFixed(0)+'mm',band:rnL,bars:[{v:D.PP,c:v=>v>=80?'#ff4d4d':v>=50?'#ffd23a':'#2a86e8'}],lines:[{v:D.PR.map(v=>isFinite(v)?v:0),c:'#7fc8ff',w:2.4,axis:2,lv:D.PR.map(v=>v>=5?2:v>=1?1:0)}]},D)}
- if($('wc-wind')){const wm=Math.max(10,Math.ceil(Math.max(...D.G.filter(isFinite),...D.W.filter(isFinite))/5)*5);wchart($('wc-wind'),{y:[0,wm],fmt:v=>v.toFixed(0)+'m/s',band:wnL,hlines:[{y:WTH.w1,c:'#ffd23a'},{y:WTH.w2,c:'#ff4d4d'}],arrows:has(D.WD)?D.WD:null,lines:[{v:D.W,c:'#c9f06b',w:2,glow:1,lv:D.W.map(v=>v>=WTH.w2?2:v>=WTH.w1?1:0)},{v:D.G,c:'#ff8a20',w:1.3,dash:'3 3',lv:D.G.map(v=>v>=WTH.g2?2:v>=WTH.g1?1:0)}]},D)}
+ if($('wc-rain')){const rmax=Math.max(4,Math.ceil(Math.max(...D.PR.filter(isFinite),...(fvOn?FCVL.flatMap(L=>FV[L].pr.filter(isFinite)):[]))/4)*4);wchart($('wc-rain'),{y:[0,100],y2:[0,rmax],fmt:v=>v.toFixed(0)+'%',fmt2:v=>v.toFixed(0)+'mm',band:rnL,bars:[{v:D.PP,c:v=>v>=80?'#ff4d4d':v>=50?'#ffd23a':'#2a86e8'}],lines:[{v:D.PR.map(v=>isFinite(v)?v:0),c:'#7fc8ff',w:2.4,axis:2,lv:D.PR.map(v=>v>=5?2:v>=1?1:0)},...(fvOn?FCVL.map(L=>({v:FV[L].pr,c:FCVC[L],w:1.2,dash:'3 2',axis:2})):[])]},D)}
+ if($('wc-wind')){const wm=Math.max(10,Math.ceil(Math.max(...D.G.filter(isFinite),...D.W.filter(isFinite),...(fvOn?FCVL.flatMap(L=>FV[L].ws.filter(isFinite)):[]))/5)*5);wchart($('wc-wind'),{y:[0,wm],fmt:v=>v.toFixed(0)+'m/s',band:wnL,hlines:[{y:WTH.w1,c:'#ffd23a'},{y:WTH.w2,c:'#ff4d4d'}],arrows:has(D.WD)?D.WD:null,lines:[{v:D.W,c:'#c9f06b',w:2,glow:1,lv:D.W.map(v=>v>=WTH.w2?2:v>=WTH.w1?1:0)},{v:D.G,c:'#ff8a20',w:1.3,dash:'3 3',lv:D.G.map(v=>v>=WTH.g2?2:v>=WTH.g1?1:0)},...(fvOn?FCVL.map(L=>({v:FV[L].ws,c:FCVC[L],w:1.2,dash:'3 2'})):[])]},D)}
  if($('wc-sky'))wchart($('wc-sky'),{y:[0,100],y2:[0,1000],fmt:v=>v.toFixed(0)+'%',fmt2:v=>v.toFixed(0),bars:[{v:D.CC,c:()=>'#8a96a3'}],lines:[{v:D.SR,c:'#ffd84a',w:2,axis:2,glow:1}]},D);
  if($('wc-uv'))wchart($('wc-uv'),{y:[0,12],fmt:v=>v.toFixed(0),hlines:[{y:6,c:'#ffd23a'},{y:8,c:'#ff4d4d'}],lines:[{v:D.UV,c:'#b06bff',w:2,glow:1,lv:D.UV.map(v=>v>=8?2:v>=6?1:0)}]},D);
  if($('wc-cape'))wchart($('wc-cape'),{y:[0,Math.max(1500,Math.ceil(Math.max(...D.CP.filter(isFinite))/500)*500)],fmt:v=>v.toFixed(0),hlines:[{y:1000,c:'#ffd23a'},{y:2000,c:'#ff4d4d'}],lines:[{v:D.CP,c:'#ffe14a',w:2,glow:1,lv:D.CP.map(v=>v>=2000?2:v>=1000?1:0)}]},D);
@@ -5210,6 +5338,7 @@ function drawWxg(){const G=$('wxg-grid');if(!wxgOn)return;if(!tr&&!wxdView){G.in
  // 横スクロールは4枚そろえて動かす。最初は「今」が左から1/4の位置
  const scs=[...G.querySelectorAll('.scr')];let lock=false;const vw=scs[0]?scs[0].clientWidth:300,want=D.hist?0:wxgPos!=null?wxgPos:8+f0*PXH-vw*.25;
  scs.forEach(sc=>{sc.scrollLeft=want;sc.addEventListener('scroll',()=>{if(lock)return;lock=true;wxgPos=sc.scrollLeft;scs.forEach(o=>{if(o!==sc)o.scrollLeft=sc.scrollLeft});lock=false},{passive:true})});
+ if(!D.hist)fcvFill(D);
  $('wxg-sub').textContent=D.hist?`${wxdJp(wxdView.date)} の記録（${WXD_SRC[wxdView.src]||wxdView.src}）・ 白点線＝車のボディ推定温度 ・ 線の黄＝注意、赤＝警戒`:(trAt?'取得 '+fmtT(trAt):'')+' ・ 左へずらすと過去3日の実績、右へ2日先の予報 ・ 白点線＝車のボディ推定温度 ・ 黄＝注意、赤＝警戒（これから6時間）';}
 /* ---------- 気象日誌（2026-12-02 総司令の希望）：過去の気象を1日ずつ OneDrive に残し、年月日で呼び出す・文章で検索・よく似た日を出す
    OneDrive：/Apps/CockpitNav/wx/diary/YYYY-MM-<端末>.json（1時間ごとの値・文章・似た日を探すための数値）と、同じ名前の .txt（文章だけ。OneDrive でも検索できる）
@@ -5408,7 +5537,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612252040',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612252130',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
@@ -6590,7 +6719,7 @@ async function gspDown(force){if(gspBusy||!gspOk()||typeof odAcct==='undefined'|
 function gspUi(){const e=$('gsp-st');if(!e)return;$('gsp-on').checked=pref.gspShare!==false;e.textContent=`置く予定 ${gspLs('gspPend',[]).length} 枚・共有ずみ ${gspLs('gspSent',[]).length} 枚・取り込んだ合計 ${+localStorage.getItem('gspGot')||0} 枚`}
 $('gsp-on').addEventListener('change',e=>{pref.gspShare=e.target.checked;save();gspUi()});$('gsp-now').addEventListener('click',async()=>{await gspUp(true);await gspDown(true);gspUi()});gspUi();
 setInterval(()=>{try{gspUp();gspDown()}catch(e){}},60000);setTimeout(()=>{try{gspDown()}catch(e){}},15000);   // 開いて少ししたら、今日の分を取り込む
-/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={fxUnderPick,washDayHtml,fxSetDay:d=>{fxDay=d;fxDayAt=Date.now()},vWhy,gpsOk,gspAdd,gspUp,gspDown,gspT,guideTick,JZ,photoPick,jzTick,jzOff,jzFree,SIG,photoFall,vSatG,sgApply,GO,goDraw,goOpen,goCands,MX,bnDraw,stDraw,admPick,ciDraw,relApply,REL:()=>REL.L.map(l=>[l._url,l.options.opacity]),oldT:()=>oldT,tripsN:()=>trips.length,pastStyle,bigVm:()=>V.big.vm,vkc,tlAll,tlPut,tlRec,tlPredict,jpHol,dayOff,plHist,tollCmp,exCmp,navCmp,plCmp,pinOpen,bigM:()=>V.big.m,limOf,xwmAdd,isoShow,snapPlan,fiGeo,trips:()=>trips,gaAll,plReport,plAll,gCall,vSetCmd,gqFetch,gSearch,searchPlace,GQ:()=>GQ,setRlD:d=>{rlD=d},rlParse,rnGet,rlsDraw,mapCenter:()=>{const c=map.getCenter();return[c.lat,c.lng]},onVoice,vNum,vDest,getVAsk:()=>vAsk,setFindAny:f=>{window.__fa=f},tleParse,satPos,satLook,satTick,favCsv,csvRows,dnPoly,sunSub,sunnyNow,setFc:x=>{fc=x},sigLoad,ICO,mvApply,setGuide:g=>{guide=g},pastStyle,xwuAdd,xwuNear,xwDraw,xwPts,splitApply,roseHit,viewCfg:id=>V[id].cfg,devSnap,devApply,devPick,devAll,acStop,acSayNow,xwParse,xwCheck,baseNext,baseCands,vCalm,vPhoto,vOn,acTyKey,rlParse,trParse,trPaste,trSched,acRestore,acKeep,acDispM,acOutT:t=>acOut(t),aquaSet,patSnap,wfRGB,altNow,altTickT:()=>{ALT.at=0;ALT.p=null;return altTick()},rlSetT:j=>{rlD=rlParse(j);rlDraw(true)},rlN:()=>V.big.rlL.getLayers().reduce((a,l)=>a+(l.getLatLngs?l.getLatLngs().length:0),0),elevAt,measSet,measAdd:p=>{MEAS.p.push(p);return measDraw()},sigLoadT:f=>sigLoad(f),sndOK,setCourse,setMute,sayT2:(t,c)=>{say.cat=c;say(t)},favOpen,setMode,curMode,prefQ:pref,stQ:st,xwParse,xwCheck,xwC:XW,xwLoad,sigPts:()=>SIG.pts,vHouse,BASEDEF,miniMap:()=>V.mini.m,snowU:()=>SNW.u,tcN:()=>TCS.Ls[0].getLayers().length,regParse,regLab,regDraw,regN:()=>REG.vis||0,regC:REG,regQ,osrmT:osrm,sayT:(t)=>say(t),rcEx,rcTT,dLineDraw,dLineN:()=>dLineL.reduce((a,g)=>a+g.getLayers().length,0),dLineTry:d=>{const g=guide;guide={nav:{dest:d}};dLineDraw();const n=dLineL.reduce((a,x)=>a+x.getLayers().length,0);guide=g;return n},setDraw,fbCat,fbDraw,FB,acSetList:L=>{acList=L},ttAsk,ttAnswer,ttMonO:()=>ttMon,ttPrevN:()=>ttPrevL.getLayers().length,laneRec,stepTurns,guideRestore,guideN:()=>[guideL.getLayers().length,guideLm.getLayers().length],acTxtC,acOut,riName,riLanes,riNow,riSet:w=>{RI.ways=w;RI.said={}},RI:()=>RI,brwOn:()=>brwOn(),fiParse,favs:()=>favs,acCat,acOwnSet:(id,o)=>{acOwn[id]={o,t:Date.now()}},acSpAdd,acSpTick:()=>{acSpAt=0;return acSpTick()},bgIngest,trips:()=>trips,target,seatOff,setCmp:v=>{st.cmpRaw=v},acRouteGuess,trFar,trEcoWant,trE:()=>trE,trBattTxt,setBattLv:a=>{trE.lv=a},origSet,origClr,prevRoute,orig:()=>orig,mockRail:(d,od)=>{rlD=d;odInfo=od},setSpd:v=>{st.spd=v},setGps:v=>{st.gps=v},parkUndo,undoShow,fxParkTest:()=>{parkPrev=pref.park?{...pref.park}:null},acDispM,acDAltOk,trSet:(me,last)=>{rlMe=me;if(last!==undefined)rlLast=last;rlD=rlD||{R:{},W:{},S:[],seq:0};trDraw()},trUnder,trGoalReset:()=>{trSaid={}},trLoad,trSuggest,trAlt,trAltHtml,trTargets,pat:()=>pref.trPat,route:()=>pref.trRoute,trSugReset:()=>{trSugAt=0},fxOn,vpoiFind,fxRainNext,fxWashPick,poiAlong,setGuideP:P=>{guide=P?{P}:null},isHeli,acNearM,acAltOk,despike,onVoice,vNorm,vSessOn,poiMap:()=>map,poiLoad,poiDraw,poiMatch,poiChain,PSUB:()=>PSUB,wInT:(now,i,h)=>wIn({now,hist:h},i),acRoutes2,acRtGet:c=>acRt[c],acListSet:L=>{acList=L},pastDedup,annFit,adjApply,acRtSet:(c,v)=>{acRt[c]=v},diParse,diFind,diHow,diRail,diFuel,dtFeat,dtIndex,dtExifTime,dtLoad,dtRun,dtWx,dtAdvice,dtPush,dtObs:()=>dtObs,dtSetRoi:r=>{if(dtCur)dtCur.roi=r},dtOpen,wxdPush,wxdPull,wxdDays,wxdSum,wxdSave,wxdSearch,wxdSimilar,wxdShow,wxdBack,wxdIdx:()=>wxdIdx,wxdMoGet,bigZ:()=>V.big.m.getZoom(),vOn,tripsNow:()=>trips,walkDist,pastStyle,osrm,sayEnAuto,carSay,sayAuto,drawPast,pastAll,dpSimp,arcSync,setTrips:T=>{trips=T;cur=null;drawPast()},setArc:A=>{arcT=A;drawPast()},pastCount:()=>[pastL.getLayers().length,pastLm.getLayers().length],pastStyles:()=>[pastL,pastLm].map(g=>g.getLayers().map(l=>[l.options.color,l.options.dashArray||'',l.options.weight])),acPhase,acTrSet:(id,t)=>{acTr[id]=t},acAge:ms=>{for(const k in acSaid)acSaid[k]-=ms;for(const k in acPhSaid)acPhSaid[k].t-=ms},getSt:()=>({trk:st.trk,spd:st.spd,rec:st.rec,trkShow:st.trkShow,trkN:VS.map(v=>v.track.getLatLngs().length),trkOn:VS.map(v=>v.m.hasLayer(v.track)&&v.m.hasLayer(v.dots))}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,bigCfg:()=>V.big.cfg,setBig:o=>{Object.assign(V.big.cfg,o);save();applyView(V.big);syncBar()},trLayers:()=>VS.map(v=>Object.values(v.trLs||{}).filter(Boolean).length),hAdd,vClean,vNavy,acTest:L=>{VS.forEach(v=>v.cfg.wx.ac=true);acList=L;drawAc()},accTick,mvState:()=>mvSt,qaRun,qaCheck,pbRun,pbScan,pbVerify,pbAutoOk,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
+/*QA:BEGIN*/if(/[?&]qa=1/.test(location.search)&&!CAP)window.__qa={fcvGet,fcvReport,fcvDaily,fcvSnap,fcvS:()=>fcvS,fcvR:()=>fcvR,fcvReset:()=>{fcvFillAt=0},fxUnderPick,washDayHtml,fxSetDay:d=>{fxDay=d;fxDayAt=Date.now()},vWhy,gpsOk,gspAdd,gspUp,gspDown,gspT,guideTick,JZ,photoPick,jzTick,jzOff,jzFree,SIG,photoFall,vSatG,sgApply,GO,goDraw,goOpen,goCands,MX,bnDraw,stDraw,admPick,ciDraw,relApply,REL:()=>REL.L.map(l=>[l._url,l.options.opacity]),oldT:()=>oldT,tripsN:()=>trips.length,pastStyle,bigVm:()=>V.big.vm,vkc,tlAll,tlPut,tlRec,tlPredict,jpHol,dayOff,plHist,tollCmp,exCmp,navCmp,plCmp,pinOpen,bigM:()=>V.big.m,limOf,xwmAdd,isoShow,snapPlan,fiGeo,trips:()=>trips,gaAll,plReport,plAll,gCall,vSetCmd,gqFetch,gSearch,searchPlace,GQ:()=>GQ,setRlD:d=>{rlD=d},rlParse,rnGet,rlsDraw,mapCenter:()=>{const c=map.getCenter();return[c.lat,c.lng]},onVoice,vNum,vDest,getVAsk:()=>vAsk,setFindAny:f=>{window.__fa=f},tleParse,satPos,satLook,satTick,favCsv,csvRows,dnPoly,sunSub,sunnyNow,setFc:x=>{fc=x},sigLoad,ICO,mvApply,setGuide:g=>{guide=g},pastStyle,xwuAdd,xwuNear,xwDraw,xwPts,splitApply,roseHit,viewCfg:id=>V[id].cfg,devSnap,devApply,devPick,devAll,acStop,acSayNow,xwParse,xwCheck,baseNext,baseCands,vCalm,vPhoto,vOn,acTyKey,rlParse,trParse,trPaste,trSched,acRestore,acKeep,acDispM,acOutT:t=>acOut(t),aquaSet,patSnap,wfRGB,altNow,altTickT:()=>{ALT.at=0;ALT.p=null;return altTick()},rlSetT:j=>{rlD=rlParse(j);rlDraw(true)},rlN:()=>V.big.rlL.getLayers().reduce((a,l)=>a+(l.getLatLngs?l.getLatLngs().length:0),0),elevAt,measSet,measAdd:p=>{MEAS.p.push(p);return measDraw()},sigLoadT:f=>sigLoad(f),sndOK,setCourse,setMute,sayT2:(t,c)=>{say.cat=c;say(t)},favOpen,setMode,curMode,prefQ:pref,stQ:st,xwParse,xwCheck,xwC:XW,xwLoad,sigPts:()=>SIG.pts,vHouse,BASEDEF,miniMap:()=>V.mini.m,snowU:()=>SNW.u,tcN:()=>TCS.Ls[0].getLayers().length,regParse,regLab,regDraw,regN:()=>REG.vis||0,regC:REG,regQ,osrmT:osrm,sayT:(t)=>say(t),rcEx,rcTT,dLineDraw,dLineN:()=>dLineL.reduce((a,g)=>a+g.getLayers().length,0),dLineTry:d=>{const g=guide;guide={nav:{dest:d}};dLineDraw();const n=dLineL.reduce((a,x)=>a+x.getLayers().length,0);guide=g;return n},setDraw,fbCat,fbDraw,FB,acSetList:L=>{acList=L},ttAsk,ttAnswer,ttMonO:()=>ttMon,ttPrevN:()=>ttPrevL.getLayers().length,laneRec,stepTurns,guideRestore,guideN:()=>[guideL.getLayers().length,guideLm.getLayers().length],acTxtC,acOut,riName,riLanes,riNow,riSet:w=>{RI.ways=w;RI.said={}},RI:()=>RI,brwOn:()=>brwOn(),fiParse,favs:()=>favs,acCat,acOwnSet:(id,o)=>{acOwn[id]={o,t:Date.now()}},acSpAdd,acSpTick:()=>{acSpAt=0;return acSpTick()},bgIngest,trips:()=>trips,target,seatOff,setCmp:v=>{st.cmpRaw=v},acRouteGuess,trFar,trEcoWant,trE:()=>trE,trBattTxt,setBattLv:a=>{trE.lv=a},origSet,origClr,prevRoute,orig:()=>orig,mockRail:(d,od)=>{rlD=d;odInfo=od},setSpd:v=>{st.spd=v},setGps:v=>{st.gps=v},parkUndo,undoShow,fxParkTest:()=>{parkPrev=pref.park?{...pref.park}:null},acDispM,acDAltOk,trSet:(me,last)=>{rlMe=me;if(last!==undefined)rlLast=last;rlD=rlD||{R:{},W:{},S:[],seq:0};trDraw()},trUnder,trGoalReset:()=>{trSaid={}},trLoad,trSuggest,trAlt,trAltHtml,trTargets,pat:()=>pref.trPat,route:()=>pref.trRoute,trSugReset:()=>{trSugAt=0},fxOn,vpoiFind,fxRainNext,fxWashPick,poiAlong,setGuideP:P=>{guide=P?{P}:null},isHeli,acNearM,acAltOk,despike,onVoice,vNorm,vSessOn,poiMap:()=>map,poiLoad,poiDraw,poiMatch,poiChain,PSUB:()=>PSUB,wInT:(now,i,h)=>wIn({now,hist:h},i),acRoutes2,acRtGet:c=>acRt[c],acListSet:L=>{acList=L},pastDedup,annFit,adjApply,acRtSet:(c,v)=>{acRt[c]=v},diParse,diFind,diHow,diRail,diFuel,dtFeat,dtIndex,dtExifTime,dtLoad,dtRun,dtWx,dtAdvice,dtPush,dtObs:()=>dtObs,dtSetRoi:r=>{if(dtCur)dtCur.roi=r},dtOpen,wxdPush,wxdPull,wxdDays,wxdSum,wxdSave,wxdSearch,wxdSimilar,wxdShow,wxdBack,wxdIdx:()=>wxdIdx,wxdMoGet,bigZ:()=>V.big.m.getZoom(),vOn,tripsNow:()=>trips,walkDist,pastStyle,osrm,sayEnAuto,carSay,sayAuto,drawPast,pastAll,dpSimp,arcSync,setTrips:T=>{trips=T;cur=null;drawPast()},setArc:A=>{arcT=A;drawPast()},pastCount:()=>[pastL.getLayers().length,pastLm.getLayers().length],pastStyles:()=>[pastL,pastLm].map(g=>g.getLayers().map(l=>[l.options.color,l.options.dashArray||'',l.options.weight])),acPhase,acTrSet:(id,t)=>{acTr[id]=t},acAge:ms=>{for(const k in acSaid)acSaid[k]-=ms;for(const k in acPhSaid)acPhSaid[k].t-=ms},getSt:()=>({trk:st.trk,spd:st.spd,rec:st.rec,trkShow:st.trkShow,trkN:VS.map(v=>v.track.getLatLngs().length),trkOn:VS.map(v=>v.m.hasLayer(v.track)&&v.m.hasLayer(v.dots))}),accOk,ttShape,ttFork,ttMon:()=>ttMon,bfPoints,rl:()=>({me:rlMe,html:rlHtml(),lines:VS.map(v=>!v.m.hasLayer(v.rlL)?[]:v.rlL.getLayers().filter(l=>l.options&&l.options.color).map(l=>l.options.color)),nLayers:VS.map(v=>v.rlL.getLayers().length),ms:rlMs}),rlLoad,setSt:(o)=>Object.assign(st,o),guide:()=>guide,startGuide,stopGuide,bigCfg:()=>V.big.cfg,setBig:o=>{Object.assign(V.big.cfg,o);save();applyView(V.big);syncBar()},trLayers:()=>VS.map(v=>Object.values(v.trLs||{}).filter(Boolean).length),hAdd,vClean,vNavy,acTest:L=>{VS.forEach(v=>v.cfg.wx.ac=true);acList=L;drawAc()},accTick,mvState:()=>mvSt,qaRun,qaCheck,pbRun,pbScan,pbVerify,pbAutoOk,keyRedact,keyLeak,odSync,odRes:()=>odRes,setPref:o=>{Object.assign(pref,o);save()},pref:()=>pref};/*QA:END*/   // 自動検査用（?qa=1 のときだけ。本番配備では取り除く）
 /* 2026-12-07 総司令：横向きで MENU が画面の外に出る（11 Pro）・右端が切れて左に黒い帯（16 Pro）。
    ①上の帯は、入りきらないときに湿度→気温→気圧→日没→日の出の順に隠して、ボタンを必ず画面に残す
    ②横向きの位置を iPhone ごとに手で調整できる（＋で内側へ、−で外側へ。この iPhone の中だけに覚える） */
