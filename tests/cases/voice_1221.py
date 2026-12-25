@@ -26,8 +26,8 @@ async def main():
     await E(V,['テスト駅']);await pg.wait_for_timeout(800)
     r3=await E("__vLog.filter(x=>x.startsWith('ja:')).join('|')")
     a3=await E("__qa.getVAsk()")
-    r4=await E(V,['1番'])
-    print('OK destPick' if '2件見つかりました' in r3 and '1番、テスト駅' in r3 and a3=='pick' and 'テスト駅へ案内します' in r4 and await E("__qa.getVAsk()") is None else 'NG destPick %s / %s / %s'%(r3,a3,r4))
+    r4=await E(V,['はい'])   # 12/25：何件かあるときは、いちばん近い1件を「いいですか？」と確かめてから案内する
+    print('OK destPick' if '2件見つかりました。いちばん近い、' in r3 and 'テスト駅' in r3 and 'いいですか' in r3 and a3=='go' and '案内を開始します' in r4 and await E("__qa.getVAsk()") is None else 'NG destPick %s / %s / %s'%(r3,a3,r4))
     r5=await E(V,['設定の変更'])
     r6=await E(V,['飛行機の音を消して'])
     c6=await E("Object.keys(JSON.parse(localStorage.getItem('cockpitnav')).acCatOff||{}).length")
