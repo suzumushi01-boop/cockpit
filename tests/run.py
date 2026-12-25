@@ -84,7 +84,7 @@ CASES = [
  ('poi_layer', '地図の施設：前のコンビニ設定の引き継ぎ・ジャンル／チェーンの判定・表示・チェーンを外す・全部OFF', [r"OK migrate", r"OK classify", r"OK draw", r"OK query", r"OK chainOff", r"OK off", r"ERR \[\]"]),
  ('pin_fav', '地点の★お気に入り登録：縦画面で、押した直後の同じタップが書きかわった選択欄・ボタンに届かない（選択の窓が何十回も開く不具合）・登録できる', [r"OK noGhost", r"OK saved", r"ERR \[\]"]),
  ('fix_1207b', '12/7のまとめ2：天気ボタンを消す・Hey Cockpitで会話開始／終わりで終了・聞き取りゆれ・走行線のぶれ除去・メニューをクルマ／徒歩／電車に・WXの順番と凡例・飛行機の範囲と高度・ヘリ判定', [r"OK wxBtnGone", r"OK voiceSession", r"OK despike", r"OK menuSplit", r"OK wxOrder", r"OK wxLegend", r"OK acRange", r"ERR \[\]"]),
- ('fx_1207', 'おすすめ機能：ON/OFFボタン・声で施設を探す（チェーン名/種類名）・雨雲接近の判定・洗車おすすめ日・ルート沿いの施設だけ・施設タップで案内', [r"OK toggle", r"OK vpoiFind", r"OK rainNext", r"OK washPick", r"OK along", r"OK tap", r"ERR \[\]"]),
+ ('fx_1207', 'おすすめ機能：ON/OFFボタン・声で施設を探す（チェーン名/種類名）・雨雲接近の判定・洗車おすすめ日・ルート沿いの施設だけ・施設タップで案内', [r"OK toggle", r"OK vpoiFind", r"OK rainNext", r"OK washPick", r"OK underPick", r"OK washTwo", r"OK along", r"OK tap", r"ERR \[\]"]),
  ('ac_label_1208', '飛行機の文字：白で読みやすく・高度は数字だけ（5000m以上は緑、2000m以上はオレンジ）', [r"OK acLabel", r"OK noBand", r"OK acSpeak", r"OK acColor", r"ERR \[\]"]),
  ('orig_1208', '出発地を選んでルートを下見（クルマ・徒歩・電車）・今いる場所に戻す／電車モードの節電（駅が遠い間だけ）と電池の減り方', [r"OK origSet", r"OK prevCar", r"OK prevWalk", r"OK prevTrain", r"OK origClr", r"OK trEco", r"ERR \[\]"]),
  ('ac_place_1213', '飛行機の読み上げで、真下の市町村（何県何市あたり）も言う', [r"OK acPlace", r"ERR \[\]"]),

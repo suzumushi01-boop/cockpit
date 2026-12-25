@@ -29,6 +29,14 @@ async def main():
       const D={time:t,precipitation_probability_max:[90,10,10,80,10,10,10,10],precipitation_sum:[5,0,0,3,0,0,0,0],wind_gusts_10m_max:[5,5,5,5,15,5,5,5]};
       return __qa.fxWashPick(D,{}).map(x=>x.day===t[1]?1:x.day===t[2]?2:x.day===t[4]?4:x.day===t[5]?5:x.day===t[6]?6:-1)})()""")
     print('OK washPick' if w==[1,5,6] else 'NG washPick %s'%w)
+    # 2026-12-25 下回りは別：前の日に雨→「雨のあと」が先、翌日が強い雨・凍る日は外す
+    u=await E("""(()=>{const t=[];const d0=new Date(Date.now()+9*3600e3);for(let i=-2;i<8;i++){const d=new Date(d0.getTime()+i*864e5);t.push(d.toISOString().slice(0,10))}
+      const D={time:t,precipitation_probability_max:[0,0,90,10,10,70,10,10,10,10],precipitation_sum:[0,0,5,0,0,3,0,0,0,0],wind_gusts_10m_max:[5,5,5,15,5,5,5,5,5,5],temperature_2m_max:[9,9,9,9,9,9,9,1,9,9]};
+      return __qa.fxUnderPick(D).map(x=>[t.indexOf(x.day)-2,x.wet])})()""")
+    print('OK underPick' if u==[[1,True],[4,True],[6,False]] else 'NG underPick %s'%u)
+    h=await E("""(()=>{const t=[];const d0=new Date(Date.now()+9*3600e3);for(let i=-2;i<8;i++){const d=new Date(d0.getTime()+i*864e5);t.push(d.toISOString().slice(0,10))}
+      __qa.fxSetDay({time:t,precipitation_probability_max:t.map(()=>0),precipitation_sum:t.map(()=>0),wind_gusts_10m_max:t.map(()=>3),temperature_2m_max:t.map(()=>10)});const d=document.createElement('div');d.innerHTML=__qa.washDayHtml();return d.textContent})()""")
+    print('OK washTwo' if 'ボディ' in h and '下回り' in h else 'NG washTwo %s'%h)
     # ルート沿い：ルートから300m以内だけ
     a=await E("""(()=>{__qa.setGuideP([[35.68,139.76],[35.69,139.76]]);const f=__qa.poiAlong();const r=[f(35.685,139.7605),f(35.685,139.775)];__qa.setGuideP(null);return r})()""")
     print('OK along' if a==[True,False] else 'NG along %s'%a)
