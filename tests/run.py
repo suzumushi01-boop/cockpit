@@ -55,6 +55,7 @@ CASES = [
  ('map_bases', '地図の種類の追加（航空写真・地形〔色別標高＋陰影〕・夜〔黒地〕・明治の低湿地）：順に切り替えて正しいタイルを読み、出典を出す', [r"OK cycleAll", r"OK tiles", r"OK attribution", r"OK darkClass", r"ERR \[\]"]),
  ('map_clean', '地図「すっきり」（明るい灰色の地・白い道路・細い道の名前と小さな目印は出さない）と「ネイビー」（紺の地に建物の形・白い文字）：実際の Liberty の層で確かめる', [r"OK colors", r"OK lessClutter", r"OK railNotWhite", r"OK navy", r"OK inCycle", r"ERR \[\]"]),
  ('layout_one', '画面の分け方：縦向き・横向きそれぞれで2画面（大地図＋小地図）か1画面（大地図だけ）を選べて、向きごとに覚える', [r"OK portraitTwo", r"OK portraitOne", r"OK landscapeKeepsOwn", r"OK landscapeOne", r"OK remembered", r"ERR \[\]"]),
+ ('frmap_1226', 'フライトレコーダーに地図（いつもの地図の種類から選べる・覚える・有料枠は除く）・S/G・起点と終点の住所（1回取ったら覚える）', [r"OK mapShown", r"OK addr", r"OK baseSwitch", r"OK dotMoves", r"OK addrCached", r"ERR \[\]"]),
  ('hdgdiag_1226', '画面の診断に向きの元（方位の元・地図の回転・GPSの向き・動いた向き・TRK・コンパス）を出す', [r"OK hdgDiag", r"ERR \[\]"]),
  ('vport_1225', '縦画面でも、声で話しかけたあと（90秒）は返事を声で出す・🔊/🔇は今の状態を出す', [r"OK portSilent", r"OK talkSpeaks", r"OK muteIcon", r"ERR \[\]"]),
  ('gcancel_1225', '案内の中止：札の右上の✕（2回押しで中止・再開ボタン）・声で「案内をやめて」・「キャンセル」だけなら確かめる・「案内を再開」', [r"OK btnShown", r"OK btnTwoTap", r"OK btnResume", r"OK voiceStop", r"OK voiceAsk", r"OK voiceResume", r"ERR \[\]"]),
