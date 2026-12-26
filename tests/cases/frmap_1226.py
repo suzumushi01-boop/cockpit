@@ -30,5 +30,12 @@ async def main():
     print('OK dotMoves' if abs(d[0]-35.71)<1e-6 and abs(d[1]-139.99)<1e-6 else 'NG dotMoves %s'%d)
     await E("__qa.openFR(window.__T)");await pg.wait_for_timeout(500)
     print('OK addrCached' if len(rv)==2 else 'NG addrCached %s'%len(rv))
+    # 12/26：走行履歴から開いたら、閉じると一覧に戻る
+    await E("__qa.setTrips([Object.assign(window.__T,{rec:[0,1,2,3,4,5,6,7].map(i=>[i*20,10,5,0,0,35.70+i*0.001,139.98+i*0.001]),id:77,end:window.__T.start+120000,dist:900,pts:[[35.70,139.98],[35.71,139.99]]})]);document.getElementById('sh-fr').hidden=true;document.getElementById('b-hist').click()");await pg.wait_for_timeout(300)
+    await E("document.querySelector('#hlist button[data-act=play]').click()");await pg.wait_for_timeout(300)
+    v1=await E("[document.getElementById('sh-fr').hidden,document.getElementById('sh-hist').hidden]")
+    await E("document.querySelector('#sh-fr [data-close]').click()");await pg.wait_for_timeout(200)
+    v2=await E("[document.getElementById('sh-fr').hidden,document.getElementById('sh-hist').hidden]")
+    print('OK backToList' if v1==[False,True] and v2==[True,False] else 'NG backToList %s %s'%(v1,v2))
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())

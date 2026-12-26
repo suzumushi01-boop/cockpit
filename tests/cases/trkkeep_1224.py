@@ -23,7 +23,8 @@ async def main():
     T=[trip(1,2*DAY,35.70),trip(2,15*DAY,35.71),trip(3,200*DAY,35.72),trip(4,800*DAY,35.73,True)]
     await E("T=>__qa.setTrips(T)",T);st=(await E("__qa.pastStyles()"))[0]
     dots=[x for x in st if x[1]];sol=[x for x in st if not x[1]]
-    print('OK foreverDotted' if len(st)==5 and len(sol)==1 and len(dots)==4 else 'NG foreverDotted %s'%st)   # 2日＝実線、15日・200日・800日・90日（残した線）＝点線
+    D3=await E("__qa.pref().pastDef");old=[x for x in st if x[0]==st[0][0] and x[2]==st[0][2]]
+    print('OK foreverDotted' if len(st)==5 and len([x for x in st if x[0]=='#8fd3ff'])==3 else 'NG foreverDotted %s'%st)   # 12/26：「古い」をすぎたもの（200日・800日・残した線）は「古い」の線で残る（前は「少し前」の線）
     await E("document.getElementById('b-preset').click()");await pg.wait_for_timeout(200)
     vis=await E("!document.getElementById('sh-hist').hidden")
     await E("document.getElementById('pr-dot').click()");c0=(await E("__qa.pastCount()"))[0]
