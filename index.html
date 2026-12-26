@@ -390,7 +390,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
  <p class="note" id="ac-st">中継サーバーのURLを入れると「飛行機」が使えます。</p>
  <h3>🔑 公共交通オープンデータのキー（電車の遅延・路線図・飛行機の発着）</h3><div class="rrow"><button id="b-odkey2">🔑 キーを入れる・確かめる</button></div><p class="note">電車の遅延（運行情報）・運転見合わせの赤・羽田と成田の発着に使います。</p></div></div>
 <div class="sheet" id="sh-hist" hidden><div class="shin"><header><b>走行履歴</b><button data-close>閉じる</button></header>
- <label class="chk"><input type="checkbox" id="h-show">過去の走行を大地図に表示</label><label class="chk"><input type="checkbox" id="h-show-m">過去の走行を小地図に表示</label><p class="note">線の色・種類・太さと、何日以内をどの線にするかは、下の「走行履歴の線」で変えられます。3台の iPhone の分を合わせて出します（OneDrive にサインインしているとき）。</p><div id="pastdef"></div><div class="rrow"><button id="pastdef-rst">走行履歴の線を初めの設定に戻す</button></div><label class="chk"><input type="checkbox" id="past-ever">古くなった走行も消さず、点線のままずっと残す（「少し前」の線で出し続ける）</label><b style="display:block;margin:8px 0 2px">🧹 地図の過去の走行のリセット</b><div class="rrow"><button id="pr-dot">点線だけ消す</button><button id="pr-all">全部消す</button><button id="pr-undo">元に戻す</button></div><p class="note" id="pr-st">地図から消すだけで、記録（この一覧・OneDrive）は消しません。「元に戻す」でまた出せます。消したあとに走った分は出ます。</p><label class="chk"><input type="checkbox" id="bg-rec">アプリを起動している間は、裏や画面オフでも移動の記録を残す（アプリ版・初期はオン）</label><label class="chk"><input type="checkbox" id="rec-portrait">縦向きのときも走行履歴に残す（初期はオフ：縦は電車などの移動として残さない）</label>
+ <label class="chk"><input type="checkbox" id="h-show">過去の走行を大地図に表示</label><label class="chk"><input type="checkbox" id="h-show-m">過去の走行を小地図に表示</label><p class="note">線の色・種類・太さと、何日以内をどの線にするかは、下の「走行履歴の線」で変えられます。3台の iPhone の分を合わせて出します（OneDrive にサインインしているとき）。</p><div id="pastdef"></div><div class="rrow"><button id="pastdef-rst">走行履歴の線を初めの設定に戻す</button></div><label class="chk"><input type="checkbox" id="past-ever">古くなった走行も消さず、ずっと残す（「古い」の線で出し続ける）</label><b style="display:block;margin:8px 0 2px">🧹 地図の過去の走行のリセット</b><div class="rrow"><button id="pr-dot">点線だけ消す</button><button id="pr-all">全部消す</button><button id="pr-undo">元に戻す</button></div><p class="note" id="pr-st">地図から消すだけで、記録（この一覧・OneDrive）は消しません。「元に戻す」でまた出せます。消したあとに走った分は出ます。</p><label class="chk"><input type="checkbox" id="bg-rec">アプリを起動している間は、裏や画面オフでも移動の記録を残す（アプリ版・初期はオン）</label><label class="chk"><input type="checkbox" id="rec-portrait">縦向きのときも走行履歴に残す（初期はオフ：縦は電車などの移動として残さない）</label>
  <div class="rrow"><button id="h-gpx">全部をGPXで書き出し</button><button id="h-csv">全部をCSVで書き出し</button><span class="note">GPXはGoogle Earth・地図アプリ・Strava などで開けます</span></div>
  <p class="note">★で残した記録は消えません。★なしの記録は60日たつとこの一覧から消えます（地図の線は「ずっと残す」が ON なら、間引いて残し続けます）。記録はこのiPhoneの中だけに保存され、デモ走行は記録されません。</p>
  <div class="rrow"><button id="h-zero"></button></div><div id="hlist"></div></div></div>
@@ -1516,7 +1516,7 @@ const ARCK='trkArc';let arcT=[];try{arcT=JSON.parse(localStorage.getItem(ARCK)||
 const PASTDEF0=[{d:7,c:'#10d8a0',t:'solid',w:3.5,o:.9},{d:30,c:'#10d8a0',t:'dot',w:3,o:.85},{d:365,c:'#8fd3ff',t:'solid',w:2,o:.45}];
 function pastDef(){const D=Array.isArray(pref.pastDef)?pref.pastDef:[];return PASTDEF0.map((z,i)=>{const x=D[i]||{};return{d:Math.max(1,Math.min(3650,+x.d||z.d)),c:/^#[0-9a-f]{6}$/i.test(x.c||'')?x.c:z.c,t:['solid','dot','dash'].includes(x.t)?x.t:z.t,w:Math.max(1,Math.min(8,+x.w||z.w)),o:z.o}})}
 function pastMax(){return pastEver()?Infinity:Math.max(...pastDef().map(z=>z.d))*DAY}
-function pastStyle(age,mini,walk){const D=pastDef();let i=-1;for(let k=0;k<D.length;k++)if(age<=D[k].d*DAY){i=k;break}if(pastEver()&&(i<0||i>1)&&age>D[0].d*DAY)i=1;/* ずっと残す：「少し前」より古いものも「少し前」の線（点線）のまま */if(i<0)return null;const z=D[i],w=mini?-1:0;
+function pastStyle(age,mini,walk){const D=pastDef();let i=-1;for(let k=0;k<D.length;k++)if(age<=D[k].d*DAY){i=k;break}if(pastEver()&&i<0)i=D.length-1;/* ずっと残す：いちばん古い区分より古いものも「古い」の線のまま（2026-12-26 総司令「少し前ではなく、古いの表記に合わせて」。前は「少し前」の線にしていた） */if(i<0)return null;const z=D[i],w=mini?-1:0;
  const o={color:walk?(i===0?'#b48cff':'#d9c2ff'):z.c,weight:Math.max(1,z.w+w*(i===2?.5:1)),opacity:z.o};
  if(z.t==='dot'){o.dashArray=mini?'1 5':'1 7';o.lineCap='round'}else if(z.t==='dash')o.dashArray=mini?'6 5':'10 7';return o}   // 歩いた道は紫系（古さの見せ方は同じ）
 function pastStyle0(age,mini){const w=mini?-1:0;return age<=7*DAY?{color:'#2ecc71',weight:3.5+w,opacity:.9}:age<=30*DAY?{color:'#2ecc71',weight:3+w,opacity:.85,dashArray:mini?'1 5':'1 7',lineCap:'round'}:age<=365*DAY?{color:'#8fd3ff',weight:2+w*.5,opacity:.45}:null}
@@ -1602,7 +1602,7 @@ $('hlist').addEventListener('click',e=>{const b=e.target.closest('button[data-ac
   `<svg width="64" height="12" aria-hidden="true"><line x1="2" y1="6" x2="62" y2="6" stroke="${z.c}" stroke-width="${z.w}" stroke-linecap="round" ${z.t==='dot'?'stroke-dasharray="1 7"':z.t==='dash'?'stroke-dasharray="10 7"':''}/></svg></div>`).join('')+'<p class="note">上から順に当てはめます（例：直近7日・少し前30日・古い365日）。古い区分より長い日数を前の区分に入れると、前の区分が優先です。</p>'};
  $('pastdef').addEventListener('change',e=>{const t=e.target,i=+t.dataset.pd,k=t.dataset.k;if(!(i>=0)||!k)return;const D=pastDef().map(({o,...z})=>z);D[i][k]=k==='d'||k==='w'?+t.value:t.value;pref.pastDef=D;save();pdDraw();drawPast();try{rgDraw()}catch(_){}});
  $('pastdef-rst').addEventListener('click',()=>{delete pref.pastDef;save();pdDraw();drawPast();try{rgDraw()}catch(_){}msg('走行履歴の線を初めの設定（エメラルド）に戻しました')});pdDraw()}
-$('past-ever').checked=pastEver();$('past-ever').addEventListener('change',e=>{pref.pastEver=!!e.target.checked;save();drawPast();if(pref.pastEver)arcSync();msg(pref.pastEver?'古い走行も点線のままずっと残します':'古い走行は「古い」の日数をすぎたら消えます')});
+$('past-ever').checked=pastEver();$('past-ever').addEventListener('change',e=>{pref.pastEver=!!e.target.checked;save();drawPast();if(pref.pastEver)arcSync();msg(pref.pastEver?'古い走行も「古い」の線のままずっと残します':'古い走行は「古い」の日数をすぎたら消えます')});
 function prUi(){const R=pref.pastReset||{},f=t=>new Date(t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});$('pr-undo').disabled=!(R.all||R.dot);
  $('pr-st').textContent=R.all?`${f(R.all)} より前の走行を地図から消しています（記録は残っています）`:R.dot?`${f(R.dot)} より前の点線の走行を地図から消しています（記録は残っています）`:'地図から消すだけで、記録（この一覧・OneDrive）は消しません。「元に戻す」でまた出せます。消したあとに走った分は出ます。'}
 for(const[id,k,t]of[['pr-dot','dot','点線の走行を地図から消しました'],['pr-all','all','過去の走行を地図から全部消しました']])$(id).addEventListener('click',e=>{const b=e.target;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='もう一度押すと'+(k==='dot'?'点線だけ消す':'全部消す');setTimeout(()=>{delete b.dataset.arm;b.textContent=k==='dot'?'点線だけ消す':'全部消す'},4000);return}
@@ -2097,8 +2097,8 @@ setInterval(()=>{
 function drawGm(){VS.forEach(v=>v.gmL.clearLayers());for(const t of trips)for(const e of t.gev||[])for(const v of VS)if(v.cfg.wx.gm)
  v.gmL.addLayer(L.circleMarker([e[0],e[1]],{radius:e[2]>0.5?7:5,weight:1,color:'#000',fillColor:e[2]>0.5?'#ff4d4d':'#ffd23f',fillOpacity:.9,interactive:false}))}
 setTimeout(drawGm,1000);
-let frT=null,frTimer=null;
-function openFR(t){frT=t;const R=t.rec;$('fr-title').textContent='フライトレコーダー '+fmtD(t.start)+' '+fmtT(t.start);
+let frT=null,frTimer=null,frBack=false;
+function openFR(t){frT=t;frBack=!$('sh-hist').hidden;const R=t.rec;$('fr-title').textContent='フライトレコーダー '+fmtD(t.start)+' '+fmtT(t.start);
  const sp=R.map(r=>r[1]),al=R.map(r=>r[2]).filter(v=>v!=null),gg=R.map(r=>Math.hypot(r[3],r[4]));
  $('fr-sum').textContent=`最高 ${Math.max(...sp)}km/h・平均 ${Math.round(sp.reduce((a,b)=>a+b,0)/sp.length)}km/h・最大G ${Math.max(...gg).toFixed(2)}・急な操作 ${(t.gev||[]).length}回`;
  const chart=(id,vals,col)=>{const ok=vals.filter(v=>v!=null);if(!ok.length){$(id).innerHTML='';return}const mx=Math.max(...ok),mn=Math.min(0,...ok),k=v=>85-(v-mn)/((mx-mn)||1)*78;
@@ -2136,6 +2136,8 @@ async function frAddr(t){const R=(t.rec||[]).filter(r=>isFinite(r[5])&&isFinite(
  show(true);if(st.demo){show(false);return}
  if(!A.s)A.s=await frAddrOf([a[5],a[6]]);if(!A.e)A.e=await frAddrOf([b[5],b[6]]);
  if(A.s&&A.s!==t.addrS){t.addrS=A.s;hDirty=true}if(A.e&&A.e!==t.addrE){t.addrE=A.e;hDirty=true}show(false)}
+/* 2026-12-26 総司令「再生のあと右上の閉じるを押すと地図に戻ってしまう。一覧に戻すように」：走行履歴から開いたときは、閉じると一覧（開いた記録の所）に戻る */
+$('sh-fr').querySelector('[data-close]').addEventListener('click',()=>{if(frTimer){clearInterval(frTimer);frTimer=null;$('fr-play').textContent='▶ 再生（10倍速）'}if(!frBack)return;frBack=false;const t=frT;hList();openSh('sh-hist');setTimeout(()=>{try{const b=document.querySelector(`#hlist button[data-act="play"][data-id="${t&&t.id}"]`);if(b)b.closest('.trip').scrollIntoView({block:'center'})}catch(e){}},50)});
 $('fr-r').addEventListener('input',()=>frAt(+$('fr-r').value));
 $('fr-play').addEventListener('click',()=>{if(frTimer){clearInterval(frTimer);frTimer=null;$('fr-play').textContent='▶ 再生（10倍速）';return}
  $('fr-play').textContent='■ 停止';frTimer=setInterval(()=>{const r=$('fr-r');let i=+r.value+1;if(i>+r.max){clearInterval(frTimer);frTimer=null;$('fr-play').textContent='▶ 再生（10倍速）';return}r.value=i;frAt(i)},500)});
@@ -5613,7 +5615,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612262130',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612262200',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
