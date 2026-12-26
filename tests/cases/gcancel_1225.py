@@ -28,6 +28,24 @@ async def main():
     await nav();g1=await E(G);await pg.wait_for_timeout(900)
     x=await E("(()=>{const b=document.getElementById('gd-x');return{h:b.hidden,w:b.offsetWidth}})()")
     print('OK btnShown' if g1 and not x['h'] and x['w']>=40 else 'NG btnShown %s %s'%(g1,x))
+    # 2026-12-26 「設定中」の札が ✕ に重ならない（縦・横、1回押して「中止？」に広がったときも）
+    OV="(()=>{const x=document.getElementById('gd-x').getBoundingClientRect(),t=document.querySelector('#nd>.tgtb').getBoundingClientRect();return[x.width>0&&t.width>0,Math.min(x.right,t.right)-Math.max(x.left,t.left)>0&&Math.min(x.bottom,t.bottom)-Math.max(x.top,t.top)>0]})()"
+    ov=[]
+    for w,h in((390,844),(844,390)):
+      await pg.set_viewport_size({'width':w,'height':h});await pg.wait_for_timeout(1500);ov.append(await E(OV))
+      await E("(()=>{const b=document.getElementById('gd-x');b.textContent='中止？';b.classList.add('arm');__qa.gdX()})()");ov.append(await E(OV))
+      await E("(()=>{const b=document.getElementById('gd-x');b.textContent='✕';b.classList.remove('arm');__qa.gdX()})()")
+    await pg.set_viewport_size({'width':390,'height':844});await pg.wait_for_timeout(900)
+    # 2026-12-26 案内中、❎（水槽モード）が🎤・🔊・案内の札・✕ に重ならない（縦・横、札の3通りの大きさ）
+    AQ="(()=>{const R=i=>document.getElementById(i).getBoundingClientRect(),a=R('b-aqua');return['mic','b-mute','gd','gd-x'].filter(i=>{const r=R(i);return r.width>0&&Math.min(a.right,r.right)-Math.max(a.left,r.left)>0&&Math.min(a.bottom,r.bottom)-Math.max(a.top,r.top)>0}).concat(a.width>0?[]:['none'])})()"
+    aq=[]
+    for w,h in((402,874),(874,402),(375,812),(812,375)):
+      await pg.set_viewport_size({'width':w,'height':h});await pg.wait_for_timeout(1300)
+      for k in range(3):
+        aq.append(await E(AQ));await E("document.getElementById('gd').click()");await pg.wait_for_timeout(1900)
+    await pg.set_viewport_size({'width':390,'height':844});await pg.wait_for_timeout(900)
+    print('OK aquaClear' if not any(aq) else 'NG aquaClear %s'%aq)
+    print('OK btnClear' if all(o==[True,False] for o in ov) else 'NG btnClear %s'%ov)
     await E("document.getElementById('gd-x').click()");a1=await E("[document.getElementById('gd-x').textContent,!!__qa.guide()]")
     await E("document.getElementById('gd-x').click()");await pg.wait_for_timeout(200);a2=await E("[!!__qa.guide(),document.getElementById('undo').hidden,document.getElementById('undo-b').textContent,document.getElementById('gd-x').hidden]")
     print('OK btnTwoTap' if a1==['中止？',True] and a2==[False,False,'再開',True] else 'NG btnTwoTap %s %s'%(a1,a2))
