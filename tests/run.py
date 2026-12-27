@@ -55,7 +55,7 @@ CASES = [
  ('map_bases', '地図の種類の追加（航空写真・地形〔色別標高＋陰影〕・夜〔黒地〕・明治の低湿地）：順に切り替えて正しいタイルを読み、出典を出す', [r"OK cycleAll", r"OK tiles", r"OK attribution", r"OK darkClass", r"ERR \[\]"]),
  ('map_clean', '地図「すっきり」（明るい灰色の地・白い道路・細い道の名前と小さな目印は出さない）と「ネイビー」（紺の地に建物の形・白い文字）：実際の Liberty の層で確かめる', [r"OK colors", r"OK lessClutter", r"OK railNotWhite", r"OK navy", r"OK inCycle", r"ERR \[\]"]),
  ('layout_one', '画面の分け方：縦向き・横向きそれぞれで2画面（大地図＋小地図）か1画面（大地図だけ）を選べて、向きごとに覚える', [r"OK portraitTwo", r"OK portraitOne", r"OK landscapeKeepsOwn", r"OK landscapeOne", r"OK remembered", r"ERR \[\]"]),
- ('pastenm_1227', '写真・貼り付けから行き先：「店名　住所」の行は、その店名で候補に出す（前は住所だけになっていた）', [r"OK parseNames", r"OK findNames", r"OK addrOnly", r"ERR \[\]"]),
+ ('pastenm_1227', '写真・貼り付けから行き先：「店名　住所」の行は、その店名で候補に出す（前は住所だけになっていた）', [r"OK parseNames", r"OK findNames", r"OK addrOnly", r"OK clearBtn", r"ERR \[\]"]),
  ('lgstuck_1226', '走行記録の送信：同じ1時間が3回断られたらその時間だけ飛ばして次を送る・自動検査に断られた理由（HTTPの番号）を出す', [r"OK skipBad", r"OK whyShown", r"ERR \[\]"]),
  ('histaddr_1226', '走行履歴の一覧に起点・終点の住所（覚える）・0kmの記録はボタンでまとめて隠す/出す・説明を上・ボタンを下', [r"OK zeroHidden", r"OK listAddr", r"OK zeroToggle", r"OK addrCached", r"OK wideText", r"ERR \[\]"]),
  ('frmap_1226', 'フライトレコーダーに地図（いつもの地図の種類から選べる・覚える・有料枠は除く）・S/G・起点と終点の住所（1回取ったら覚える）', [r"OK mapShown", r"OK addr", r"OK baseSwitch", r"OK dotMoves", r"OK addrCached", r"OK backToList", r"ERR \[\]"]),
