@@ -5686,7 +5686,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612271115',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612271140',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
@@ -6607,13 +6607,14 @@ function trBattTxt(){const a=trE.lv;if(a.length<2)return'';const[t0,l0]=a[0],[t1
    ・道路名と車線：OpenStreetMap（Overpass）。今いる道の名前（国道〇号・〇〇街道）と、この先500mで同じ道の車線が減る／右折・左折だけの車線がある所を、
      手前（約300m）で声と画面で知らせる。※地図データに車線の登録がある道だけ。走行中（時速15km以上）だけ取りに行く */
 pref.rinfo=Object.assign({addr:true,road:true,lane:true},pref.rinfo||{});
+const riP=()=>(pref.rinfo&&typeof pref.rinfo==='object')?pref.rinfo:(pref.rinfo={addr:true,road:true,lane:true});   /* 2026-12-27：ほかの端末の設定を丸ごと写したあと pref.rinfo が無いことがあり、住所の表示が「addr を読めない」で止まっていた（自動検査 dev3_1218 がときどき落ちた） */
 const RI={addr:'',road:'',aAt:0,aP:null,rAt:0,rP:null,ways:[],said:{},busy:false,muni:null};
-function riUi(){$('b-addr').textContent='住所 '+(pref.rinfo.addr?'ON':'OFF');$('b-addr').classList.toggle('on',pref.rinfo.addr);$('b-road').textContent='道路名 '+(pref.rinfo.road?'ON':'OFF');$('b-road').classList.toggle('on',pref.rinfo.road);
+function riUi(){riP();$('b-addr').textContent='住所 '+(pref.rinfo.addr?'ON':'OFF');$('b-addr').classList.toggle('on',pref.rinfo.addr);$('b-road').textContent='道路名 '+(pref.rinfo.road?'ON':'OFF');$('b-road').classList.toggle('on',pref.rinfo.road);
  $('b-lane').textContent='車線の知らせ '+(pref.rinfo.lane?'ON':'OFF');$('b-lane').classList.toggle('on',pref.rinfo.lane);riDraw()}
-function riDraw(){const e=$('rinfo'),t=[];if(pref.rinfo.lane&&RI.rec)t.push(`<span class="ln">${esc(RI.rec)}</span>`);if(pref.rinfo.lane&&RI.lane&&RI.lane.length)t.push(...RI.lane.slice(0,2).map(x=>`<span class="ln">${esc(x)}</span>`));if(pref.rinfo.road&&RI.road)t.push('🛣 '+esc(RI.road));if(pref.rinfo.addr&&RI.addr)t.push((RI.aB?'🎯 ':'📍 ')+esc(RI.addr)+(isFinite(RI.elv)?`<span class="elv">・海抜 ${RI.elv}m</span>`:''));if(sigOn()&&SIG.err)t.push(`<span class="ln">🚦 信号を取得できません：${esc(String(SIG.err).slice(0,80))}</span>`);e.innerHTML=t.join('<br>');e.hidden=!t.length}
+function riDraw(){riP();const e=$('rinfo'),t=[];if(pref.rinfo.lane&&RI.rec)t.push(`<span class="ln">${esc(RI.rec)}</span>`);if(pref.rinfo.lane&&RI.lane&&RI.lane.length)t.push(...RI.lane.slice(0,2).map(x=>`<span class="ln">${esc(x)}</span>`));if(pref.rinfo.road&&RI.road)t.push('🛣 '+esc(RI.road));if(pref.rinfo.addr&&RI.addr)t.push((RI.aB?'🎯 ':'📍 ')+esc(RI.addr)+(isFinite(RI.elv)?`<span class="elv">・海抜 ${RI.elv}m</span>`:''));if(sigOn()&&SIG.err)t.push(`<span class="ln">🚦 信号を取得できません：${esc(String(SIG.err).slice(0,80))}</span>`);e.innerHTML=t.join('<br>');e.hidden=!t.length}
 function riMuni(){if(RI.muni)return Promise.resolve(RI.muni);return new Promise(ok=>{if(window.GSI&&window.GSI.MUNI_ARRAY){RI.muni=window.GSI.MUNI_ARRAY;return ok(RI.muni)}window.GSI=window.GSI||{};const s=document.createElement('script');s.src='https://maps.gsi.go.jp/js/muni.js';s.onload=()=>{RI.muni=(window.GSI&&window.GSI.MUNI_ARRAY)||{};ok(RI.muni)};s.onerror=()=>ok({});document.head.appendChild(s)})}
 /* 2026-12-13 総司令「方向板の真ん中に現在地アイコン。地図を動かしたら、そのアイコンの場所の住所を」：地図を動かしている間は大地図の真ん中（🎯）の住所を出す */
-async function riAddr(){const B=brw.on;if(!pref.rinfo.addr||st.demo||!(st.gps||B))return;const c=map.getCenter(),me=B?[c.lat,c.lng]:[st.lat,st.lon],now=Date.now();if(B!==RI.aB){RI.aP=null;RI.aAt=0}
+async function riAddr(){riP();const B=brw.on;if(!pref.rinfo.addr||st.demo||!(st.gps||B))return;const c=map.getCenter(),me=B?[c.lat,c.lng]:[st.lat,st.lon],now=Date.now();if(B!==RI.aB){RI.aP=null;RI.aAt=0}
  if(RI.aP&&map.distance(RI.aP,me)<(B?15:60)&&now-RI.aAt<120000)return;if(now-RI.aAt<(B?1200:15000))return;RI.aAt=now;RI.aP=me;RI.aB=B;
  try{const j=await(await fetchTO(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${me[0].toFixed(4)}&lon=${me[1].toFixed(4)}`,{},10000)).json(),r=j&&j.results;if(!r)return;
   const M=await riMuni(),m=(M[String(+r.muniCd)]||M[r.muniCd]||'').split(','),pref0=m[1]||'',city=(m[3]||'').replace(/　/g,'');if(RI.aB!==brw.on)return;RI.addr=(pref0+city+(r.lv01Nm&&r.lv01Nm!=='－'?r.lv01Nm:''))||'';RI.elv=NaN;riDraw();const ev=await elevAt(me[0],me[1]);if(RI.aB===brw.on&&RI.aP===me){RI.elv=ev;riDraw()}}catch(e){}}
@@ -6634,7 +6635,7 @@ const ELVC={};async function elevAt(la,lo){const k=la.toFixed(4)+','+lo.toFixed(
 map.on('moveend',()=>{if(!brw.on&&RI.aB===false)return;clearTimeout(RI.mvT);RI.mvT=setTimeout(()=>{if(brw.on!==RI.aB){RI.addr=''}riAddr()},500)});   // 動かし終わったら真ん中の住所を取り直す（戻ったら現在地の住所）
 const riName=t=>{const ref=t.ref?String(t.ref).split(';')[0]:'',hw=t.highway||'';let r='';if(ref)r=/motorway/.test(hw)?ref:(/^trunk/.test(hw)&&/^\d+$/.test(ref)?`国道${ref}号`:/^\d+$/.test(ref)?`県道${ref}号`:ref);const n=t.name||'';return n&&r?`${r}（${n}）`:(n||r)};
 const riLanes=t=>{const n=parseInt(t.lanes,10);if(!isFinite(n))return NaN;if(t.oneway==='yes'||/motorway|_link/.test(t.highway||''))return n;const f=parseInt(t['lanes:forward'],10);return isFinite(f)?f:n/2};
-async function riRoad(){if(!(pref.rinfo.road||pref.rinfo.lane)||!st.gps||st.demo||RI.busy)return;const me=[st.lat,st.lon],now=Date.now();   // 2026-12-12 総司令「車線の知らせは停車時に見ないと道交法違反。速度と関係なく表示して」：止まっていても取りに行く
+async function riRoad(){riP();if(!(pref.rinfo.road||pref.rinfo.lane)||!st.gps||st.demo||RI.busy)return;const me=[st.lat,st.lon],now=Date.now();   // 2026-12-12 総司令「車線の知らせは停車時に見ないと道交法違反。速度と関係なく表示して」：止まっていても取りに行く
 
  if(RI.rP&&map.distance(RI.rP,me)<250&&now-RI.rAt<60000)return;if(now-RI.rAt<10000)return;RI.busy=true;RI.rAt=now;RI.rP=me;
  const a=`(around:600,${me[0].toFixed(4)},${me[1].toFixed(4)})`,q=`[out:json][timeout:15];way${a}["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|motorway_link|trunk_link|primary_link)$"];out tags geom 300;`;
@@ -6656,7 +6657,7 @@ function riSay(v,t){msg(t);if(pref.walk||pref.train)return;cue('info');say(v)}  
    次に曲がる所まで800m以内になったら、おすすめの車線を出す。経路の車線データ（OSRM）があればそれを使い（例：左から2番目）、
    無ければ今の道が2車線以上のときに、右に曲がるなら右側・左に曲がるなら左側の車線をすすめる。声は600m以内で1回（ほかの声と重ねない）。
    「車線の知らせ」ボタンで一緒にON/OFF */
-function laneRec(){RI.rec='';const g=guide;if(!pref.rinfo.lane||pref.walk||pref.train||!g||!g.nav||g.off||!g.cum)return;const t=(g.turns||[]).find(x=>x.i>g.prog);if(!t)return;
+function laneRec(){riP();RI.rec='';const g=guide;if(!pref.rinfo.lane||pref.walk||pref.train||!g||!g.nav||g.off||!g.cum)return;const t=(g.turns||[]).find(x=>x.i>g.prog);if(!t)return;
  const dd=g.cum[t.i]-g.cum[g.prog];if(!(dd>=30&&dd<=800))return;let txt='',n=0;
  if(t.lanes&&t.lanes.some(x=>x)&&!t.lanes.every(x=>x)){n=t.lanes.length;const ok=t.lanes.map((x,i)=>x?i:-1).filter(i=>i>=0),k=ok.length;
   txt=ok[0]===0&&ok[k-1]===k-1?(k===1?'一番左の車線':`左側の${k}車線`):ok[k-1]===n-1&&ok[0]===n-k?(k===1?'一番右の車線':`右側の${k}車線`):k===1?`左から${ok[0]+1}番目の車線`:`左から${ok[0]+1}〜${ok[k-1]+1}番目の車線`}
