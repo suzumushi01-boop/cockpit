@@ -118,14 +118,20 @@ body.m3 .bsc .pg .mgx{display:none!important}@media (orientation:landscape) and 
 #layq-pop h4{margin:4px 4px 6px;color:#9fb0bf;font-size:13px;display:flex;justify-content:space-between;align-items:center}#layq-pop h4 button{min-height:36px}
 #layq-pop .lq{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;text-align:left;border:0;border-bottom:1px solid #1d2731;background:none;color:#eef3f6;font-size:15px;padding:0 6px}
 #layq-pop .lq i{width:1.4em;font-style:normal;color:var(--c);text-align:center}#layq-pop .lq.on i::before{content:'✓'}#layq-pop .lq small{margin-left:auto;color:#7d8995}
-#rmenu{position:fixed;inset:0;z-index:1300;background:#000c;display:grid;place-items:center}#rmenu[hidden]{display:none}
-#rmenu .rring{position:relative;width:min(88vmin,430px);height:min(88vmin,430px);border-radius:50%;background:radial-gradient(circle,#101a23 0 30%,#0b1016 31% 100%);border:2px solid var(--c);box-shadow:0 0 0 6px #0b1016,0 0 30px #39d0ff33}
-#rmenu .rc{position:absolute;left:50%;top:50%;width:30%;height:30%;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #39d0ff88;background:radial-gradient(circle at 40% 35%,#1b2a36,#05080b 70%);color:var(--c);font:700 14px/1.2 'B612',sans-serif;letter-spacing:2px}
-#rmenu .ri{position:absolute;width:22%;height:22%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #2c3a47;background:#0e1620;color:#eef3f6;font-size:12px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
-#rmenu .ri b{font-size:24px;line-height:1}#rmenu .ri:active{background:#0e3a5c}
-#rmenu .rside{position:fixed;display:flex;flex-direction:column;gap:10px}#rmenu .rside button{min-width:120px;min-height:48px;border-radius:24px;background:#0e1620;color:#eef3f6;border:1px solid #2c3a47}
-#rmenu .rl{left:max(12px,calc(50% - min(44vmin,215px) - 150px));top:50%;transform:translateY(-50%)}#rmenu .rr{right:max(12px,calc(50% - min(44vmin,215px) - 150px));top:50%;transform:translateY(-50%)}
-@media (max-aspect-ratio:1/1){#rmenu .rl,#rmenu .rr{position:static;transform:none;flex-direction:row;flex-wrap:wrap;justify-content:center}#rmenu{grid-template-rows:auto auto auto;align-content:center;gap:14px}}
+#rmenu{position:fixed;inset:0;z-index:1300;background:#000d;display:grid;place-items:center}#rmenu[hidden]{display:none}
+/* 2026-12-27 総司令「仕組みだけ参考にして見た目は真似しない。丸いメニューは飛行機の計器の回転つまみ風で、うち独自の色・並び・アイコンに」 */
+#rmenu .rring{position:relative;width:min(86vmin,420px);height:min(86vmin,420px);border-radius:50%;background:radial-gradient(circle,#0b1016 0 54%,#121a22 55% 100%);border:3px solid #2b3742;box-shadow:inset 0 0 0 8px #0b1016,0 0 0 2px #05080b,0 8px 30px #000}
+#rmenu .rring::before{content:'';position:absolute;inset:6px;border-radius:50%;background:repeating-conic-gradient(from -1deg,var(--a) 0 2deg,transparent 2deg 45deg),repeating-conic-gradient(from -.5deg,#5b6875 0 1deg,transparent 1deg 7.5deg);-webkit-mask:radial-gradient(circle,transparent 0 calc(50% - 14px),#000 calc(50% - 13px));mask:radial-gradient(circle,transparent 0 calc(50% - 14px),#000 calc(50% - 13px));pointer-events:none}
+#rmenu .rc{position:absolute;left:50%;top:50%;width:34%;height:34%;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #3a4652;background:repeating-conic-gradient(#2a333d 0 5deg,#141a21 5deg 10deg);box-shadow:0 6px 14px #000,inset 0 0 0 10px #0d1319;color:var(--a);font:700 13px/1.1 'B612',sans-serif;letter-spacing:2px;padding:0}
+#rmenu .rc::before{content:'';position:absolute;left:50%;top:6%;width:4px;height:30%;margin-left:-2px;border-radius:2px;background:var(--a);transform-origin:50% 147%;transform:rotate(var(--rot,0deg));transition:transform .18s}
+#rmenu .rc span{position:relative;display:block;width:62%;margin:auto;padding:14% 0;border-radius:50%;background:radial-gradient(circle at 40% 35%,#26313b,#0b1016 75%)}
+#rmenu .ri{position:absolute;width:23%;min-height:16%;transform:translate(-50%,-50%);border-radius:10px;border:1px solid #2c3a47;border-top:3px solid var(--c);background:#0b1016;color:#eef3f6;font:600 12px/1.2 'B612',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px}
+#rmenu .ri b{font-size:22px;line-height:1}#rmenu .ri:active,#rmenu .ri:hover{background:#0e2a3c;border-color:var(--c)}
+#rmenu .rside{position:fixed;display:flex;flex-direction:column;gap:8px}#rmenu .rside button{min-width:128px;min-height:46px;border-radius:4px;background:#05080b;color:var(--a);border:1px solid #3a4652;border-left:4px solid var(--a);font:700 13px/1.1 'B612',sans-serif;text-align:left;padding:0 12px}
+#rmenu .rl{left:max(10px,calc(50% - min(43vmin,210px) - 150px));top:50%;transform:translateY(-50%)}#rmenu .rr{right:max(10px,calc(50% - min(43vmin,210px) - 150px));top:50%;transform:translateY(-50%)}#rmenu .rr button{border-left:1px solid #3a4652;border-right:4px solid var(--a);text-align:right}
+#rmenu .rnote{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#7d8995;font-size:12px}
+#rmenu.drive .rring,#rmenu.drive .rside{display:none}#rmenu .rdrv{display:none}#rmenu.drive .rdrv{display:flex;flex-direction:column;gap:12px;width:min(92vw,420px)}
+#rmenu .rdrv button{min-height:64px;font-size:20px;border-radius:12px;background:#0b1016;color:#eef3f6;border:2px solid var(--c)}#rmenu .rdrv p{margin:0;text-align:center;color:#9fb0bf;font-size:13px}
 .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
 .chip{border:1px solid var(--ln);border-radius:8px;padding:8px 10px}.chip small{color:#9aa6b2;display:block;font-size:12px}.chip b{font:700 18px 'B612 Mono',monospace}
 .note{font-size:12px;color:#7d8995;margin-top:8px}
@@ -518,7 +524,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
 <div class="sheet" id="sh-pat" hidden><div class="shin"><header><b>🎛 表示パターン ①〜⑳</b><button data-close>閉じる</button></header><p class="note">今の表示（地図の種類・重ねるもの・向き・信号や飛行機の表示・メニューの並びなど）を覚えておき、押すだけで戻せます。OneDrive で同期すると、どの端末でも同じ①〜⑳が使えます。キー・お気に入り・音の設定は変わりません。</p><div id="pat-undo"></div><h3>使っている端末と、ほかの端末の設定</h3><p class="note">今コックピットを使っている端末（iPhone・iPad）を①〜⑦から選んでね。それぞれの設定（メニュー・画面の大きさの調整・飛行機の案内・声・表示）は台ごとに覚えて OneDrive に保存します。ほかの端末の設定は、押したときだけ、選んだ分をこの端末に写します（キー・お気に入りは変わりません）。</p><div id="pat-dev"></div><h3>①〜⑳（どの端末からも同じ①〜⑳が使えます）</h3><div id="pat-list"></div></div></div>
 <div id="layq-pop" hidden role="dialog" aria-label="地図レイヤー"><h4>地図レイヤー（大地図）<button type="button" id="layq-x">閉じる</button></h4><div id="layq-list"></div></div>
 <div id="rmenu" hidden role="dialog" aria-label="メニュー"><div class="rside rl"><button type="button" data-rm="rp">🛣 ルート比較</button><button type="button" data-rm="plan">🗓 運行予定</button><button type="button" data-rm="go">🚀 出発カード</button></div>
-<div class="rring" id="rring"><button type="button" class="rc" data-rm="x">COCKPIT<br><small style="font-size:10px;letter-spacing:0">閉じる</small></button></div>
+<div class="rring" id="rring"><button type="button" class="rc" data-rm="x" aria-label="閉じる"><span>MENU<br><small style="font-size:10px;letter-spacing:0">閉じる</small></span></button></div><div class="rdrv"><p>走行中は、声とよく使うボタンだけです（止まると全部のメニューが開きます）</p><button type="button" data-rm="voice">🎙 声で操作</button><button type="button" data-rm="addr">🏡 自宅へ帰る</button><button type="button" data-rm="stop" id="rmd-stop">✕ 案内を中止</button><button type="button" data-rm="x">閉じる</button></div>
 <div class="rside rr"><button type="button" data-rm="lay">🗂 レイヤー</button><button type="button" data-rm="wx">☁ 気象</button><button type="button" data-rm="pat">🎛 表示パターン</button><button type="button" data-rm="set">⚙ 設定</button></div></div>
 <div class="sheet" id="sh-go" hidden><div class="shin"><header><b>🚀 出発カード</b><button data-close>閉じる</button></header><p class="note">よく行く目的地を、行った回数の多い順に並べます。着く時間は過去の運行から（実績がなければ「高速と下道を測る」で Google の時間）。雨は着くころの目的地の予報です。</p><div id="go-list"></div></div></div><div class="sheet" id="sh-fav" hidden><div class="shin"><header><b>★ お気に入り地点</b><button data-close>閉じる</button></header><div class="rrow"><button id="fav-go" class="on">🚀 出発カード（今出たら何時に着く？）</button></div><div id="fav-host"></div></div></div>
 <button id="dewal" hidden></button>
@@ -3341,9 +3347,10 @@ $('b-layq').addEventListener('click',e=>{e.stopPropagation();const p=$('layq-pop
 $('layq-x').addEventListener('click',()=>{$('layq-pop').hidden=true});
 $('layq-list').addEventListener('click',e=>{const b=e.target.closest('[data-lq]');if(!b)return;const el=document.querySelector(LAYQ[+b.dataset.lq][0]);if(el)el.click();setTimeout(layqDraw,60)});
 document.addEventListener('pointerdown',e=>{const p=$('layq-pop');if(!p.hidden&&!e.target.closest('#layq-pop,#b-layq,[data-rm=lay]'))p.hidden=true},true);
-const RMI=[['q','🔍','フリーワード'],['addr','🏠','自宅へ帰る'],['fav','★','Myフォルダ'],['hist','🕘','最近の目的地'],['park','🅿','駐車場'],['genre','⛽','ジャンル'],['photo','📷','写真・貼付'],['voice','🎤','声で探す']];
-{const ring=$('rring');RMI.forEach(([k,ic,n],i)=>{const a=(i/RMI.length)*2*Math.PI-Math.PI/2,b=document.createElement('button');b.type='button';b.className='ri';b.dataset.rm=k;b.style.left=(50+36*Math.cos(a))+'%';b.style.top=(50+36*Math.sin(a))+'%';b.innerHTML=`<b>${ic}</b>${n}`;ring.appendChild(b)})}
-function rmOpen(){$('rmenu').hidden=false}
+const RMI=[['voice','🎙','声で操作'],['q','🔎','探す'],['fav','⭐','お気に入り'],['addr','🏡','自宅へ'],['park','🅿','駐車場'],['genre','⛽','給油・施設'],['hist','🕘','最近の行き先'],['photo','📸','写真・貼付']];   /* 並びは声（いちばん使う）を12時に、時計回り */
+{const ring=$('rring');RMI.forEach(([k,ic,n],i)=>{const a=(i/RMI.length)*2*Math.PI-Math.PI/2,b=document.createElement('button');b.type='button';b.className='ri';b.dataset.rm=k;b.style.left=(50+34*Math.cos(a))+'%';b.style.top=(50+34*Math.sin(a))+'%';b.innerHTML=`<b>${ic}</b>${n}`;b.addEventListener('pointerenter',()=>ring.querySelector('.rc').style.setProperty('--rot',(i*360/RMI.length)+'deg'));ring.appendChild(b)})}
+/* 2026-12-27 総司令「開くのは止まっているときだけ。走行中は声とよく使うボタンだけに」：時速8km以上（GPSあり）は、声・自宅へ・案内中止の大きなボタンだけ */
+function rmOpen(){const m=$('rmenu'),drv=!!st.gps&&(st.spd||0)>=8;m.classList.toggle('drive',drv);$('rmd-stop').hidden=!(typeof guide!=='undefined'&&guide);m.hidden=false}
 function rmGo(k){$('rmenu').hidden=true;const dest=f=>{renderDest();$('sh-dest').hidden=false;setTimeout(f,60)};
  switch(k){case'x':return;
   case'q':return dest(()=>$('d-q').focus());
@@ -3354,6 +3361,7 @@ function rmGo(k){$('rmenu').hidden=true;const dest=f=>{renderDest();$('sh-dest')
   case'genre':return dest(()=>{const r=$('poi-row');if(r)r.scrollIntoView({block:'center'})});
   case'photo':return dest(()=>{$('d-img-paste').click();$('d-ocr').scrollIntoView({block:'center'})});
   case'voice':return $('mic')&&$('mic').click();
+  case'stop':return typeof guideCancel==='function'&&guideCancel();
   case'rp':return $('b-rp').click();case'plan':return $('b-plan').click();case'go':return $('b-gocard').click();
   case'lay':{const p=$('layq-pop');p.hidden=false;layqDraw();return}
   case'wx':return $('b-wxg').click();case'pat':return $('b-pat').click();case'set':return $('b-set').click()}}
@@ -5678,7 +5686,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612271200',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612271115',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
