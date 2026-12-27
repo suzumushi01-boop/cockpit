@@ -1,0 +1,31 @@
+import os,asyncio
+# 2026-12-27 総司令「NAVITIMEのUIに寄せて」：丸いMENU・レイヤーを1回で（色は今のまま）
+from playwright.async_api import async_playwright
+H=open(os.environ['QA_INDEX'],encoding='utf-8').read()
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(executable_path=os.environ.get('QA_CHROME') or None,args=['--no-sandbox'])
+    pg=await (await b.new_context(viewport={'width':844,'height':390})).new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
+    async def route(r):
+      u=r.request.url
+      if u.startswith('https://app/'):return await r.fulfill(body=H,content_type='text/html')
+      if 'leaflet.js' in u:return await r.fulfill(path=os.environ['QA_NM']+'/leaflet/dist/leaflet.js',content_type='application/javascript')
+      return await r.abort()
+    await pg.route('**/*',route);await pg.goto('https://app/?qa=1');await pg.wait_for_timeout(900);E=pg.evaluate
+    await E("document.getElementById('go').click()");await pg.wait_for_timeout(400)
+    await E("document.getElementById('b-layq').click()");await pg.wait_for_timeout(100)
+    L=await E("(()=>({open:!document.getElementById('layq-pop').hidden,n:document.querySelectorAll('#layq-pop .lq').length,rain:(document.querySelector('#layq-pop .lq[data-lq=\"0\"]')||{}).className}))()")
+    await E("document.querySelector('#layq-pop .lq[data-lq=\"0\"]').click()");await pg.wait_for_timeout(150)
+    r2=await E("document.querySelector('#layq-pop .lq[data-lq=\"0\"]').className");rb=await E("document.querySelector('[data-wx=rain]').classList.contains('on')")
+    print('OK layerPop' if L['open'] and L['n']>=15 and (('on' in r2)!=('on' in L['rain'])) and rb==('on' in r2) else 'NG layerPop %s %s %s'%(L,r2,rb))
+    await E("document.getElementById('layq-x').click()")
+    await E("document.getElementById('b-rmenu').click()");await pg.wait_for_timeout(100)
+    m=await E("(()=>({open:!document.getElementById('rmenu').hidden,n:document.querySelectorAll('#rring .ri').length}))()")
+    await E("document.querySelector('#rring [data-rm=fav]').click()");await pg.wait_for_timeout(200)
+    f=await E("[document.getElementById('rmenu').hidden,document.getElementById('sh-fav').hidden]")
+    await E("document.getElementById('sh-fav').hidden=true;document.getElementById('b-rmenu').click();document.querySelector('#rring [data-rm=q]').click()");await pg.wait_for_timeout(200)
+    q=await E("[document.getElementById('sh-dest').hidden,document.activeElement&&document.activeElement.id]")
+    print('OK roundMenu' if m['open'] and m['n']==8 and f==[True,False] and q==[False,'d-q'] else 'NG roundMenu %s %s %s'%(m,f,q))
+    await E("document.getElementById('sh-dest').hidden=true;document.getElementById('b-rmenu').click()");await pg.wait_for_timeout(200);await pg.screenshot(path='/tmp/w/rmenu.png')
+    print('ERR',errs[:2]);await b.close()
+asyncio.run(main())
