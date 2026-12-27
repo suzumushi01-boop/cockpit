@@ -74,7 +74,11 @@ async def main():
     for _ in range(12):   # 12/25：位置はなめらかにする処理を通るので、遠くへ飛ばした直後は途中の位置になる（前の手順の13番目付近→2番目の途中で信号の手前に入り不安定だった）。2番目に落ち着くまでそろえる
       await E("__qa.jzOff();__qa.JZ.offAt=0");await fr(2)
       if await E("Math.abs(__qa.stQ.lat-window.__P[2][0])<0.0002"):break
-    await E("__qa.jzOff();__qa.JZ.offAt=0");await fr(2);f0=await st();   # 12/25：CI で前の手順の名残りが1秒ごとの見張りに拾われて不安定だったので、間をあけて2回そろえる
+    for _ in range(10):   # 12/27：CI でまだ前の手順の拡大が残ることがあった。元に戻ったのを確かめてから始める
+      await E("__qa.jzOff();__qa.JZ.offAt=0");await fr(2);f0=await st()
+      if not f0[0]:break
+      await pg.wait_for_timeout(400)
+    #   # 12/25：CI で前の手順の名残りが1秒ごとの見張りに拾われて不安定だったので、間をあけて2回そろえる
     await fr(7.5);f1=await st();await fr(10.5);f2=await st();await fr(11.2);f3=await st()
     print('OK freeSig' if not f0[0] and f1[0] and f1[1]=='Google 航空写真' and f2[0] and not f3[0] and f3[1]=='標準' else 'NG freeSig %s %s %s %s'%(f0,f1,f2,f3))
     await E("__qa.SIG.pts=[];__qa.JZ.offAt=0")
