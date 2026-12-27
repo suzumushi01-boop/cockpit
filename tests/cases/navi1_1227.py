@@ -27,10 +27,8 @@ async def main():
     q=await E("[document.getElementById('sh-dest').hidden,document.activeElement&&document.activeElement.id]")
     print('OK roundMenu' if m['open'] and m['n']==8 and f==[True,False] and q==[False,'d-q'] else 'NG roundMenu %s %s %s'%(m,f,q))
     await E("document.getElementById('sh-dest').hidden=true;document.getElementById('b-rmenu').click()");await pg.wait_for_timeout(200);await pg.screenshot(path='/tmp/w/rmenu.png')
-    await E("document.getElementById('rmenu').hidden=true;const s=__qa.stQ;s.gps=true;s.spd=40;document.getElementById('b-rmenu').click()")
-    d=await E("(()=>{const m=document.getElementById('rmenu');return{drive:m.classList.contains('drive'),ring:getComputedStyle(document.getElementById('rring')).display,btn:[...m.querySelectorAll('.rdrv button')].filter(b=>!b.hidden).map(b=>b.textContent)}})()")
-    await pg.screenshot(path='/tmp/w/rmdrive.png')
-    print('OK driveLimited' if d['drive'] and d['ring']=='none' and any('声' in x for x in d['btn']) and not any('中止' in x for x in d['btn']) else 'NG driveLimited %s'%d)
+    d=await E("(()=>{const m=document.getElementById('rmenu');m.hidden=true;const s=__qa.stQ;s.gps=true;s.spd=40;document.getElementById('b-rmenu').click();const r={drive:m.classList.contains('drive'),ring:getComputedStyle(document.getElementById('rring')).display,xw:!!m.querySelector('.rside [data-rm=xw]')};m.hidden=true;return r})()")
+    print('OK driveFull' if not d['drive'] and d['ring']!='none' and d['xw'] else 'NG driveFull %s'%d)
     # 12/27 縦画面で左右のキーが丸に重なっていた
     await pg.set_viewport_size({'width':390,'height':844});await pg.wait_for_timeout(300)
     ov=await E("""(()=>{const s=__qa.stQ;s.spd=0;const m=document.getElementById('rmenu');m.hidden=true;document.getElementById('b-rmenu').click();const r=document.getElementById('rring').getBoundingClientRect();let bad=[];
@@ -39,9 +37,6 @@ async def main():
     await E("document.getElementById('rmenu').hidden=true")
     await pg.set_viewport_size({'width':844,'height':390});await pg.wait_for_timeout(300)
     print('OK portraitSide' if not ov else 'NG portraitSide %s'%ov)
-    # 12/27 総司令「助手席モードは廃止していい」
-    q=await E("(()=>{const s=__qa.stQ;s.gps=true;s.spd=40;const m=document.getElementById('rmenu');m.hidden=true;document.getElementById('b-rmenu').click();const r={drive:m.classList.contains('drive'),psg:!!m.querySelector('[data-rm=psg]')};m.hidden=true;return r})()")
-    print('OK noPassenger' if q['drive'] and not q['psg'] else 'NG noPassenger %s'%q)
     # 12/27 総司令「自宅に、のボタンを押すと音声ボタンを押した状態になる」→ ボタンのときは聞き取りを始めない
     h=await E("""(async()=>{window.__rcN=0;const R=function(){this.start=()=>{window.__rcN++};this.stop=()=>{};this.abort=()=>{}};window.SpeechRecognition=window.webkitSpeechRecognition=R;
      const s=__qa.stQ;s.spd=0;const F=__qa.favsQ();F.push({id:'hm',name:'わが家',lat:35.70,lon:139.99,cat:0});const said=[];const o=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=u=>{if(u&&u.text)said.push(u.text)};
