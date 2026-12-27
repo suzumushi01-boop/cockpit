@@ -31,6 +31,14 @@ async def main():
     d=await E("(()=>{const m=document.getElementById('rmenu');return{drive:m.classList.contains('drive'),ring:getComputedStyle(document.getElementById('rring')).display,btn:[...m.querySelectorAll('.rdrv button')].filter(b=>!b.hidden).map(b=>b.textContent)}})()")
     await pg.screenshot(path='/tmp/w/rmdrive.png')
     print('OK driveLimited' if d['drive'] and d['ring']=='none' and any('声' in x for x in d['btn']) and not any('中止' in x for x in d['btn']) else 'NG driveLimited %s'%d)
+    # 12/27 縦画面で左右のキーが丸に重なっていた
+    await pg.set_viewport_size({'width':390,'height':844});await pg.wait_for_timeout(300)
+    ov=await E("""(()=>{const s=__qa.stQ;s.spd=0;const m=document.getElementById('rmenu');m.hidden=true;document.getElementById('b-rmenu').click();const r=document.getElementById('rring').getBoundingClientRect();let bad=[];
+     m.querySelectorAll('.rside button').forEach(b=>{const q=b.getBoundingClientRect();if(q.bottom>r.top+2&&q.top<r.bottom-2&&q.right>r.left&&q.left<r.right)bad.push(b.textContent);if(q.left<0||q.right>innerWidth||q.top<0||q.bottom>innerHeight)bad.push('out:'+b.textContent)});return bad})()""")
+    await pg.screenshot(path='/tmp/w/rmport.png')
+    await E("document.getElementById('rmenu').hidden=true")
+    await pg.set_viewport_size({'width':844,'height':390});await pg.wait_for_timeout(300)
+    print('OK portraitSide' if not ov else 'NG portraitSide %s'%ov)
     # 12/27 総司令「助手席用に正規に動くようにする仕掛けも必要」
     q=await E("""(async()=>{const s=__qa.stQ;s.gps=true;s.spd=40;const m=document.getElementById('rmenu');m.hidden=true;document.getElementById('b-rmenu').click();const a=m.classList.contains('drive');
      m.querySelector('[data-rm=psg]').click();const qv=!document.getElementById('rmd-psgq').hidden,stillDrive=m.classList.contains('drive');
