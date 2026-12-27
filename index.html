@@ -109,6 +109,7 @@ body.m3 .bsc .pg .mgx{display:none!important}@media (orientation:landscape) and 
 .strip{display:flex;gap:2px}.strip i{flex:1;height:22px;border-radius:3px}
 .ticks{display:flex;justify-content:space-between;font:11px 'B612 Mono',monospace;color:#7d8995;margin-top:3px}
 #fr-lm{height:260px;border-radius:10px;overflow:hidden;background:#0b0f14;border:1px solid #233}.frb{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 0}.frb button{flex:0 0 auto;min-height:36px;padding:0 12px;border-radius:18px;font-size:13px}.frb button.on{background:#0e3a5c;border-color:#39d0ff;color:#fff}#fr-addr{margin:2px 0 6px;line-height:1.5}#fr-addr b{color:#eef3f6}.frpin{display:grid;place-items:center;width:22px;height:22px;border-radius:11px;font:700 12px sans-serif;color:#fff;border:2px solid #000}
+.fstar{min-height:32px;min-width:0;padding:0 6px;border:0;background:none;color:#ffd23f;font-size:16px;letter-spacing:1px;vertical-align:middle}
 .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
 .chip{border:1px solid var(--ln);border-radius:8px;padding:8px 10px}.chip small{color:#9aa6b2;display:block;font-size:12px}.chip b{font:700 18px 'B612 Mono',monospace}
 .note{font-size:12px;color:#7d8995;margin-top:8px}
@@ -3297,13 +3298,13 @@ async function favCsv(text){if(fiBusy)return;const rows=csvRows(text);if(!rows.l
 $('fi-csv').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;let t='';try{const buf=await f.arrayBuffer();t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(_){try{t=new TextDecoder('shift_jis').decode(await f.arrayBuffer())}catch(__){t=''}}favCsv(t)});
 /* 2026-12-27 総司令「今は距離順。あいうえお順にも出来るように」：並べ方を 距離順／あいうえお順 で切り替え（覚える）。カタカナはひらがなとして並べる。漢字は読みが分からないので、かなの後ろに文字の順で並ぶ */
 const FCOL=new Intl.Collator('ja',{numeric:true,sensitivity:'base'}),fKana=s=>String(s||'').normalize('NFKC').replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
-function favRows(){const me=[st.lat,st.lon],L2=favs.filter(f=>fFilter<0||f.cat===fFilter).map(f=>Object.assign({d:map.distance(me,[f.lat,f.lon])},f)).sort(pref.favSort==='a'?(a,b)=>FCOL.compare(fKana(a.name),fKana(b.name))||a.d-b.d:(a,b)=>a.d-b.d);
- return L2.length?L2.map(f=>`<div class="trip"><div><div class="t"><span style="color:${CCOL[f.cat]}">●</span> ${esc(f.name)}</div><div class="d">${esc(pref.cats[f.cat])}・${fmtM(f.d)}${f.addr?'・'+esc(f.addr):''}${f.tel?'・☎ '+esc(f.tel):''}${f.memo?'・'+esc(f.memo):''}</div></div>
+function favRows(){const me=[st.lat,st.lon],L2=favs.filter(f=>fFilter<0||f.cat===fFilter).map(f=>Object.assign({d:map.distance(me,[f.lat,f.lon])},f)).sort(pref.favSort==='a'?(a,b)=>FCOL.compare(fKana(a.yomi||a.name),fKana(b.yomi||b.name))||a.d-b.d:pref.favSort==='s'?(a,b)=>(b.star||0)-(a.star||0)||a.d-b.d:(a,b)=>a.d-b.d);   /* 2026-12-27 総司令「よみを入れられるといいね」「特に気に入った場所には★〜★★★を打ってソートも」：あいうえお順は「よみ」があればそれで並べる。★順は★の多い順（同じなら近い順） */
+ return L2.length?L2.map(f=>`<div class="trip"><div><div class="t"><span style="color:${CCOL[f.cat]}">●</span> ${esc(f.name)} <button type="button" class="fstar" data-fstar="${f.id}" aria-label="お気に入りの★（押すたびに増える）">${'★'.repeat(f.star||0)}<span style="opacity:.35">${'☆'.repeat(3-(f.star||0))}</span></button></div><div class="d">${esc(pref.cats[f.cat])}・${fmtM(f.d)}${f.addr?'・'+esc(f.addr):''}${f.tel?'・☎ '+esc(f.tel):''}${f.memo?'・'+esc(f.memo):''}</div></div>
  <div class="acts"><button data-fgo="${f.id}" class="on">案内</button><button data-ffrom="${f.id}">出発地に</button><button data-fed="${f.id}">編集</button><button data-fdel="${f.id}">削除</button></div>
- ${fEdit===f.id?`<div class="medit"><input data-fname value="${esc(f.name)}" maxlength="30" aria-label="名前" style="min-height:44px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px"><select data-fcat aria-label="カテゴリー">${pref.cats.map((c,i)=>`<option value="${i}"${i===f.cat?' selected':''}>${esc(c)}</option>`).join('')}</select><div class="bands"><button data-fsave="${f.id}" class="on">保存</button><button data-fclose>閉じる</button></div></div>`:''}</div>`).join(''):'<p class="note">まだありません。検索結果の「★登録」や「今いる場所を登録」から追加できます。</p>'}
+ ${fEdit===f.id?`<div class="medit"><input data-fname value="${esc(f.name)}" maxlength="30" aria-label="名前" style="min-height:44px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px"><input data-fyomi value="${esc(f.yomi||'')}" maxlength="40" placeholder="よみ（ひらがな・あいうえお順に使います）" aria-label="よみ" style="min-height:44px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px"><select data-fcat aria-label="カテゴリー">${pref.cats.map((c,i)=>`<option value="${i}"${i===f.cat?' selected':''}>${esc(c)}</option>`).join('')}</select><div class="bands"><button data-fsave="${f.id}" class="on">保存</button><button data-fclose>閉じる</button></div></div>`:''}</div>`).join(''):'<p class="note">まだありません。検索結果の「★登録」や「今いる場所を登録」から追加できます。</p>'}
 function regBox(p){return `<div class="medit" style="border-top:1px solid var(--ln)"><b>★お気に入りに登録</b><input data-rname value="${esc(p.name)}" maxlength="30" aria-label="名前" style="min-height:44px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px"><select data-rcat aria-label="カテゴリー">${pref.cats.map((c,i)=>`<option value="${i}"${i===9?' selected':''}>${esc(c)}</option>`).join('')}</select><div class="bands"><button data-rok class="on">登録</button><button data-rno>やめる</button></div></div>`}
 function renderDest(){
- {const S=$('f-sort');if(S)S.querySelectorAll('[data-fsort]').forEach(b=>b.classList.toggle('on',(pref.favSort==='a'?'a':'d')===b.dataset.fsort))}
+ {const S=$('f-sort');if(S)S.querySelectorAll('[data-fsort]').forEach(b=>b.classList.toggle('on',(pref.favSort==='a'||pref.favSort==='s'?pref.favSort:'d')===b.dataset.fsort))}
  $('f-chips').innerHTML=`<button data-fcf="-1" class="${fFilter<0?'on':''}">すべて</button>`+pref.cats.map((c,i)=>`<button data-fcf="${i}" class="${fFilter===i?'on':''}"><span style="color:${CCOL[i]}">●</span> ${esc(c)}</button>`).join('');
  $('f-list').innerHTML=favRows();$('d-reg').innerHTML=dReg?regBox(dReg):'';
  $('c-edit').innerHTML=pref.cats.map((c,i)=>`<label class="rrow" style="margin:4px 0"><span style="color:${CCOL[i]};width:1.2em">●</span><input data-cname="${i}" value="${esc(c)}" maxlength="10" style="flex:1;min-height:40px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="カテゴリー${i+1}の名前"></label>`).join('');
@@ -3342,11 +3343,12 @@ function destClick(e){const b=e.target.closest('button');if(!b)return;const ds=b
  if('rok' in ds&&dReg){addFav(dReg,+document.querySelector('[data-rcat]').value,document.querySelector('[data-rname]').value.trim());dReg=null;msg('お気に入りに登録しました');renderDest();return}
  if('rno' in ds){dReg=null;renderDest();return}
  if(ds.fcf!=null){fFilter=+ds.fcf;renderDest();return}
- const f=favs.find(x=>String(x.id)===(ds.fgo||ds.fed||ds.fdel||ds.fsave));
+ const f=favs.find(x=>String(x.id)===(ds.fgo||ds.fed||ds.fdel||ds.fsave||ds.fstar));
+ if(ds.fstar&&f){f.star=((f.star||0)+1)%4;if(!f.star)delete f.star;fSave();renderDest();return}
  if(ds.fgo&&f&&orig){prevRoute(f).then(ok=>{if(ok){$('sh-dest').hidden=true;$('sh-fav').hidden=true}});return}
  if(ds.fgo&&f){b.textContent='ルート検索中…';navTo({name:f.name,lat:f.lat,lon:f.lon}).then(ok=>{if(ok){$('sh-dest').hidden=true;$('sh-fav').hidden=true}else b.textContent='案内'});return}
  if(ds.fed&&f){fEdit=fEdit===f.id?null:f.id;renderDest();return}
- if(ds.fsave&&f){const n=document.querySelector('[data-fname]').value.trim();if(n)f.name=n.slice(0,30);f.cat=+document.querySelector('[data-fcat]').value;fEdit=null;fSave();renderDest();return}
+ if(ds.fsave&&f){const n=document.querySelector('[data-fname]').value.trim();if(n)f.name=n.slice(0,30);{const y=(document.querySelector('[data-fyomi]')||{}).value;const yy=fKana(String(y||'').trim()).slice(0,40);if(yy)f.yomi=yy;else delete f.yomi}f.cat=+document.querySelector('[data-fcat]').value;fEdit=null;fSave();renderDest();return}
  if('fclose' in ds){fEdit=null;renderDest();return}
  if(ds.fdel&&f){if(!b.dataset.arm){b.dataset.arm='1';b.textContent='本当に削除';return}favs=favs.filter(x=>x!==f);tombAdd('favs',f.id);fSave();renderDest();return}
 }
@@ -3391,7 +3393,7 @@ setInterval(()=>{if(!$('sh-set').hidden)setPx()},1500);setDraw();
   /* 2026-12-27 総司令「２番目の画面へのアクセスがわかりにくい、やりにくい」：登録・取り込み（今いる場所・ほかのアプリ・CSV）は長い一覧のいちばん下にあって、たどり着きにくかった。一覧の上の「＋ 地点を登録・取り込む」にまとめる */
   {const fh=$('f-here'),row=fh&&fh.closest('.rrow'),chips=$('f-chips');if(row&&chips){const d=document.createElement('details');d.id='f-tools';d.innerHTML='<summary style="min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--c)">＋ 地点を登録・取り込む（今いる場所・ほかのアプリ・CSV）</summary>';
    [row,$('fi-csvnote'),$('fi-box')].forEach(x=>x&&d.appendChild(x));chips.parentNode.insertBefore(d,chips);
-   const so=document.createElement('div');so.className='bands';so.id='f-sort';so.innerHTML='<span class="note" style="align-self:center">並べ方</span><button data-fsort="d">距離順</button><button data-fsort="a">あいうえお順</button>';
+   const so=document.createElement('div');so.className='bands';so.id='f-sort';so.innerHTML='<span class="note" style="align-self:center">並べ方</span><button data-fsort="d">距離順</button><button data-fsort="a">あいうえお順</button><button data-fsort="s">★順</button>';
    $('f-list').parentNode.insertBefore(so,$('f-list'));so.addEventListener('click',e=>{const b=e.target.closest('[data-fsort]');if(!b)return;pref.favSort=b.dataset.fsort;save();renderDest()})}}
   const b=document.createElement('button');b.type='button';b.textContent='★ お気に入り地点の一覧を開く';b.style.minHeight='48px';b.addEventListener('click',()=>favOpen());h.replaceWith(b)}}
 function favOpen(){renderDest();$('sh-fav').hidden=false}
@@ -5628,7 +5630,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612271015',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612271030',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
