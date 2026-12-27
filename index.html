@@ -5762,7 +5762,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612280020',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612280100',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
@@ -6964,7 +6964,7 @@ function annFit(){const a=document.querySelector('.ann'),t=a&&a.querySelector('.
  const btn=[...a.querySelectorAll(':scope>button')],over=()=>btn.some(b=>b.getBoundingClientRect().right>innerWidth+1)||a.scrollWidth>a.clientWidth+1||t.scrollWidth>t.clientWidth+1;
  const ord=[sp[0]].filter(Boolean);for(const e of ord){if(!over())break;e.classList.add('fitoff')}
  /* 2026-12-27 総司令「まだ、一番上のランプと年月日の表示エリアが重なる」：ランプの帯からはみ出して途中で切れたランプ（「姿勢」が半分など）は隠す。GPSは残す */
- const an=a.querySelector('.anns');if(an){const L=[...an.querySelectorAll('.an')];L.forEach(e=>e.classList.remove('fitoff'));if(L[0])an.style.minWidth=(L[0].offsetWidth+2)+'px';const R=an.getBoundingClientRect().right;let cut=false;L.forEach((e,i)=>{if(i>0&&(cut||e.offsetWidth>0&&e.getBoundingClientRect().right>R+1)){cut=true;e.classList.add('fitoff')}})}}   // 2026-12-13 総司令「日の出・日没を上に」：横向きでも日の出・日没は残す（先に気圧などと日付を隠す）
+ const an=a.querySelector('.anns');if(an){const L=[...an.querySelectorAll('.an')].filter(e=>!e.hidden);L.forEach(e=>{e.classList.remove('fitoff');e.style.removeProperty('display')});if(L[0])an.style.minWidth=(L[0].offsetWidth+2)+'px';const R=an.getBoundingClientRect().right;let cut=false;L.forEach((e,i)=>{if(i>0&&(cut||e.offsetWidth>0&&e.getBoundingClientRect().right>R+1)){cut=true;e.style.setProperty('display','none','important')}})}}   /* 12/28 ランプの色は毎秒 className を付け直すので、隠すのはクラスでなく style で（クラスだと1秒で消えて戻っていた） */   // 2026-12-13 総司令「日の出・日没を上に」：横向きでも日の出・日没は残す（先に気圧などと日付を隠す）
 /* 2026-12-13 総司令「左上のランプは内容が分かりにくい」：日本語の短い名前にして、押すと意味と今の状態を出す */
 const ANN_D={gps:'GPS：現在地がとれている',hdg:'方位：向きがわかっている',att:'姿勢：傾きセンサー',haz:'災害：ハザードマップを表示中',rec:'記録：走った道を記録中',wake:'点灯：画面を消さない',rain:'雨：もうすぐ雨',dew:'結露：窓が曇りやすい',air:'空気：空気がよくない',sun:'日差：まぶしい（低い太陽）',tfc:'飛行機：近くに飛行機（オレンジ＝とても近い）',warn:'警報：注意報・警報',spd:'速度：制限速度（オレンジ＝超えている）',demo:'デモ：GPSが無いので見本の動き'};
 document.querySelector('.anns').addEventListener('click',e=>{const a=e.target.closest('.an');if(!a)return;const k=a.id.slice(2),c=a.classList;msg((ANN_D[k]||k)+(c.contains('warn')?'　→ 注意':c.contains('on')?'　→ ON':'　→ OFF'))});
