@@ -35,5 +35,10 @@ async def main():
         and r['undo']==0 and r['said3']==['取り消しました'] and r['undo2']==0 and r['tap']==0 and r['stop']=={'s':1,'h':90} and r['said4']==['登録しました'])
     print('OK voiceReg' if ok else 'NG voiceReg %s'%r)
     print('OK stopWarn' if w['a'] and '一時停止' in w['t1'] and not w['b'] and any('一時停止です' in x for x in w['said']) else 'NG stopWarn %s'%w)
+    # 12/28 総司令「🛑だけの ON/OFF」「長押しに🛑を消す」
+    z=await E("""(async()=>{const s=__qa.stQ,X=__qa.xwuQ(),u=X.filter(x=>x.s).pop();const k=Math.cos(u.lat*Math.PI/180)*111320;s.lat=u.lat;s.lon=u.lon-80/k;s.trk=90;s.spd=30;s.gps=true;
+     const P=__qa.pref();P.lc=true;document.getElementById('b-stp').click();const off=!__qa.stpOn(),a=__qa.xwCheck(Date.now()+900000);document.getElementById('b-stp').click();const on=__qa.stpOn(),lcStill=P.lc!==false;
+     const b=__qa.xwCheck(Date.now()+1300000);return{off,a,on,b,lcStill,near:!!__qa.stpNear(u.lat,u.lon)}})()""")
+    print('OK stopToggle' if z['off'] and z['a'] in (None,False) and z['on'] and z['b'] and z['lcStill'] and z['near'] else 'NG stopToggle %s'%z)
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
