@@ -31,5 +31,10 @@ async def main():
     d=await E("(()=>{const m=document.getElementById('rmenu');return{drive:m.classList.contains('drive'),ring:getComputedStyle(document.getElementById('rring')).display,btn:[...m.querySelectorAll('.rdrv button')].filter(b=>!b.hidden).map(b=>b.textContent)}})()")
     await pg.screenshot(path='/tmp/w/rmdrive.png')
     print('OK driveLimited' if d['drive'] and d['ring']=='none' and any('声' in x for x in d['btn']) and not any('中止' in x for x in d['btn']) else 'NG driveLimited %s'%d)
+    # 12/27 総司令「自宅に、のボタンを押すと音声ボタンを押した状態になる」→ ボタンのときは聞き取りを始めない
+    h=await E("""(async()=>{window.__rcN=0;const R=function(){this.start=()=>{window.__rcN++};this.stop=()=>{};this.abort=()=>{}};window.SpeechRecognition=window.webkitSpeechRecognition=R;
+     const s=__qa.stQ;s.spd=0;const F=__qa.favsQ();F.push({id:'hm',name:'わが家',lat:35.70,lon:139.99,cat:0});const said=[];const o=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=u=>{if(u&&u.text)said.push(u.text)};
+     __qa.rmGo('addr');await new Promise(r=>setTimeout(r,2500));return{n:window.__rcN,said}})()""")
+    print('OK homeNoListen' if h['n']==0 and any('自宅へ案内' in x for x in h['said']) and not any('いいですか' in x for x in h['said']) else 'NG homeNoListen %s'%h)
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
