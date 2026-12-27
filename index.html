@@ -3356,7 +3356,7 @@ function rmOpen(){const m=$('rmenu'),drv=!!st.gps&&(st.spd||0)>=8;m.classList.to
 function rmGo(k){$('rmenu').hidden=true;const dest=f=>{renderDest();$('sh-dest').hidden=false;setTimeout(f,60)};
  switch(k){case'x':return;
   case'q':return dest(()=>$('d-q').focus());
-  case'addr':{const H=favs.filter(f=>f.cat===0);if(!H.length)return msg('自宅がまだ登録されていません（お気に入りの「自宅」に入れてね）');const me=[st.lat,st.lon],h=H.slice().sort((a,b)=>map.distance(me,[a.lat,a.lon])-map.distance(me,[b.lat,b.lon]))[0];return vConfirm([{name:h.name,lat:h.lat,lon:h.lon}],0)}
+  case'addr':{const H=favs.filter(f=>f.cat===0);if(!H.length)return msg('自宅がまだ登録されていません（お気に入りの「自宅」に入れてね）');const me=[st.lat,st.lon],h=H.slice().sort((a,b)=>map.distance(me,[a.lat,a.lon])-map.distance(me,[b.lat,b.lon]))[0];/* 2026-12-27 総司令「自宅に、のボタンを押すと音声ボタンを押した状態になる」：ボタンで選んだときは声の確認（いいですか？→聞き取り）をしないで、すぐ案内する */say('自宅へ案内を開始します');return navTo({name:h.name,lat:h.lat,lon:h.lon})}
   case'fav':return favOpen();
   case'hist':return dest(()=>{const r=$('d-recent');if(r)r.scrollIntoView({block:'start'})});
   case'park':return dest(()=>{const b=document.querySelector('[data-poi="駐車場"]');if(b)b.click()});
@@ -5697,7 +5697,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612271200',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612271420',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
