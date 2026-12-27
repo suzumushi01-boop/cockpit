@@ -57,6 +57,7 @@ CASES = [
  ('layout_one', '画面の分け方：縦向き・横向きそれぞれで2画面（大地図＋小地図）か1画面（大地図だけ）を選べて、向きごとに覚える', [r"OK portraitTwo", r"OK portraitOne", r"OK landscapeKeepsOwn", r"OK landscapeOne", r"OK remembered", r"ERR \[\]"]),
  ('navi1_1227', '丸いMENU（計器の回転つまみ風・走行中は声と大きなボタンだけ）・地図レイヤーを1回で開く🗂（雨雲・渋滞・ハザードなどのチェック一覧）', [r"OK layerPop", r"OK roundMenu", r"OK driveFull", r"OK homeNoListen", r"OK portraitSide", r"ERR \[\]"]),
  ('range_1227', 'スライダー：指で動かすと値が変わる（iPhoneでスクロールに取られて固まる対策）', [r"OK rangeDrag", r"ERR \[\]"]),
+ ('washchk_1228', '洗車をチェックで記録：部位・洗浄・コーティング（そのほかは名前を入力）・前回の選び方を覚える・丸いMENUから開く', [r"OK washChk", r"OK washPhoto", r"ERR \[\]"]),
  ('menuhit_1228', 'MENU のボタンが ＋− などに隠れず押せる（縦2画面・横2画面・横1画面）', [r"OK menuHit", r"ERR \[\]"]),
  ('vlabel_1228', '地図が回っても地名などの文字は画面に対してまっすぐ（道に沿う文字・記号の向きはそのまま）', [r"OK labelUpright", r"ERR \[\]"]),
  ('fsx_1227', 'iPhone：全画面のとき上の段を✕の分だけ右へ・全画面が外れたら次のタップで戻す（上下の黒い帯をなくす）', [r"OK fsRe", r"OK lampFit", r"ERR \[\]"]),
