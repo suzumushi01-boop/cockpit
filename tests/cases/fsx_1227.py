@@ -24,5 +24,12 @@ async def main():
     d=await E("({n:window.__fsN,fsx:document.documentElement.classList.contains('fsx')})")
     ok=a['n']==1 and a['fsx'] and a['pl']=='146px' and not c['fsx'] and c['pl']=='0px' and d['n']==2 and d['fsx']
     print('OK fsRe' if ok else 'NG fsRe %s %s %s'%(a,c,d))
+    J="""(()=>{try{annFit()}catch(e){};const L=[...document.querySelectorAll('.anns .an')].filter(e=>getComputedStyle(e).display!=='none'&&e.offsetWidth>0),t=document.querySelector('.tinfo').getBoundingClientRect(),c=document.getElementById('clk').getBoundingClientRect(),bad=[];
+      for(const e of L){const r=e.getBoundingClientRect();if(r.right>t.left+1)bad.push('ov:'+e.textContent);if(e.scrollWidth>e.clientWidth+1)bad.push('cut:'+e.textContent)}if(c.width<20)bad.push('noclock');return{n:L.length,bad}})()"""
+    await E("window.__fsN=0");await pg.mouse.click(600,200);await pg.wait_for_timeout(400)
+    l1=await E("(async()=>{await new Promise(r=>setTimeout(r,300));return 0})()");l1=await E(J)
+    await pg.set_viewport_size({'width':390,'height':844});await pg.wait_for_timeout(500);l2=await E(J)
+    await pg.set_viewport_size({'width':844,'height':390});await pg.wait_for_timeout(300)
+    print('OK lampFit' if l1['n']>=1 and not l1['bad'] and l2['n']>=1 and not l2['bad'] else 'NG lampFit %s %s'%(l1,l2))
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())

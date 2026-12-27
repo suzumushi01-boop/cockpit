@@ -294,7 +294,7 @@ body.nomenu .bar{display:none}body.one .pfd{display:none!important}body.one #t-m
 @keyframes pulse{50%{box-shadow:0 0 50px #3be36a88}}
 table.dhow{width:100%;border-collapse:collapse;font-size:13px}table.dhow th{white-space:nowrap;text-align:left;padding:6px 4px;vertical-align:top}table.dhow td{padding:6px 4px;border-top:1px solid #1c2530;vertical-align:top}table.dhow input{width:3.4em;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:6px;font-size:15px}a.lk{display:inline-block;margin:2px 4px 2px 0;padding:6px 10px;border:1px solid var(--c);border-radius:8px;color:var(--c);text-decoration:none;white-space:nowrap}
 /* 2026-12-07 上の帯：入りきらないときは日時の欄を縮めて、ボタンを必ず画面に残す（縦・横とも） */
-.ann>button{flex-shrink:0}.ann .tinfo{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap}.ann .tinfo>span.fitoff{display:none}
+.ann>button{flex-shrink:0}.ann .tinfo{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap}.ann .tinfo>span.fitoff{display:none}.anns .an.fitoff{display:none!important}
 .an[hidden]{display:none!important}
 .pg .acin{display:inline-flex;align-items:center;gap:6px;padding:0 10px;color:#cfd8e0;white-space:nowrap;flex:none;font-size:14px}.pg .acin input{width:72px;height:36px;font-size:16px;background:#0b1016;color:#eef3f6;border:1px solid #33414e;border-radius:8px;padding:0 6px;text-align:right}
 .wday{font:13px/1.5 'B612',sans-serif;color:#cfe8ff;background:#0e1a24;border:1px solid #23415a;border-radius:10px;padding:6px 10px;margin:0 0 6px}.wday b{color:#6fe3ff}.wday small{color:#9aa6b2;margin-left:4px}.poipop{font:13px/1.5 sans-serif;min-width:150px}.poipop button{margin-top:6px;padding:6px 12px;border-radius:8px;background:#1b2a36;color:#6fe3ff;border:1px solid #39d0ff}
@@ -5762,7 +5762,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612272300',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612280020',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
@@ -6962,7 +6962,9 @@ function adjApply(){const land=innerWidth>innerHeight,on=land&&['l','r','t','b']
  for(const k of['l','r','t','b']){R.style.setProperty('--ad'+k,(adj[k]||0)+'px');const e=$('adj-'+k);if(e)e.textContent=(adj[k]||0)>0?'+'+adj[k]:String(adj[k]||0)}}
 function annFit(){const a=document.querySelector('.ann'),t=a&&a.querySelector('.tinfo');if(!t)return;const sp=[...t.children].filter(e=>e.tagName==='SPAN');sp.forEach(e=>e.classList.remove('fitoff'));
  const btn=[...a.querySelectorAll(':scope>button')],over=()=>btn.some(b=>b.getBoundingClientRect().right>innerWidth+1)||a.scrollWidth>a.clientWidth+1||t.scrollWidth>t.clientWidth+1;
- const ord=[sp[0]].filter(Boolean);for(const e of ord){if(!over())break;e.classList.add('fitoff')}}   // 2026-12-13 総司令「日の出・日没を上に」：横向きでも日の出・日没は残す（先に気圧などと日付を隠す）
+ const ord=[sp[0]].filter(Boolean);for(const e of ord){if(!over())break;e.classList.add('fitoff')}
+ /* 2026-12-27 総司令「まだ、一番上のランプと年月日の表示エリアが重なる」：ランプの帯からはみ出して途中で切れたランプ（「姿勢」が半分など）は隠す。GPSは残す */
+ const an=a.querySelector('.anns');if(an){const L=[...an.querySelectorAll('.an')];L.forEach(e=>e.classList.remove('fitoff'));if(L[0])an.style.minWidth=(L[0].offsetWidth+2)+'px';const R=an.getBoundingClientRect().right;let cut=false;L.forEach((e,i)=>{if(i>0&&(cut||e.offsetWidth>0&&e.getBoundingClientRect().right>R+1)){cut=true;e.classList.add('fitoff')}})}}   // 2026-12-13 総司令「日の出・日没を上に」：横向きでも日の出・日没は残す（先に気圧などと日付を隠す）
 /* 2026-12-13 総司令「左上のランプは内容が分かりにくい」：日本語の短い名前にして、押すと意味と今の状態を出す */
 const ANN_D={gps:'GPS：現在地がとれている',hdg:'方位：向きがわかっている',att:'姿勢：傾きセンサー',haz:'災害：ハザードマップを表示中',rec:'記録：走った道を記録中',wake:'点灯：画面を消さない',rain:'雨：もうすぐ雨',dew:'結露：窓が曇りやすい',air:'空気：空気がよくない',sun:'日差：まぶしい（低い太陽）',tfc:'飛行機：近くに飛行機（オレンジ＝とても近い）',warn:'警報：注意報・警報',spd:'速度：制限速度（オレンジ＝超えている）',demo:'デモ：GPSが無いので見本の動き'};
 document.querySelector('.anns').addEventListener('click',e=>{const a=e.target.closest('.an');if(!a)return;const k=a.id.slice(2),c=a.classList;msg((ANN_D[k]||k)+(c.contains('warn')?'　→ 注意':c.contains('on')?'　→ ON':'　→ OFF'))});
