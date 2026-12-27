@@ -31,6 +31,13 @@ async def main():
     d=await E("(()=>{const m=document.getElementById('rmenu');return{drive:m.classList.contains('drive'),ring:getComputedStyle(document.getElementById('rring')).display,btn:[...m.querySelectorAll('.rdrv button')].filter(b=>!b.hidden).map(b=>b.textContent)}})()")
     await pg.screenshot(path='/tmp/w/rmdrive.png')
     print('OK driveLimited' if d['drive'] and d['ring']=='none' and any('声' in x for x in d['btn']) and not any('中止' in x for x in d['btn']) else 'NG driveLimited %s'%d)
+    # 12/27 総司令「助手席用に正規に動くようにする仕掛けも必要」
+    q=await E("""(async()=>{const s=__qa.stQ;s.gps=true;s.spd=40;const m=document.getElementById('rmenu');m.hidden=true;document.getElementById('b-rmenu').click();const a=m.classList.contains('drive');
+     m.querySelector('[data-rm=psg]').click();const qv=!document.getElementById('rmd-psgq').hidden,stillDrive=m.classList.contains('drive');
+     m.querySelector('[data-rm=psgok]').click();const b=!m.classList.contains('drive'),chip=!document.getElementById('rm-psg').hidden,t=document.getElementById('rm-psgt').textContent;
+     m.querySelector('[data-rm=psgend]').click();const c=m.classList.contains('drive');m.hidden=true;return{a,qv,stillDrive,b,chip,t,c,on:__qa.psgOn()}})()""")
+    await pg.screenshot(path='/tmp/w/psg.png')
+    print('OK passenger' if q['a'] and q['qv'] and q['stillDrive'] and q['b'] and q['chip'] and q['t']=='残り30分' and q['c'] and not q['on'] else 'NG passenger %s'%q)
     # 12/27 総司令「自宅に、のボタンを押すと音声ボタンを押した状態になる」→ ボタンのときは聞き取りを始めない
     h=await E("""(async()=>{window.__rcN=0;const R=function(){this.start=()=>{window.__rcN++};this.stop=()=>{};this.abort=()=>{}};window.SpeechRecognition=window.webkitSpeechRecognition=R;
      const s=__qa.stQ;s.spd=0;const F=__qa.favsQ();F.push({id:'hm',name:'わが家',lat:35.70,lon:139.99,cat:0});const said=[];const o=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=u=>{if(u&&u.text)said.push(u.text)};
