@@ -56,6 +56,7 @@ CASES = [
  ('map_clean', '地図「すっきり」（明るい灰色の地・白い道路・細い道の名前と小さな目印は出さない）と「ネイビー」（紺の地に建物の形・白い文字）：実際の Liberty の層で確かめる', [r"OK colors", r"OK lessClutter", r"OK railNotWhite", r"OK navy", r"OK inCycle", r"ERR \[\]"]),
  ('layout_one', '画面の分け方：縦向き・横向きそれぞれで2画面（大地図＋小地図）か1画面（大地図だけ）を選べて、向きごとに覚える', [r"OK portraitTwo", r"OK portraitOne", r"OK landscapeKeepsOwn", r"OK landscapeOne", r"OK remembered", r"ERR \[\]"]),
  ('navi1_1227', '丸いMENU（計器の回転つまみ風・走行中は声と大きなボタンだけ）・地図レイヤーを1回で開く🗂（雨雲・渋滞・ハザードなどのチェック一覧）', [r"OK layerPop", r"OK roundMenu", r"OK driveFull", r"OK homeNoListen", r"OK portraitSide", r"ERR \[\]"]),
+ ('range_1227', 'スライダー：指で動かすと値が変わる（iPhoneでスクロールに取られて固まる対策）', [r"OK rangeDrag", r"ERR \[\]"]),
  ('fsx_1227', 'iPhone：全画面のとき上の段を✕の分だけ右へ・全画面が外れたら次のタップで戻す（上下の黒い帯をなくす）', [r"OK fsRe", r"ERR \[\]"]),
  ('xwvoice_1227', '声で🚸・🛑一時停止：常時は呼びかけなしで「ここ横断歩道」等・話し始めの2秒前の位置・「登録しました」・10秒以内の取り消し・25m以内は登録済み・「横断歩道」だけ／ふつうの会話／アプリ自身の声では登録しない・一時停止は同じ向きのときだけ知らせる', [r"OK voiceReg", r"OK stopWarn", r"ERR \[\]"]),
  ('roadfix_1227', '読み上げで「この先」を「このさき」・車線は進む向きの数で（反対側を知らせない）・🚸 今の横断歩道をすぐ登録（4秒前の位置・取り消せる）', [r"OK yomiSaki", r"OK laneDir", r"OK xwQuick", r"OK laneOnce", r"ERR \[\]"]),
