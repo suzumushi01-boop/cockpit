@@ -23,7 +23,7 @@ async def main():
       await pg.wait_for_timeout(1000)
     x=await E("(()=>{__qa.stQ.gps=true;const n0=__qa.xwuQ().length;__qa.xwQuick();const L=__qa.xwuQ(),u=L[L.length-1];return{n:L.length-n0,lat:u&&u.lat,undo:!document.getElementById('undo').hidden}})()")
     await E("document.getElementById('undo-b').click()");n2=await E("__qa.xwuQ().length")
-    v=await E("(()=>{const s=__qa.stQ;s.gps=true;s.spd=40;document.getElementById('b-rmenu').click();return !!document.querySelector('#rmenu .rdrv [data-rm=xw]')})()")
+    v=await E("(()=>{const s=__qa.stQ;s.gps=true;s.spd=40;document.getElementById('b-rmenu').click();return !!document.querySelector('#rmenu .rside [data-rm=xw]')})()")
     print('OK xwQuick' if x['n']==1 and x['lat'] and x['lat']<35.7005 and x['undo'] and n2==0 and v else 'NG xwQuick %s %s %s'%(x,n2,v))
     d=await E("""(()=>{const s=__qa.stQ;s.gps=true;s.lat=35.70;s.lon=139.98;s.trk=0;s.hdg=0;const R=__qa.RIQ();R.said={};__qa.pref().rinfo={addr:true,road:true,lane:true};
      const said=[];speechSynthesis.speak=u=>{if(u&&u.text)said.push(u.text)};
