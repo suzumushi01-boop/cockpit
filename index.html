@@ -32,6 +32,8 @@ body{margin:0;background:#000;color:var(--w);font:15px/1.4 'B612',system-ui,sans
 html.fixins #ck{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 @media (max-aspect-ratio:1/1){.bar{flex-wrap:wrap}.bfix{gap:3px}.bfix button{padding:0 8px!important;min-width:0!important;font-size:13px}.bfix{flex:1 1 100%;overflow-x:auto;scrollbar-width:none}.bsc{flex:1 1 100%;border-left:0;padding-left:0}.bscw{flex:1 1 100%}#ck{grid-template:"ann" auto "nd" minmax(0,var(--rN,1.25fr)) "pfd" minmax(0,var(--rP,1fr)) "bar" auto/minmax(0,1fr)}}
 .ann{grid-area:ann;display:flex;gap:10px;align-items:center;min-width:0;overflow:hidden}
+/* 2026-12-27 総司令（iPhone16黒）「一番上のボタンと年月日の表示が重なる」：全画面のとき iPhone が左上に出す ✕（全画面をやめるボタン）と重ならないよう、上の段をその分右へ */
+html.fsx .ann{padding-left:84px}@media (orientation:landscape){html.fsx .ann{padding-left:146px}}
 .anns{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;min-width:0}
 .tinfo{flex:none;display:flex;gap:10px;align-items:baseline;font:700 14px 'B612 Mono',monospace;white-space:nowrap}.tinfo small{font:400 11px 'B612',sans-serif;color:#9aa6b2;margin-right:3px}
 #msg{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);max-width:80%;background:#000c;border:1px solid var(--ln);border-radius:6px;padding:3px 10px;color:var(--c);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;cursor:pointer;transition:opacity .4s}#msg.hide{pointer-events:none}#fct.al{pointer-events:auto;cursor:pointer}#msg.hide{opacity:0}
@@ -1288,8 +1290,14 @@ $('go').addEventListener('click',()=>{
  }).finally(()=>{gpsTry=0;startGPS()}); // 許可の確認が重なるとGPSが拒否されることがあるので、順番に聞く
  $('start').hidden=true;wake();size();actxOn();actxIdle(800);
  if(CAP){if(vOn())nSpeak('システム起動','ja-JP',pref.vRate||1.05,true,pref.vJa)}else try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance('システム起動');u.lang='ja-JP';if(vOn())speechSynthesis.speak(u)}}catch(e){} // 音声の許可
- try{const f=document.documentElement.requestFullscreen;f&&f.call(document.documentElement).catch(()=>{})}catch(e){}
+ fsGo();
 });
+/* 2026-12-27 総司令（iPhone16黒）「メニューを非表示にすると上下に黒いエリアが広がる」：全画面が外れると、iPhoneアプリでは上下に黒い帯が出る。
+   iPhoneでは、全画面が外れていたら次に画面を触ったときに全画面へ戻す（全画面は触ったときにしか頼めないため）。✕で外しても次のタップで戻る */
+const fsIP=()=>/iPhone/.test(navigator.userAgent)&&!!document.documentElement.requestFullscreen&&document.fullscreenEnabled!==false;
+function fsGo(){try{const f=document.documentElement.requestFullscreen;f&&f.call(document.documentElement).catch(()=>{})}catch(e){}}
+document.addEventListener('fullscreenchange',()=>{document.documentElement.classList.toggle('fsx',!!document.fullscreenElement&&/iPhone/.test(navigator.userAgent));setTimeout(()=>{try{size();annFit()}catch(e){}},120)});
+document.addEventListener('pointerup',()=>{if(fsIP()&&!document.fullscreenElement&&$('start').hidden)fsGo()},true);
 
 /* ---------- controls ---------- */
 /* 地図ごとの設定（右 大地図／左下 小地図） */
@@ -5747,7 +5755,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612272010',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612272240',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
