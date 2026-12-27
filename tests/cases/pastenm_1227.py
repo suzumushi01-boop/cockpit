@@ -21,5 +21,7 @@ async def main():
     print('OK findNames' if [x[0] for x in o]==want and o[0][1].startswith('千葉県千葉市花見川区柏井町1258-1') else 'NG findNames %s'%o)
     one=await E("async t=>(await __qa.diFind(t)).map(x=>x.name)","千葉県船橋市大穴南5丁目11-1")
     print('OK addrOnly' if one==['千葉県船橋市大穴南5丁目11-1'] else 'NG addrOnly %s'%one)
+    c=await E("(()=>{document.getElementById('d-ocr').hidden=false;document.getElementById('d-ocr-t').value='x';document.getElementById('d-ocr-clr').click();return[document.getElementById('d-ocr-t').value,document.getElementById('d-img-res').children.length,document.getElementById('d-img-st').textContent,document.getElementById('d-ocr').hidden]})()")
+    print('OK clearBtn' if c==['',0,'',True] else 'NG clearBtn %s'%c)
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())

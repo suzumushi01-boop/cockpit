@@ -464,7 +464,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
 <div class="sheet" id="sh-dest" hidden><div class="shin"><header><b>目的地・お気に入り</b><button data-close>閉じる</button></header>
  <div class="rrow orow">出発地 <b id="o-name">今いる場所</b><select id="o-mode" hidden><option value="car">クルマ</option><option value="walk">徒歩</option><option value="train">電車</option></select><button type="button" id="o-pick">変える</button><button type="button" id="o-clr" hidden>今いる場所に戻す</button></div>
  <form class="rrow" id="d-form"><input id="d-q" placeholder="施設名・住所・郵便番号（例：273-0005）" enterkeyhint="search" autocomplete="off" style="flex:1;min-width:180px;min-height:44px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:0 10px" aria-label="目的地を検索"><button type="button" id="d-mic" aria-label="声で入力">🎤</button><button type="submit">検索</button></form>
- <div class="rrow"><label class="fbtn" style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--c);border-radius:8px;color:var(--c)">📷 写真から行き先<input type="file" id="d-img" accept="image/*" hidden></label><button type="button" id="d-img-paste">文字を貼り付け</button><span id="d-img-st" class="note"></span></div><div id="d-ocr" hidden><textarea id="d-ocr-t" rows="4" placeholder="読み取った文字（直せます）" style="width:100%;font:15px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:6px" aria-label="写真の文字"></textarea><button type="button" id="d-ocr-go">この文字で探す</button></div><div id="d-img-res"></div><div id="d-how"></div>
+ <div class="rrow"><label class="fbtn" style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--c);border-radius:8px;color:var(--c)">📷 写真から行き先<input type="file" id="d-img" accept="image/*" hidden></label><button type="button" id="d-img-paste">文字を貼り付け</button><span id="d-img-st" class="note"></span></div><div id="d-ocr" hidden><textarea id="d-ocr-t" rows="4" placeholder="読み取った文字（直せます）" style="width:100%;font:15px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:6px" aria-label="写真の文字"></textarea><button type="button" id="d-ocr-go">この文字で探す</button><button type="button" id="d-ocr-clr">消す</button></div><div id="d-img-res"></div><div id="d-how"></div>
  <div class="bands" id="poi-row"><button data-poi="コンビニ">コンビニ</button><button data-poi="トイレ">トイレ</button><button data-poi="ガソリン">ガソリン</button><button data-poi="充電">充電</button><button data-poi="駐車場">駐車場</button><button data-poi="道の駅">道の駅</button><button data-poi="洗車場">洗車場</button></div>
  <div id="d-res"></div><div id="d-reg"></div>
  <label class="chk"><input type="checkbox" id="d-ura">登録した裏道が使えるときは裏道経由で案内（通常より早いか、1分以内の差のとき）</label>
@@ -4741,6 +4741,8 @@ $('d-img').addEventListener('change',async e=>{const f=e.target.files&&e.target.
  if(!r.ok){$('d-ocr-t').value='';$('d-img-st').textContent=r.why==='native'?'このアプリの版では文字の自動読み取りができません（次のアプリ更新から）。写真の文字を長押しでコピーして、下に貼り付けてね':'文字を読めませんでした（'+String(r.why).slice(0,40)+'）。下に貼り付けてね';return}
  $('d-ocr-t').value=r.text;if(!r.text.trim()){$('d-img-st').textContent='文字が見つかりませんでした';return}diFind(r.text)});
 $('d-ocr-go').addEventListener('click',()=>{const t=$('d-ocr-t').value;if(t.trim())diFind(t)});
+/* 2026-12-27 総司令「これはどうやって消すの？」：貼り付けた文字と見つかった候補をまとめて消すボタン */
+$('d-ocr-clr').addEventListener('click',()=>{$('d-ocr-t').value='';$('d-img-st').textContent='';$('d-img-res').innerHTML='';$('d-how').innerHTML='';$('d-ocr').hidden=true;diRes=[]});
 $('d-img-paste').addEventListener('click',()=>{$('d-ocr').hidden=false;$('d-ocr-t').focus()});
 document.querySelectorAll('[data-poi]').forEach(b=>b.addEventListener('click',async()=>{$('d-res').innerHTML='<p class="note">'+b.dataset.poi+'を探しています…</p>';try{dRes=await poiSearch(b.dataset.poi)}catch(e){dRes=[]}
  $('d-res').innerHTML=dRes.length?destRows(dRes,'r'):'<p class="note">近くに見つかりませんでした。</p>'}));
@@ -5618,7 +5620,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612270745',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612270940',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
