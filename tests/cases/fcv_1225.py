@@ -34,10 +34,10 @@ async def main():
     await pg.route('**/*',route);await pg.goto('https://app/?qa=1');await pg.wait_for_timeout(900);E=pg.evaluate
     await E("window.__odTest({tk:async()=>'tok',acct:{username:'qa'}})")
     await E("document.getElementById('b-wxg').click()");await pg.wait_for_timeout(5000)
-    g=await E("""(()=>{const c=s=>document.querySelectorAll('#wc-rain path[stroke="'+s+'"]').length,w=s=>document.querySelectorAll('#wc-wind path[stroke="'+s+'"]').length;
+    g=await E("""(()=>{const c=s=>document.querySelectorAll('#wc-rain rect.fcvb[fill="'+s+'"]').length,w=s=>document.querySelectorAll('#wc-wind rect.fcvb[fill="'+s+'"]').length,dl=s=>document.querySelectorAll('#wc-rain path[stroke-dasharray="3 2"]').length;
       return{r8:c('#ffffff'),r36:c('#7d8b99'),w24:w('#ffb02e'),strips:document.querySelectorAll('#wc-dew rect.fcvs').length,leg:document.querySelector('#wc-rain').closest('.wc').querySelector('.wlg').textContent,dl:document.querySelector('#wc-dew').closest('.wc').querySelector('.wlg').textContent}})()""")
     print('OK msmFetch' if len(runs)>=10 and all(re.match(r'^\d{4}-\d\d-\d\dT(00|03|06|09|12|15|18|21):00$',x) for x in runs) else 'NG msmFetch %s %s'%(len(runs),runs[:3]))
-    print('OK leadLines' if g['r8']>=1 and g['r36']>=1 and g['w24']>=1 and '8h前' in g['leg'] and '36h前' in g['leg'] else 'NG leadLines %s'%g)
+    print('OK leadLines' if g['r8']>=10 and g['r36']>=10 and g['w24']>=10 and g['r8']>=1 and g['r36']>=1 and g['w24']>=1 and '8h前' in g['leg'] and '36h前' in g['leg'] else 'NG leadLines %s'%g)
     print('OK dewStrips' if g['strips']>50 and '36時間前の結露予報' in g['dl'] else 'NG dewStrips %s'%g)
     day=(now-datetime.timedelta(days=1)).strftime('%Y-%m-%d')
     rp=await E("d=>{const r=__qa.fcvReport(window.__qa.tr?__qa.tr():null,d);return r}",day) if False else None
