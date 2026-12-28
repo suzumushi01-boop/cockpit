@@ -17,7 +17,7 @@ async def main():
     R="(()=>{const e=document.getElementById('zbx-big'),r=e.getBoundingClientRect(),p=e.offsetParent.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height),Math.round(p.top),Math.round(p.height)]})()"
     await E("document.body.classList.add('mvedit')")
     res=[]
-    for ty in [300,150,220]:
+    for ty in [150,175,160]:   # 12/29 端から64pxより内側の置き場所（端の近くは吸い付く：mvalign_1229）
       x,y,w,h,pt,ph=await E(R)
       await pg.mouse.move(x+w/2,y+10);await pg.mouse.down();await pg.mouse.move(x+w/2+5,y+30,steps=3);await pg.mouse.move(250,ty,steps=8);await pg.mouse.up()
       await pg.wait_for_timeout(1600)   # 位置合わせ（0.7秒ごと）が2回以上動いたあと
@@ -25,6 +25,6 @@ async def main():
     print('OK stays' if all(res) else 'NG stays %s'%res)
     await E("document.body.classList.remove('mvedit')");await pg.reload();await pg.wait_for_timeout(900);await E("document.getElementById('go').click()");await pg.wait_for_timeout(1600)
     x3,y3,*_=await E(R)
-    print('OK kept' if abs(y3-210)<=3 else 'NG kept %s'%y3)
+    print('OK kept' if abs(y3-150)<=3 else 'NG kept %s'%y3)
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())
