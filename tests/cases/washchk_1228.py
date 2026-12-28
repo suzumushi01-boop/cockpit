@@ -38,5 +38,11 @@ async def main():
      const W=__qa.washQ(),e=W[W.length-1];return{noSign,txt:document.getElementById('w-ph-n').textContent,n:(e.photos||[]).length,phN:e.phN,dir:e.phDir,re:!!document.getElementById('w-ph-re')}})()""")
     ok=('サインイン' in q['noSign'] and q['n']==30 and q['phN']==31 and q['dir'].startswith('/Apps/CockpitNav/wash/') and q['re'] and '1枚は送れませんでした' in q['txt'] and len([u for u in PUTS if '/wash/' in u])>=31)
     print('OK washPhoto' if ok else 'NG washPhoto %s %d'%(q,len(PUTS)))
+    # 12/28 22:51 総司令「部位を選んだ後、保存するボタンがない」：開いてすぐ画面の中に保存ボタンがあり、部位だけで保存できる
+    v=await E("""(async()=>{document.getElementById('sh-wash').hidden=true;document.getElementById('b-wash').click();await new Promise(r=>setTimeout(r,200));const sh=document.querySelector('#sh-wash .shin');sh.scrollTop=0;
+     const b=document.getElementById('w-ok').getBoundingClientRect(),S=sh.getBoundingClientRect();const vis=b.top>=S.top-1&&b.bottom<=S.bottom+9;
+     for(let k=0;k<20;k++){const x=document.querySelector('#w-chk button.on');if(!x)break;x.click()}document.querySelector('#w-chk [data-wn="一部"]').click();const n0=__qa.washQ().length;document.getElementById('w-ok').click();
+     const W=__qa.washQ();return{vis,n:W.length-n0,chk:W[W.length-1].chk}})()""")
+    print('OK saveVisible' if v['vis'] and v['n']==1 and v['chk']['area']==['一部'] else 'NG saveVisible %s'%v)
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())

@@ -137,6 +137,8 @@ body.m3 .bsc .pg .mgx{display:none!important}@media (orientation:landscape) and 
  #rmenu .rside button{min-width:0;flex:0 1 auto;padding:0 10px}#rmenu .rr button{border-right:1px solid #3a4652;border-left:4px solid var(--a);text-align:left}}
 #rmenu .rnote{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#7d8995;font-size:12px}
 #rmenu.drive .rring,#rmenu.drive .rside{display:none}#rmenu .rdrv{display:none}#rmenu.drive .rdrv{display:flex;flex-direction:column;gap:12px;width:min(92vw,420px)}
+/* 2026-12-28 総司令「部位を選んだ後、保存するボタンがない。写真やコメントが無いと出来ないのは不便」：保存ボタンを画面の下にいつも出す */
+#w-okbar{position:sticky;bottom:-8px;z-index:3;background:#0b1016;border-top:1px solid var(--ln);padding:8px 0;margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}#w-okbar #w-ok{min-height:52px;font-size:17px;flex:1 1 auto}
 #w-chk .wcg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}#w-chk .wcg .note{min-width:5.5em;margin:0}#w-chk .wcg button{min-height:40px;padding:0 10px}
 #rmenu .rdrv button{min-height:64px;font-size:20px;border-radius:12px;background:#0b1016;color:#eef3f6;border:2px solid var(--c)}#rmenu .rdrv p{margin:0;text-align:center;color:#9fb0bf;font-size:13px}
 .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
@@ -654,12 +656,13 @@ body.trnon #nd>.tgtb{bottom:96px!important}
   <div class="wcg" data-wg="area"><span class="note">部位</span></div><div class="wcg" data-wg="wash"><span class="note">洗浄</span></div><div class="wcg" data-wg="coat"><span class="note">コーティング</span></div>
   <input id="w-coat-o" placeholder="そのほかのコーティング名" hidden style="width:100%;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:8px;margin-top:4px">
   <div class="rrow" style="margin-top:6px"><label class="btn" id="w-ph-l" style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--ln);border-radius:10px;cursor:pointer">📷 写真を添える<input type="file" id="w-ph" accept="image/*" multiple hidden></label><span class="note" id="w-ph-n"></span></div>
-  <div class="rrow" style="margin-top:6px"><button id="w-ok" class="on">🧽 洗車した（保存）</button><span class="note" id="w-ok-n"></span></div></div>
+  <div class="note" id="w-ok-n" style="margin-top:6px"></div></div>
  <div class="rrow"><button id="w-mic" class="on">🎤 話して記録</button><button id="w-save">保存</button></div>
  <textarea id="w-text" placeholder="例：ボンネットとルーフはAuto-Foamで予洗い。ホイールはSONAXのホイールクリーナー。リアガラスは非撥水クリーナーで拭いた。ボロンをボンネットに塗った。以上" style="width:100%;height:120px;font:16px 'B612',sans-serif;background:#000;color:#eef3f6;border:1px solid #26313d;border-radius:8px;padding:8px"></textarea>
  <p class="note">話した内容を、部位（ボンネット・ルーフ・サイドパネル・サイドガラス・フロントグリル・フロントガラス・フロントバンパー・リア・リアガラス・タイヤ・ホイール・その他）ごとに分けて保存します。最後に「以上」と言うと自動で保存。場所（近くのお気に入り）と気温・湿度も記録します。</p>
  <div class="rrow"><button id="w-csv">CSV</button><button id="w-md">Markdown</button><button id="w-json">JSON</button><span class="note">表計算・メモ・Notion などで使えます</span></div>
- <div id="w-list"></div></div></div>
+ <div id="w-list"></div>
+ <div id="w-okbar"><button id="w-ok" class="on">🧽 洗車した（チェックした内容で保存）</button><span class="note">写真・メモは無くても保存できます</span></div></div></div>
 <div class="sheet" id="sh-fr" hidden><div class="shin fr"><header><b id="fr-title">フライトレコーダー</b><button data-close>閉じる</button></header>
  <div id="fr-lm"></div><div id="fr-bases" class="frb"></div><div id="fr-addr" class="note"></div>
  <div class="frv"><div class="chip"><small>時刻</small><b id="fr-t">--:--</b></div><div class="chip"><small>速度</small><b id="fr-s">--</b> km/h</div><div class="chip"><small>海抜</small><b id="fr-a">--</b> m</div><div class="chip"><small>G</small><b id="fr-g">--</b></div></div>
@@ -5254,14 +5257,17 @@ let wSel=(()=>{try{const o=pref.wChk;if(o&&typeof o==='object')return{area:[...(
 function wChkUi(){document.querySelectorAll('#w-chk .wcg').forEach(g=>{const k=g.dataset.wg;g.querySelectorAll('button').forEach(b=>b.remove());for(const n of WCG[k]){const b=document.createElement('button');b.type='button';b.dataset.wc=k;b.dataset.wn=n;b.textContent=(wSel[k].includes(n)?'✅ ':'☐ ')+n;b.classList.toggle('on',wSel[k].includes(n));g.appendChild(b)}});
  const o=$('w-coat-o');o.hidden=!wSel.coat.includes('そのほか');if(document.activeElement!==o)o.value=wSel.other||'';const last=wash.slice().reverse().find(e=>e.chk);$('w-ok-n').textContent=last?'前回：'+fmtD(last.at)+' '+wChkTxt(last.chk):''}
 function wChkTxt(c){if(!c)return'';const coat=(c.coat||[]).map(x=>x==='そのほか'?(c.other||'そのほか'):x);return[(c.area||[]).join('・'),(c.wash||[]).length?'洗浄（'+c.wash.join('・')+'）':'',coat.length?'コーティング（'+coat.join('・')+'）':''].filter(Boolean).join('／')}
+$('w-okbar').addEventListener('click',e=>{if(e.target.closest('#w-ok'))$('w-chk').dispatchEvent(new CustomEvent('wok'))});
+$('w-chk').addEventListener('wok',()=>wOkGo());
 $('w-chk').addEventListener('click',e=>{const b=e.target.closest('[data-wc]');if(b){const k=b.dataset.wc,n=b.dataset.wn,a=wSel[k];wSel[k]=a.includes(n)?a.filter(x=>x!==n):a.concat(n);wChkUi();return}
- if(e.target.id==='w-ok'){if(!wSel.area.length&&!wSel.wash.length&&!wSel.coat.length){msg('どれか選んでね');return}wSel.other=$('w-coat-o').value.trim();
+ if(e.target.id==='w-ok')wOkGo()});
+function wOkGo(){{if(!wSel.area.length&&!wSel.wash.length&&!wSel.coat.length){msg('どれか選んでね');return}wSel.other=$('w-coat-o').value.trim();
   const chk={area:wSel.area.slice(),wash:wSel.wash.slice(),coat:wSel.coat.slice(),other:wSel.coat.includes('そのほか')?wSel.other:''};pref.wChk=chk;save();
   const memo=$('w-text').value.trim();try{wStop(false)}catch(_){}const me=[st.lat,st.lon];const place=isFinite(st.lat)?((favs.filter(f=>map.distance(me,[f.lat,f.lon])<300).sort((a,b)=>map.distance(me,[a.lat,a.lon])-map.distance(me,[b.lat,b.lon]))[0]||{}).name||''):'';
   const txt=wChkTxt(chk)+(memo?'。'+memo:''),parts=memo?parseWash(memo):{};const ar=chk.area.length?chk.area.join('・'):'洗車';(parts[ar]=parts[ar]||[]).unshift(wChkTxt({wash:chk.wash,coat:chk.coat,other:chk.other})||'洗車');
   const en={id:Date.now(),at:Date.now(),place,temp:$('t-temp').textContent,hum:$('t-hum').textContent,text:txt,parts,chk};if(isFinite(st.lat)){en.lat=+st.lat.toFixed(5);en.lon=+st.lon.toFixed(5)}wash.push(en);wSave();const phs=wPh;wPh=[];if(phs.length){en.phN=phs.length;setTimeout(()=>wPhSend(en,phs),0)}
   const done=[];try{for(const c of mnt.coats){const nm=String(c.name||'');if(nm&&chk.coat.some(x=>(x==='そのほか'?chk.other:x)&&(nm.includes(x==='そのほか'?chk.other:x)||(x==='そのほか'?chk.other:x).includes(nm)))){c.last=Date.now();done.push(nm)}}if(done.length)mSave()}catch(_){}
-  $('w-text').value='';wRender();wChkUi();say('洗車を記録しました'+(done.length?'。'+done.join('、')+'の施工日も更新しました':''));msg('🧽 洗車を記録しました：'+wChkTxt(chk))}});
+  $('w-text').value='';wRender();wChkUi();say('洗車を記録しました'+(done.length?'。'+done.join('、')+'の施工日も更新しました':''));msg('🧽 洗車を記録しました：'+wChkTxt(chk))}}
 $('w-coat-o').addEventListener('input',e=>{wSel.other=e.target.value});
 /* 2026-12-28 総司令「写真もアップしたい。30枚くらい」「ワンドライブに保存して」：📷 で選んだ写真（50枚まで）を、保存のときに OneDrive の /Apps/CockpitNav/wash/年/日付_時刻/ へそのまま送る（元の写真は変えない・写真の位置情報は使わない）。
    送れなかった写真は、この画面を開いている間「もう一度送る」で送り直せる。記録には送った写真の名前と OneDrive の場所だけを残す */
@@ -5815,7 +5821,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612280320',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612282300',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
