@@ -4600,7 +4600,7 @@ function ngDraw(){document.querySelectorAll('.ngz').forEach(e=>e.remove());ngLis
  lay.addEventListener('pointerup',e=>{if(!st0)return;const W=innerWidth,H=innerHeight,l=Math.min(st0.x,e.clientX),t=Math.min(st0.y,e.clientY),w=Math.abs(e.clientX-st0.x),h=Math.abs(e.clientY-st0.y);st0=null;
   if(w>12&&h>12){const k=W>H?'l':'p';pref.nogo=pref.nogo||{};(pref.nogo[k]=pref.nogo[k]||[]).push({x:+(l/W).toFixed(4),y:+(t/H).toFixed(4),w:+(w/W).toFixed(4),h:+(h/H).toFixed(4)});save()}ngDraw()});
  document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('[data-ngdel]');if(!d)return;e.stopPropagation();const k=innerWidth>innerHeight?'l':'p';(pref.nogo[k]||[]).splice(+d.dataset.ngdel,1);save();ngDraw()},true);
- new MutationObserver(()=>{if(document.body.classList.contains('mvedit'))ngDraw();else{document.body.classList.remove('ngedit');const b=$('mv-ng');b&&b.classList.remove('on');ngDraw()}}).observe(document.body,{attributes:true,attributeFilter:['class']});
+ let ngWas=null;new MutationObserver(()=>{const on=document.body.classList.contains('mvedit');if(on===ngWas)return;ngWas=on;if(!on){if(document.body.classList.contains('ngedit'))document.body.classList.remove('ngedit');const b=$('mv-ng');b&&b.classList.remove('on')}ngDraw()}).observe(document.body,{attributes:true,attributeFilter:['class']});   /* 12/29 クラスが変わるたびに描き直すと止まらなくなるので、移動モードが入/切したときだけ */
  addEventListener('resize',()=>setTimeout(ngDraw,200))})();
 icoApply();mvApply();document.querySelectorAll('#ico-set [data-ico]').forEach(i=>{i.value=(pref.icons||{})[i.dataset.ico]||''});
 $('ico-set')&&$('ico-set').addEventListener('change',e=>{const k=e.target.dataset.ico;if(!k)return;pref.icons=pref.icons||{};pref.icons[k]=e.target.value.trim().slice(0,4);save();icoApply()});
