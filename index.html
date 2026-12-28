@@ -5253,7 +5253,7 @@ $('w-list').addEventListener('click',e=>{const b=e.target.closest('[data-wdel]')
    洗車記録の上に ✅ チェックで記録。押して選ぶ→「🧽 洗車した（保存）」。前回の選び方を覚えておく（次は押すだけで同じ内容）。下に書いた文（話した内容）があれば一緒に保存。
    コーティングは「手入れ」の同じ名前の施工日も更新。丸いMENUの左のキー「🧽 洗車を記録」から開ける */
 const WCG={area:['ボディ','下回り','一部'],wash:['アルカリ','酸','中性'],coat:['神風オーバーコートセラミックEVO','神風オーバーコートリキッド6.1','プラズマコーティングα','ビーディング','BRILA','Boron','RHET.','そのほか']},WCL={area:'部位',wash:'洗浄',coat:'コーティング'};
-let wSel=(()=>{try{const o=pref.wChk;if(o&&typeof o==='object')return{area:[...(o.area||[])],wash:[...(o.wash||[])],coat:[...(o.coat||[])],other:o.other||''}}catch(e){}return{area:['ボディ'],wash:[],coat:[],other:''}})();
+let wSel=(()=>{try{const o=pref.wChk;if(o&&typeof o==='object')return{area:[...(o.area||[])],wash:[...(o.wash||[])],coat:[...(o.coat||[])],other:o.other||''}}catch(e){}return{area:[],wash:[],coat:[],other:''}})();
 function wChkUi(){document.querySelectorAll('#w-chk .wcg').forEach(g=>{const k=g.dataset.wg;g.querySelectorAll('button').forEach(b=>b.remove());for(const n of WCG[k]){const b=document.createElement('button');b.type='button';b.dataset.wc=k;b.dataset.wn=n;b.textContent=(wSel[k].includes(n)?'✅ ':'☐ ')+n;b.classList.toggle('on',wSel[k].includes(n));g.appendChild(b)}});
  const o=$('w-coat-o');o.hidden=!wSel.coat.includes('そのほか');if(document.activeElement!==o)o.value=wSel.other||'';const last=wash.slice().reverse().find(e=>e.chk);$('w-ok-n').textContent=last?'前回：'+fmtD(last.at)+' '+wChkTxt(last.chk):''}
 function wChkTxt(c){if(!c)return'';const coat=(c.coat||[]).map(x=>x==='そのほか'?(c.other||'そのほか'):x);return[(c.area||[]).join('・'),(c.wash||[]).length?'洗浄（'+c.wash.join('・')+'）':'',coat.length?'コーティング（'+coat.join('・')+'）':''].filter(Boolean).join('／')}
@@ -5261,8 +5261,9 @@ $('w-okbar').addEventListener('click',e=>{if(e.target.closest('#w-ok'))$('w-chk'
 $('w-chk').addEventListener('wok',()=>wOkGo());
 $('w-chk').addEventListener('click',e=>{const b=e.target.closest('[data-wc]');if(b){const k=b.dataset.wc,n=b.dataset.wn,a=wSel[k];wSel[k]=a.includes(n)?a.filter(x=>x!==n):a.concat(n);wChkUi();return}
  if(e.target.id==='w-ok')wOkGo()});
-function wOkGo(){{if(!wSel.area.length&&!wSel.wash.length&&!wSel.coat.length){msg('どれか選んでね');return}wSel.other=$('w-coat-o').value.trim();
-  const chk={area:wSel.area.slice(),wash:wSel.wash.slice(),coat:wSel.coat.slice(),other:wSel.coat.includes('そのほか')?wSel.other:''};pref.wChk=chk;save();
+function wOkGo(){{if(!wSel.area.length&&!wSel.wash.length&&!wSel.coat.length&&!wPh.length&&!$('w-text').value.trim()){msg('どれか選んでね');return}wSel.other=$('w-coat-o').value.trim();
+  const chk={area:wSel.area.slice(),wash:wSel.wash.slice(),coat:wSel.coat.slice(),other:wSel.coat.includes('そのほか')?wSel.other:''};pref.wChk={area:[],wash:[],coat:[],other:''};save();wSel={area:[],wash:[],coat:[],other:''};   /* 12/28 総司令「保存したらチェックの欄はリセットして空欄に」 */
+  
   const memo=$('w-text').value.trim();try{wStop(false)}catch(_){}const me=[st.lat,st.lon];const place=isFinite(st.lat)?((favs.filter(f=>map.distance(me,[f.lat,f.lon])<300).sort((a,b)=>map.distance(me,[a.lat,a.lon])-map.distance(me,[b.lat,b.lon]))[0]||{}).name||''):'';
   const txt=wChkTxt(chk)+(memo?'。'+memo:''),parts=memo?parseWash(memo):{};const ar=chk.area.length?chk.area.join('・'):'洗車';(parts[ar]=parts[ar]||[]).unshift(wChkTxt({wash:chk.wash,coat:chk.coat,other:chk.other})||'洗車');
   const en={id:Date.now(),at:Date.now(),place,temp:$('t-temp').textContent,hum:$('t-hum').textContent,text:txt,parts,chk};if(isFinite(st.lat)){en.lat=+st.lat.toFixed(5);en.lon=+st.lon.toFixed(5)}wash.push(en);wSave();const phs=wPh;wPh=[];if(phs.length){en.phN=phs.length;setTimeout(()=>wPhSend(en,phs),0)}
@@ -5821,7 +5822,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612282300',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612282310',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
