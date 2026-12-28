@@ -80,7 +80,7 @@ CASES = [
  ('vport_1225', '縦画面でも、声で話しかけたあと（90秒）は返事を声で出す・🔊/🔇は今の状態を出す', [r"OK portSilent", r"OK talkSpeaks", r"OK muteIcon", r"ERR \[\]"]),
  ('gcancel_1225', '案内の中止：札の右上の✕（2回押しで中止・再開ボタン）・声で「案内をやめて」・「キャンセル」だけなら確かめる・「案内を再開」・✕に「設定中」が重ならない・❎が🎤と🔊に重ならない', [r"OK btnShown", r"OK btnClear", r"OK aquaClear", r"OK btnTwoTap", r"OK btnResume", r"OK voiceStop", r"OK voiceAsk", r"OK voiceResume", r"ERR \[\]"]),
  ('vconf_1225', '声：行き先は「クルマでN分先の〇〇にご案内します。いいですか？」と確かめる（いいえ等は探さない・OK/お願いでも案内・いちばん近い候補から・次で別候補・分は道のりから/無理なら距離・返事が無ければ案内しない）', [r"OK noNotSearch", r"OK nearestFirst", r"OK noAgain", r"OK nextCand", r"OK moreRequest", r"OK yesGo", r"OK cvsConfirmDist", r"OK noAnswerNoGo", r"ERR \[\]"]),
- ('fcv_1225', '予報の答え合わせ：8・16・24・36時間前の予報をグラフに（雨・風の線、結露の帯）・MSM の過去の回で補う・日ごとのレポートを OneDrive に（なぜ当たり・外れたか）', [r"OK msmFetch", r"OK leadLines", r"OK dewStrips", r"OK odPath", r"OK reportMd", r"OK reportWhy", r"OK reportJson", r"ERR \[\]"]),
+ ('fcv_1225', '予報の答え合わせ：8・16・24・36時間前の予報をグラフに（雨・風の線、結露の帯）・MSM の過去の回で補う・日ごとのレポートを OneDrive に（なぜ当たり・外れたか）', [r"OK msmFetch", r"OK leadLines", r"OK dewStrips", r"OK odPath", r"OK reportMd", r"OK reportWhy", r"OK reportJson", r"OK review", r"ERR \[\]"]),
  ('vdiag_1225', '声：聞き取れずに終わったら理由を画面に出す・🎤と「声で操作」は本来のタップ', [r"OK whyQuiet", r"OK whyNoVoice", r"OK whyErr", r"OK heard", r"OK nativeTap", r"ERR \[\]"]),
  ('wxsplit_1225', 'WX TREND の雨・風を「雨」と「風」の2枚に（前から雨を出していた人は風も出たまま）', [r"OK keepWind", r"OK noForce", r"ERR \[\]"]),
  ('pat20_1225', '表示パターンを①〜⑳の20個に（⑳に覚えて呼び出せる・同期も20個まで）', [r"OK twenty", r"OK save20", r"ERR \[\]"]),

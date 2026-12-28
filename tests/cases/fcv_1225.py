@@ -38,6 +38,8 @@ async def main():
       return{r8:c('#ffffff'),r36:c('#7d8b99'),w24:w('#ffb02e'),strips:document.querySelectorAll('#wc-dew rect.fcvs').length,leg:document.querySelector('#wc-rain').closest('.wc').querySelector('.wlg').textContent,dl:document.querySelector('#wc-dew').closest('.wc').querySelector('.wlg').textContent}})()""")
     print('OK msmFetch' if len(runs)>=10 and all(re.match(r'^\d{4}-\d\d-\d\dT(00|03|06|09|12|15|18|21):00$',x) for x in runs) else 'NG msmFetch %s %s'%(len(runs),runs[:3]))
     print('OK leadLines' if g['r8']>=10 and g['r36']>=10 and g['w24']>=10 and g['r8']>=1 and g['r36']>=1 and g['w24']>=1 and '8h前' in g['leg'] and '36h前' in g['leg'] else 'NG leadLines %s'%g)
+    rv=await E("""(()=>{const R=[...document.querySelectorAll('.wrev .revd')];const b=R[0]&&R[0].querySelector('button');if(b)b.click();return{n:R.length,t:R.map(x=>x.textContent).join(' / ').slice(0,400),sc:document.querySelector('#wc-rain').closest('.wc')?[...document.querySelectorAll('#wxg-grid .scr')].map(s=>Math.round(s.scrollLeft)).slice(0,2):null}})()""")
+    print('OK review' if rv['n']>=2 and '☔ 雨' in rv['t'] and '→' in rv['t'] and ('当たった' in rv['t'] or 'まずまず' in rv['t'] or '外れ' in rv['t']) and '結露' in rv['t'] else 'NG review %s'%rv)
     print('OK dewStrips' if g['strips']>50 and '36時間前の結露予報' in g['dl'] else 'NG dewStrips %s'%g)
     day=(now-datetime.timedelta(days=1)).strftime('%Y-%m-%d')
     rp=await E("d=>{const r=__qa.fcvReport(window.__qa.tr?__qa.tr():null,d);return r}",day) if False else None
