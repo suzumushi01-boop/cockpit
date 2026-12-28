@@ -4566,10 +4566,10 @@ const ngRects=()=>ngList().map(z=>({l:z.x*innerWidth,t:z.y*innerHeight,r:(z.x+z.
 const hitR=(a,b,g=0)=>a.l<b.r+g&&a.r>b.l-g&&a.t<b.b+g&&a.b>b.t-g;
 function mvItems(par){return[...par.querySelectorAll(':scope .mvok')].filter(e=>e.offsetParent===par&&getComputedStyle(e).display!=='none'&&e.offsetWidth>0)}
 function mvPlace(t,par,others,keepEdge){const P=par.getBoundingClientRect(),r=t.getBoundingClientRect(),W=P.width,H=P.height,w=r.width,h=r.height;let l=r.left-P.left,tp=r.top-P.top;
- const dl=l,dr=W-(l+w),dt=tp,db=H-(tp+h),m=Math.min(dl,dr,dt,db),edge=keepEdge||(m===dl?'L':m===dr?'R':m===dt?'T':'B');
+ const dl=l,dr=W-(l+w),dt=tp,db=H-(tp+h),m=Math.min(dl,dr,dt,db),C=[['L',dl],['R',dr],['T',dt],['B',db]].filter(x=>x[1]<=64).sort((a,b)=>a[1]-b[1]),pref2=h>w*1.5?/[LR]/:w>h*1.5?/[TB]/:/./,edge=keepEdge||((C.find(x=>pref2.test(x[0]))||C[0]||[''])[0]);   /* 縦長のもの（＋−の束など）は左右、横長のものは上下へ */   /* 端から64pxより内側に置いたときは吸い付かせない（真ん中にも置ける）。整列のときは必ず端へ */
  if(edge==='L')l=MVG;if(edge==='R')l=W-w-MVG;if(edge==='T')tp=MVG;if(edge==='B')tp=H-h-MVG;
- if(edge==='L'||edge==='R'){if(tp<40)tp=MVG;if(H-(tp+h)<40)tp=H-h-MVG}else{if(l<40)l=MVG;if(W-(l+w)<40)l=W-w-MVG}
- const vert=edge==='L'||edge==='R',NG=ngRects(),box=()=>({l:P.left+l,t:P.top+tp,r:P.left+l+w,b:P.top+tp+h});
+ if(edge==='L'||edge==='R'){if(tp<40)tp=MVG;if(H-(tp+h)<40)tp=H-h-MVG}else if(edge){if(l<40)l=MVG;if(W-(l+w)<40)l=W-w-MVG}
+ const vert=edge?edge==='L'||edge==='R':true,NG=ngRects(),box=()=>({l:P.left+l,t:P.top+tp,r:P.left+l+w,b:P.top+tp+h});
  const bad=()=>{const B=box();return others.some(o=>hitR(B,o,MVG/2-1))||NG.some(z=>hitR(B,z,2))};
  const start=vert?tp:l,lim=vert?H-h-MVG:W-w-MVG;
  if(bad()){let best=null;for(let k=1;k<400&&best===null;k++)for(const s of[1,-1]){const v=start+s*k*4;if(v<MVG||v>lim)continue;if(vert)tp=v;else l=v;if(!bad()){best=v;break}}if(best===null){if(vert)tp=start;else l=start}}
@@ -5905,7 +5905,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612290130',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612290230',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
