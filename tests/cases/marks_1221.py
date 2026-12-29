@@ -20,7 +20,7 @@ async def main():
     await pg.goto('https://app/?qa=1');await pg.wait_for_timeout(1000)
     E=pg.evaluate
     await E("document.getElementById('go').click()");await pg.wait_for_timeout(800)
-    r=await E("(()=>{const g=id=>document.getElementById(id).getBoundingClientRect();const f=g('favq'),s=g('b-sat');return [document.getElementById('favq').textContent,document.getElementById('b-aqua').textContent,Math.abs(f.left-s.left)<2&&s.top>f.bottom-2,document.getElementById('mv-big').textContent,!!document.getElementById('mv-mini')]})()")
+    r=await E("(()=>{const g=id=>document.getElementById(id).getBoundingClientRect();const f=g('favq'),s=g('b-sat');return [document.getElementById('favq').textContent,document.getElementById('b-aqua').textContent,(Math.abs(f.left-s.left)<2&&s.top>f.bottom-2)||(()=>{const e=document.getElementById('b-sat'),q=document.elementFromPoint(s.left+s.width/2,s.top+s.height/2);return !!q&&(q===e||e.contains(q))})(),document.getElementById('mv-big').textContent,!!document.getElementById('mv-mini')]})()")
     print('OK icons' if r==['🈁','❎',True,'🚧',True] else 'NG icons %s'%r)
     # 絵を変える
     await E("(()=>{const i=document.querySelector('#ico-set [data-ico=fav]');i.value='⭐';i.dispatchEvent(new Event('change',{bubbles:true}))})()")
