@@ -1,1 +1,0 @@
-    await E("document.getElementById('go').click()");await pg.wait_for_timeout(500);await E("document.getElementById('b-wxg').click()");await pg.wait_for_timeout(1500);await E("document.querySelector('");await pg.wait_for_timeout(300);await pg.screenshot(path='/tmp/w/rev.png')
