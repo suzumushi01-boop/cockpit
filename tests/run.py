@@ -60,6 +60,7 @@ CASES = [
  ('ice_1229', '気温・結露カードに路面凍結（上の帯・見出し・凡例）', [r"OK iceBand", r"ERR \[\]"]),
  ('mvmap_1229', '2画面：選んでいる地図に移動の帯・置かない場所は地図ごと・マークの位置は縦横別々', [r"OK barOnMini", r"OK longNoSwitch", r"OK tapBig", r"OK oriPos", r"ERR \[\]"]),
  ('rs5_1229', '目的地を選ぶと5つのルート候補・出発時刻・所要時間グラフ・ICの変更・道をつかんでずらす・選んだ道で案内', [r"OK five", r"OK hwIC", r"OK graph", r"OK depart", r"OK icChange", r"OK dragRoad", r"OK rate", r"OK start", r"OK arrive", r"OK memRoute", r"ERR \[\]"]),
+ ('satnudge_1229', '縦2画面で🛰️が⏫＋−⏬に隠れない（MENUと同じく自動でずらす）・🛑一時停止は踏切注意の隣', [r"OK sat375", r"OK sat402", r"OK stpNext", r"ERR \[\]"]),
  ('sky_1229', '空と路面：雲の高さ・雲底・霧・凍結・雷・突風（声で知らせる）・案内中のルートの天気（6か所）', [r"OK skyNow", r"OK routeWx", r"ERR \[\]"]),
  ('devmode_1229', '開発モード：ガイド・中身を章ごとに整形して見る/探す・設定をJSONで見る（キーは出さない）・ボタン位置を数字で', [r"OK guide", r"OK srcView", r"OK cfgView", r"OK posEdit", r"OK fmt", r"ERR \[\]"]),
  ('mvalign_1229', 'マークを動かすと近い端へ吸い付く・重なるとお団子に並ぶ・整列で全部を端へ等間隔に・置かない場所を避ける', [r"OK snapEdge", r"OK alignAll", r"OK nogo", r"ERR \[\]"]),

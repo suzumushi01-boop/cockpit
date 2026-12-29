@@ -3611,11 +3611,14 @@ const RMI=[['voice','🎙','声で操作'],['q','🔎','探す'],['fav','⭐','�
 /* 2026-12-27 20:05 総司令「走っているときもメニューを全部開けるようにして」：走行中も全部のメニュー（声とよく使うボタンだけの形はやめた）。🚸 横断歩道の登録は左のキーへ */
 /* 2026-12-28 総司令「MENU のボタンが、まだ ＋− の下に入っている（縦2画面・横1画面/2画面）。押せるのは約2割・約1割」：
    MENU を ＋− より上の重なりにし、ほかのボタンと重なるときは、重ならない所まで上下に少しずらす（場所の記録は変えない・margin でずらすだけ） */
-function rmNudge(){const b=$('b-rmenu');if(!b||b.offsetParent===null)return;b.style.marginTop='0px';b.style.marginLeft='0px';const nd=b.parentElement,P=nd.getBoundingClientRect();
+/* 2026-12-29 総司令「縦2画面で大地図の🛰️が ⏫＋−⏬ の下に隠れて押せない（375×812・402×874）。MENU と同じように重ならない所へ自動でずらして」：🛰️（大・小）も同じしくみで先にずらしてから MENU */
+function rmNudge(){['b-sat','b-satm','b-rmenu'].forEach(id=>{try{nudgeEl($(id))}catch(e){}})}
+function nudgeEl(b){if(!b||b.offsetParent===null)return;b.style.marginTop='0px';b.style.marginLeft='0px';const nd=b.offsetParent,P=nd.getBoundingClientRect();
  const others=[...nd.querySelectorAll('.zbx,.mbtn,.mvok,button,.mid,.big')].filter(e=>e!==b&&!b.contains(e)&&(e.classList.contains('zbx')||!e.closest('.leaflet-container,#rmenu,#layq-pop,.zbx'))&&e.offsetParent!==null&&getComputedStyle(e).visibility!=='hidden');
  const R0=b.getBoundingClientRect(),hit=(dy,dx=0)=>others.some(e=>{const q=e.getBoundingClientRect();return q.width>0&&R0.left+dx<q.right-2&&R0.right+dx>q.left+2&&R0.top+dy<q.bottom-2&&R0.bottom+dy>q.top+2});
  if(!hit(0))return;const C=[];for(const dx of[0,60,120,180])for(let k=0;k<40;k++)for(const dy of[k*8,-k*8])C.push([dy,dx]);C.sort((p,q)=>Math.abs(p[0])+p[1]*1.5-Math.abs(q[0])-q[1]*1.5);
- for(const[dy,dx]of C){if(R0.top+dy<P.top+4||R0.bottom+dy>P.bottom-4||R0.right+dx>P.right-60)continue;if(!hit(dy,dx)){b.style.marginTop=dy+'px';b.style.marginLeft=dx+'px';return}}}
+ const toR=R0.left>P.left+P.width/2?-1:1;   /* 右側にあるボタンは左へ（画面の外へ出さない） */
+ for(const[dy,dx0]of C){const dx=dx0*toR;if(R0.top+dy<P.top+4||R0.bottom+dy>P.bottom-4||R0.right+dx>P.right-4||R0.left+dx<P.left+4)continue;if(!hit(dy,dx)){b.style.marginTop=dy+'px';b.style.marginLeft=dx+'px';return}}}
 addEventListener('resize',()=>setTimeout(rmNudge,200));setInterval(rmNudge,3000);setTimeout(rmNudge,800);
 function rmOpen(){const m=$('rmenu');m.classList.remove('drive');$('rmd-stop').hidden=!(typeof guide!=='undefined'&&guide);m.hidden=false}
 function rmGo(k){$('rmenu').hidden=true;const dest=f=>{renderDest();$('sh-dest').hidden=false;setTimeout(f,60)};
@@ -3697,7 +3700,7 @@ $('b-dest').addEventListener('click',()=>{renderDest();$('sh-dest').hidden=false
 const SENSES=[['s-snd','🔊 音'],['s-vis','👁 表示'],['s-tch','📳 触感']],SB={'s-snd':/発進・停止|音の出し方|音のコース|声|話す速さ|音量|合図/,'s-vis':/風の表示|画面|メニュー|GPS診断|ルート条件/,'s-tch':/触感/};
 const ROOMS=[['map','🗺 地図と画面'],['nav','🚗 ナビ'],['snd','🔊 声と音'],['lay','🌧 地図に重ねる情報'],['air','✈ 飛行機・電車'],['data','💾 データと連携']];
 const RQ={map:['#b-menued','#b-pat','#b-aqua','#b-meas','#b-up','#b-base','#b-lay','#b-day','#b-rose','#b-rosem','#b-addr','#b-road','[data-wx=fav]','#b-cvs','[data-fx=tap]','[data-fx=vpoi]','#b-src','#b-cal'],
- nav:['#b-dest','#b-plan','#b-xw','#b-lc','#b-xwshow','#b-sigp','#b-rp','#b-route','#b-stop','#b-lane','#b-sig','#b-busc','#b-busw','#b-lim','#b-spc','#b-park','[data-fx=park]','[data-fx=along]','#b-walk','#b-ck'],
+ nav:['#b-dest','#b-plan','#b-xw','#b-lc','#b-stp','#b-xwshow','#b-sigp','#b-rp','#b-route','#b-stop','#b-lane','#b-sig','#b-busc','#b-busw','#b-lim','#b-spc','#b-park','[data-fx=park]','[data-fx=along]','#b-walk','#b-ck'],
  snd:['#b-crs','#b-mute','#b-voice','#b-vol','#b-vc','#b-acv','[data-fx=rain]'],
  lay:['#b-reg','#b-snow','#b-tc','#b-trlv','#b-ow','[data-wx=rain]','#b-rt','[data-wx=wind]','[data-wx=pm]','[data-wx=rail]','[data-wx=gm]','[data-hz=flood]','[data-hz=dosha]','[data-hz=tsunami]','[data-hz=takashio]','#b-wxp','#b-wxg'],
  air:['[data-wx=ac]','#b-acradio','#b-acsub','#b-acsubw','#b-acsp','#b-accat','#b-fb','#b-train','#b-trsel','#b-trp','#b-exit'],
@@ -3798,13 +3801,13 @@ const MREG={},MKEYS=[];
 const MNAME={'#b-acst':'📡 飛行機の取得状況'};   // 2026-12-16 総司令：中身が変わるボタンは決まった名前で一覧に出す
 const mLab=k=>{const r=MREG[k];if(!r)return k;if(MNAME[k])return MNAME[k];if(r.name)return r.name;const t=r.el.textContent.trim()||r.el.getAttribute('aria-label')||r.el.title||k;return t};
 const MENU0={tabs:[
- {n:'道路',g:[{n:'案内',i:['#b-dest','#b-plan','#b-gocard','#b-tcmp','#b-icx','#b-tpay','#b-tval','#b-rp','#b-route','#b-stop','#b-poi','#b-park','#b-xw','#b-lc','#b-xwshow','#b-lane','#b-crs']},{n:'地図に',i:['#b-sig','#b-sigp','#b-sgnm','#b-sgst','#b-reg','#b-ow','#b-trlv','#b-road','#b-addr','#b-busc','#b-busw','#b-cvs']},{n:'徒歩',i:['#b-walk','#b-car']},{n:'走り',i:['#b-lim','#b-spc','#b-rec','#b-past','#b-preset','run:wx=gm']}]},
+ {n:'道路',g:[{n:'案内',i:['#b-dest','#b-plan','#b-gocard','#b-tcmp','#b-icx','#b-tpay','#b-tval','#b-rp','#b-route','#b-stop','#b-poi','#b-park','#b-xw','#b-lc','#b-stp','#b-xwshow','#b-lane','#b-crs']},{n:'地図に',i:['#b-sig','#b-sigp','#b-sgnm','#b-sgst','#b-reg','#b-ow','#b-trlv','#b-road','#b-addr','#b-busc','#b-busw','#b-cvs']},{n:'徒歩',i:['#b-walk','#b-car']},{n:'走り',i:['#b-lim','#b-spc','#b-rec','#b-past','#b-preset','run:wx=gm']}]},
  {n:'鉄道',g:[{n:'電車',i:['#b-train','#b-trsel','#b-trp','#b-exit']},{n:'路線図',i:['map:wx=rail','#b-rlr','#b-rls']}]},
  {n:'飛行機',g:[{n:'飛行機',i:['sky:wx=ac','#b-acst','sky:acvs=detail','sky:acvs=normal','sky:acvs=min','#b-accat','#b-acsub','#b-acsubw','#b-fb','#b-acradio','#b-acsp','#b-acfs','#b-acsm','#b-acview']},{n:'数字',i:['ctl:sky']}]},
  {n:'天気',g:[{n:'天気',i:['#b-wxp','#b-wxg','wx:wx=rain','#b-rt','wx:wx=wind','wx:wx=pm','#b-snow','#b-tc']},{n:'災害',i:['map:hz=flood','map:hz=dosha','map:hz=tsunami','map:hz=takashio','ctl:map']}]},
  {n:'その他',g:[{n:'地図',i:['#b-up','#b-base','#b-lay','#b-day','#b-rose','#b-rosem','#b-ins-spd','#b-ins-adi','#b-ins-alt','#b-ins-hdgt','#b-meas','#b-circ','#b-bnm','#b-strn','#b-adm','#b-relief','#b-jz','#b-phrd','#b-pat','map:wx=fav','#b-zo','#b-zi']},{n:'設定',i:['#b-menued','#b-menu3','#b-set','#b-voice','#b-vol','#b-vc']},{n:'記録・システム',i:['#b-hist','#b-log','#b-log@2','#b-mnt','#b-wash','#b-sync','#b-exp2','#b-src','#b-cal','#b-ck','#b-dev','#b-cal2','sys:fx=wash','sys:fx=rain','sys:fx=park','sys:fx=tap','sys:fx=along','sys:fx=vpoi','#b-zo2','#b-zi2']}]}],hide:[]};
 /* 2026-12-17 あとから足したボタン（🚃 経路を選ぶ）は、自分で並べたメニューでも「電車」ボタンのすぐ後ろに入れる（未分類に落とさない） */
-function mMig(c){const has=k=>c.tabs.some(t=>t.g.some(g=>g.i.includes(k)))||(c.hide||[]).includes(k);for(const[k,after]of[['#b-trsel','#b-train'],['#b-lc','#b-xw'],['#b-xwshow','#b-lc'],['#b-dn','#b-wxg'],['#b-rlsch','#b-trsel'],['#b-plan','#b-dest'],['#b-menu3','#b-menued'],['#b-ins-spd','#b-rosem'],['#b-ins-adi','#b-ins-spd'],['#b-ins-alt','#b-ins-adi'],['#b-ins-hdgt','#b-ins-alt'],['#b-tcmp','#b-plan'],['#b-icx','#b-tcmp'],['#b-preset','#b-past'],['#b-circ','#b-meas'],['#b-bnm','#b-circ'],['#b-strn','#b-bnm'],['#b-adm','#b-strn'],['#b-relief','#b-adm'],['#b-gocard','#b-plan'],['#b-jz','#b-relief'],['#b-phrd','#b-jz']]){if(has(k))continue;ins:for(const t of c.tabs)for(const g of t.g){const i=g.i.indexOf(after);if(i>=0){g.i.splice(i+1,0,k);break ins}}}}   // 2026-12-23 1つ足すと抜けていたので、続けて足せるように
+function mMig(c){const has=k=>c.tabs.some(t=>t.g.some(g=>g.i.includes(k)))||(c.hide||[]).includes(k);for(const[k,after]of[['#b-trsel','#b-train'],['#b-lc','#b-xw'],['#b-stp','#b-lc'],['#b-xwshow','#b-lc'],['#b-dn','#b-wxg'],['#b-rlsch','#b-trsel'],['#b-plan','#b-dest'],['#b-menu3','#b-menued'],['#b-ins-spd','#b-rosem'],['#b-ins-adi','#b-ins-spd'],['#b-ins-alt','#b-ins-adi'],['#b-ins-hdgt','#b-ins-alt'],['#b-tcmp','#b-plan'],['#b-icx','#b-tcmp'],['#b-preset','#b-past'],['#b-circ','#b-meas'],['#b-bnm','#b-circ'],['#b-strn','#b-bnm'],['#b-adm','#b-strn'],['#b-relief','#b-adm'],['#b-gocard','#b-plan'],['#b-jz','#b-relief'],['#b-phrd','#b-jz']]){if(has(k))continue;ins:for(const t of c.tabs)for(const g of t.g){const i=g.i.indexOf(after);if(i>=0){g.i.splice(i+1,0,k);break ins}}}}   // 2026-12-23 1つ足すと抜けていたので、続けて足せるように
 /* 2026-12-24 総司令「その他に『地図』の見出しが無い（計器・方向板などのボタンが見つからない）。自動で戻して」：
    自分で並べたメニューに「地図」の見出しが無いときは、一度だけ「その他」の先頭に作る。中身は初めのメニューの「地図」のボタンのうち、
    ほかの見出しに入っていないもの（隠していたものは隠すのをやめて入れる）。ほかの見出しに置いたボタンはそのまま */
@@ -6205,7 +6208,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612292300',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612292330',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
