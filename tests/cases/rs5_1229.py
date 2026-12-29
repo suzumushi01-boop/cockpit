@@ -12,7 +12,7 @@ def enc(P):
       o+=chr(d+63)
     pl=round(la*1e5);pn=round(lo*1e5)
   return o
-def line(a,b,n=40,bend=0):return [(a[0]+(b[0]-a[0])*i/n+bend*(1-abs(2*i/n-1)),a[1]+(b[1]-a[1])*i/n) for i in range(n+1)]
+def line(a,b,n=40,bend=0):return [(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n+bend*(1-abs(2*i/n-1))) for i in range(n+1)]
 O=(35.70,139.98);D=(36.45,140.00)
 def R(P,km,t,s,fee=None,desc='',steps=None):
   r={'distanceMeters':km*1000,'duration':'%ds'%t,'staticDuration':'%ds'%s,'polyline':{'encodedPolyline':enc(P)},'description':desc}
@@ -39,15 +39,26 @@ async def main():
         d=json.loads(r.request.post_data);st['gapi'].append(d);k=d['kind']
         if k=='gtoll' and d.get('v'):data={'routes':[R(line(O,D,40,-0.03),148,7400,7200,3000,'京葉道路',ST)]}
         elif k=='gtoll':data={'routes':[R(line(O,D,40,-0.05),152,7500,7300,3320,'京葉道路/東京外環自動車道',ST),R(line(O,D,40,-0.02),126,9600,9400,1000,'国道4号')]}
+        elif k=='groute' and d.get('tr') and not d.get('det'):
+          r0=R(line(O,D,40,0.06),100,11000,9500,None,'');r0['travelAdvisory']={'speedReadingIntervals':[{'startPolylinePointIndex':5,'endPolylinePointIndex':15,'speed':'TRAFFIC_JAM'},{'startPolylinePointIndex':20,'endPolylinePointIndex':24,'speed':'SLOW'}]};data={'routes':[r0]}
+        elif k=='groute' and d.get('v') and len(d['v'])==4 and d.get('det'):data={'routes':[R(line(O,D,40,0.15),118,10400,10000,None,'国道4号')]}
         elif k=='groute' and d.get('dep') and d.get('vv') and not d.get('det'):
           from datetime import datetime;hh=datetime.fromisoformat(d['dep'].replace('Z','+00:00')).hour
           data={'routes':[{'distanceMeters':100000,'duration':'%ds'%(9000+hh*60),'staticDuration':'9000s'}]}
         elif k=='groute' and d.get('v'):data={'routes':[R(line(O,D,40,0.04),104,9900,9600,None,'県道8号',None)]}
-        elif k=='groute':data={'routes':[R(line(O,D,40,0.01),102,9700,9500,None,'県道8号線/国道16号線'),R(line(O,D,40,0.03),100,9800,9500,None,'国道294号')]}
+        elif k=='groute':data={'routes':[R(line(O,D,40,0.01),102,9700,9500,None,'県道8号線/国道16号線'),R(line(O,D,40,0.06),100,9800,9500,None,'国道294号')]}
         else:data={}
         return await r.fulfill(body=json.dumps({'kind':k,'data':data,'used':1,'limit':5000,'month':'2026-12'}),content_type='application/json',headers=h)
       if 'motorway_junction' in u:return await r.fulfill(body=json.dumps(OVP),content_type='application/json',headers=h)
-      if 'router.project-osrm.org' in u:return await r.fulfill(body=json.dumps({'code':'Ok','routes':[]}),content_type='application/json',headers=h)
+      if 'router.project-osrm.org' in u:
+        pts=u.split('/driving/')[1].split('?')[0].split(';')
+        if len(pts)==3 and float(pts[1].split(',')[0])<139.99 and st.get('corr',0)<1:
+          st['corr']=st.get('corr',0)+1;P=line(O,D,40,-0.15)
+          return await r.fulfill(body=json.dumps({'code':'Ok','routes':[{'distance':118000,'duration':9000,'geometry':{'coordinates':[[q[1],q[0]] for q in P]},'legs':[{'steps':[]}]}]}),content_type='application/json',headers=h)
+        if len(pts)==3:
+          P=line(O,D,40,0.15)
+          return await r.fulfill(body=json.dumps({'code':'Ok','routes':[{'distance':118000,'duration':9100,'geometry':{'coordinates':[[q[1],q[0]] for q in P]},'legs':[{'steps':[]}]}]}),content_type='application/json',headers=h)
+        return await r.fulfill(body=json.dumps({'code':'Ok','routes':[]}),content_type='application/json',headers=h)
       return await r.abort()
     await pg.route('**/*',route)
     await pg.add_init_script("if(!sessionStorage.getItem('i')){localStorage.setItem('cockpitnav',JSON.stringify({gplace:true}));sessionStorage.setItem('i',1)}")
@@ -58,22 +69,29 @@ async def main():
     ok=await E("__qa.navTo({name:'お墓 入口',lat:36.45,lon:140.00})");await pg.wait_for_timeout(500)
     a=await E("""(()=>{const R=__qa.rsQ();return{ok:true,vis:!document.getElementById('sh-rs').hidden,lb:R.c.map(c=>c.lb),guide:!!__qa.guide(),tabs:[...document.querySelectorAll('.rs-tab')].map(b=>b.textContent),ic:[...document.querySelectorAll('.rs-tl td')].map(t=>t.textContent).join('|'),desc:(document.querySelector('.rs-desc')||{}).textContent}})()""")
     ks=[x['kind']+(':alt' if x.get('alt') else '')+(':avoid' if x.get('avoid') else '') for x in st['gapi']]
-    print('OK five' if a['vis'] and a['lb'][:4]==['推奨','無料','高速','推2'] and len(a['lb'])>=4 and sorted(ks)==['groute:alt:avoid','gtoll:alt'] else 'NG five %s %s'%(a,ks))
+    print('OK five' if a['vis'] and a['lb'][:4]==['推奨','無料','高速','推2'] and len(a['lb'])>=4 and sorted([k for k in ks if ':alt' in k])==['groute:alt:avoid','gtoll:alt'] else 'NG five %s %s'%(a,ks))
+    cr=[x for x in st['gapi'] if x.get('vv') and len(x.get('v',[]))==4 and x.get('det')]
+    cc=await E("__qa.rsQ().c.filter(c=>c.corr).length")
+    print('OK corridor' if cr and cc>=1 and all(x.get('tr') for x in st['gapi'] if x.get('alt')) else 'NG corridor %s %s'%(cr,cc))
     await E("document.querySelector('.rs-tab:nth-child(3)').click()");await pg.wait_for_timeout(200)
     c=await E("""(()=>({ic:[...document.querySelectorAll('.rs-tl td')].map(t=>t.textContent).join('|'),tab:document.querySelector('.rs-tab.on').textContent,others:[...document.querySelectorAll('.rs-tab:not(.on) b')].map(b=>b.textContent)}))()""")
     print('OK hwIC' if '花輪IC' in c['ic'] and '真岡IC' in c['ic'] and '3,320円' in c['tab'] and '2時間5分' in c['tab'] and any(o.startswith('+') for o in c['others']) else 'NG hwIC %s'%c)
+    n0=len(st['gapi']);await E("(()=>{const s=document.getElementById('rs-sl');s.value='8';s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))})()");await pg.wait_for_timeout(600)
+    q=st['gapi'][n0:];sl=await E("({r:document.getElementById('rs-slr').textContent,lab:document.getElementById('rs-slv').textContent,red:document.querySelectorAll('path[stroke=\"#e53935\"]').length,org:document.querySelectorAll('path[stroke=\"#ff9800\"]').length})")
+    print('OK slider' if len(q)==1 and q[0].get('tr') and q[0].get('dep') and '渋滞1か所' in sl['r'] and 'のろのろ1か所' in sl['r'] and '+2時間' in sl['lab'] and sl['red']>=1 and sl['org']>=1 else 'NG slider %s %s'%(q,sl))
+    await E("(()=>{const s=document.getElementById('rs-sl');s.value='0';s.dispatchEvent(new Event('change',{bubbles:true}))})()");await pg.wait_for_timeout(200)
     n0=len(st['gapi']);await E("document.querySelector('[data-rsgr]').click()");await pg.wait_for_timeout(2500)
     g=await E("({bars:document.querySelectorAll('[data-rsgt]').length})")
     print('OK graph' if g['bars']>=12 and len(st['gapi'])-n0==12 else 'NG graph %s %d'%(g,len(st['gapi'])-n0))
     n0=len(st['gapi']);await E("document.querySelector('[data-rsdep=\"60\"]').click()");await pg.wait_for_timeout(600)
-    dd=[x for x in st['gapi'][n0:] if x.get('dep')]
+    dd=[x for x in st['gapi'][n0:] if x.get('dep') and x.get('alt')]
     print('OK depart' if len(dd)==2 and __import__('re').match(r'\d{4}-',dd[0]['dep']) else 'NG depart %s'%st['gapi'][n0:])
     await E("document.querySelector('[data-rsday]').click()");await pg.wait_for_timeout(100)
     await E("(()=>{document.getElementById('rs-h').value='9';document.getElementById('rs-mi').value='35';document.getElementById('rs-mi').dispatchEvent(new Event('change',{bubbles:true}))})()")
     cx=await E("document.querySelector('.rs-ctx').textContent")
     n0=len(st['gapi']);await E("document.querySelector('[data-rsdt]').click()");await pg.wait_for_timeout(700)
     exp=await E("(()=>{const d=new Date();d.setDate(d.getDate()+1);d.setHours(9,35,0,0);return new Date(Math.round(d.getTime()/900000)*900000).toISOString()})()")
-    dd=[x.get('dep') for x in st['gapi'][n0:]]
+    dd=[x.get('dep') for x in st['gapi'][n0:] if x.get('alt')]
     cx2=await E("document.querySelector('.rs-ctx').textContent")
     print('OK anyTime' if len(dd)==2 and dd[0]==exp and '9:35発' in cx and ('平日' in cx2 or '休日' in cx2) and '9:35発' in cx2 else 'NG anyTime %s %s %s %s'%(dd,exp,cx,cx2))
     await E("document.querySelector('.rs-tab:nth-child(3)').click()");await pg.wait_for_timeout(200)

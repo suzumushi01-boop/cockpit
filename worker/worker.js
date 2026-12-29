@@ -291,6 +291,8 @@ function rtSpec(k, a) {
   if (k === 'gtoll') { b.extraComputations = ['TOLLS']; const P = { etc: ['JP_ETC'], etc2: ['JP_ETC2'], cash: [] }[a.pay] || ['JP_ETC']; if (P.length) b.routeModifiers = { tollPasses: P }; fm += ',routes.travelAdvisory.tollInfo' + (a.det ? ',routes.polyline.encodedPolyline' : ''); }
   else { fm += ',routes.polyline.encodedPolyline'; if (a.avoid) b.routeModifiers = { avoidTolls: true, avoidHighways: true }; }
   if (a.det) fm += ',routes.description,routes.legs.steps.navigationInstruction,routes.legs.steps.staticDuration,routes.legs.steps.startLocation';
+  // 2026-12-30 tr＝道の混み具合（どの区間が渋滞・のろのろか）。渋滞予測のスライダーと地図の色分けに使う
+  if (a.tr) { b.extraComputations = (b.extraComputations || []).concat('TRAFFIC_ON_POLYLINE'); fm += ',routes.travelAdvisory.speedReadingIntervals' + (/encodedPolyline/.test(fm) ? '' : ',routes.polyline.encodedPolyline'); }
   return { m: 'POST', url: 'https://routes.googleapis.com/directions/v2:computeRoutes', fm, body: b };
 }
 // 問い合わせ先と中身はここで決め、アプリからは変えられない（料金の段階が変わらないように）
