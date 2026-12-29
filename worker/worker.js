@@ -282,13 +282,15 @@ const enc = encodeURIComponent;
 // gtoll ：同じ道順に高速料金（ETC・ETC2.0・現金）を足す（料金の計算は Enterprise）
 function rtSpec(k, a) {
   const o = ll(a.o), d = ll(a.d); if (!o || !d) return null;
-  const V = Array.isArray(a.v) ? a.v.slice(0, 8).map(q => ll(q)).filter(Boolean) : [];
+  const V = Array.isArray(a.v) ? a.v.slice(0, 8).map(q => ll(q, a.vv ? 5 : 3)).filter(Boolean) : [];
   const b = { origin: { location: { latLng: o } }, destination: { location: { latLng: d } }, travelMode: 'DRIVE', routingPreference: 'TRAFFIC_AWARE', languageCode: 'ja', regionCode: 'JP' };
-  if (V.length) b.intermediates = V.map(x => ({ location: { latLng: x } }));
+  // 2026-12-29 5つのルート候補：alt＝候補を3本まで（経由地なしの時だけ）、vv＝経由地を「通るだけ」の地点に、det＝道の説明・形・手順（IC の名前と時刻）
+  if (V.length) b.intermediates = V.map(x => ({ location: { latLng: x }, ...(a.vv ? { via: true } : {}) })); else if (a.alt) b.computeAlternativeRoutes = true;
   const dep = Date.parse(a.dep || ''); if (isFinite(dep) && dep > Date.now() + 60000 && dep < Date.now() + 30 * 864e5) b.departureTime = new Date(dep).toISOString();
   let fm = 'routes.duration,routes.staticDuration,routes.distanceMeters';
-  if (k === 'gtoll') { b.extraComputations = ['TOLLS']; const P = { etc: ['JP_ETC'], etc2: ['JP_ETC2'], cash: [] }[a.pay] || ['JP_ETC']; if (P.length) b.routeModifiers = { tollPasses: P }; fm += ',routes.travelAdvisory.tollInfo'; }
+  if (k === 'gtoll') { b.extraComputations = ['TOLLS']; const P = { etc: ['JP_ETC'], etc2: ['JP_ETC2'], cash: [] }[a.pay] || ['JP_ETC']; if (P.length) b.routeModifiers = { tollPasses: P }; fm += ',routes.travelAdvisory.tollInfo' + (a.det ? ',routes.polyline.encodedPolyline' : ''); }
   else { fm += ',routes.polyline.encodedPolyline'; if (a.avoid) b.routeModifiers = { avoidTolls: true, avoidHighways: true }; }
+  if (a.det) fm += ',routes.description,routes.legs.steps.navigationInstruction,routes.legs.steps.staticDuration,routes.legs.steps.startLocation';
   return { m: 'POST', url: 'https://routes.googleapis.com/directions/v2:computeRoutes', fm, body: b };
 }
 // 問い合わせ先と中身はここで決め、アプリからは変えられない（料金の段階が変わらないように）
