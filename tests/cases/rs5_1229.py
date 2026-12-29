@@ -68,6 +68,14 @@ async def main():
     n0=len(st['gapi']);await E("document.querySelector('[data-rsdep=\"60\"]').click()");await pg.wait_for_timeout(600)
     dd=[x for x in st['gapi'][n0:] if x.get('dep')]
     print('OK depart' if len(dd)==2 and __import__('re').match(r'\d{4}-',dd[0]['dep']) else 'NG depart %s'%st['gapi'][n0:])
+    await E("document.querySelector('[data-rsday]').click()");await pg.wait_for_timeout(100)
+    await E("(()=>{document.getElementById('rs-h').value='9';document.getElementById('rs-mi').value='35';document.getElementById('rs-mi').dispatchEvent(new Event('change',{bubbles:true}))})()")
+    cx=await E("document.querySelector('.rs-ctx').textContent")
+    n0=len(st['gapi']);await E("document.querySelector('[data-rsdt]').click()");await pg.wait_for_timeout(700)
+    exp=await E("(()=>{const d=new Date();d.setDate(d.getDate()+1);d.setHours(9,35,0,0);return new Date(Math.round(d.getTime()/900000)*900000).toISOString()})()")
+    dd=[x.get('dep') for x in st['gapi'][n0:]]
+    cx2=await E("document.querySelector('.rs-ctx').textContent")
+    print('OK anyTime' if len(dd)==2 and dd[0]==exp and '9:35発' in cx and ('平日' in cx2 or '休日' in cx2) and '9:35発' in cx2 else 'NG anyTime %s %s %s %s'%(dd,exp,cx,cx2))
     await E("document.querySelector('.rs-tab:nth-child(3)').click()");await pg.wait_for_timeout(200)
     await E("document.querySelector('[data-rsic=\"in\"]').click()");await pg.wait_for_timeout(800)
     l=await E("[...document.querySelectorAll('[data-rsicp]')].map(b=>b.textContent)")
