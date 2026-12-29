@@ -4669,7 +4669,9 @@ function ngDraw(){document.querySelectorAll('.ngz').forEach(e=>e.remove());ngLis
   M2=[...document.querySelectorAll('.mvok')].filter(e=>e.offsetWidth>0&&getComputedStyle(e).display!=='none').map(e=>e.getBoundingClientRect()),C=[.5,.35,.65,.2,.8].map(f=>Math.max(8,r.top+r.height*f-bh/2)),
   ok=y=>!M2.some(q=>q.left<cx+bw/2&&q.right>cx-bw/2&&q.top<y+bh&&q.bottom>y);b.style.top=Math.round(C.find(ok)??C[0])+'px'};   /* 端に並ぶマークを隠さないよう、幅を細めにして、マークと重ならない高さに */
    /* 地図のまん中に（マークは端に並ぶので、まん中なら隠さない） */
- document.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('mvedit')||document.body.classList.contains('ngedit')||!mv2())return;const t=e.target;if(t.closest('.mvok,#mv-bar,.tgtb,button,.ngz'))return;const m=mapOf(t);if(!m||m===sel)return;sel=m;try{syncBar()}catch(_){}mvBarPos();ngDraw();msg((m==='big'?'大地図':'小地図')+'を選びました（整列・置かない場所はこの地図だけ）')},true);
+ /* 12/29 総司令「地図の空いた所で切り替えると、お気に入りや横断歩道・一時停止の登録と干渉が心配」：🚧移動モードの間だけ、さっと1回押した（0.4秒未満・ほぼ動かさない）ときだけ切り替える。長押しやずらしでは切り替えない */
+ let mvT0=null;document.addEventListener('pointerdown',e=>{mvT0=null;if(!document.body.classList.contains('mvedit')||document.body.classList.contains('ngedit')||!mv2())return;const t=e.target;if(t.closest('.mvok,#mv-bar,.tgtb,button,.ngz'))return;const m=mapOf(t);if(m)mvT0={m,x:e.clientX,y:e.clientY,t:Date.now()}},true);
+ document.addEventListener('pointerup',e=>{const q=mvT0;mvT0=null;if(!q||!document.body.classList.contains('mvedit')||Date.now()-q.t>400||Math.hypot(e.clientX-q.x,e.clientY-q.y)>10||q.m===sel)return;sel=q.m;try{syncBar()}catch(_){}mvBarPos();ngDraw();msg((q.m==='big'?'大地図':'小地図')+'を選びました（整列・置かない場所はこの地図だけ）')},true);
  setInterval(()=>{if(document.body.classList.contains('mvedit'))try{mvBarPos();const k=edMap();if(ngDraw.__m!==k){ngDraw.__m=k;ngDraw()}}catch(_){}},500);
  /* マークの位置を縦・横で別々に：向きが変わったら入れ替える */
  const mvOri=()=>{const o=ORI();if(!pref.mvposK){pref.mvposK=o;return}if(pref.mvposK===o)return;pref.mvposO=pref.mvposO||{};pref.mvposO[pref.mvposK]=pref.mvpos?JSON.parse(JSON.stringify(pref.mvpos)):null;const nx=pref.mvposO[o];if(nx!==undefined){if(nx)pref.mvpos=nx;else delete pref.mvpos}pref.mvposK=o;save();mvApply();try{size()}catch(_){}};
@@ -5513,7 +5515,7 @@ $('vback').addEventListener('click',e=>{e.stopPropagation();clearTimeout(vhT);vh
  while(vH.length&&brw.on&&vhSame(vH[vH.length-1],c,z))vH.pop();const p=vH.pop();if(!p){vhBtn();return msg('戻る場所がありません')}
  vhSkip=Date.now()+2000;brwOn();brw.c=p.c;map.setView(p.c,p.z,{animate:false});vH.push(p);rng();vhBtn();msg('前に見ていた場所に戻りました')});$('mback').addEventListener('click',e=>{e.stopPropagation();lgFitV=null;const v=V.mini;miniHold=Date.now()+30000;$('mwrap').classList.add('hold');clearTimeout(miniHT);miniHT=setTimeout(()=>{miniHold=0;$('mwrap').classList.remove('hold');setPos(st.lat,st.lon)},30000);v.m.setView([st.lat,st.lon],v.cfg.z||v.m.getZoom(),{animate:false});msg('小地図を現在地に戻しました')});
 function ptLL(cx,cy){const r=ndEl.getBoundingClientRect(),[x,y]=rotS(cx-r.left-r.width/2,cy-r.top-r.height/2),d=V.big.el.clientWidth;return map.containerPointToLatLng([d/2+x,d/2+y])}
-const skipT=t=>t.closest&&t.closest('button,#pin,.gd,.lg,input,select');
+const skipT=t=>document.body.classList.contains('mvedit')||(t.closest&&t.closest('button,#pin,.gd,.lg,input,select'));   /* 12/29 🚧移動モードの間は、長押しの地点登録（お気に入り・横断歩道・一時停止）を出さない */
 /* 2026-12-23 総司令「市販の地図アプリより感度・反応速度・なめらかさが悪い」：
    ① 指が動き始めたと判断する距離を 10px → 5px に（反応を早く）
    ② 指の動きを画面の書き換え1回分（requestAnimationFrame）にまとめて地図を動かす（重い処理が指の動きの回数だけ走らない）
@@ -6055,7 +6057,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612291900',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612292000',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
