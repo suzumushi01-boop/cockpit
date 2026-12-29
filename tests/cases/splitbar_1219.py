@@ -30,10 +30,10 @@ async def run(p,vw,shot):
   await pg.screenshot(path=shot)
   if port:
     fv=await E("document.getElementById('favq').textContent")
-    s=await E("(()=>{const a=__qa.viewCfg('big').base,b=__qa.viewCfg('mini').base;document.getElementById('b-satm').click();return [a,b,__qa.viewCfg('big').base,__qa.viewCfg('mini').base]})()")
+    s=await E("(()=>{const a=__qa.viewCfg('big').base,b=__qa.viewCfg('mini').base;document.getElementById('b-satm').click();const q=[...document.querySelectorAll('#bpal [data-bpn]:not(.on)')];q[0].click();return [a,b,__qa.viewCfg('big').base,__qa.viewCfg('mini').base]})()")
     print('OK satMini' if fv=='🈁' and s[0]==s[2] and s[1]!=s[3] else 'NG satMini %s %s'%(fv,s))
-    s=await E("(()=>{const a=__qa.viewCfg('big').base;document.getElementById('b-sat').click();return [a,__qa.viewCfg('big').base]})()")
-    print('OK satBig' if s[0]!=s[1] else 'NG satBig %s'%s)
+    s=await E("(()=>{const a=__qa.viewCfg('big').base;document.getElementById('b-sat').click();const n=document.querySelectorAll('#bpal [data-bpn]').length;[...document.querySelectorAll('#bpal [data-bpn]:not(.on)')][1].click();return [a,__qa.viewCfg('big').base,n,!!document.getElementById('bpal')]})()")
+    print('OK satBig' if s[0]!=s[1] and s[2]>=5 and not s[3] else 'NG satBig %s'%s)
     # 方向板：輪をタップ→隠れて🌏、🌏→戻る（中心のタップでは隠れない）
     c=await E("(()=>{const r=document.getElementById('mrose').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r.width/2,getComputedStyle(document.getElementById('b-earthm')).display]})()")
     await pg.mouse.click(c[0],c[1]);await pg.wait_for_timeout(300)
