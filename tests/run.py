@@ -58,6 +58,7 @@ CASES = [
  ('navi1_1227', '丸いMENU（計器の回転つまみ風・走行中は声と大きなボタンだけ）・地図レイヤーを1回で開く🗂（雨雲・渋滞・ハザードなどのチェック一覧）', [r"OK layerPop", r"OK roundMenu", r"OK driveFull", r"OK homeNoListen", r"OK portraitSide", r"ERR \[\]"]),
  ('range_1227', 'スライダー：指で動かすと値が変わる（iPhoneでスクロールに取られて固まる対策）', [r"OK rangeDrag", r"ERR \[\]"]),
  ('ice_1229', '気温・結露カードに路面凍結（上の帯・見出し・凡例）', [r"OK iceBand", r"ERR \[\]"]),
+ ('mvmap_1229', '2画面：選んでいる地図に移動の帯・置かない場所は地図ごと・マークの位置は縦横別々', [r"OK barOnMini", r"OK tapBig", r"OK oriPos", r"ERR \[\]"]),
  ('sky_1229', '空と路面：雲の高さ・雲底・霧・凍結・雷・突風（声で知らせる）・案内中のルートの天気（6か所）', [r"OK skyNow", r"OK routeWx", r"ERR \[\]"]),
  ('devmode_1229', '開発モード：ガイド・中身を章ごとに整形して見る/探す・設定をJSONで見る（キーは出さない）・ボタン位置を数字で', [r"OK guide", r"OK srcView", r"OK cfgView", r"OK posEdit", r"OK fmt", r"ERR \[\]"]),
  ('mvalign_1229', 'マークを動かすと近い端へ吸い付く・重なるとお団子に並ぶ・整列で全部を端へ等間隔に・置かない場所を避ける', [r"OK snapEdge", r"OK alignAll", r"OK nogo", r"ERR \[\]"]),
