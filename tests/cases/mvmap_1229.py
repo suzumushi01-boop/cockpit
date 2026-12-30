@@ -20,6 +20,8 @@ async def main():
     await pg.mouse.move(bx[0],bx[1]);await pg.mouse.down();await pg.wait_for_timeout(800);await pg.mouse.up();await pg.wait_for_timeout(300)
     lp=await E("({ed:__qa.edMap(),pin:!!(document.getElementById('pin')&&!document.getElementById('pin').hidden&&document.getElementById('pin').offsetWidth)})")
     print('OK longNoSwitch' if lp['ed']=='mini' and not lp['pin'] else 'NG longNoSwitch %s'%lp)
+    tg=await E("(()=>{document.body.classList.add('mvedit');__qa.selSet('big');__qa.mvBarPos();document.getElementById('mv-tg').click();const a=__qa.edMap(),r=document.getElementById('mwrap').getBoundingClientRect(),b=document.getElementById('mv-bar').getBoundingClientRect();document.getElementById('mv-tg').click();return[a,b.top>=r.top-2&&b.bottom<=r.bottom+2,__qa.edMap()]})()")
+    print('OK tgSwitch' if tg==['mini',True,'big'] else 'NG tgSwitch %s'%tg)
     await pg.mouse.click(bx[0],bx[1]);await pg.wait_for_timeout(700)
     c=await E("""(()=>{const n=document.getElementById('nd').getBoundingClientRect(),r=document.getElementById('mv-bar').getBoundingClientRect();return{ed:__qa.edMap(),in:r.top>=n.top-2&&r.bottom<=n.bottom+2,tg:document.getElementById('mv-tg').textContent,z:document.querySelectorAll('.ngz').length}})()""")
     print('OK tapBig' if c['ed']=='big' and c['in'] and '大地図' in c['tg'] and c['z']==1 else 'NG tapBig %s'%c)
