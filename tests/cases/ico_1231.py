@@ -31,5 +31,11 @@ async def main():
     d=await E("""(()=>{const mk=(el)=>{const t=new Touch({identifier:1,target:el,clientX:100,clientY:300});const ev=new TouchEvent('touchmove',{touches:[t],targetTouches:[t],changedTouches:[t],cancelable:true,bubbles:true});el.dispatchEvent(ev);return ev.defaultPrevented};
       const a=mk(document.getElementById('mv-big'));document.getElementById('b-set').click();const sh=document.querySelector('#sh-set .shin')||[...document.querySelectorAll('.sheet:not([hidden]) .shin')][0];const inner=sh&&sh.querySelector('p,h3,label');const b=inner?mk(inner):'none';return[a,b,sh?sh.scrollHeight>sh.clientHeight:null]})()""")
     print('OK noPageDrag' if d[0] is True and (d[1] is False or d[2] is False) else 'NG noPageDrag %s'%d)
+    # 12/31 04:05「表示非表示にしたいのは黄色（🚧で点線）になるアイコンたち」：一覧は .mvok と同じ・計器のタブもある
+    m=await E("""(()=>{document.getElementById('b-ico').click();const ids=k=>{document.querySelector('#ico-tab [data-it='+k+']').click();return[...document.querySelectorAll('#ico-grid [data-ico]')].map(b=>b.dataset.ico).sort().join(',')};
+      const nd=document.getElementById('navc').parentElement,mw=document.getElementById('mwrap');const mv=r=>[...r.querySelectorAll('.mvok')].map(e=>e.id).filter(Boolean).sort().join(',');
+      const inst=[...document.querySelectorAll('.mvok')].filter(e=>!nd.contains(e)&&!mw.contains(e)).map(e=>e.id).filter(Boolean).sort().join(',');
+      const r=[ids('big')===mv(nd),ids('mini')===mv(mw),ids('inst')===inst&&inst.length>0];document.querySelector('#ico-grid [data-ico="pi-adi"]').click();r.push(getComputedStyle(document.getElementById('pi-adi')).display);document.getElementById('ico-all').click();return r})()""")
+    print('OK sameAsYellow' if m==[True,True,True,'none'] else 'NG sameAsYellow %s'%m)
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())
