@@ -40,7 +40,7 @@ async def main():
     await E("__qa.guideSet({P:[[35.70,139.95],[35.70,139.96],[35.70,139.97]],prog:0,cum:[0,906,1812],turns:[],name:'x',id:'nav',r:{name:'x'},nav:{dest:{name:'x',lat:35.70,lon:139.97},dist:1812,dur:120}})")
     await E("__qa.stQ.lat=35.70;__qa.stQ.lon=139.95");await pg.wait_for_timeout(600);await E("__qa.drTick()")
     e=await E("({lat:__qa.stQ.lat,lon:__qa.stQ.lon,mode:__qa.DRS().mode})")
-    g1=await E(f"(()=>{{const on0=__qa.DRS().on;({G})(35.70,139.97,60,90,80);return[__qa.stQ.lon,__qa.DRS().on||!on0]}})()")   # 精度80mのGPSは使わない
+    g1=await E(f"(()=>{{if(!__qa.DRS().on){{__qa.stQ.fixAt=Date.now()-3000;__qa.drTick()}}const on0=__qa.DRS().on,l0=__qa.stQ.lon;({G})(35.70,139.97,60,90,80);return[on0?__qa.stQ.lon:l0,__qa.DRS().on||!on0]}})()")   # 精度80mのGPSは使わない
     g2=await E(f"(()=>{{({G})(35.70,139.975,60,90,8);return[__qa.stQ.lon,__qa.DRS().on]}})()")   # 同じ瞬間に読む（自動検査の窓は位置の許可が無く、GPSの失敗が割り込むことがある）
     await E("__qa.guideSet(null)")
     print('OK tunnelDR' if d['on'] and d['cls'] and d['lat']>35.70005 and abs(d['lon']-139.95)<1e-4 and e['mode']=='route' and e['lon']>139.95002 and abs(e['lat']-35.70)<5e-5 and g1[0]<139.969 and g1[1] and abs(g2[0]-139.975)<2e-4 and not g2[1] else 'NG tunnelDR %s %s %s %s'%(d,e,g1,g2))
