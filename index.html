@@ -663,8 +663,8 @@ body.trnon #nd>.tgtb{bottom:96px!important}
  <p class="hint">乗り方ごとに選べます。節約＝地図の描き直しを減らし（走行中5回/秒・停車中1回/秒）、道の情報・飛行機などの取り直しを3倍の間隔に。強化＝描き直しを増やし（30回/秒）、道の情報も2秒ごと。おまかせ＝充電中は強化、充電していない時は節約（電池の状態が分からない時は、ふつう）。声で「節約モード」「ふつうモード」「強化モード」でも、いまの乗り方の分を切り替えます</p>
  <div id="pw-list"></div><p id="pw-now" class="hint"></p></div></div>
 <div class="sheet" id="sh-ico" hidden><div class="shin"><header><b>🧩 地図のアイコン</b><button data-close>閉じる</button></header>
- <p class="hint">大地図・小地図ごとに、地図の上に出すアイコンを選べます（押すたびに 出す⇄隠す）。この端末だけに覚えます。ほかの端末へは「機体」の送り込みで「ボタンの表示」を選ぶと送れます</p>
- <div class="seg" id="ico-tab"><button data-it="big">🗺 大地図</button><button data-it="mini">🗺 小地図</button></div>
+ <p class="hint">🚧の移動モードで黄色の点線が付くアイコンを、大地図・小地図・計器ごとに選べます（押すたびに 出す⇄隠す）。この端末だけに覚えます。ほかの端末へは「機体」の送り込みで「ボタンの表示」を選ぶと送れます</p>
+ <div class="seg" id="ico-tab"><button data-it="big">🗺 大地図</button><button data-it="mini">🗺 小地図</button><button data-it="inst">🛩 計器</button></div>
  <div id="ico-grid"></div><div class="rrow"><button id="ico-all">全部出す</button><button id="ico-min">運転に要る物だけ</button></div></div></div>
 <div class="sheet" id="sh-mbtn" hidden><div class="shin"><header><b>地図の上のボタン</b><button data-close>閉じる</button></header>
  <label class="chk"><input type="checkbox" id="mb-all">ぜんぶ出す（外すとまとめて隠す・🙈と同じ）</label>
@@ -1412,10 +1412,13 @@ $('b-up').addEventListener('click',()=>{const c=SV().cfg;c.hup=!c.hup;upd();try{
 /* ---------- 2026-12-31 総司令「地図の上にあるショートカットアイコンを大小各々で何を表示するか、非表示にするかをメニューのレイヤーみたいな感じで選べるように。設定は各機体ごとに記憶して、各機体ごとにやりとり出来るように」
    大地図・小地図ごとのアイコンの一覧から、レイヤーの画面のように絵を押して出す⇄隠す。pref.icoOff={big:{id:1},mini:{id:1}}（端末ごと。送り込みは DEVCAT の「ボタンの表示」）。
    「🔘 地図のボタン」（両方の地図にまとめて効く・道の種類で分ける）とは別に、地図ごとにさらに隠せる */
-const ICOL={big:[['back','◎','現在地'],['favq','🈁','お気に入り'],['b-layq','🗂','レイヤー'],['b-rmenu','◉','丸いMENU'],['b-hideall','🙈','まとめて隠す'],['b-ori','🧭','向き'],['b-sat','🌏','地図の種類'],['b-earth','🛰️','方向板'],['mv-big','♌','マークを動かす'],['zbx-big','±','縮尺'],['b-xwq','🚸','横断歩道'],['b-stq','🛑','一時停止'],['b-rr','🔄','リルート'],['b-hwsw','🛣','道の種類'],['b-aqua','🐠','水槽']],
- mini:[['mback','◎','現在地'],['b-rmenum','◉','丸いMENU'],['b-orim','🧭','向き'],['b-satm','🌏','地図の種類'],['b-earthm','🛰️','方向板'],['mv-mini','♌','マークを動かす'],['zbx-mini','±','縮尺']]};
-const ICO_MIN={big:['back','b-rmenu','zbx-big','b-xwq','b-stq','b-rr'],mini:['mback','zbx-mini']};let icoTab='big';
-function icoMapApply(){const O=pref.icoOff||{},css=[];for(const k of['big','mini'])for(const[id]of ICOL[k])if(O[k]&&O[k][id])css.push('#'+id);let st0=document.getElementById('ico-css');if(!st0){st0=document.createElement('style');st0.id='ico-css';document.head.appendChild(st0)}st0.textContent=css.length?css.join(',')+'{display:none!important}':''}
+/* 12/31 04:05 総司令「表示非表示にしたいのは、この黄色になっているアイコンたち」：🚧の移動モードで黄色の点線が付くもの（.mvok）をそのまま一覧にする（地図ごと＋計器） */
+const ICO_E={back:'◎','favq':'🈁','b-layq':'🗂','b-rmenu':'◉','b-rmenum':'◉','b-hideall':'🙈','b-ori':'🧭','b-orim':'🧭','zbx-big':'±','zbx-mini':'±','vback':'↩','b-xwq':'🚸','b-stq':'🛑','b-rr':'🔄','b-hwsw':'🛣','b-aqua':'🐠','pi-spd':'🚀','pi-adi':'✈️','pi-alt':'⛰','pi-hdgt':'🧭'};
+function icoList(k){const root=k==='big'?$('navc').parentElement:k==='mini'?$('mwrap'):null;const els=root?[...root.querySelectorAll('.mvok')]:[...document.querySelectorAll('.mvok')].filter(e=>!$('navc').parentElement.contains(e)&&!$('mwrap').contains(e));
+ return els.filter(e=>e.id&&!/^mv-bar/.test(e.id)).map(e=>{const raw=String(e.getAttribute('aria-label')||e.title||e.textContent||e.id).replace(/\s+/g,' ');const n=raw.replace(/^(大地図|小地図)の/,'').split(/[（(／]/)[0].slice(0,12);const tx=String(e.textContent||'').trim();return[e.id,ICO_E[e.id]||(tx&&tx.length<=4?tx:'▢'),n||e.id]})}
+const ICOL={get big(){return icoList('big')},get mini(){return icoList('mini')},get inst(){return icoList('inst')}};
+const ICO_MIN={big:['back','b-rmenu','zbx-big','b-xwq','b-stq','b-rr'],mini:['zbx-mini','b-rmenum'],inst:['pi-spd','pi-hdgt']};let icoTab='big';
+function icoMapApply(){const O=pref.icoOff||{},css=[];for(const k of['big','mini','inst'])for(const[id]of ICOL[k])if(O[k]&&O[k][id])css.push('#'+id);let st0=document.getElementById('ico-css');if(!st0){st0=document.createElement('style');st0.id='ico-css';document.head.appendChild(st0)}st0.textContent=css.length?css.join(',')+'{display:none!important}':''}
 function icoUi(){document.querySelectorAll('#ico-tab [data-it]').forEach(b=>b.classList.toggle('on',b.dataset.it===icoTab));const O=(pref.icoOff||{})[icoTab]||{};
  $('ico-grid').innerHTML=ICOL[icoTab].map(([id,e,n])=>`<button data-ico="${id}" class="${O[id]?'off':''}" aria-pressed="${O[id]?'false':'true'}"><b>${e}</b>${esc(n)}<small>${O[id]?'隠す':'出す'}</small></button>`).join('')}
 function icoSet(k,id,off){pref.icoOff=pref.icoOff||{};const O=pref.icoOff[k]=pref.icoOff[k]||{};if(off)O[id]=1;else delete O[id];save();icoMapApply();icoUi();try{rmNudge()}catch(_){}}
@@ -1444,7 +1447,7 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1)return;let el=e.
 $('b-ico').addEventListener('click',()=>{icoTab=sel==='mini'?'mini':'big';icoUi();openSh('sh-ico')});
 $('ico-tab').addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(!b)return;icoTab=b.dataset.it;icoUi()});
 $('ico-grid').addEventListener('click',e=>{const b=e.target.closest('[data-ico]');if(!b)return;const O=(pref.icoOff||{})[icoTab]||{};icoSet(icoTab,b.dataset.ico,!O[b.dataset.ico])});
-$('ico-all').addEventListener('click',()=>{pref.icoOff=pref.icoOff||{};pref.icoOff[icoTab]={};save();icoMapApply();icoUi();msg('🧩 '+(icoTab==='mini'?'小地図':'大地図')+'のアイコンを全部出しました')});
+$('ico-all').addEventListener('click',()=>{pref.icoOff=pref.icoOff||{};pref.icoOff[icoTab]={};save();icoMapApply();icoUi();msg('🧩 '+({big:'大地図',mini:'小地図',inst:'計器'}[icoTab])+'のアイコンを全部出しました')});
 $('ico-min').addEventListener('click',()=>{pref.icoOff=pref.icoOff||{};const O={};for(const[id]of ICOL[icoTab])if(!ICO_MIN[icoTab].includes(id))O[id]=1;pref.icoOff[icoTab]=O;save();icoMapApply();icoUi();msg('🧩 運転に要るアイコンだけにしました')});
 icoMapApply();
 for(const[id,k]of[['b-ori','big'],['b-orim','mini']])$(id).addEventListener('click',e=>{e.stopPropagation();const v=V[k];v.cfg.hup=!v.cfg.hup;upd();try{roseUi()}catch(_){}oriUi();msg((k==='big'?'大地図':'小地図')+'：'+(v.cfg.hup?'🧭 進行方向が上':'🗾 北が上'))});
@@ -6446,7 +6449,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612310400',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612310430',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
