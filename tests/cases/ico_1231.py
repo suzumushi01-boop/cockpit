@@ -35,11 +35,15 @@ async def main():
     m=await E("""(()=>{document.getElementById('b-ico').click();const ids=k=>{document.querySelector('#ico-tab [data-it='+k+']').click();return[...document.querySelectorAll('#ico-grid [data-ico]')].map(b=>b.dataset.ico).sort().join(',')};
       const nd=document.getElementById('navc').parentElement,mw=document.getElementById('mwrap');const mv=r=>[...r.querySelectorAll('.mvok')].map(e=>e.id).filter(Boolean).sort().join(',');
       const inst=[...document.querySelectorAll('.mvok')].filter(e=>!nd.contains(e)&&!mw.contains(e)).map(e=>e.id).filter(Boolean).sort().join(',');
-      const r=[ids('big')===mv(nd),ids('mini')===mv(mw),ids('inst')===inst&&inst.length>0];document.querySelector('#ico-grid [data-ico="pi-adi"]').click();r.push(getComputedStyle(document.getElementById('pi-adi')).display);document.getElementById('ico-all').click();return r})()""")
+      const r=[ids('big')===mv(nd),ids('mini')===mv(mw)&&mv(mw).split(',').length===mv(nd).split(',').length,ids('inst')===inst&&inst.length>0];document.querySelector('#ico-grid [data-ico="pi-adi"]').click();r.push(getComputedStyle(document.getElementById('pi-adi')).display);document.getElementById('ico-all').click();return r})()""")
     print('OK sameAsYellow' if m==[True,True,True,'none'] else 'NG sameAsYellow %s'%m)
     # 12/31 04:09「右下の閉じるを押しても無反応」：指が少し動いただけ（12px未満）では touchmove を止めない（止めると iPhone が押したのを取り消す）
     k=await E("""(()=>{const el=document.getElementById('b-xwq');const T=(x,y)=>new Touch({identifier:1,target:el,clientX:x,clientY:y});el.dispatchEvent(new TouchEvent('touchstart',{touches:[T(100,100)],changedTouches:[T(100,100)],bubbles:true,cancelable:true}));
       const m1=new TouchEvent('touchmove',{touches:[T(103,102)],changedTouches:[T(103,102)],bubbles:true,cancelable:true});el.dispatchEvent(m1);const m2=new TouchEvent('touchmove',{touches:[T(140,100)],changedTouches:[T(140,100)],bubbles:true,cancelable:true});el.dispatchEvent(m2);return[m1.defaultPrevented,m2.defaultPrevented]})()""")
     print('OK tapNotCancelled' if k==[False,True] else 'NG tapNotCancelled %s'%k)
+    # 12/31 07:08「大地図も小地図も同じ数のマークを」：小地図の写し（-m）は元と同じ働き・🧩で出せる／07:09「丸いメニューから簡単に」
+    c=await E("""(()=>{__qa.icoSet('mini','b-xwq-m',false);const c=document.getElementById('b-xwq-m');const vis=getComputedStyle(c).display!=='none';const w=document.getElementById('mwrap').getBoundingClientRect(),r=c.getBoundingClientRect();
+      const n0=__qa.xwu().length;__qa.stQ.gps=true;__qa.stQ.lat=35.6;__qa.stQ.lon=139.9;c.click();const n1=__qa.xwu().length;document.getElementById('b-rmenu').click();const it=document.querySelector('#rmenu [data-rm=ico]');it&&it.click();return[vis,r.left>=w.left-1&&r.right<=w.right+1,n1-n0,!!it,!document.getElementById('sh-ico').hidden]})()""")
+    print('OK miniClone' if c[0] and c[1] and c[2] in (1,-1) and c[3] and c[4] else 'NG miniClone %s'%c)
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())

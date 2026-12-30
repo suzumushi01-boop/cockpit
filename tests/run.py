@@ -72,7 +72,7 @@ CASES = [
  ('vfree_1231', '声のフリーワード：「大きな地図の方を航空地図と道路、施設表示にして」など、地図・種類・施設・雨雲・向きをまとめて・「くろちゃんに送って」で記録をコピー', [r"OK bigAerialPoi", r"OK miniMulti", r"OK poiOff", r"OK plainBase", r"OK sendCopy", r"ERR \[\]"]),
  ('overlap_1231', '案内中：🔄・🛣が⏫＋−⏬に隠れない・案内カードの上にボタンが乗らない・✕が押せる（縦横・2画面・iPad）', [r"OK noOverlap"]),
  ('xwbtn_1231', '大地図の右の大きな🚸・🛑：押す＝登録、直後は取消、近くに印があれば消す（戻せる）・声で「この一時停止を消して」「横断歩道なかった」「取り消し」', [r"OK tapRegUndo", r"OK delRestore", r"OK voice", r"OK bigRight", r"ERR \[\]"]),
- ('ico_1231', '🧩 地図のアイコン：大地図・小地図ごとに絵を押して出す⇄隠す（端末ごと・送り込み可）・運転に要る物だけ／全部出す', [r"OK inMenu", r"OK perMap", r"OK minAll", r"OK fab", r"OK noPageDrag", r"OK sameAsYellow", r"OK tapNotCancelled", r"ERR \[\]"]),
+ ('ico_1231', '🧩 地図のアイコン：大地図・小地図ごとに絵を押して出す⇄隠す（端末ごと・送り込み可）・運転に要る物だけ／全部出す', [r"OK inMenu", r"OK perMap", r"OK minAll", r"OK fab", r"OK noPageDrag", r"OK sameAsYellow", r"OK tapNotCancelled", r"OK miniClone", r"ERR \[\]"]),
  ('sky_1229', '空と路面：雲の高さ・雲底・霧・凍結・雷・突風（声で知らせる）・案内中のルートの天気（6か所）', [r"OK skyNow", r"OK routeWx", r"ERR \[\]"]),
  ('devmode_1229', '開発モード：ガイド・中身を章ごとに整形して見る/探す・設定をJSONで見る（キーは出さない）・ボタン位置を数字で', [r"OK guide", r"OK srcView", r"OK cfgView", r"OK posEdit", r"OK fmt", r"ERR \[\]"]),
  ('mvalign_1229', 'マークを動かすと近い端へ吸い付く・重なるとお団子に並ぶ・整列で全部を端へ等間隔に・置かない場所を避ける', [r"OK snapEdge", r"OK alignAll", r"OK nogo", r"ERR \[\]"]),
