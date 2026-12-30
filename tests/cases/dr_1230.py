@@ -28,7 +28,7 @@ async def main():
     await E("__qa.stQ.fixAt=Date.now()-3000");await E("__qa.drTick()");await pg.wait_for_timeout(1100);await E("__qa.drTick()")
     d=await E("({on:__qa.DRS().on,lat:__qa.stQ.lat,lon:__qa.stQ.lon,cls:document.body.classList.contains('dr')})")
     # 案内の道（東へ）があれば、その道に沿って進む
-    await E("__qa.guideSet({P:[[35.70,139.95],[35.70,139.96],[35.70,139.97]],prog:0,cum:[0,906,1812],turns:[],nav:{dest:'x'}})")
+    await E("__qa.guideSet({P:[[35.70,139.95],[35.70,139.96],[35.70,139.97]],prog:0,cum:[0,906,1812],turns:[],name:'x',id:'nav',r:{name:'x'},nav:{dest:{name:'x',lat:35.70,lon:139.97},dist:1812,dur:120}})")
     await E("__qa.stQ.lat=35.70;__qa.stQ.lon=139.95");await pg.wait_for_timeout(600);await E("__qa.drTick()")
     e=await E("({lat:__qa.stQ.lat,lon:__qa.stQ.lon,mode:__qa.DRS().mode})")
     await E(f"({G})(35.70,139.97,60,90,80)");g1=await E("[__qa.stQ.lon,__qa.DRS().on]")   # 精度80mのGPSは使わない
