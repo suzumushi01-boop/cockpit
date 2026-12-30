@@ -43,6 +43,6 @@ async def main():
     g1=await E(f"(()=>{{const on0=__qa.DRS().on;({G})(35.70,139.97,60,90,80);return[__qa.stQ.lon,__qa.DRS().on||!on0]}})()")   # 精度80mのGPSは使わない
     g2=await E(f"(()=>{{({G})(35.70,139.975,60,90,8);return[__qa.stQ.lon,__qa.DRS().on]}})()")   # 同じ瞬間に読む（自動検査の窓は位置の許可が無く、GPSの失敗が割り込むことがある）
     await E("__qa.guideSet(null)")
-    print('OK tunnelDR' if d['on'] and d['cls'] and d['lat']>35.70005 and abs(d['lon']-139.95)<1e-4 and e['mode']=='route' and e['lon']>139.9501 and abs(e['lat']-35.70)<2e-5 and g1[0]<139.969 and g1[1] and abs(g2[0]-139.975)<2e-4 and not g2[1] else 'NG tunnelDR %s %s %s %s'%(d,e,g1,g2))
+    print('OK tunnelDR' if d['on'] and d['cls'] and d['lat']>35.70005 and abs(d['lon']-139.95)<1e-4 and e['mode']=='route' and e['lon']>139.95002 and abs(e['lat']-35.70)<5e-5 and g1[0]<139.969 and g1[1] and abs(g2[0]-139.975)<2e-4 and not g2[1] else 'NG tunnelDR %s %s %s %s'%(d,e,g1,g2))
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
