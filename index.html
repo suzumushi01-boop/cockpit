@@ -1443,7 +1443,9 @@ $('b-mbtn').addEventListener('click',()=>{mbUi();openSh('sh-mbtn')});
 /* 12/31 総司令「各設定画面で設定した後、閉じるのボタンがいつも見えるように」：画面（sheet）が開いている間は、右下にいつも「✕ 閉じる」を出す（下までスクロールしても押せる）。押すと一番上の画面の「閉じる」を押したのと同じ */
 {const fab=$('sh-fab');const top=()=>[...document.querySelectorAll('.sheet')].filter(x=>!x.hidden&&getComputedStyle(x).display!=='none').pop();setInterval(()=>{const t=top();fab.hidden=!t},400);fab.addEventListener('click',e=>{e.stopPropagation();const t=top();if(!t)return;const c=t.querySelector('[data-close]');if(c)c.click();else t.hidden=true;fab.hidden=!top()})}
 /* 12/31 総司令「地図のスクロールやボタンを移動させる時に地図全体が指についてきてしまう」：スクロールできる所（設定の画面・メニューの帯など）と地図の操作以外では、ページ全体が指で動かないようにする */
-document.addEventListener('touchmove',e=>{if(e.touches.length>1)return;let el=e.target;if(el&&el.closest&&el.closest('input,textarea,select'))return;   /* 地図の上も止める（地図を動かすのは自前の処理なので、ページが動くのだけ止まる） */while(el&&el!==document.body&&el.nodeType===1){const cs=getComputedStyle(el);if((/(auto|scroll)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1)||(/(auto|scroll)/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+1))return;el=el.parentElement}if(e.cancelable)e.preventDefault()},{passive:false});
+/* 12/31 04:09 総司令「右下の閉じるを押しても無反応」：指が少しでも動くと touchmove を止めていたため、iPhone がボタンの「押した」を取り消していた。指が12px以上動いてから止める */
+let tmS=null;document.addEventListener('touchstart',e=>{const t=e.touches[0];tmS=t?{x:t.clientX,y:t.clientY}:null},{passive:true,capture:true});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)return;{const t=e.touches[0];if(tmS&&t&&Math.hypot(t.clientX-tmS.x,t.clientY-tmS.y)<12)return}let el=e.target;if(el&&el.closest&&el.closest('input,textarea,select'))return;   /* 地図の上も止める（地図を動かすのは自前の処理なので、ページが動くのだけ止まる） */while(el&&el!==document.body&&el.nodeType===1){const cs=getComputedStyle(el);if((/(auto|scroll)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1)||(/(auto|scroll)/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+1))return;el=el.parentElement}if(e.cancelable)e.preventDefault()},{passive:false});
 $('b-ico').addEventListener('click',()=>{icoTab=sel==='mini'?'mini':'big';icoUi();openSh('sh-ico')});
 $('ico-tab').addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(!b)return;icoTab=b.dataset.it;icoUi()});
 $('ico-grid').addEventListener('click',e=>{const b=e.target.closest('[data-ico]');if(!b)return;const O=(pref.icoOff||{})[icoTab]||{};icoSet(icoTab,b.dataset.ico,!O[b.dataset.ico])});
@@ -6449,7 +6451,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612310430',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612310500',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}

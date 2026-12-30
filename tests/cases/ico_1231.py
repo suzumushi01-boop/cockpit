@@ -37,5 +37,9 @@ async def main():
       const inst=[...document.querySelectorAll('.mvok')].filter(e=>!nd.contains(e)&&!mw.contains(e)).map(e=>e.id).filter(Boolean).sort().join(',');
       const r=[ids('big')===mv(nd),ids('mini')===mv(mw),ids('inst')===inst&&inst.length>0];document.querySelector('#ico-grid [data-ico="pi-adi"]').click();r.push(getComputedStyle(document.getElementById('pi-adi')).display);document.getElementById('ico-all').click();return r})()""")
     print('OK sameAsYellow' if m==[True,True,True,'none'] else 'NG sameAsYellow %s'%m)
+    # 12/31 04:09「右下の閉じるを押しても無反応」：指が少し動いただけ（12px未満）では touchmove を止めない（止めると iPhone が押したのを取り消す）
+    k=await E("""(()=>{const el=document.getElementById('b-xwq');const T=(x,y)=>new Touch({identifier:1,target:el,clientX:x,clientY:y});el.dispatchEvent(new TouchEvent('touchstart',{touches:[T(100,100)],changedTouches:[T(100,100)],bubbles:true,cancelable:true}));
+      const m1=new TouchEvent('touchmove',{touches:[T(103,102)],changedTouches:[T(103,102)],bubbles:true,cancelable:true});el.dispatchEvent(m1);const m2=new TouchEvent('touchmove',{touches:[T(140,100)],changedTouches:[T(140,100)],bubbles:true,cancelable:true});el.dispatchEvent(m2);return[m1.defaultPrevented,m2.defaultPrevented]})()""")
+    print('OK tapNotCancelled' if k==[False,True] else 'NG tapNotCancelled %s'%k)
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())
