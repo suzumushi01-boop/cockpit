@@ -21,5 +21,9 @@ async def main():
     print('OK miniMenu' if a[0] and o[0] else 'NG miniMenu %s %s'%(a,o))
     h=await E("(()=>{const m=document.getElementById('b-menu').getBoundingClientRect(),l=document.getElementById('b-lay2').getBoundingClientRect();return[m.right<l.left,m.right<=innerWidth-8,l.right<=innerWidth]})()")
     print('OK menuLeft' if all(h) else 'NG menuLeft %s'%h)
+    # 12/30 iPhone 11 Pro（横812・左右の角44px）：時刻の帯を縮めて、2画面ボタンが見えること
+    await E("document.documentElement.classList.add('fsx')");await pg.set_viewport_size({'width':724,'height':375});await pg.wait_for_timeout(500);await E("(()=>{try{annFit()}catch(e){}})()")
+    n=await E("(()=>{const l=document.getElementById('b-lay2').getBoundingClientRect(),a=document.querySelector('.ann').getBoundingClientRect();return[Math.round(l.right),Math.round(a.right),l.width>20]})()")
+    print('OK narrowFits' if n[2] and n[0]<=n[1]+1 and n[0]<=724 else 'NG narrowFits %s'%n)
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())
