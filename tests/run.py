@@ -64,6 +64,7 @@ CASES = [
  ('dr_1230', '高速を走っている間は近くの一般道に騙されない（過去の走行で道の種類を決める）・トンネルは速さとジャイロ（案内の道に沿って）で推測', [r"OK hwLock", r"OK manualHw", r"OK tunnelDR", r"ERR \[\]"]),
  ('crab_1230', '方位GYROでもコンパスのずれ（クルマの中で数十度）をGPSの進む向きで直す（右の地図のカニ走り）', [r"OK gyroFix", r"OK courseFix", r"ERR \[\]"]),
  ('navc_1230', '案内中のカード：次の曲がり角・残りkm・約○分・○:○○着・渋滞・🔄再探索（地図の上のまん中に小さく）', [r"OK card", r"OK cardOpen", r"ERR \[\]"]),
+ ('favmenu_1230', 'MENUの「★ お気に入り一覧」で、お気に入り地点の一覧が直接開く・初めの並びで「目的地・★」の隣', [r"OK favNext", r"OK favOpen", r"ERR \[\]"]),
  ('sky_1229', '空と路面：雲の高さ・雲底・霧・凍結・雷・突風（声で知らせる）・案内中のルートの天気（6か所）', [r"OK skyNow", r"OK routeWx", r"ERR \[\]"]),
  ('devmode_1229', '開発モード：ガイド・中身を章ごとに整形して見る/探す・設定をJSONで見る（キーは出さない）・ボタン位置を数字で', [r"OK guide", r"OK srcView", r"OK cfgView", r"OK posEdit", r"OK fmt", r"ERR \[\]"]),
  ('mvalign_1229', 'マークを動かすと近い端へ吸い付く・重なるとお団子に並ぶ・整列で全部を端へ等間隔に・置かない場所を避ける', [r"OK snapEdge", r"OK alignAll", r"OK nogo", r"ERR \[\]"]),
