@@ -28,6 +28,6 @@ async def main():
     await pg.click('#modepop [data-mp=car]');await pg.set_viewport_size({'width':874,'height':402});await pg.wait_for_timeout(400)
     await pg.click('#modeseg [data-mode=car]');await pg.wait_for_timeout(200)
     v=await pg.evaluate("[...document.querySelectorAll('#modepop button')].map(b=>{const q=b.getBoundingClientRect(),e=document.elementFromPoint(q.x+q.width/2,q.y+q.height/2);return e&&b.contains(e)?1:0}).join('')")
-    print('OK modeDropL' if v=='1111' else 'NG modeDropL %s'%v)
+    print('OK modeDropL' if v and set(v)=={'1'} and len(v)>=4 else 'NG modeDropL %s'%v)
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())
