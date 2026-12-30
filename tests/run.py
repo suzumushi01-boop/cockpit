@@ -69,6 +69,7 @@ CASES = [
  ('onetouch_1230', '小地図は自分がまん中・現在地ボタンで縮尺を変えない・渋滞の問いかけは小さく・🔄ワンタッチのリルート・ボタンの表示を一般道／高速／自由で分ける', [r"OK miniCenter", r"OK backKeepsZoom", r"OK smallCard", r"OK rrOneTouch", r"OK profiles", r"ERR \[\]"]),
  ('mm_1230', '道に合わせる（案内の道・遠ければ寄せない）・向きは10秒さかのぼって・トンネルではiPhoneの位置を使わず推測し、出口でGPSに戻る', [r"OK longBase", r"OK routeSnap", r"OK noFarSnap", r"OK tunnelIgnore", r"OK tunnelExit", r"ERR \[\]"]),
  ('diaglog_1231', 'MENUに「🩺 診断と記録」「🔋 電池モード」・声の「メモ ○○」「記録して」で状態を覚える（取り消し可）・GitHubの課題を中身入りで開く・声で「強化モード」', [r"OK inMenu", r"OK voiceMemo", r"OK undo", r"OK sheet", r"OK github", r"OK power", r"ERR \[\]"]),
+ ('vfree_1231', '声のフリーワード：「大きな地図の方を航空地図と道路、施設表示にして」など、地図・種類・施設・雨雲・向きをまとめて・「くろちゃんに送って」で記録をコピー', [r"OK bigAerialPoi", r"OK miniMulti", r"OK poiOff", r"OK plainBase", r"OK sendCopy", r"ERR \[\]"]),
  ('sky_1229', '空と路面：雲の高さ・雲底・霧・凍結・雷・突風（声で知らせる）・案内中のルートの天気（6か所）', [r"OK skyNow", r"OK routeWx", r"ERR \[\]"]),
  ('devmode_1229', '開発モード：ガイド・中身を章ごとに整形して見る/探す・設定をJSONで見る（キーは出さない）・ボタン位置を数字で', [r"OK guide", r"OK srcView", r"OK cfgView", r"OK posEdit", r"OK fmt", r"ERR \[\]"]),
  ('mvalign_1229', 'マークを動かすと近い端へ吸い付く・重なるとお団子に並ぶ・整列で全部を端へ等間隔に・置かない場所を避ける', [r"OK snapEdge", r"OK alignAll", r"OK nogo", r"ERR \[\]"]),
