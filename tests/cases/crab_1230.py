@@ -17,5 +17,7 @@ async def main():
       S.cmpRaw=285;const a=__qa.hdgTarget();for(let i=0;i<400;i++){S.fixAt=Date.now();S.cmpRaw=285;__qa.hdgTarget()}const b=__qa.hdgTarget();
       S.spd=0;S.cmpRaw=300;const c=__qa.hdgTarget();return{a,b,c,off:S.cmpOff}})()""")
     print('OK gyroFix' if abs(r['a']-285)<2 and abs(r['b']-225)<3 and abs(r['c']-240)<3 else 'NG gyroFix %s'%r)
+    q=await E("""(()=>{const S=__qa.stQ;S.src='AUTO';let la=36.0,lo=140.0;const out=[];for(let i=0;i<6;i++){la+=0.00012;lo+=0.00025;__qa.gpsOk({timestamp:Date.now()+i*1000,coords:{latitude:la,longitude:lo,accuracy:5,altitude:5,speed:28,heading:330}});out.push(Math.round(S.trk))}return out})()""")
+    print('OK courseFix' if all(55<=x<=70 for x in q[1:]) else 'NG courseFix %s'%q)
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
