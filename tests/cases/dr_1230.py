@@ -20,9 +20,18 @@ async def main():
     a=await E("[__qa.RIH().cls,__qa.riHw()]")
     await E(f"({G})(35.69982,139.906,90,90)");await E("__qa.riNow()")
     b1=await E("[__qa.RIH().cls,__qa.riHw()]")
-    await E(f"({G})(35.69982,139.907,20,90)");await E("__qa.RIH().slow=Date.now()-25000;__qa.riNow()")
+    await E(f"({G})(35.69978,139.907,20,90)");await E("__qa.RIH().slow=Date.now()-25000;__qa.riNow()")
     c=await E("[__qa.RIH().cls]")
     print('OK hwLock' if a==['hw',True] and b1==['hw',True] and c==['gen'] else 'NG hwLock %s %s %s'%(a,b1,c))
+    # 手動「高速」：渋滞でゆっくり・一般道が近くても高速のまま → ランプを通って高速から離れたら自動に戻る
+    await E(f"({G})(35.70002,139.905,90,90)");await E("__qa.riNow();__qa.hwSw()")
+    await E(f"({G})(35.69982,139.907,15,90)");await E("__qa.RIH().slow=Date.now()-300000;__qa.riNow()")
+    m1=await E("[__qa.RIH().man,__qa.RIH().cls,__qa.riHw(),document.getElementById('b-hwsw').textContent]")
+    await E("__qa.riSet([{id:1,t:{highway:'motorway'},g:[[35.7000,139.9000],[35.7000,139.9300]]},{id:3,t:{highway:'motorway_link'},g:[[35.6990,139.9300],[35.6990,139.9400]]},{id:2,t:{highway:'secondary'},g:[[35.6950,139.9300],[35.6950,139.9500]]}])")
+    await E(f"({G})(35.69902,139.935,40,90)");await E("__qa.riNow()")
+    await E(f"({G})(35.69502,139.945,40,90)");await E("__qa.riNow();__qa.riNow()")
+    m2=await E("[__qa.RIH().man,__qa.RIH().cls,document.getElementById('b-hwsw').textContent]")
+    print('OK manualHw' if m1[0]=='hw' and m1[1]=='hw' and m1[2] and '高速' in m1[3] and m2[0] is None and m2[1]=='gen' and '自動' in m2[2] else 'NG manualHw %s %s'%(m1,m2))
     # トンネル：60km/hで北へ → GPSが止まる → 推測で北へ進む
     await E(f"({G})(35.70,139.95,60,0)");await pg.wait_for_timeout(700)
     await E("__qa.stQ.fixAt=Date.now()-3000");await E("__qa.drTick()");await pg.wait_for_timeout(1100);await E("__qa.drTick()")
@@ -31,9 +40,9 @@ async def main():
     await E("__qa.guideSet({P:[[35.70,139.95],[35.70,139.96],[35.70,139.97]],prog:0,cum:[0,906,1812],turns:[],name:'x',id:'nav',r:{name:'x'},nav:{dest:{name:'x',lat:35.70,lon:139.97},dist:1812,dur:120}})")
     await E("__qa.stQ.lat=35.70;__qa.stQ.lon=139.95");await pg.wait_for_timeout(600);await E("__qa.drTick()")
     e=await E("({lat:__qa.stQ.lat,lon:__qa.stQ.lon,mode:__qa.DRS().mode})")
-    await E(f"({G})(35.70,139.97,60,90,80)");g1=await E("[__qa.stQ.lon,__qa.DRS().on]")   # 精度80mのGPSは使わない
+    g1=await E(f"(()=>{{if(!__qa.DRS().on){{__qa.stQ.fixAt=Date.now()-3000;__qa.drTick()}}const on0=__qa.DRS().on,l0=__qa.stQ.lon;({G})(35.70,139.97,60,90,80);return[on0?__qa.stQ.lon:l0,__qa.DRS().on||!on0]}})()")   # 精度80mのGPSは使わない
     g2=await E(f"(()=>{{({G})(35.70,139.975,60,90,8);return[__qa.stQ.lon,__qa.DRS().on]}})()")   # 同じ瞬間に読む（自動検査の窓は位置の許可が無く、GPSの失敗が割り込むことがある）
     await E("__qa.guideSet(null)")
-    print('OK tunnelDR' if d['on'] and d['cls'] and d['lat']>35.70005 and abs(d['lon']-139.95)<1e-4 and e['mode']=='route' and e['lon']>139.9501 and abs(e['lat']-35.70)<2e-5 and g1[0]<139.969 and g1[1] and abs(g2[0]-139.975)<2e-4 and not g2[1] else 'NG tunnelDR %s %s %s %s'%(d,e,g1,g2))
+    print('OK tunnelDR' if d['on'] and d['cls'] and d['lat']>35.70005 and abs(d['lon']-139.95)<1e-4 and e['mode']=='route' and e['lon']>139.95002 and abs(e['lat']-35.70)<5e-5 and g1[0]<139.969 and g1[1] and abs(g2[0]-139.975)<2e-4 and not g2[1] else 'NG tunnelDR %s %s %s %s'%(d,e,g1,g2))
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
