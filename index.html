@@ -244,7 +244,7 @@ html.fixins #wxg{padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 .wfleg{flex-wrap:wrap}.wfleg .wfnum{flex:0 0 100%;display:flex;justify-content:space-around;box-sizing:border-box;padding-left:64px;font-size:10px;margin-top:-6px}.wfleg .wfnum b{font-weight:700}
 .wfleg{display:flex;align-items:center;gap:8px;font:11px 'B612 Mono',monospace;color:#9aa6b2;margin:4px 0 8px}.wfleg i{flex:1;height:12px;border-radius:3px}
 #wft{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:645;width:min(46%,340px);background:#0b1016d9;border:1px solid var(--ln);border-radius:10px;padding:4px 10px 2px;font:700 12px 'B612',sans-serif;color:#ffb02e;text-align:center}
-#wft input{width:100%;accent-color:#ffb02e;margin:2px 0 0}#wft-l{cursor:pointer;display:block;padding:2px 18px 2px 0}#wft-x{position:absolute;right:4px;top:2px;min-height:0;padding:0 5px;border:0;background:none;color:#9aa6b2;font:700 13px 'B612',sans-serif;cursor:pointer}#wft-l::after{content:' ▴';color:#9aa6b2}#wft.mini{width:auto;padding:2px 10px;opacity:.85}#wft.mini input,#wft.mini .wfts{display:none}#wft.mini #wft-l::after{content:' ▾'}.ndc.wx{pointer-events:auto;cursor:pointer;font-size:11px;line-height:1.25}.ndc.wx #wxa{width:14px;height:14px}.ndc.wx.mini>:not(#wxa){display:none}#wft .wfts{display:flex;justify-content:space-between;font:10px 'B612 Mono',monospace;color:#9aa6b2}
+#wft input{width:100%;accent-color:#ffb02e;margin:2px 0 0}body.navc #wft{top:auto;bottom:72px}/* 12/31 案内カードが出ている間は、風の時刻バーを下へ（カードと ✕ を隠さない） */#wft-l{cursor:pointer;display:block;padding:2px 18px 2px 0}#wft-x{position:absolute;right:4px;top:2px;min-height:0;padding:0 5px;border:0;background:none;color:#9aa6b2;font:700 13px 'B612',sans-serif;cursor:pointer}#wft-l::after{content:' ▴';color:#9aa6b2}#wft.mini{width:auto;padding:2px 10px;opacity:.85}#wft.mini input,#wft.mini .wfts{display:none}#wft.mini #wft-l::after{content:' ▾'}.ndc.wx{pointer-events:auto;cursor:pointer;font-size:11px;line-height:1.25}.ndc.wx #wxa{width:14px;height:14px}.ndc.wx.mini>:not(#wxa){display:none}#wft .wfts{display:flex;justify-content:space-between;font:10px 'B612 Mono',monospace;color:#9aa6b2}
 #trn{position:absolute;left:10px;top:120px;z-index:646;min-width:200px;max-width:min(46%,320px);max-height:calc(100% - 250px);overflow:auto;background:#0b1016f7;border:1px solid #3be36a;border-radius:10px;padding:6px 10px;font:13px/1.35 'B612',sans-serif;color:#eef3f6;cursor:pointer}
 #trn b{color:#3be36a;font-size:12px;letter-spacing:.08em}#trn .ts{font:700 30px 'B612 Mono',monospace;color:#fff}#trn .dl{color:#ff6b6b}#trn .dy{color:#ffd400}#trn .rw{font-size:12px;margin-top:2px}#trn .ok{color:#9aa6b2;font-size:12px}
 #b-mute{position:absolute;right:16px;bottom:96px;width:48px;height:48px;border-radius:50%;border:2px solid var(--ln);background:#0b1016dd;color:var(--w);z-index:650;font-size:22px;padding:0;cursor:pointer}#b-mute.on{background:#d41c1c;border-color:#fff}#nd.guiding #b-mute{bottom:calc(var(--gdh,60px) + 84px)}
@@ -3784,14 +3784,18 @@ const RMI=[['voice','🎙','声で操作'],['q','🔎','探す'],['fav','⭐','�
 /* 2026-12-28 総司令「MENU のボタンが、まだ ＋− の下に入っている（縦2画面・横1画面/2画面）。押せるのは約2割・約1割」：
    MENU を ＋− より上の重なりにし、ほかのボタンと重なるときは、重ならない所まで上下に少しずらす（場所の記録は変えない・margin でずらすだけ） */
 /* 2026-12-29 総司令「縦2画面で大地図の🛰️が ⏫＋−⏬ の下に隠れて押せない（375×812・402×874）。MENU と同じように重ならない所へ自動でずらして」：🛰️（大・小）も同じしくみで先にずらしてから MENU */
-function rmNudge(){['b-sat','b-satm','b-rmenu','b-rmenum'].forEach(id=>{try{nudgeEl($(id))}catch(e){}})}
+/* 2026-12-31 総司令（検査用の画面で確認）「🔄・🛣 が ⏫＋−⏬ の下に隠れる」「案内カードの上に 🙈・🧭・🛰️ が乗って字が読めない」「iPad 横2画面で案内中止の ✕ が 🙈・🧭 に隠れる」：
+   🔄（b-rr）と 🛣（b-hwsw）も同じしくみでずらす。案内カード（navc）と ✕（gd-x）も「よける物」に入れ、カードや ✕ に重なっている大地図のボタンは、カードの外へずらす（場所の記録は変えない） */
+function rmNudge(){['b-sat','b-satm','b-hwsw','b-rr','b-rmenu','b-rmenum'].forEach(id=>{try{nudgeEl($(id))}catch(e){}});
+ try{const ob=[$('navc'),$('gd-x')].filter(e=>e&&!e.hidden&&e.offsetParent!==null).map(e=>e.getBoundingClientRect()).filter(q=>q.width>0);if(!ob.length)return;const nd=$('navc').offsetParent;if(!nd)return;
+  nd.querySelectorAll('.mvok,.mbtn').forEach(b=>{if(b.id==='gd-x'||b.closest('.zbx,#navc')||b.offsetParent===null)return;const r=b.getBoundingClientRect();if(ob.some(q=>r.left<q.right-2&&r.right>q.left+2&&r.top<q.bottom-2&&r.bottom>q.top+2)||parseFloat(b.style.marginTop)||parseFloat(b.style.marginLeft))nudgeEl(b)})}catch(e){}}
 function nudgeEl(b){if(!b||b.offsetParent===null)return;b.style.marginTop='0px';b.style.marginLeft='0px';const nd=b.offsetParent,P=nd.getBoundingClientRect();
- const others=[...nd.querySelectorAll('.zbx,.mbtn,.mvok,button,.mid,.big')].filter(e=>e!==b&&!b.contains(e)&&(e.classList.contains('zbx')||!e.closest('.leaflet-container,#rmenu,#layq-pop,.zbx'))&&e.offsetParent!==null&&getComputedStyle(e).visibility!=='hidden');
+ const others=[...nd.querySelectorAll('.zbx,.mbtn,.mvok,button,.mid,.big,#navc')].filter(e=>e.id!=='navc'||!e.hidden).concat([...document.querySelectorAll('nav.bar')].filter(e=>!nd.contains(e)&&e.offsetParent!==null&&getComputedStyle(e).display!=='none')).filter(e=>e!==b&&!b.contains(e)&&(e.classList.contains('zbx')||!e.closest('.leaflet-container,#rmenu,#layq-pop,.zbx'))&&e.offsetParent!==null&&getComputedStyle(e).visibility!=='hidden');
  const R0=b.getBoundingClientRect(),hit=(dy,dx=0)=>others.some(e=>{const q=e.getBoundingClientRect();return q.width>0&&R0.left+dx<q.right-2&&R0.right+dx>q.left+2&&R0.top+dy<q.bottom-2&&R0.bottom+dy>q.top+2});
  if(!hit(0))return;const C=[];for(const dx of[0,60,120,180])for(let k=0;k<40;k++)for(const dy of[k*8,-k*8])C.push([dy,dx]);C.sort((p,q)=>Math.abs(p[0])+p[1]*1.5-Math.abs(q[0])-q[1]*1.5);
  const toR=R0.left>P.left+P.width/2?-1:1;   /* 右側にあるボタンは左へ（画面の外へ出さない） */
  for(const[dy,dx0]of C){const dx=dx0*toR;if(R0.top+dy<P.top+4||R0.bottom+dy>P.bottom-4||R0.right+dx>P.right-4||R0.left+dx<P.left+4)continue;if(!hit(dy,dx)){b.style.marginTop=dy+'px';b.style.marginLeft=dx+'px';return}}}
-addEventListener('resize',()=>setTimeout(rmNudge,200));setInterval(rmNudge,3000);setTimeout(rmNudge,800);
+addEventListener('resize',()=>setTimeout(rmNudge,200));setInterval(rmNudge,1500);setTimeout(rmNudge,800);
 function rmOpen(){const m=$('rmenu');m.classList.remove('drive');$('rmd-stop').hidden=!(typeof guide!=='undefined'&&guide);m.hidden=false}
 function rmGo(k){$('rmenu').hidden=true;const dest=f=>{renderDest();$('sh-dest').hidden=false;setTimeout(f,60)};
  switch(k){case'x':return;
@@ -6396,7 +6400,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612310200',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612310230',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
