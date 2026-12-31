@@ -13,17 +13,17 @@ async def main():
       return await r.abort()
     await pg.route('**/*',route);await pg.goto('https://app/?qa=1');await pg.wait_for_timeout(900);E=pg.evaluate
     await E("document.getElementById('go').click()");await pg.wait_for_timeout(500)
-    a=await E("""(()=>{document.body.classList.add('mvedit');__qa.selSet('mini');__qa.mvBarPos();const m=document.getElementById('mwrap').getBoundingClientRect(),r=document.getElementById('mv-bar').getBoundingClientRect();
+    a=await E("""(()=>{document.body.classList.add('mvedit');__qa.selSet('mini');__qa.mvBarPos();const m=document.getElementById('nd').getBoundingClientRect(),r=document.getElementById('mv-bar').getBoundingClientRect();   /* 12/31 08:41 小地図を整える時は、帯は大地図の側 */
       const P=__qa.pref();P.nogo={p:[{x:0,y:0,w:.1,h:.1}],'p:mini':[{x:.5,y:.6,w:.2,h:.1}]};return{m:[m.top,m.bottom,m.width],r:[r.top,r.bottom,r.width],two:__qa.mv2(),ed:__qa.edMap(),in:r.top>=m.top-2&&r.bottom<=m.bottom+2&&true,tg:document.getElementById('mv-tg').textContent,nm:__qa.ngList('mini').length,nb:__qa.ngList('big').length}})()""")
     print('OK barOnMini' if a['two'] and a['ed']=='mini' and a['in'] and '小地図' in a['tg'] and a['nm']==1 and a['nb']==1 else 'NG barOnMini %s'%a)
     bx=await E("(()=>{const r=document.getElementById('nd').getBoundingClientRect();return[r.left+r.width*0.45,r.top+r.height*0.5]})()")
     await pg.mouse.move(bx[0],bx[1]);await pg.mouse.down();await pg.wait_for_timeout(800);await pg.mouse.up();await pg.wait_for_timeout(300)
     lp=await E("({ed:__qa.edMap(),pin:!!(document.getElementById('pin')&&!document.getElementById('pin').hidden&&document.getElementById('pin').offsetWidth)})")
     print('OK longNoSwitch' if lp['ed']=='mini' and not lp['pin'] else 'NG longNoSwitch %s'%lp)
-    tg=await E("(()=>{document.body.classList.add('mvedit');__qa.selSet('big');__qa.mvBarPos();document.getElementById('mv-tg').click();const a=__qa.edMap(),r=document.getElementById('mwrap').getBoundingClientRect(),b=document.getElementById('mv-bar').getBoundingClientRect();document.getElementById('mv-tg').click();return[a,b.top>=r.top-2&&b.bottom<=r.bottom+2,__qa.edMap()]})()")
+    tg=await E("(()=>{document.body.classList.add('mvedit');__qa.selSet('big');__qa.mvBarPos();document.getElementById('mv-tg').click();const a=__qa.edMap(),r=document.getElementById('nd').getBoundingClientRect(),b=document.getElementById('mv-bar').getBoundingClientRect();document.getElementById('mv-tg').click();return[a,b.top>=r.top-2&&b.bottom<=r.bottom+2,__qa.edMap()]})()")
     print('OK tgSwitch' if tg==['mini',True,'big'] else 'NG tgSwitch %s'%tg)
     await pg.mouse.click(bx[0],bx[1]);await pg.wait_for_timeout(700)
-    c=await E("""(()=>{const n=document.getElementById('nd').getBoundingClientRect(),r=document.getElementById('mv-bar').getBoundingClientRect();return{ed:__qa.edMap(),in:r.top>=n.top-2&&r.bottom<=n.bottom+2,tg:document.getElementById('mv-tg').textContent,z:document.querySelectorAll('.ngz').length}})()""")
+    c=await E("""(()=>{const n=document.getElementById('mwrap').getBoundingClientRect(),r=document.getElementById('mv-bar').getBoundingClientRect();return{ed:__qa.edMap(),in:r.top>=n.top-2&&r.bottom<=n.bottom+2,tg:document.getElementById('mv-tg').textContent,z:document.querySelectorAll('.ngz').length}})()""")
     print('OK tapBig' if c['ed']=='big' and c['in'] and '大地図' in c['tg'] and c['z']==1 else 'NG tapBig %s'%c)
     await E("(()=>{const P=__qa.pref();P.mvpos={favq:{x:.1,y:.3}};P.mvposK='p'})()")
     await pg.set_viewport_size({'width':874,'height':402});await pg.wait_for_timeout(600)

@@ -5145,7 +5145,7 @@ function ngDraw(){document.querySelectorAll('.ngz').forEach(e=>e.remove());ngLis
  let ngWas=null;new MutationObserver(()=>{const on=document.body.classList.contains('mvedit');if(on===ngWas)return;ngWas=on;if(!on){if(document.body.classList.contains('ngedit'))document.body.classList.remove('ngedit');const b=$('mv-ng');b&&b.classList.remove('on')}ngDraw()}).observe(document.body,{attributes:true,attributeFilter:['class']});   /* 12/29 クラスが変わるたびに描き直すと止まらなくなるので、移動モードが入/切したときだけ */
  addEventListener('resize',()=>setTimeout(ngDraw,200));
  /* 2画面のときは、選んでいる地図のまん中に帯を出す。移動モード中に地図の空いた所を押すと、その地図を選ぶ */
- window.mvBarPos=()=>{const b=$('mv-bar');if(!b)return;const tg=$('mv-tg');if(!mv2()){b.style.cssText='';if(tg)tg.textContent='';return}const M=edMap(),r=V[M].wrap.getBoundingClientRect();if(tg)tg.textContent=M==='big'?'🗺 大地図':'🗺 小地図';b.style.cssText=`left:${Math.round(r.left+r.width/2)}px;max-width:${Math.round(Math.max(200,r.width-150))}px`;const bh=b.offsetHeight||54,bw=b.offsetWidth||200,cx=r.left+r.width/2,
+ window.mvBarPos=()=>{const b=$('mv-bar');if(!b)return;const tg=$('mv-tg');if(!mv2()){b.style.cssText='';if(tg)tg.textContent='';return}const M=edMap(),r=V[M==='big'?'mini':'big'].wrap.getBoundingClientRect();if(tg)tg.textContent=M==='big'?'🗺 大地図':'🗺 小地図';   /* 12/31 08:41 総司令「小地図のレイアウトを決める時には大地図側に操作パネルを出そう。じゃまだから。逆もね」：帯は選んでいない方の地図に出す */b.style.cssText=`left:${Math.round(r.left+r.width/2)}px;max-width:${Math.round(Math.max(200,r.width-150))}px`;const bh=b.offsetHeight||54,bw=b.offsetWidth||200,cx=r.left+r.width/2,
   M2=[...document.querySelectorAll('.mvok')].filter(e=>e.offsetWidth>0&&getComputedStyle(e).display!=='none').map(e=>e.getBoundingClientRect()),C=[.5,.35,.65,.2,.8].map(f=>Math.max(8,r.top+r.height*f-bh/2)),
   ok=y=>!M2.some(q=>q.left<cx+bw/2&&q.right>cx-bw/2&&q.top<y+bh&&q.bottom>y);b.style.top=Math.round(C.find(ok)??C[0])+'px'};   /* 端に並ぶマークを隠さないよう、幅を細めにして、マークと重ならない高さに */
    /* 地図のまん中に（マークは端に並ぶので、まん中なら隠さない） */
@@ -6560,7 +6560,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612310900',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612310930',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
