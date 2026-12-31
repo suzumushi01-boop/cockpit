@@ -27,6 +27,8 @@ async def main():
     await E("(()=>{const X=__qa.xwu();X.length=0;X.push({id:5,lat:35.60030,lon:139.90060})})()")
     await E("document.getElementById('b-xwr').click()");await pg.wait_for_timeout(1500)
     c=await E("[!document.getElementById('sh-xwr').hidden,document.getElementById('xr-card').textContent,document.querySelectorAll('#xr-cmsg [data-xc]').length]")
+    rot=await E("getComputedStyle(document.getElementById('xr-rot')).display")
+    print('OK noRotForCrossing' if rot=='none' else 'NG noRotForCrossing %s'%rot)
     await E("document.querySelector('#xr-cmsg [data-xc]')&&document.querySelector('#xr-cmsg [data-xc]').click()");await E("__qa.xrOk()")
     o=await E("(()=>{const u=__qa.xwu().find(x=>x.id===5);return[u.ok,Math.abs(u.lat-35.6001)<2e-5,Math.abs(u.lon-139.9004)<2e-5]})()")
     print('OK reviewFlow' if c[0] and '横断歩道' in c[1] and c[2]>=1 and o==[1,True,True] else 'NG reviewFlow %s %s'%(c,o))
