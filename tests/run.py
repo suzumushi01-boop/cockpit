@@ -78,6 +78,7 @@ CASES = [
  ('quota_1231', '保存場所：答え合わせの予報は500KBまで・足りない時は減らして気象の記録を入れる', [r"OK fcvCap", r"ERR \[\]"]),
  ('xwrev_1231', '📍 印の場所の確認（候補→確定）・進行方向の道の上の印だけ知らせる（曲がった先・交わる道の印は言わない）', [r"OK onPath", r"OK noTurnAlert", r"OK xwDir", r"OK rotForCrossing", r"OK reviewFlow", r"OK restore", r"ERR \[\]"]),
  ('atc_0101', '🎧 管制の無線で、9空港の LiveATC のリンクが出る・もう一度押すと隠れる', [r"OK atc", r"ERR \[\]"]),
+ ('pagelock_0101', '移動モードのアイコンを動かしてもページが動かない・ボタンは少しの指ずれで押せる・ページがずれたら戻す', [r"OK mvStop", r"OK btnTap", r"OK unscroll", r"ERR \[\]"]),
  ('sky_1229', '空と路面：雲の高さ・雲底・霧・凍結・雷・突風（声で知らせる）・案内中のルートの天気（6か所）', [r"OK skyNow", r"OK routeWx", r"ERR \[\]"]),
  ('devmode_1229', '開発モード：ガイド・中身を章ごとに整形して見る/探す・設定をJSONで見る（キーは出さない）・ボタン位置を数字で', [r"OK guide", r"OK srcView", r"OK cfgView", r"OK posEdit", r"OK fmt", r"ERR \[\]"]),
  ('mvalign_1229', 'マークを動かすと近い端へ吸い付く・重なるとお団子に並ぶ・整列で全部を端へ等間隔に・置かない場所を避ける', [r"OK snapEdge", r"OK alignAll", r"OK nogo", r"ERR \[\]"]),
