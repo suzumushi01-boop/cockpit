@@ -13,7 +13,8 @@ async def main():
       return await r.abort()
     await pg.route('**/*',route);await pg.goto('https://app/?qa=1');await pg.wait_for_timeout(900)
     r=await pg.evaluate("__qa.layQ()")
-    a,b2,c=r
+    a,b2,c,tt,c2,t2=r
     print('OK swap' if a[0]=='l1' and b2==['p2',0.1,'favq'] and c==['l1',0.7,'b-sat'] else 'NG swap %s'%r)
+    print('OK trainHide' if tt==[True,True,True] and c2 is False and t2 is False else 'NG trainHide %s'%r)
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())

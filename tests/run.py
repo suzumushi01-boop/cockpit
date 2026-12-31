@@ -80,7 +80,7 @@ CASES = [
  ('atc_0101', '🎧 管制の無線で、9空港の LiveATC のリンクが出る・もう一度押すと隠れる', [r"OK atc", r"OK atcMenu", r"ERR \[\]"]),
  ('pagelock_0101', '移動モードのアイコンを動かしてもページが動かない・ボタンは少しの指ずれで押せる・ページがずれたら戻す', [r"OK mvStop", r"OK btnTap", r"OK unscroll", r"OK noDrag", r"ERR \[\]"]),
  ('wide_0101', '道幅の広い道を優先：国道の割合が高く曲がりの少ない道を選ぶ・1.3倍より遅い道は選ばない・設定にある', [r"OK widePick", r"OK notSlow", r"OK chk", r"ERR \[\]"]),
- ('laykey_0101', 'マークの位置と表示・非表示を、縦1・縦2・横1・横2画面ごとに別々に覚えて入れ替える', [r"OK swap", r"ERR \[\]"]),
+ ('laykey_0101', 'マークの位置と表示・非表示を、縦1・縦2・横1・横2画面ごとに別々に覚えて入れ替える', [r"OK swap", r"OK trainHide", r"ERR \[\]"]),
  ('sky_1229', '空と路面：雲の高さ・雲底・霧・凍結・雷・突風（声で知らせる）・案内中のルートの天気（6か所）', [r"OK skyNow", r"OK routeWx", r"ERR \[\]"]),
  ('devmode_1229', '開発モード：ガイド・中身を章ごとに整形して見る/探す・設定をJSONで見る（キーは出さない）・ボタン位置を数字で', [r"OK guide", r"OK srcView", r"OK cfgView", r"OK posEdit", r"OK fmt", r"ERR \[\]"]),
  ('mvalign_1229', 'マークを動かすと近い端へ吸い付く・重なるとお団子に並ぶ・整列で全部を端へ等間隔に・置かない場所を避ける', [r"OK snapEdge", r"OK alignAll", r"OK nogo", r"ERR \[\]"]),
