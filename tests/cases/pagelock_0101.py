@@ -19,5 +19,7 @@ async def main():
     print('OK btnTap' if c is False and d is True else 'NG btnTap %s %s'%(c,d))
     r=await E("(()=>{document.documentElement.style.overflow='auto';document.body.style.width='3000px';scrollTo(80,0);return new Promise(f=>setTimeout(()=>{const v=scrollX;document.documentElement.style.overflow='';document.body.style.width='';f(v)},200))})()")
     print('OK unscroll' if r==0 else 'NG unscroll %s'%r)
+    g=await E("(()=>{const el=document.querySelector('.mvok');const e=new Event('dragstart',{bubbles:true,cancelable:true});el.dispatchEvent(e);const c=new Event('contextmenu',{bubbles:true,cancelable:true});el.dispatchEvent(c);return[e.defaultPrevented,c.defaultPrevented,getComputedStyle(el).webkitUserSelect||getComputedStyle(el).userSelect]})()")
+    print('OK noDrag' if g[0] and g[1] and g[2]=='none' else 'NG noDrag %s'%g)
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())
