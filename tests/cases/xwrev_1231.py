@@ -30,5 +30,9 @@ async def main():
     await E("document.querySelector('#xr-cmsg [data-xc]')&&document.querySelector('#xr-cmsg [data-xc]').click()");await E("__qa.xrOk()")
     o=await E("(()=>{const u=__qa.xwu().find(x=>x.id===5);return[u.ok,Math.abs(u.lat-35.6001)<2e-5,Math.abs(u.lon-139.9004)<2e-5]})()")
     print('OK reviewFlow' if c[0] and '横断歩道' in c[1] and c[2]>=1 and o==[1,True,True] else 'NG reviewFlow %s %s'%(c,o))
+    # 12/31 18:24「マークも消えてしまった。ボタンで復活」：消しても「↩ 全部戻す」で戻る・確かめる前の場所に戻せる・住所の行
+    z=await E("""(()=>{const X=__qa.xwu();const n0=X.length;document.getElementById('xr-only').checked=false;document.getElementById('xr-only').dispatchEvent(new Event('change'));const has=!!document.getElementById('xr-undo1'),addr=!!document.getElementById('xr-addr');
+      const d=document.getElementById('xr-del');d.click();d.click();const n1=__qa.xwu().length;const r=document.getElementById('xr-restore');r.click();r.click();return[n0,n1,__qa.xwu().length,has,addr]})()""")
+    print('OK restore' if z[1]==z[0]-1 and z[2]==z[0] and z[3] and z[4] else 'NG restore %s'%z)
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())
