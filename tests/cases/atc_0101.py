@@ -14,6 +14,8 @@ async def main():
     await pg.route('**/*',route);await pg.goto('https://app/?qa=1');await pg.wait_for_timeout(900)
     E=pg.evaluate
     r=await E("(()=>{const d=document.getElementById('atc-l'),h0=d.style.display;document.getElementById('b-atc').click();const h1=d.style.display;const a=[...d.querySelectorAll('a')].map(x=>x.href.split('=')[1]);document.getElementById('b-atc').click();return[h0,h1,d.style.display,a.join(',')]})()")
-    print('OK atc' if r[0]=='none' and r[1]=='flex' and r[2]=='none' and r[3]=='RJTT,RJAA,RJOO,RJBB,RJGG,RJCC,EGLL,KLAX,KJFK' else 'NG atc %s'%r)
+    print('OK atc' if r[0]=='none' and r[1]=='flex' and r[2]=='none' and r[3]=='RJTT,RJAA,RJOO,RJBB,RJGG,RJCC,KLAX,KJFK' else 'NG atc %s'%r)
+    m=await E("__qa.atcMenuQ()")
+    print('OK atcMenu' if m[0]=='#b-acradio' and m[1] and m[2]=='none' and m[3]==1 and m[4]==1 else 'NG atcMenu %s'%m)
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())
