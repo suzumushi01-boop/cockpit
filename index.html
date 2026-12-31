@@ -674,6 +674,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
  <div class="rrow" id="xr-bases"><button data-xb="esri">航空写真</button><button data-xb="gsi">航空写真（地理院）</button><button data-xb="std">地図</button><button data-xb="osm">OSM</button></div>
  <div class="rrow" id="xr-rot" hidden><button data-xr="-15">⟲ 15°</button><button data-xr="15">⟳ 15°</button><button data-xr="180">⇅ 反対向き</button></div>
  <div class="rrow"><button id="xr-prev">◀ 前</button><button id="xr-ok" class="on">✔ ここで確定</button><button id="xr-next">次 ▶</button><button id="xr-del">🗑 消す</button></div>
+ <div class="rrow"><button id="xr-restore">↩ 今日の確認を始める前の印に全部戻す</button></div>
  <p class="hint">地図を指で動かして、まん中の印を本当の場所（横断歩道の縞・一時停止の線）に合わせてね。白い点線の丸が今の登録の場所、番号は地図のデータからの候補（押すとそこへ）。一時停止は ▲ が止まる向き</p></div></div>
 <div class="sheet" id="sh-mbtn" hidden><div class="shin"><header><b>地図の上のボタン</b><button data-close>閉じる</button></header>
  <label class="chk"><input type="checkbox" id="mb-all">ぜんぶ出す（外すとまとめて隠す・🙈と同じ）</label>
@@ -1477,7 +1478,10 @@ $('xr-bases').addEventListener('click',e=>{const b=e.target.closest('[data-xb]')
 $('xr-rot').addEventListener('click',e=>{const b=e.target.closest('[data-xr]');if(!b||XR.h==null)return;XR.h=(XR.h+ +b.dataset.xr+360)%360;xrArrow()});
 $('xr-prev').addEventListener('click',()=>{if(XR.i>0){XR.i--;xrShow()}});
 $('xr-next').addEventListener('click',()=>{if(XR.i<XR.list.length-1){XR.i++;xrShow()}});
-$('xr-ok').addEventListener('click',()=>xrOk());
+$('xr-ok').addEventListener('click',()=>{try{xrOk()}catch(e){try{dlAdd('auto','📍確認でエラー：'+String(e&&e.message||e))}catch(_){}msg('うまく確定できませんでした（記録しました）')}});
+/* 12/31 18:24 総司令「固まってしまった。横断歩道マークも消えてしまった。ボタンで復活させられるように」：確認を始めた時の印を丸ごと覚えておき（12時間に1回）、このボタンで戻す（2度押し） */
+$('xr-restore').addEventListener('click',()=>{let B=null;try{B=JSON.parse(localStorage.getItem('cockpitnav-xwu-bak')||'null')}catch(e){}if(!B||!Array.isArray(B.x)){msg('戻せる控えがありません');return}if(Date.now()-(xrOk.rc||0)>3000){xrOk.rc=Date.now();const d=new Date(B.t);msg(`もう一度押すと、${d.getMonth()+1}/${d.getDate()} ${fmtT(B.t)} の印（${B.x.length}件）に戻します`);return}
+ const ids=new Set(B.x.map(u=>String(u.id)));for(const u of XWU)if(!ids.has(String(u.id))&&u.id>B.t)B.x.push(u);try{const T=(pref.tomb&&pref.tomb.xwu)||{};let n=0;for(const u of B.x)if(T[String(u.id)]||!XWU.some(x=>String(x.id)===String(u.id)))u.id=Date.now()*10+(n++);}catch(e){}XWU=B.x;xwuSave();   /* 消えた印は新しい番号で戻す（ほかの端末の「消した」記録に消されないように） */XR.i=0;xrBuild();xrShow();msg(`↩ 印を ${XWU.length}件に戻しました`)});
 $('xr-del').addEventListener('click',()=>{const u=XR.list[XR.i];if(!u)return;if(Date.now()-(xrOk.dc||0)>3000){xrOk.dc=Date.now();msg('もう一度押すと、この印を消します');return}xwuDel(u);xrBuild();xrShow();msg('🗑 消しました')});
 $('b-ico').addEventListener('click',()=>{icoTab=sel==='mini'?'mini':'big';icoUi();openSh('sh-ico')});
 $('ico-tab').addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(!b)return;icoTab=b.dataset.it;icoUi()});
@@ -4314,7 +4318,9 @@ function replaceData(d){if(!d||d.app!=='cockpit-nav')return false;const ok=p=>Ar
  try{dpMerge(d.dpush);setTimeout(dpCheck,500)}catch(e){}
  try{rsmMerge(d.rsm)}catch(e){}
  if(Array.isArray(d.tlog)){const M=new Map(tlAll().map(r=>[String(r.id),r]));for(const r of d.tlog)if(r&&r.id!=null&&r.k&&isFinite(r.t)&&isFinite(r.m)&&!M.has(String(r.id)))M.set(String(r.id),r);tlPut([...M.values()])}
- if(Array.isArray(d.xwu)){const tx=(d.tomb&&d.tomb.xwu)||{},have=new Set(XWU.map(u=>String(u.id)));for(const u of d.xwu)if(u&&u.id!=null&&isFinite(u.lat)&&isFinite(u.lon)&&!have.has(String(u.id)))XWU.push({id:+u.id,lat:+u.lat,lon:+u.lon,...(u.m?{m:1}:{}),...(u.s?{s:1}:{}),...(isFinite(u.h)?{h:+u.h}:{})});XWU=XWU.filter(u=>!tx[String(u.id)]);try{localStorage.setItem(XUK,JSON.stringify(XWU))}catch(e){}try{xwDraw()}catch(e){}}
+ if(Array.isArray(d.xwu)){const tx=(d.tomb&&d.tomb.xwu)||{},have=new Set(XWU.map(u=>String(u.id)));for(const u of d.xwu)if(u&&u.id!=null&&isFinite(u.lat)&&isFinite(u.lon)&&!have.has(String(u.id)))XWU.push({id:+u.id,lat:+u.lat,lon:+u.lon,...(u.m?{m:1}:{}),...(u.s?{s:1}:{}),...(isFinite(u.h)?{h:+u.h}:{}),...(u.ok?{ok:1,okAt:+u.okAt||0}:{})});
+  /* 12/31 ほかの端末で確かめて動かした印は、新しい方（okAt）の場所・向きにそろえる */for(const r of d.xwu){if(!r||!r.ok||!isFinite(r.lat))continue;const l=XWU.find(x=>String(x.id)===String(r.id));if(l&&(+r.okAt||0)>(+l.okAt||0)){l.lat=+r.lat;l.lon=+r.lon;if(isFinite(r.h))l.h=+r.h;l.ok=1;l.okAt=+r.okAt||Date.now()}}
+  XWU=XWU.filter(u=>!tx[String(u.id)]);try{localStorage.setItem(XUK,JSON.stringify(XWU))}catch(e){}try{xwDraw()}catch(e){}}
  if(Array.isArray(d.routes))routes=d.routes.filter(r=>r&&ok(r.pts)).map(r=>({id:+r.id,name:String(r.name||'裏道').slice(0,30),pts:r.pts.map(q=>[+q[0],+q[1]]),dist:+r.dist||lenOf(r.pts),created:+r.created||Date.now(),memo:String(r.memo||'').slice(0,200),bands:Array.isArray(r.bands)?r.bands.filter(b=>BANDS.includes(b)):[],runs:Array.isArray(r.runs)?r.runs.filter(z=>z&&isFinite(z.dur)):[],elev:Array.isArray(r.elev)?r.elev:undefined}));
  if(Array.isArray(d.favs))favs=d.favs.filter(f=>f&&isFinite(f.lat)&&isFinite(f.lon)).map(f=>({id:+f.id,name:String(f.name||'地点').slice(0,30),lat:+f.lat,lon:+f.lon,cat:Math.max(0,Math.min(9,+f.cat||0)),addr:String(f.addr||'').slice(0,60),...(f.tel?{tel:String(f.tel).slice(0,20)}:{}),...(f.memo?{memo:String(f.memo).slice(0,200)}:{})}));
  if(Array.isArray(d.cats)&&d.cats.length===10)pref.cats=d.cats.map((c,i)=>String(c||CDEF[i]).slice(0,10));keysIn(d);
@@ -5388,15 +5394,18 @@ function xrHome(){const H=favs.filter(f=>f.cat===0);return H.length?[H[0].lat,H[
 function xrBuild(){const h=xrHome();XR.list=XWU.filter(u=>!u.m&&(!XR.only||!u.ok)).slice().sort((a,b)=>h?map.distance(h,[a.lat,a.lon])-map.distance(h,[b.lat,b.lon]):0);if(XR.i>=XR.list.length)XR.i=Math.max(0,XR.list.length-1)}
 const XR_B={esri:['航空写真','https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',19,'Esri, Maxar, Earthstar Geographics'],gsi:['航空写真（地理院）','https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',18,'国土地理院'],std:['地図（地理院）','https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',18,'国土地理院'],osm:['OSM','https://tile.openstreetmap.org/{z}/{x}/{y}.png',19,'© OpenStreetMap']};
 function xrBase(k){XR.bk=k;if(XR.base)XR.m.removeLayer(XR.base);const b=XR_B[k];XR.base=L.tileLayer(b[1],{maxNativeZoom:b[2],maxZoom:21,attribution:b[3]}).addTo(XR.m);document.querySelectorAll('#xr-bases [data-xb]').forEach(x=>x.classList.toggle('on',x.dataset.xb===k))}
-function xrOpen(){xrBuild();openSh('sh-xwr');setTimeout(()=>{if(!XR.m){XR.m=L.map('xr-map',{zoomControl:true,attributionControl:true,maxZoom:21,zoomSnap:.5});xrBase('esri');XR.cand=L.layerGroup().addTo(XR.m);XR.m.on('move',()=>xrArrow())}else XR.m.invalidateSize();xrShow()},120)}
+function xrBak(){try{const B=JSON.parse(localStorage.getItem('cockpitnav-xwu-bak')||'null');if(!B||Date.now()-B.t>12*3600e3)localStorage.setItem('cockpitnav-xwu-bak',JSON.stringify({t:Date.now(),x:XWU}))}catch(e){}}
+function xrOpen(){xrBak();xrBuild();openSh('sh-xwr');setTimeout(()=>{if(!XR.m){XR.m=L.map('xr-map',{zoomControl:true,attributionControl:true,maxZoom:21,zoomSnap:.5});xrBase('esri');XR.cand=L.layerGroup().addTo(XR.m);XR.m.on('move',()=>xrArrow());XR.m.on('moveend',()=>{clearTimeout(XR.at);XR.at=setTimeout(()=>{const u=XR.list[XR.i],e=$('xr-addr');if(!u||!e)return;const c=XR.m.getCenter();if(map.distance([u.lat,u.lon],[c.lat,c.lng])<3)return;frAddrOf([c.lat,c.lng]).then(a=>{if(e.isConnected)e.textContent='📍 十字の場所：'+(a||'住所が分かりません')}).catch(()=>{})},700)})}else XR.m.invalidateSize();xrShow()},120)}
 function xrArrow(){const u=XR.list[XR.i],a=$('xr-arrow');if(!u||!u.s||XR.h==null){a.hidden=true;return}a.hidden=false;a.style.transform=`translate(-50%,-50%) rotate(${XR.h}deg)`}
 function xrShow(){const u=XR.list[XR.i],c=$('xr-card');XR.cand&&XR.cand.clearLayers();if(XR.ghost){XR.m.removeLayer(XR.ghost);XR.ghost=null}
  const all=XWU.filter(x=>!x.m),okn=all.filter(x=>x.ok).length;$('xr-cnt').textContent=`確定 ${okn} ／ 全部 ${all.length}`;
- if(!u){c.innerHTML=`<b>${XR.only?'確かめていない印はありません 🎉':'印がありません'}</b>`;$('xr-cross').textContent='＋';$('xr-arrow').hidden=true;return}
+ if(!u){c.innerHTML=`<b>${XR.only?'確かめていない印はありません 🎉（「まだ確かめていない印だけ」を外すと、確定した印も見直せます）':'印がありません'}</b>`;$('xr-cross').textContent='—';$('xr-arrow').hidden=true;return}
  const h=xrHome(),d=h?map.distance(h,[u.lat,u.lon]):null,dt=new Date(u.id);XR.h=u.s?(u.h!=null?u.h:0):null;
- c.innerHTML=`<b>${u.s?'🛑 一時停止':'🚸 信号のない横断歩道'}</b>　${XR.i+1}/${XR.list.length}<br><small>${h?'自宅から '+(d<1000?Math.round(d)+'m':(d/1000).toFixed(1)+'km')+'・':''}登録 ${dt.getMonth()+1}/${dt.getDate()}${u.ok?'・✔ 確定済み':'・まだ確かめていない'}${u.s?'・向き '+Math.round(XR.h)+'°':''}</small><br><small id="xr-cmsg">候補を探しています…</small>`;
+ c.innerHTML=`<b>${u.s?'🛑 一時停止':'🚸 信号のない横断歩道'}</b>　${XR.i+1}/${XR.list.length}<br><small>${h?'自宅から '+(d<1000?Math.round(d)+'m':(d/1000).toFixed(1)+'km')+'・':''}登録 ${dt.getMonth()+1}/${dt.getDate()}${u.ok?'・✔ 確定済み':'・まだ確かめていない'}${u.s?'・向き '+Math.round(XR.h)+'°':''}</small><br><small id="xr-addr">📍 住所を調べています…</small><br><small id="xr-cmsg">候補を探しています…</small>`+(u.o0?`<br><button id="xr-undo1">↩ 確かめる前の場所に戻す</button>`:'');
+ const uid=u.id;frAddrOf([u.lat,u.lon]).then(a=>{const e=$('xr-addr');if(e&&XR.list[XR.i]&&XR.list[XR.i].id===uid)e.textContent='📍 '+(a||'住所が分かりません')}).catch(()=>{});
+ const ub=$('xr-undo1');if(ub)ub.addEventListener('click',()=>{const o=XWU.find(x=>x.id===uid);if(!o||!o.o0)return;o.lat=o.o0[0];o.lon=o.o0[1];if(o.o0[2]!=null)o.h=o.o0[2];delete o.ok;delete o.okAt;delete o.o0;xwuSave();msg('↩ 確かめる前の場所に戻しました');xrBuild();xrShow()});
  $('xr-cross').textContent=u.s?'🛑':'🚸';$('xr-rot').hidden=!u.s;
- XR.m.setView([u.lat,u.lon],20,{animate:false});XR.ghost=L.circleMarker([u.lat,u.lon],{radius:7,color:'#fff',weight:2,dashArray:'3 3',fillOpacity:0,interactive:false}).addTo(XR.m);xrArrow();xrCand(u)}
+ XR.m.invalidateSize();XR.m.setView([u.lat,u.lon],20,{animate:false});XR.ghost=L.circleMarker([u.lat,u.lon],{radius:7,color:'#fff',weight:2,dashArray:'3 3',fillOpacity:0,interactive:false}).addTo(XR.m);xrArrow();xrCand(u)}
 async function xrCand(u){const id=u.id,R=70,q=`[out:json][timeout:20];(node["highway"="crossing"](around:${R},${u.lat},${u.lon});way["footway"="crossing"](around:${R},${u.lat},${u.lon});node["highway"="stop"](around:${R},${u.lat},${u.lon});way["highway"~"^(primary|secondary|tertiary|unclassified|residential|living_street|service|trunk)$"](around:${R},${u.lat},${u.lon}););out geom tags;`;
  let j=null;try{j=await(await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q))).json()}catch(e){}
  const cur=XR.list[XR.i];if(!cur||cur.id!==id)return;const C=[],me=[u.lat,u.lon];
@@ -5410,7 +5419,7 @@ async function xrCand(u){const id=u.id,R=70,q=`[out:json][timeout:20];(node["hig
  U.forEach((c,i)=>L.marker(c.p,{icon:L.divIcon({className:'',iconSize:null,html:`<span class="xrc">${i+1}</span>`})}).on('click',()=>{XR.m.setView(c.p,XR.m.getZoom(),{animate:false});msg(`候補${i+1}（${c.w}）に合わせました。確かめて「✔ ここで確定」`)}).addTo(XR.cand));
  const m=$('xr-cmsg');if(m)m.innerHTML=U.length?'候補：'+U.map((c,i)=>`<button data-xc="${i}">${i+1}．${c.w}（${Math.round(c.d)}m）</button>`).join(' '):(j?'地図のデータに候補はありません。写真を見て十字を合わせてね':'候補を取れませんでした（通信）。写真を見て十字を合わせてね');
  m&&m.querySelectorAll('[data-xc]').forEach(b=>b.addEventListener('click',()=>{const c=U[+b.dataset.xc];XR.m.setView(c.p,XR.m.getZoom(),{animate:false})}))}
-function xrOk(){const u=XR.list[XR.i];if(!u)return;const c=XR.m.getCenter(),mv=Math.round(map.distance([u.lat,u.lon],[c.lat,c.lng]));const o=XWU.find(x=>x.id===u.id);if(!o)return;o.lat=+c.lat.toFixed(6);o.lon=+c.lng.toFixed(6);if(o.s&&XR.h!=null)o.h=Math.round((XR.h+360)%360);o.ok=1;o.okAt=Date.now();xwuSave();msg(`✔ 確定しました（${mv}m 動かしました）`);if(XR.only){xrBuild()}else XR.i++;xrShow()}
+function xrOk(){const u=XR.list[XR.i];if(!u)return;const c=XR.m.getCenter(),mv=Math.round(map.distance([u.lat,u.lon],[c.lat,c.lng]));const o=XWU.find(x=>x.id===u.id);if(!o)return;if(!o.o0)o.o0=[o.lat,o.lon,o.h!=null?o.h:null];o.lat=+c.lat.toFixed(6);o.lon=+c.lng.toFixed(6);if(o.s&&XR.h!=null)o.h=Math.round((XR.h+360)%360);o.ok=1;o.okAt=Date.now();xwuSave();msg(`✔ 確定しました（${mv}m 動かしました）`);if(XR.only){xrBuild()}else XR.i++;xrShow()}
 /* ---------- 進行方向の印だけ知らせる（同じ 16:30「進行方向にある時だけにアラートを出すよう、くれぐれも用心深く…曲がった先にあるポイントを間違えて出すのが信頼を無くしてしまう」）
    案内していない時：いま走っている道（OSM・道の判定と同じ RIH）から12m以内の印か、その道にそのままつながり（3m以内）向きが30°以内の道の上の印だけ。曲がった先の道・並んで走る道・交わる道の印は言わない。
    道の情報が無い時は、前より狭い扇（横のずれ8m）にする */
@@ -6627,7 +6636,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202612311700',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202612311830',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
