@@ -22,7 +22,7 @@
    LAYOUT: 横置きは PFD | ND の2画面、縦置きは PFD の下に ND。下端に操作ボタン */
 :root{color-scheme:dark;--pn:#0b1016;--ln:#26313d;--w:#eef3f6;--g:#3be36a;--m:#ff4fd8;--c:#39d0ff;--a:#ffb02e}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none;background:#000}/* 2027-01-01 総司令「相変わらずひどい（画面ごと指についてくる）」：長押しで iPhone が画面の写しを持ち上げる「ドラッグ」や、長押しメニュー・文字選択を、入力欄以外では起こさない */html,body,body *{-webkit-touch-callout:none;-webkit-user-drag:none}body *:not(input):not(textarea):not(select):not([contenteditable]){-webkit-user-select:none;user-select:none}body.mvedit .mvok,body.mvedit .zbx,body.mvedit .ngz{touch-action:none}#ultra{position:fixed;inset:0;z-index:5000;background:#000;color:#8a1010;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;font-family:'B612',sans-serif}#ultra[hidden]{display:none}body.ultra:not(.ulpeek)>*:not(#ultra){visibility:hidden}body.ultra *{animation:none!important;transition:none!important}.ul-t{font:700 64px 'B612 Mono',monospace;color:#a01818}.ul-i{font-size:18px;line-height:1.6;white-space:pre-line;color:#b02020}.ul-b{display:flex;flex-direction:column;gap:10px;width:min(90vw,360px)}.ul-b button{min-height:56px;background:#000;color:#c02828;border:2px solid #400;border-radius:14px;font:700 18px 'B612',sans-serif}.ul-n{font-size:12px;color:#5a0c0c}body.ultra.ulpeek #ultra{display:none}body #mic,body #b-mute{z-index:700}.mvok.crowd,.crowd{z-index:600!important;opacity:.5}#sh-fab{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(14px,calc(env(safe-area-inset-bottom) + 8px));z-index:3000;min-width:96px;min-height:52px;padding:0 16px;border-radius:26px;border:2px solid var(--c);background:#0b1016f2;color:var(--c);font:700 17px 'B612',sans-serif;box-shadow:0 0 16px #000c}
+html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none;background:#000}/* 2027-01-01 総司令「相変わらずひどい（画面ごと指についてくる）」：長押しで iPhone が画面の写しを持ち上げる「ドラッグ」や、長押しメニュー・文字選択を、入力欄以外では起こさない */html,body,body *{-webkit-touch-callout:none;-webkit-user-drag:none}body *:not(input):not(textarea):not(select):not([contenteditable]){-webkit-user-select:none;user-select:none}body.mvedit .mvok,body.mvedit .zbx,body.mvedit .ngz{touch-action:none}#ultra{position:fixed;inset:0;z-index:5000;background:#000;color:#8a1010;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;font-family:'B612',sans-serif}#ultra[hidden]{display:none}body.ultra:not(.ulpeek)>*:not(#ultra){visibility:hidden}body.ultra *{animation:none!important;transition:none!important}.ul-t{font:700 64px 'B612 Mono',monospace;color:#a01818}.ul-i{font-size:18px;line-height:1.6;white-space:pre-line;color:#b02020}.ul-b{display:flex;flex-direction:column;gap:10px;width:min(90vw,360px)}.ul-b button{min-height:56px;background:#000;color:#c02828;border:2px solid #400;border-radius:14px;font:700 18px 'B612',sans-serif}.ul-n{font-size:12px;color:#5a0c0c}body.ultra.ulpeek #ultra{display:none}body #mic,body #b-mute{z-index:700}.mvok.crowd,.crowd{z-index:600!important;opacity:.5}#sh-rs .rs-go{position:sticky;bottom:0;z-index:3;background:#0b1016f5;padding:8px 0 max(8px,env(safe-area-inset-bottom));margin-top:8px;box-shadow:0 -8px 14px #0b1016}#sh-fab{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(14px,calc(env(safe-area-inset-bottom) + 8px));z-index:3000;min-width:96px;min-height:52px;padding:0 16px;border-radius:26px;border:2px solid var(--c);background:#0b1016f2;color:var(--c);font:700 17px 'B612',sans-serif;box-shadow:0 0 16px #000c}
 body{margin:0;background:#000;color:var(--w);font:15px/1.4 'B612',system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .mono{font-family:'B612 Mono',ui-monospace,monospace}
 #ck{display:grid;position:fixed;inset:0;width:100%;height:100vh;height:100dvh;overflow:hidden;gap:6px;grid-template:"ann ann" auto "pfd nd" minmax(0,1fr) "bar bar" auto/minmax(160px,var(--cP,40%)) minmax(0,1fr);
@@ -1471,7 +1471,7 @@ function mbUi(){const pf=!!pref.btnProf,tab=pf?(mbTab||btnProfNow()):null;const 
 $('mb-all').addEventListener('change',e=>{pref.btnAllOff=!e.target.checked;save();oriUi()});
 $('b-mbtn').addEventListener('click',()=>{mbUi();openSh('sh-mbtn')});
 /* 12/31 総司令「各設定画面で設定した後、閉じるのボタンがいつも見えるように」：画面（sheet）が開いている間は、右下にいつも「✕ 閉じる」を出す（下までスクロールしても押せる）。押すと一番上の画面の「閉じる」を押したのと同じ */
-{const fab=$('sh-fab');const top=()=>[...document.querySelectorAll('.sheet')].filter(x=>!x.hidden&&getComputedStyle(x).display!=='none').pop();setInterval(()=>{const t=top();fab.hidden=!t},400);fab.addEventListener('click',e=>{e.stopPropagation();const t=top();if(!t)return;/* 2027-01-02 総司令「ナビを中止するボタンが消えた」：ルート検索結果は「閉じる」が data-close でなく #rs-x なので、この ✕ では画面だけ隠れて、地図の候補の道が残っていた（案内していないのに道が出たまま）。見出しの閉じるボタンも押す */const c=t.querySelector('[data-close]')||t.querySelector('header button');if(c)c.click();else t.hidden=true;fab.hidden=!top()})}
+{const fab=$('sh-fab');const top=()=>[...document.querySelectorAll('.sheet')].filter(x=>!x.hidden&&getComputedStyle(x).display!=='none').pop();setInterval(()=>{const t=top();fab.hidden=!t||t.id==='sh-rs'},400);   /* 2027-01-02 ルート検索結果は「ルート案内開始」を下に固定したので、✕ は重ねない（見出しの「閉じる」で閉じる） */fab.addEventListener('click',e=>{e.stopPropagation();const t=top();if(!t)return;/* 2027-01-02 総司令「ナビを中止するボタンが消えた」：ルート検索結果は「閉じる」が data-close でなく #rs-x なので、この ✕ では画面だけ隠れて、地図の候補の道が残っていた（案内していないのに道が出たまま）。見出しの閉じるボタンも押す */const c=t.querySelector('[data-close]')||t.querySelector('header button');if(c)c.click();else t.hidden=true;fab.hidden=!top()})}
 /* 12/31 総司令「地図のスクロールやボタンを移動させる時に地図全体が指についてきてしまう」：スクロールできる所（設定の画面・メニューの帯など）と地図の操作以外では、ページ全体が指で動かないようにする */
 /* 12/31 04:09 総司令「右下の閉じるを押しても無反応」：指が少しでも動くと touchmove を止めていたため、iPhone がボタンの「押した」を取り消していた。指が12px以上動いてから止める */
 /* ページそのものが動いてしまったら、すぐ元に戻す（念のため） */
@@ -3988,6 +3988,11 @@ const RMI=[['voice','🎙','声で操作'],['q','🔎','探す'],['fav','⭐','�
 /* 2026-12-29 総司令「縦2画面で大地図の🛰️が ⏫＋−⏬ の下に隠れて押せない（375×812・402×874）。MENU と同じように重ならない所へ自動でずらして」：🛰️（大・小）も同じしくみで先にずらしてから MENU */
 /* 2026-12-31 総司令（検査用の画面で確認）「🔄・🛣 が ⏫＋−⏬ の下に隠れる」「案内カードの上に 🙈・🧭・🛰️ が乗って字が読めない」「iPad 横2画面で案内中止の ✕ が 🙈・🧭 に隠れる」：
    🔄（b-rr）と 🛣（b-hwsw）も同じしくみでずらす。案内カード（navc）と ✕（gd-x）も「よける物」に入れ、カードや ✕ に重なっている大地図のボタンは、カードの外へずらす（場所の記録は変えない） */
+/* 2027-01-02 総司令「ギクシャクした動きが増えてきて嫌」：重なりよけ（rmNudge）を1.5秒ごとに毎回、全部のボタンの位置を測り直していた（1回で何十回も画面の並べ直しが起きる）。
+   画面の大きさ・向き・ボタンの出し隠し・置き場所・案内の札が変わったときだけ測り直す。変わっていなければ何もしない */
+let rmSig='';function rmSigNow(){const p=[innerWidth,innerHeight,document.body.className];for(const id of['navc','gd-x','wxtab','trchip','mic','b-mute']){const e=$(id);p.push(e?(e.hidden?0:1)+':'+(e.style.cssText||'').replace(/translate:[^;]*;?/,''):'-')}
+ document.querySelectorAll('.mvok,.mbtn').forEach(b=>p.push((b.id||'')+(b.hidden?'h':'')+(b.style.display||'')+(b.style.left||'')+(b.style.top||'')+(b.style.right||'')+(b.style.bottom||'')+(b.classList.contains('mvoff')?'o':'')));return p.join('|')}
+function rmNudgeMaybe(){const g=rmSigNow();if(g===rmSig)return;rmSig=g;rmNudge()}
 function rmNudge(){const L=['b-sat','b-satm','b-hwsw','b-rr','b-out','b-xwq','b-stq','b-rmenu','b-rmenum'];
  /* 12/31 前の回のずらしが残ったまま次を決めると、ボタンが行ったり来たりして重なる時があった。まず全部を元の位置に戻してから、順にずらす */
  try{L.forEach(id=>{const b=$(id);if(b){b.style.marginTop='0px';b.style.marginLeft='0px';b.style.translate=''}});document.querySelectorAll('.mvok').forEach(b=>{if(b.style.translate){b.style.translate=''}})}catch(e){}
@@ -4001,7 +4006,7 @@ function nudgeEl(b){if(!b||b.offsetParent===null)return;b.style.marginTop='0px';
  const toR=R0.left>P.left+P.width/2?-1:1;   /* 右側にあるボタンは左へ（画面の外へ出さない） */
  for(const[dy,dx0]of C){const dx=dx0*toR;if(R0.top+dy<P.top+4||R0.bottom+dy>P.bottom-4||R0.right+dx>P.right-4||R0.left+dx<P.left+4)continue;if(!hit(dy,dx)){b.style.translate=dx||dy?dx+'px '+dy+'px':'';return}}
  /* どこにも空きが無い時は、このボタンを下に回して、🔊・🎤 など元からあるボタンを押せるままにする */b.classList.add('crowd')}
-addEventListener('resize',()=>setTimeout(rmNudge,200));setInterval(rmNudge,1500);setTimeout(rmNudge,800);
+addEventListener('resize',()=>setTimeout(()=>{rmSig='';rmNudgeMaybe()},200));setInterval(rmNudgeMaybe,1500);setTimeout(rmNudge,800);
 function rmOpen(){const m=$('rmenu');m.classList.remove('drive');$('rmd-stop').hidden=!(typeof guide!=='undefined'&&guide);m.hidden=false}
 function rmGo(k){$('rmenu').hidden=true;const dest=f=>{renderDest();$('sh-dest').hidden=false;setTimeout(f,60)};
  switch(k){case'x':return;
@@ -6822,7 +6827,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202701020300',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202701020400',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
