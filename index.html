@@ -4388,17 +4388,17 @@ menuBuild();
    右（縦向きは下）のバー：地図／ルート／記録／交通情報／そのほか。地図の上：検索・レイヤー・拡大縮小と方位・現在地・モード。
    元のボタンは消さずに隠すだけで、押すと元のボタンを押したのと同じ動きにする（機能は1つも減らない） ---------- */
 const NVMN={car:'🚗 クルマ',walk:'🚶 徒歩',train:'🚃 鉄道',radio:'📻 ラジオ',fish:'🎣 釣り',mtn:'⛰ 登山'};
-const nvOn=()=>pref.nv===true||(pref.nv!==false&&!/[?&]qa=1/.test(location.search));   /* 自動検査（?qa=1）は前の画面のまま。かんたん画面の検査は pref.nv=true で */
+const nvOn=()=>pref.nv===true||(pref.nv!==false&&!navigator.webdriver);   /* 自動検査（ブラウザを機械で動かすとき）は前の画面のまま。かんたん画面の検査は pref.nv=true で */
 function nvApply(){const on=nvOn();document.body.classList.toggle('nv',on);setTimeout(()=>{try{size()}catch(e){}try{splitPos()}catch(e){}},60);setTimeout(()=>{try{size()}catch(e){}},400)}
 {const nd=$('nd'),mk=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();const e=t.content.firstChild;nd.appendChild(e);return e};
  const I={srch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>',
   lay:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
   loc:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 3L3 10.5l7.5 2.5L13 21z"/></svg>'};
- mk(`<button type="button" id="nv-srch" class="nvf mvok" aria-label="目的地を探す">${I.srch}</button>`);
- mk(`<button type="button" id="nv-lay" class="nvf mvok" aria-label="地図の表示（レイヤー・飛行機・雨雲など）">${I.lay}</button>`);
- mk(`<button type="button" id="nv-loc" class="nvf mvok" aria-label="現在地に戻す">${I.loc}</button>`);
- mk(`<div id="nv-zm" class="nvf mvok"><button type="button" id="nv-n" aria-label="地図の向き（北が上／進行方向が上）"><span>N</span><i></i><small>北が上</small></button><button type="button" id="nv-zi" aria-label="拡大（詳しく）">＋</button><button type="button" id="nv-zo" aria-label="縮小（広く）">－</button></div>`);
- mk(`<button type="button" id="nvmode" class="mvok" aria-label="モードを選ぶ">🚗 クルマ ▾</button>`);
+ mk(`<button type="button" id="nv-srch" class="nvf" aria-label="目的地を探す">${I.srch}</button>`);
+ mk(`<button type="button" id="nv-lay" class="nvf" aria-label="地図の表示（レイヤー・飛行機・雨雲など）">${I.lay}</button>`);
+ mk(`<button type="button" id="nv-loc" class="nvf" aria-label="現在地に戻す">${I.loc}</button>`);
+ mk(`<div id="nv-zm" class="nvf"><button type="button" id="nv-n" aria-label="地図の向き（北が上／進行方向が上）"><span>N</span><i></i><small>北が上</small></button><button type="button" id="nv-zi" aria-label="拡大（詳しく）">＋</button><button type="button" id="nv-zo" aria-label="縮小（広く）">－</button></div>`);
+ mk(`<button type="button" id="nvmode" class="nvmd0" aria-label="モードを選ぶ">🚗 クルマ ▾</button>`);
  ['nv-srch','nv-lay','nv-loc','nv-zm','nvmode'].forEach(id=>['pointerdown','touchstart','mousedown','dblclick'].forEach(n=>$(id).addEventListener(n,e=>e.stopPropagation())))}
 const nvBig=()=>{try{if(sel!=='big'){sel='big';syncBar()}}catch(e){}};
 const nvZ=d=>{nvBig();const b=$('zbx-big')&&$('zbx-big').querySelector(`[data-zd="${d}"]`);if(b)b.click()};
@@ -6946,7 +6946,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202701020850',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202701020930',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
