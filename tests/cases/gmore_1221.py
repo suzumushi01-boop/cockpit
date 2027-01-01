@@ -1,3 +1,4 @@
+# 2027-01-01 無料枠の月は、アプリと同じ太平洋時間の今月にする（決め打ちの 2026-12 だと月が替わると落ちる）
 import os,asyncio,json
 # 2026-12-21 総司令「これらにチャレンジしてみよう」：Roads・Isochrones・Geocoding・Map Tiles（オンオフ）・Street View・Aerial View・Air Quality・Pollen・Time Zone
 from playwright.async_api import async_playwright
@@ -13,7 +14,7 @@ async def run(p,seed,url='https://app/?qa=1'):
     u=r.request.url;h={'Access-Control-Allow-Origin':'*','Access-Control-Expose-Headers':'X-Used,X-Limit,X-Date'}
     if u.startswith('https://app/'):return await r.fulfill(body=H,content_type='text/html')
     if 'leaflet.js' in u:return await r.fulfill(path=os.environ['QA_NM']+'/leaflet/dist/leaflet.js',content_type='application/javascript')
-    if '/gquota' in u:return await r.fulfill(body=json.dumps({'used':0,'limit':1000,'month':'2026-12','needAuth':False,'all':{'gpol':{'used':10,'limit':5000,'month':'2026-12'}}}),content_type='application/json',headers=h)
+    if '/gquota' in u:return await r.fulfill(body=json.dumps({'used':0,'limit':1000,'month':__import__('datetime').datetime.now(__import__('zoneinfo').ZoneInfo('America/Los_Angeles')).strftime('%Y-%m'),'needAuth':False,'all':{'gpol':{'used':10,'limit':5000,'month':__import__('datetime').datetime.now(__import__('zoneinfo').ZoneInfo('America/Los_Angeles')).strftime('%Y-%m')}}}),content_type='application/json',headers=h)
     if '/gtile/' in u:st['tile'].append(u);return await r.fulfill(body=b'\x89PNG',content_type='image/png',headers=h)
     if '/gsv' in u:st['gsv']+=1;return await r.fulfill(body=b'\xff\xd8\xff',content_type='image/jpeg',headers={**h,'X-Used':'1','X-Limit':'10000','X-Date':'2024-05'})
     if '/gapi' in u:
@@ -27,7 +28,7 @@ async def run(p,seed,url='https://app/?qa=1'):
          'ggeo':{'results':[{'geometry':{'location':{'lat':35.1234,'lng':139.5678}}}]},
          'gaerial':{'state':'ACTIVE','uris':{'MP4_MEDIUM':{'landscapeUri':'https://v/aer.mp4'}}},
          'gnear':{'places':[]},'gtext':{'places':[]},'gtoll':{'routes':[{'distanceMeters':10000,'duration':'800s','staticDuration':'800s'}]}}[k]
-      return await r.fulfill(body=json.dumps({'kind':k,'data':D,'used':len(st['gapi']),'limit':5000,'month':'2026-12'}),content_type='application/json',headers=h)
+      return await r.fulfill(body=json.dumps({'kind':k,'data':D,'used':len(st['gapi']),'limit':5000,'month':__import__('datetime').datetime.now(__import__('zoneinfo').ZoneInfo('America/Los_Angeles')).strftime('%Y-%m')}),content_type='application/json',headers=h)
     if 'googleapis.com' in u:st['own'].append(u);return await r.fulfill(body=json.dumps({'dailyInfo':[]}),content_type='application/json',headers=h)
     return await r.abort()
   await pg.route('**/*',route)

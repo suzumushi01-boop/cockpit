@@ -1,3 +1,4 @@
+# 2027-01-01 無料枠の月は、アプリと同じ太平洋時間の今月にする（決め打ちの 2026-12 だと月が替わると落ちる）
 import os,asyncio,json,time
 # 2026-12-24 総司令「早速やってみよう」（くろちゃんのおすすめ①）：よく行く目的地を1枚のカードに。今出たら何時に着くか・目的地の雨・高速と下道（押したときだけ測る）・案内
 from playwright.async_api import async_playwright
@@ -20,12 +21,12 @@ async def main():
         one=lambda pp:{'hourly':{'time':T,'precipitation_probability':[pp]*len(T),'precipitation':[1.2 if pp>50 else 0]*len(T)}}
         return await r.fulfill(body=json.dumps([one(80 if i==0 else 10) for i in range(n)]),content_type='application/json',headers=h)
       if '/gquota' in u:
-        A={k:{'used':0,'limit':v,'month':'2026-12'} for k,v in {'gplace':1000,'groute':5000,'gtoll':1000,'gnear':5000,'gtext':5000}.items()}
+        A={k:{'used':0,'limit':v,'month':__import__('datetime').datetime.now(__import__('zoneinfo').ZoneInfo('America/Los_Angeles')).strftime('%Y-%m')} for k,v in {'gplace':1000,'groute':5000,'gtoll':1000,'gnear':5000,'gtext':5000}.items()}
         return await r.fulfill(body=json.dumps({**A['gplace'],'all':A,'needAuth':False}),content_type='application/json',headers=h)
       if '/gapi' in u:
         d=json.loads(r.request.post_data);S['gapi'].append(d);k=d['kind']
         data={'routes':[{'distanceMeters':30000,'duration':'1800s','staticDuration':'1700s','travelAdvisory':{'tollInfo':{'estimatedPrice':[{'currencyCode':'JPY','units':'800'}]}}}]} if k=='gtoll' else {'routes':[{'distanceMeters':25000,'duration':'2700s','staticDuration':'2600s'}]}
-        return await r.fulfill(body=json.dumps({'kind':k,'data':data,'used':1,'limit':1000,'month':'2026-12'}),content_type='application/json',headers=h)
+        return await r.fulfill(body=json.dumps({'kind':k,'data':data,'used':1,'limit':1000,'month':__import__('datetime').datetime.now(__import__('zoneinfo').ZoneInfo('America/Los_Angeles')).strftime('%Y-%m')}),content_type='application/json',headers=h)
       return await r.abort()
     await pg.route('**/*',route)
     await ctx.add_init_script("if(!sessionStorage.getItem('i')){localStorage.setItem('cockpitnav',JSON.stringify({gplace:true}));localStorage.setItem('cockpitnav-favs',%s);localStorage.setItem('cockpitnav-tlog',%s);sessionStorage.setItem('i',1)}"%(json.dumps(json.dumps(FAV)),json.dumps(json.dumps(TL))))

@@ -1,3 +1,4 @@
+# 2027-01-01 無料枠の月は、アプリと同じ太平洋時間の今月にする（決め打ちの 2026-12 だと月が替わると落ちる）
 import os,asyncio,json
 # 2026-12-22 総司令「Googleは節約しながらも有料や高速料金が分かるとありがたい。運行予定にした時点でまず測る。ナビで通ることを決めた時に測る。
 #   有料や高速を使用した場合は時間と料金、使用しなかった場合は時間。渋滞予測を鑑みておすすめ。出発時間を変えれば…どの程度変えたらいいか」
@@ -19,7 +20,7 @@ async def main():
       if u.startswith('https://app/'):return await r.fulfill(body=H,content_type='text/html')
       if 'leaflet.js' in u:return await r.fulfill(path=os.environ['QA_NM']+'/leaflet/dist/leaflet.js',content_type='application/javascript')
       if '/gquota' in u:
-        A={k:{'used':0,'limit':v,'month':'2026-12'} for k,v in {'gplace':1000,'groute':5000,'gtoll':1000,'gnear':5000,'gtext':5000}.items()}
+        A={k:{'used':0,'limit':v,'month':__import__('datetime').datetime.now(__import__('zoneinfo').ZoneInfo('America/Los_Angeles')).strftime('%Y-%m')} for k,v in {'gplace':1000,'groute':5000,'gtoll':1000,'gnear':5000,'gtext':5000}.items()}
         return await r.fulfill(body=json.dumps({**A['gplace'],'all':A,'needAuth':False}),content_type='application/json',headers=h)
       if '/gapi' in u:
         d=json.loads(r.request.post_data);st['gapi'].append(d);k=d['kind']
@@ -45,7 +46,7 @@ async def main():
           else:data={'routes':[{'distanceMeters':2000,'duration':'300s','staticDuration':'300s'}]}
         else:data={}
         n=len([x for x in st['gapi'] if x['kind']==k])
-        return await r.fulfill(body=json.dumps({'kind':k,'data':data,'used':n,'limit':1000 if k=='gtoll' else 5000,'month':'2026-12'}),content_type='application/json',headers=h)
+        return await r.fulfill(body=json.dumps({'kind':k,'data':data,'used':n,'limit':1000 if k=='gtoll' else 5000,'month':__import__('datetime').datetime.now(__import__('zoneinfo').ZoneInfo('America/Los_Angeles')).strftime('%Y-%m')}),content_type='application/json',headers=h)
       if 'motorway_junction' in u:return await r.fulfill(body=json.dumps(OVP),content_type='application/json',headers=h)
       return await r.abort()
     await pg.route('**/*',route)
