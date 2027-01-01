@@ -81,7 +81,7 @@ CASES = [
  ('pagelock_0101', '移動モードのアイコンを動かしてもページが動かない・ボタンは少しの指ずれで押せる・ページがずれたら戻す', [r"OK mvStop", r"OK btnTap", r"OK unscroll", r"OK noDrag", r"ERR \[\]"]),
  ('wide_0101', '道幅の広い道を優先：国道の割合が高く曲がりの少ない道を選ぶ・1.3倍より遅い道は選ばない・設定にある', [r"OK widePick", r"OK notSlow", r"OK chk", r"ERR \[\]"]),
  ('laykey_0101', 'マークの位置と表示・非表示を、縦1・縦2・横1・横2画面ごとに別々に覚えて入れ替える', [r"OK swap", r"OK trainHide", r"OK icoDev", r"ERR \[\]"]),
- ('offline_0101', '圏外対応：ルートのまわりの地図の枚数・圏外で淡色の地図と札・戻ったら元に・保存した範囲の外で知らせる', [r"OK tiles", r"OK offMode", r"OK outSay", r"OK ui", r"OK multi", r"OK offBtn", r"ERR \[\]"]),
+ ('offline_0101', '圏外対応：ルートのまわりの地図の枚数・圏外で淡色の地図と札・戻ったら元に・保存した範囲の外で知らせる', [r"OK tiles", r"OK offMode", r"OK outSay", r"OK ui", r"OK multi", r"OK offBtn", r"OK rsFab", r"ERR \[\]"]),
  ('lane_0101', '車線の案内：右折専用レーンは片側2車線以上だけ・車線減少は進む線の上だけ・片側1車線で右折レーンのない信号は右折待ちに注意', [r"OK rightOnly2", r"OK dropAhead", r"OK noRightLane", r"ERR \[\]"]),
  ('lnu_0101', '🛣 車線の記録：声で4種類と消す・記録どおりに案内（向きが逆なら言わない）・右折レーンありとここは言わないで注意を消す', [r"OK voice", r"OK record", r"OK muteRl", r"OK ui", r"OK sync", r"OK merge", r"ERR \[\]"]),
  ('review_0102', '日別の振り返り：前の回の予報で答え合わせを補う・その日の流れ／理由／予報／洗車メモの文章・OneDrive の review に md と json', [r"OK prevRuns", r"OK story", r"OK why", r"OK odReview", r"ERR \[\]"]),
