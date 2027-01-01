@@ -110,6 +110,10 @@ async def main():
     m=await E("__qa.rsmAll().map(r=>({star:r.star,mod:r.mod,n:r.sig.length,off:r.ctx.off,lb:r.lb}))")
     st2=await E("document.querySelector('.rs-rt').textContent")
     print('OK rate' if len(m)==1 and m[0]['star']==5 and m[0]['mod']==1 and m[0]['n']==30 and '休日' in st2 or (len(m)==1 and m[0]['star']==5 and m[0]['mod']==1 and '平日' in st2) else 'NG rate %s %s'%(m,st2))
+    # 2027-01-02 総司令「目的地を設定した後、スクロールして一番下の確定ボタンを押すのは負担」：ルート案内開始は下に固定（いちばん上にいても見える）・右下の ✕ は重ねない
+    await pg.wait_for_timeout(600)
+    sk=await E("(()=>{const q=document.querySelector('#sh-rs .shin');if(q)q.scrollTop=0;const b=document.querySelector('[data-rsgo]').getBoundingClientRect();return[Math.round(b.bottom),innerHeight,document.getElementById('sh-fab').hidden]})()")
+    print('OK stickyGo' if sk[0]<=sk[1] and sk[0]>sk[1]-200 and sk[2] else 'NG stickyGo %s'%sk)
     await E("document.querySelector('[data-rsgo]').click()");await pg.wait_for_timeout(800)
     gd=await E("(()=>{const g=__qa.guide();return g?{nav:!!g.nav,lb:g.nav&&g.nav.route,n:g.P.length}:null})()")
     print('OK start' if gd and gd['nav'] and gd['lb']=='無料' and gd['n']>=30 and await E("document.getElementById('sh-rs').hidden") else 'NG start %s'%gd)

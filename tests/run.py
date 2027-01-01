@@ -59,7 +59,7 @@ CASES = [
  ('range_1227', 'スライダー：指で動かすと値が変わる（iPhoneでスクロールに取られて固まる対策）', [r"OK rangeDrag", r"ERR \[\]"]),
  ('ice_1229', '気温・結露カードに路面凍結（上の帯・見出し・凡例）', [r"OK iceBand", r"ERR \[\]"]),
  ('mvmap_1229', '2画面：選んでいる地図に移動の帯・置かない場所は地図ごと・マークの位置は縦横別々', [r"OK barOnMini", r"OK tgSwitch", r"OK longNoSwitch", r"OK tapBig", r"OK oriPos", r"ERR \[\]"]),
- ('rs5_1229', '目的地を選ぶと5つのルート候補・出発時刻・所要時間グラフ・ICの変更・道をつかんでずらす・選んだ道で案内', [r"OK five", r"OK corridor", r"OK hwIC", r"OK slider", r"OK graph", r"OK depart", r"OK anyTime", r"OK icChange", r"OK dragRoad", r"OK rate", r"OK start", r"OK arrive", r"OK memRoute", r"OK walkCard", r"ERR \[\]"]),
+ ('rs5_1229', '目的地を選ぶと5つのルート候補・出発時刻・所要時間グラフ・ICの変更・道をつかんでずらす・選んだ道で案内', [r"OK five", r"OK corridor", r"OK hwIC", r"OK slider", r"OK graph", r"OK depart", r"OK anyTime", r"OK icChange", r"OK dragRoad", r"OK rate", r"OK start", r"OK arrive", r"OK memRoute", r"OK walkCard", r"ERR \[\]", r"OK stickyGo"]),
  ('satnudge_1229', '縦2画面で🛰️が⏫＋−⏬に隠れない（MENUと同じく自動でずらす）・🛑一時停止は踏切注意の隣', [r"OK sat375", r"OK sat402", r"OK stpNext", r"ERR \[\]"]),
  ('dr_1230', '高速を走っている間は近くの一般道に騙されない（過去の走行で道の種類を決める）・トンネルは速さとジャイロ（案内の道に沿って）で推測', [r"OK hwLock", r"OK manualHw", r"OK tunnelDR", r"ERR \[\]"]),
  ('crab_1230', '方位GYROでもコンパスのずれ（クルマの中で数十度）をGPSの進む向きで直す（右の地図のカニ走り）', [r"OK gyroFix", r"OK courseFix", r"ERR \[\]"]),
