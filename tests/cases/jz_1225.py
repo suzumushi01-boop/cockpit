@@ -1,3 +1,4 @@
+# 無料枠の月は太平洋時間（アプリの ptMonth と同じ。日本の1日の夕方まではまだ前の月）
 import os,asyncio,json,time,base64
 PNG=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAAABJRU5ErkJggg==')
 # 2026-12-25 総司令【依頼】交差点の手前だけ自動で詳細表示にする：近づく→詳細／過ぎる→元通り／無料枠切れでも止まらない
@@ -12,7 +13,7 @@ async def main():
       if u.startswith('https://app/'):return await r.fulfill(body=H,content_type='text/html')
       if 'leaflet.js' in u:return await r.fulfill(path=os.environ['QA_NM']+'/leaflet/dist/leaflet.js',content_type='application/javascript')
       if '/gquota' in u:
-        mo=time.strftime('%Y-%m');A={k:{'used':0,'limit':v,'month':mo} for k,v in {'gplace':1000,'gtile':100000,'etile':2000000}.items()};A['etile']['used']=S['eused'];A['gtile']['used']=S['gused']
+        mo=__import__('datetime').datetime.now(__import__('zoneinfo').ZoneInfo('America/Los_Angeles')).strftime('%Y-%m');A={k:{'used':0,'limit':v,'month':mo} for k,v in {'gplace':1000,'gtile':100000,'etile':2000000}.items()};A['etile']['used']=S['eused'];A['gtile']['used']=S['gused']
         return await r.fulfill(body=json.dumps({**A['gplace'],'all':A,'needAuth':False}),content_type='application/json',headers=h)
       if '/etile/' in u or '/gtile/' in u:return await r.fulfill(body=PNG,content_type='image/png',headers=h)
       return await r.abort()
@@ -50,7 +51,7 @@ async def main():
     S['eused']=1900000;await E("__qa.gqFetch()");await pg.wait_for_timeout(300)
     pk1=await E("__qa.photoPick()")
     S['gused']=95000;await E("__qa.gqFetch()");await pg.wait_for_timeout(300);pk2=await E("__qa.photoPick()")
-    S['eused']=0;S['gused']=0;await E("mo=>{__qa.GQ().all=Object.assign(__qa.GQ().all||{},{etile:{used:0,limit:2000000,month:mo},gtile:{used:0,limit:100000,month:mo}})}",time.strftime('%Y-%m'))
+    S['eused']=0;S['gused']=0;await E("mo=>{__qa.GQ().all=Object.assign(__qa.GQ().all||{},{etile:{used:0,limit:2000000,month:mo},gtile:{used:0,limit:100000,month:mo}})}",__import__('datetime').datetime.now(__import__('zoneinfo').ZoneInfo('America/Los_Angeles')).strftime('%Y-%m'))
     print('OK quota' if pk1=='Google 航空写真' and pk2=='写真くっきり' else 'NG quota %s %s'%(pk1,pk2))
     # 案内を終えたら元に戻す（拡大中に終了）
     await E("""(()=>{const Q=__qa,P=window.__P;Q.stopGuide();Q.startGuide({id:'nav',name:'試験2',pts:P,memo:''},false,{nav:{dest:{name:'試験',lat:P[30][0],lon:P[30][1]},dist:3300,dur:400,delay:0},turns:()=>[{i:10,w:'右方向',road:'',lanes:null,nb:6,nx:0}],quiet:true})})()""")
@@ -58,7 +59,7 @@ async def main():
     print('OK stopBack' if f[0] and f[1]=='写真くっきり（Esri）' and not g[0] and g[1]=='標準' else 'NG stopBack %s %s'%(f,g))
     # 写真が出せない（使い切り）と切り替わっても止まらない
     await E("""(()=>{const Q=__qa,P=window.__P;Q.startGuide({id:'nav',name:'試験3',pts:P,memo:''},false,{nav:{dest:{name:'試験',lat:P[30][0],lon:P[30][1]},dist:3300,dur:400,delay:0},turns:()=>[{i:10,w:'右方向',road:'',lanes:null,nb:4,nx:2}],quiet:true})})()""")
-    S['eused']=0;S['gused']=0;await E("mo=>{__qa.GQ().all=Object.assign(__qa.GQ().all||{},{etile:{used:0,limit:2000000,month:mo},gtile:{used:0,limit:100000,month:mo}})}",time.strftime('%Y-%m'))
+    S['eused']=0;S['gused']=0;await E("mo=>{__qa.GQ().all=Object.assign(__qa.GQ().all||{},{etile:{used:0,limit:2000000,month:mo},gtile:{used:0,limit:100000,month:mo}})}",__import__('datetime').datetime.now(__import__('zoneinfo').ZoneInfo('America/Los_Angeles')).strftime('%Y-%m'))
     await E("__qa.JZ.offAt=0");await at(7.5);h1=await st();await E("__qa.photoFall('写真くっきり（Esri）')");await pg.wait_for_timeout(200);h2=await st()
     await at(11.3);h3=await st();pk3=await E("__qa.photoPick()")
     print('OK fallSafe' if h1[1]=='写真くっきり（Esri）' and h2[1]=='写真くっきり' and not h3[0] and h3[1]=='標準' and pk3=='Google 航空写真' else 'NG fallSafe %s %s %s %s'%(h1,h2,h3,pk3))
