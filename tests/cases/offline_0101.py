@@ -21,5 +21,7 @@ async def main():
     print('OK outSay' if o==[True,False] else 'NG outSay %s'%o)
     bt=await E("!!document.getElementById('b-offsave')&&!!document.querySelector('[data-rc=offAuto]')")
     print('OK ui' if bt else 'NG ui')
+    mm=await E("__qa.offMultiQ()")
+    print('OK multi' if mm[1]>mm[0]*1.5 else 'NG multi %s'%mm)
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())
