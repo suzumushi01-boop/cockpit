@@ -2922,7 +2922,7 @@ const LNUK='cockpitnav-lnu',LNUN={rl:'右折レーンあり',nrl:'右折レー�
 let LNU=[];try{LNU=JSON.parse(localStorage.getItem(LNUK)||'[]')||[]}catch(_){LNU=[]}
 function lnuSave(){try{localStorage.setItem(LNUK,JSON.stringify(LNU.slice(-500)))}catch(_){}}
 function lnuAdd(k,p,quiet){if(!p||!isFinite(p.la)){if(!quiet)say('現在地が分かりません');return null}const dup=LNU.find(u=>u.k===k&&map.distance([p.la,p.lo],[u.la,u.lo])<=40&&(u.h==null||p.h==null||angD(u.h,p.h)<60));if(dup){if(!quiet){say('記録済みです');msg('🛣 '+LNUN[k]+'は記録済みです')}return null}
- const u={id:Date.now(),la:+(+p.la).toFixed(6),lo:+(+p.lo).toFixed(6),h:isFinite(p.h)?Math.round(p.h):null,k,t:Date.now()};LNU.push(u);lnuSave();vqLast={ln:u,t:Date.now()};if(!quiet){say(LNUN[k]+'を記録しました');msg('🛣 '+LNUN[k]+'を記録しました（10秒以内の「取り消し」で戻す）')}try{RI.said={}}catch(_){}lnuDraw();return u}
+ let id=Date.now();while(LNU.some(x=>x.id===id))id++;const u={id,la:+(+p.la).toFixed(6),lo:+(+p.lo).toFixed(6),h:isFinite(p.h)?Math.round(p.h):null,k,t:Date.now()};LNU.push(u);lnuSave();vqLast={ln:u,t:Date.now()};if(!quiet){say(LNUN[k]+'を記録しました');msg('🛣 '+LNUN[k]+'を記録しました（10秒以内の「取り消し」で戻す）')}try{RI.said={}}catch(_){}lnuDraw();return u}
 function lnuDel(u){LNU=LNU.filter(x=>x.id!==u.id);lnuSave();lnuDraw()}
 function lnuNear(p,r){p=p||{la:st.lat,lo:st.lon};return LNU.map(u=>({u,d:map.distance([p.la,p.lo],[u.la,u.lo])})).filter(x=>x.d<=(r||60)).sort((a,b)=>a.d-b.d)[0]}
 function lnuDraw(){const el=$('lnu-list');if(!el||$('sh-lnu').hidden)return;const me=isFinite(st.lat)?[st.lat,st.lon]:null;const L=LNU.map(u=>({u,d:me?map.distance(me,[u.la,u.lo]):0})).sort((a,b)=>a.d-b.d).slice(0,60);
