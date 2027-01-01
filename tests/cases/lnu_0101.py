@@ -26,7 +26,14 @@ async def main():
     m2=await E(run+"({sig:"+sig+",w:["+base+"],u:[['mute',0.0023,0]]})")
     m3=await E(run+"({w:["+base+"],u:[['nrl',0.002,0]]})")
     print('OK muteRl' if '右折レーンなし' not in m1 and '右折レーンなし' not in m2 and '右折レーンなし' in m3 else 'NG muteRl %s | %s | %s'%(m1,m2,m3))
-    ui=await E("(()=>{document.getElementById('b-lnu').click();return !document.getElementById('sh-lnu').hidden&&document.querySelectorAll('#sh-lnu [data-lnk]').length===4})()")
+    ui=await E("(()=>{document.getElementById('b-lnu').click();return !document.getElementById('sh-lnu').hidden&&document.querySelectorAll('#sh-lnu [data-lnk]').length===5})()")
     print('OK ui' if ui else 'NG ui')
+    sy=await E("""(()=>{__qa.lnuClr();const a=__qa.lnuAddQ('merge',{la:35.71,lo:139.99,h:90});const mine=a.id;
+      const m=__qa.lnuMergeQ([{id:111,la:35.72,lo:139.98,h:0,k:'drop',t:1},{id:222,la:35.73,lo:139.98,h:0,k:'rl',t:1}],{'222':Date.now()});const ids=m.map(u=>u.id).sort();
+      const ap=__qa.lnuApplyQ({lnu:[{id:333,la:35.74,lo:139.98,h:0,k:'nrl',t:1},{id:444,la:35.74,lo:139.98,h:0,k:'bogus',t:1}],tomb:{lnu:{[mine]:Date.now()}}});
+      return[ids.includes(111),!ids.includes(222),ids.includes(mine),ap.includes(333),!ap.includes(444),!ap.includes(mine)]})()""")
+    print('OK sync' if all(sy) else 'NG sync %s'%sy)
+    mg=await E("(()=>{__qa.lnuClr();__qa.lnuVoiceQ(['ここ合流']);return __qa.lnuQ().slice(-1)[0].k})()")
+    print('OK merge' if mg=='merge' else 'NG merge %s'%mg)
     print('ERR',errs[:2]);await b.close()
 asyncio.run(main())
