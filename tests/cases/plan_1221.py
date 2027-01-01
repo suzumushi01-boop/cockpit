@@ -1,3 +1,4 @@
+# 2027-01-01 無料枠の月は、アプリと同じ太平洋時間の今月にする（決め打ちの 2026-12 だと月が替わると落ちる）
 import os,asyncio,json
 # 2026-12-21 総司令「本日の運行予定クルマ版と、行き先予定公共交通機関版に登録。Google で途中や行き先、近くのイベントや人気店、人気スポットも。
 #   通勤経路内の情報もしっかり。運行予定レポートのページから見られるように。上限管理は厳格に、あと何回かも表示。月替わりには表示もリセット」
@@ -13,19 +14,19 @@ async def mk(p,seed,url='https://app/?qa=1',lim=None):
     if u.startswith('https://app/'):return await r.fulfill(body=H,content_type='text/html')
     if 'leaflet.js' in u:return await r.fulfill(path=os.environ['QA_NM']+'/leaflet/dist/leaflet.js',content_type='application/javascript')
     if '/gquota' in u:
-      A={k:{'used':0,'limit':v,'month':'2026-12'} for k,v in {'gplace':1000,'groute':5000,'gnear':5000,'gtext':5000}.items()}
+      A={k:{'used':0,'limit':v,'month':__import__('datetime').datetime.now(__import__('zoneinfo').ZoneInfo('America/Los_Angeles')).strftime('%Y-%m')} for k,v in {'gplace':1000,'groute':5000,'gnear':5000,'gtext':5000}.items()}
       A['gtext']={'used':4990,'limit':5000,'month':'2000-01'}
       return await r.fulfill(body=json.dumps({**A['gplace'],'all':A,'needAuth':False}),content_type='application/json',headers=h)
     if '/gapi' in u:
       d=json.loads(r.request.post_data);st['gapi'].append(d);k=d['kind']
-      if lim and k==lim:return await r.fulfill(status=429,body=json.dumps({'error':'limit','kind':k,'used':5000,'limit':5000,'month':'2026-12'}),content_type='application/json',headers=h)
+      if lim and k==lim:return await r.fulfill(status=429,body=json.dumps({'error':'limit','kind':k,'used':5000,'limit':5000,'month':__import__('datetime').datetime.now(__import__('zoneinfo').ZoneInfo('America/Los_Angeles')).strftime('%Y-%m')}),content_type='application/json',headers=h)
       n=len([x for x in st['gapi'] if x['kind']==k])
       if k not in ('groute','gnear','gtext'):data={}
       elif k=='groute':data={'routes':[{'distanceMeters':23400,'duration':'2400s','staticDuration':'1800s','polyline':{'encodedPolyline':'_p~iF~ps|U'}}]}
       else:
         nm={'gnear':'人気の店' if d.get('t')=='food' else '人気の公園','gtext':'イベントホール' if 'c' in d else '途中の展望台'}[k]
         data={'places':[{'displayName':{'text':nm},'formattedAddress':'日本、〒100-0001 東京都','location':{'latitude':35.6,'longitude':139.7},'primaryTypeDisplayName':{'text':'種類'}}]}
-      return await r.fulfill(body=json.dumps({'kind':k,'data':data,'used':n,'limit':5000,'month':'2026-12'}),content_type='application/json',headers=h)
+      return await r.fulfill(body=json.dumps({'kind':k,'data':data,'used':n,'limit':5000,'month':__import__('datetime').datetime.now(__import__('zoneinfo').ZoneInfo('America/Los_Angeles')).strftime('%Y-%m')}),content_type='application/json',headers=h)
     if 'googleapis.com' in u:
       st['own'].append(u);return await r.fulfill(body=json.dumps({'places':[{'displayName':{'text':'自分キーの店'},'location':{'latitude':35.6,'longitude':139.7}}],'routes':[{'distanceMeters':1000,'duration':'60s','staticDuration':'60s'}]}),content_type='application/json',headers=h)
     if 'nominatim' in u:return await r.fulfill(body='[{"name":"海ほたる","display_name":"海ほたる, 木更津市","lat":"35.46","lon":"139.87"}]',content_type='application/json',headers=h)

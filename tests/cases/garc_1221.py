@@ -1,3 +1,4 @@
+# 2027-01-01 無料枠の月は、アプリと同じ太平洋時間の今月にする（決め打ちの 2026-12 だと月が替わると落ちる）
 import os,asyncio,json
 # 2026-12-21 総司令「検索結果はすぐに見れるアーカイブに残しておけるように。検索前にアーカイブを見ることもあるだろうから。あんまり変わらないと思うし」
 from playwright.async_api import async_playwright
@@ -12,13 +13,13 @@ async def main():
       u=r.request.url;h={'Access-Control-Allow-Origin':'*'}
       if u.startswith('https://app/'):return await r.fulfill(body=H,content_type='text/html')
       if 'leaflet.js' in u:return await r.fulfill(path=os.environ['QA_NM']+'/leaflet/dist/leaflet.js',content_type='application/javascript')
-      if '/gquota' in u:return await r.fulfill(body=json.dumps({'used':0,'limit':1000,'month':'2026-12','needAuth':False}),content_type='application/json',headers=h)
+      if '/gquota' in u:return await r.fulfill(body=json.dumps({'used':0,'limit':1000,'month':__import__('datetime').datetime.now(__import__('zoneinfo').ZoneInfo('America/Los_Angeles')).strftime('%Y-%m'),'needAuth':False}),content_type='application/json',headers=h)
       if '/gplace' in u:
-        st['gplace']+=1;return await r.fulfill(body=json.dumps({'places':[{'name':'オートバックス船橋','addr':'千葉県','lat':35.7,'lon':139.9}],'used':st['gplace'],'limit':1000,'month':'2026-12'}),content_type='application/json',headers=h)
+        st['gplace']+=1;return await r.fulfill(body=json.dumps({'places':[{'name':'オートバックス船橋','addr':'千葉県','lat':35.7,'lon':139.9}],'used':st['gplace'],'limit':1000,'month':__import__('datetime').datetime.now(__import__('zoneinfo').ZoneInfo('America/Los_Angeles')).strftime('%Y-%m')}),content_type='application/json',headers=h)
       if '/gapi' in u:
         d=json.loads(r.request.post_data);st['gapi'].append(d['kind']);k=d['kind']
         data={'routes':[{'distanceMeters':23400,'duration':'2400s','staticDuration':'1800s','polyline':{'encodedPolyline':'_p~iF~ps|U'}}]} if k=='groute' else {'places':[{'displayName':{'text':'%s-%d'%(k,len(st['gapi']))},'location':{'latitude':35.5,'longitude':139.8}}]}
-        return await r.fulfill(body=json.dumps({'kind':k,'data':data,'used':len(st['gapi']),'limit':5000,'month':'2026-12'}),content_type='application/json',headers=h)
+        return await r.fulfill(body=json.dumps({'kind':k,'data':data,'used':len(st['gapi']),'limit':5000,'month':__import__('datetime').datetime.now(__import__('zoneinfo').ZoneInfo('America/Los_Angeles')).strftime('%Y-%m')}),content_type='application/json',headers=h)
       if 'msearch.gsi' in u or 'nominatim' in u:return await r.fulfill(body='[]',content_type='application/json',headers=h)
       return await r.abort()
     await pg.route('**/*',route)

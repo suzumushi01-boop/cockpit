@@ -1,3 +1,4 @@
+# 2027-01-01 無料枠の月は、アプリと同じ太平洋時間の今月にする（決め打ちの 2026-12 だと月が替わると落ちる）
 import os,asyncio,json
 # 2026-12-21 総司令「Google にする。エンタープライズ。無料枠を上限に。残り回数を一番上に表示（オンオフ）」
 from playwright.async_api import async_playwright
@@ -12,13 +13,13 @@ async def run(p,nokey):
     if 'leaflet.js' in u:return await r.fulfill(path=os.environ['QA_NM']+'/leaflet/dist/leaflet.js',content_type='application/javascript')
     if '/gquota' in u:
       if nokey:return await r.fulfill(status=503,body=json.dumps({'error':'nokey','limit':1000,'used':0}),content_type='application/json',headers=h)
-      return await r.fulfill(body=json.dumps({'used':st['used'],'limit':1000,'month':'2026-12'}),content_type='application/json',headers=h)
+      return await r.fulfill(body=json.dumps({'used':st['used'],'limit':1000,'month':__import__('datetime').datetime.now(__import__('zoneinfo').ZoneInfo('America/Los_Angeles')).strftime('%Y-%m')}),content_type='application/json',headers=h)
     if '/gplace' in u:
       st['g']+=1
       if nokey:return await r.fulfill(status=503,body=json.dumps({'error':'nokey'}),content_type='application/json',headers=h)
       st['used']+=1
-      if st['used']>1000:return await r.fulfill(status=429,body=json.dumps({'error':'limit','used':1000,'limit':1000,'month':'2026-12'}),content_type='application/json',headers=h)
-      return await r.fulfill(body=json.dumps({'places':[{'name':'オートバックス テスト店','addr':'日本、〒273-0000 千葉県船橋市1-1','lat':35.71,'lon':139.99,'tel':'047-000-0000','open':True}],'used':st['used'],'limit':1000,'month':'2026-12'}),content_type='application/json',headers=h)
+      if st['used']>1000:return await r.fulfill(status=429,body=json.dumps({'error':'limit','used':1000,'limit':1000,'month':__import__('datetime').datetime.now(__import__('zoneinfo').ZoneInfo('America/Los_Angeles')).strftime('%Y-%m')}),content_type='application/json',headers=h)
+      return await r.fulfill(body=json.dumps({'places':[{'name':'オートバックス テスト店','addr':'日本、〒273-0000 千葉県船橋市1-1','lat':35.71,'lon':139.99,'tel':'047-000-0000','open':True}],'used':st['used'],'limit':1000,'month':__import__('datetime').datetime.now(__import__('zoneinfo').ZoneInfo('America/Los_Angeles')).strftime('%Y-%m')}),content_type='application/json',headers=h)
     if 'nominatim' in u:st['nom']+=1;return await r.fulfill(body='[{"name":"無料の結果","display_name":"無料の結果, 船橋市","lat":"35.70","lon":"139.98"}]',content_type='application/json',headers=h)
     if 'msearch.gsi' in u:return await r.fulfill(body='[]',content_type='application/json',headers=h)
     return await r.abort()

@@ -1,3 +1,4 @@
+# 2027-01-01 無料枠の月は、アプリと同じ太平洋時間の今月にする（決め打ちの 2026-12 だと月が替わると落ちる）
 import os,asyncio,json
 # 2026-12-21 総司令「任意の別端末で実験できるようゲスト版も。本番にはパスワードを入れないと入れない。ゲスト版はたなのデータとは全く無関係。
 #   OneDrive ①使わない ②別アカウントで別管理。検索 ①Google は使わない ②別アカウントで別管理。本番の機能の更新はゲスト版にも」
@@ -22,7 +23,7 @@ async def mk(p,seed,url):
     if '/gplace' in u:
       st['gplace']+=1;st['hdr'].append(r.request.headers.get('x-cn-token'))
       if r.request.headers.get('x-cn-token')!=TOK:return await r.fulfill(status=401,body='{"error":"auth"}',content_type='application/json',headers=h)
-      return await r.fulfill(body=json.dumps({'places':[{'name':'本番G店','addr':'千葉県','lat':35.71,'lon':139.99}],'used':1,'limit':1000,'month':'2026-12'}),content_type='application/json',headers=h)
+      return await r.fulfill(body=json.dumps({'places':[{'name':'本番G店','addr':'千葉県','lat':35.71,'lon':139.99}],'used':1,'limit':1000,'month':__import__('datetime').datetime.now(__import__('zoneinfo').ZoneInfo('America/Los_Angeles')).strftime('%Y-%m')}),content_type='application/json',headers=h)
     if 'places.googleapis.com' in u:
       st['own']+=1;st['ownKey'].append(r.request.headers.get('x-goog-api-key'))
       return await r.fulfill(body=json.dumps({'places':[{'displayName':{'text':'自分キー店'},'formattedAddress':'東京都','location':{'latitude':35.7,'longitude':139.9}}]}),content_type='application/json',headers=h)
