@@ -22,5 +22,6 @@ r=subprocess.run(['node','-e',JS,p],capture_output=True,text=True)
 try:o=json.loads(r.stdout.strip().splitlines()[-1])
 except Exception:print('ERR',[r.stderr[:300]]);raise SystemExit
 print('OK tiles' if o['gsi1']=='handled' and o['cached'] and o['etile']=='handled' else 'NG tiles %s'%o)
-print('OK notApp' if o['html']=='pass' and o['style']=='pass' and o['api']=='pass' else 'NG notApp %s'%o)
+# 2027-01-01 圏外対応：地図の決まり（スタイル）も6時間ためる（圏外では古くても使う）ようにしたので、style は handled が正しい
+print('OK notApp' if o['html']=='pass' and o['style']=='handled' and o['api']=='pass' else 'NG notApp %s'%o)
 print('ERR []')
