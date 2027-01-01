@@ -23,5 +23,7 @@ async def main():
     print('OK ui' if bt else 'NG ui')
     mm=await E("__qa.offMultiQ()")
     print('OK multi' if mm[1]>mm[0]*1.5 else 'NG multi %s'%mm)
+    ob=await E("__qa.offBtnQ()")
+    print('OK offBtn' if ob[0][0]=='🗺 保存中…' and ob[0][1] and '保存しました' in ob[1] and not ob[2] else 'NG offBtn %s'%ob)
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())
