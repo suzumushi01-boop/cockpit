@@ -2173,23 +2173,33 @@ function stopGuide(t,v){try{$('navc').hidden=true;document.body.classList.remove
    4. 圏外でルートから2km以上離れたら、保存した範囲を出たことと、ルートの向き・距離を声で知らせる（3分に1回）。圏外の間は再検索しない */
 const OFFT='https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png';
 const OFF={on:false,fail:0,busy:false,outAt:0,base:{}};
-function offTiles(P,dest){const S=new Set(),Z=[[12,3000],[13,2500],[14,2000],[15,1200],[16,700]],R=Math.PI/180;const tx=(lo,z)=>Math.floor((lo+180)/360*2**z),ty=(la,z)=>Math.floor((1-Math.log(Math.tan(la*R)+1/Math.cos(la*R))/Math.PI)/2*2**z);
+function offTiles(P,dest,ZZ){const S=new Set(),Z=ZZ||[[12,3000],[13,2500],[14,2000],[15,1200],[16,700]],R=Math.PI/180;const tx=(lo,z)=>Math.floor((lo+180)/360*2**z),ty=(la,z)=>Math.floor((1-Math.log(Math.tan(la*R)+1/Math.cos(la*R))/Math.PI)/2*2**z);
  const pts=P.slice();if(dest&&isFinite(dest.lat))pts.push([dest.lat,dest.lon]);
  for(const[z,r]of Z){let last=null;const add=p=>{const dla=r/110540,dlo=r/(111320*Math.cos(p[0]*R));for(let x=tx(p[1]-dlo,z);x<=tx(p[1]+dlo,z);x++)for(let y=ty(p[0]+dla,z);y<=ty(p[0]-dla,z);y++)S.add(z+'/'+x+'/'+y)};
   for(const p of pts){if(last&&Math.abs(p[0]-last[0])*110540<r/2&&Math.abs(p[1]-last[1])*91000<r/2)continue;add(p);last=p}add(pts[pts.length-1])}
  return[...S]}
+/* 2027-01-01 総司令「保存はくっきりやすっきりにして」：OpenFreeMap のベクトル地図（くっきり・すっきりの元）の道の形（z9〜14）と、
+   地図の決まり（スタイル）・記号・日本語の字の形も一緒に保存する。字の形は一度取れば25日は取り直さない。予備に国土地理院の淡色（画像）も保存 */
+const OFFV_TJ='https://tiles.openfreemap.org/planet',OFFV_ST='https://tiles.openfreemap.org/styles/liberty',OFFV_Z=[[9,8000],[10,6000],[11,5000],[12,3000],[13,2500],[14,1500]];
+async function offVecUrls(PL,dest){const U=[];try{const tj=await (await fetch(OFFV_TJ)).json(),tpl=tj&&tj.tiles&&tj.tiles[0];if(tpl){const K=[...new Set(PL.flatMap(P=>offTiles(P,dest,OFFV_Z)))];for(const k of K){const[z,x,y]=k.split('/');U.push(tpl.replace('{z}',z).replace('{x}',x).replace('{y}',y))}}}catch(e){}
+ try{const st=await (await fetch(OFFV_ST)).json();const sp=[].concat(st.sprite||[]).map(x=>typeof x==='string'?x:x&&x.url).filter(Boolean);for(const b of sp)for(const e of['.json','.png','@2x.json','@2x.png'])U.push(b+e);
+  let ga=0;try{ga=+localStorage.getItem('cnGlyphAt')||0}catch(_){}if(st.glyphs&&Date.now()-ga>25*864e5){const F=new Set();for(const l of st.layers||[]){const f=l.layout&&l.layout['text-font'];if(Array.isArray(f)&&f.every(x=>typeof x==='string'))F.add(f.join(','))}
+   const R=['0-255'];for(let a=12288;a<40960;a+=256)R.push(a+'-'+(a+255));R.push('65280-65535');for(const f of [...F].slice(0,3))for(const r of R)U.push(st.glyphs.replace('{fontstack}',encodeURIComponent(f)).replace('{range}',r));U.glyph=1}}catch(e){}
+ return U}
 async function offSave(quiet,PL,dest){if(OFF.busy)return msg('圏外用の地図を保存しています…');const g=typeof guide!=='undefined'&&guide;if(!PL){if(!g||!g.P||g.P.length<2)return msg('案内中のルートがありません（ナビを始めてから押すか、ルート検索結果で道を選んで保存してね）');PL=[g.P];dest=g.nav&&g.nav.dest}PL=PL.filter(P=>P&&P.length>1);if(!PL.length)return msg('保存する道を選んでね');
- if(navigator.onLine===false)return msg('いま圏外なので保存できません');
- let T=[...new Set(PL.flatMap(P=>offTiles(P,dest)))];const cut=T.length>4000;if(cut)T=T.slice(0,4000);OFF.busy=true;let n=0,ng=0,by=0;const t0=Date.now();
- if(!quiet)msg(`🗺 圏外用に地図を保存します（${PL.length>1?PL.length+'本の道・':''}${T.length}枚）`);
- const one=async k=>{const[z,x,y]=k.split('/');try{const r=await fetch(OFFT.replace('{z}',z).replace('{x}',x).replace('{y}',y));if(r.ok){const b=await r.blob();by+=b.size}else ng++}catch(e){ng++}n++;if(n%100===0)msg(`🗺 圏外用の地図 ${n}/${T.length}`)};
+ if(navigator.onLine===false)return msg('いま圏外なので保存できません');OFF.busy=true;if(!quiet)msg('🗺 圏外用の地図を調べています…');
+ let R=[...new Set(PL.flatMap(P=>offTiles(P,dest)))].map(k=>{const[z,x,y]=k.split('/');return OFFT.replace('{z}',z).replace('{x}',x).replace('{y}',y)});const cut=R.length>4000;if(cut)R=R.slice(0,4000);
+ const VU=await offVecUrls(PL,dest),T=[...VU,...R];let n=0,ng=0,by=0;
+ if(!quiet)msg(`🗺 圏外用に地図を保存します（${PL.length>1?PL.length+'本の道・':''}${T.length}件）`);
+ const one=async u=>{try{const r=await fetch(u);if(r.ok){const b=await r.blob();by+=b.size}else ng++}catch(e){ng++}n++;if(n%100===0)msg(`🗺 圏外用の地図 ${n}/${T.length}`)};
  const q=T.slice();await Promise.all([0,1,2,3].map(async()=>{while(q.length){await one(q.shift());await new Promise(r=>setTimeout(r,40))}}));
- OFF.busy=false;OFF.saved={n:n-ng,mb:+(by/1048576).toFixed(1),at:Date.now()};try{dlAdd('auto',`圏外用の地図を保存：${n-ng}枚・${OFF.saved.mb}MB${ng?'・失敗'+ng:''}`)}catch(_){}
- msg(`🗺 圏外用に保存しました（${n-ng}枚・約${OFF.saved.mb}MB${cut?'・多すぎるので途中まで':''}${ng?'・取れなかった'+ng+'枚':''}）`);if(!quiet)say('圏外用の地図を保存しました');return n-ng}
+ if(VU.glyph&&ng<T.length/4)try{localStorage.setItem('cnGlyphAt',String(Date.now()))}catch(_){}
+ OFF.busy=false;OFF.saved={n:n-ng,mb:+(by/1048576).toFixed(1),at:Date.now()};try{dlAdd('auto',`圏外用の地図を保存：${n-ng}件・${OFF.saved.mb}MB${ng?'・失敗'+ng:''}`)}catch(_){}
+ msg(`🗺 圏外用に保存しました（くっきり・すっきり＋予備の淡色・約${OFF.saved.mb}MB${cut?'・多すぎるので途中まで':''}${ng?'・取れなかった'+ng+'件':''}）`);if(!quiet)say('圏外用の地図を保存しました');return n-ng}
 $('b-offsave').addEventListener('click',()=>offSave());
 function offChip(){let c=$('offchip');if(!c){c=document.createElement('div');c.id='offchip';c.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 52px);z-index:2700;background:#2a1a00f2;color:#ffd23a;border:2px solid #ffd23a;border-radius:16px;padding:6px 14px;font:700 15px B612,sans-serif;pointer-events:none';document.body.appendChild(c)}c.textContent='📴 圏外・保存した地図で案内中';c.hidden=!OFF.on}
 function offSet(on){if(OFF.on===on)return;OFF.on=on;try{dlAdd('auto',on?'圏外になった（保存した地図で案内）':'電波が戻った')}catch(_){}
- for(const v of VS){try{if(on){const b=BASEDEF.find(x=>x.n===v.cfg.base)||{};OFF.base[v.id]={base:v.cfg.base,vf:!!v.vfail};if(!/\/xyz\/(pale|std)\//.test(b.u||''))v.cfg.base='くっきり';v.vfail=true;if(v.vd)v.vd.style.display='none'}else{const o=OFF.base[v.id];if(o){v.cfg.base=o.base;v.vfail=o.vf}}applyView(v)}catch(e){}}
+ for(const v of VS){try{if(on){OFF.base[v.id]={base:v.cfg.base,vf:!!v.vfail};if(!/^(くっきり|すっきり)$/.test(v.cfg.base))v.cfg.base='くっきり'}else{const o=OFF.base[v.id];if(o){v.cfg.base=o.base;v.vfail=o.vf}}applyView(v)}catch(e){}}
  offChip();if(typeof guide!=='undefined'&&guide)sayAuto(on?'圏外になりました。保存した地図で案内を続けます':'電波が戻りました。いつもの地図に戻します','off')}
 async function offProbe(){if(typeof guide==='undefined'||!guide){if(OFF.on)offSet(false);OFF.fail=0;return}
  if(navigator.onLine===false){OFF.fail=2;offSet(true);return}
@@ -6716,7 +6726,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202701011700',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202701011730',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}

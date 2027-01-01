@@ -16,7 +16,7 @@ async def main():
     n=await E("(()=>{const P=[];for(let i=0;i<=100;i++)P.push([35.70+i*0.0045,139.98]);const a=__qa.offTilesQ(P,{lat:36.15,lon:139.98});return[a.length,a.every(k=>/^1[2-6]\\/\\d+\\/\\d+$/.test(k)),new Set(a).size===a.length]})()")
     print('OK tiles' if 200<n[0]<2500 and n[1] and n[2] else 'NG tiles %s'%n)
     a=await E("__qa.offSetQ(true)");c=await E("__qa.offSetQ(false)")
-    print('OK offMode' if a[0] and a[1] and a[3] and not c[0] and not c[1] else 'NG offMode %s %s'%(a,c))
+    print('OK offMode' if a[0] and a[1] and a[2] in ('くっきり','すっきり') and not c[0] and not c[1] else 'NG offMode %s %s'%(a,c))
     o=await E("[__qa.offOutQ(2500),__qa.offOutQ(500)]")
     print('OK outSay' if o==[True,False] else 'NG outSay %s'%o)
     bt=await E("!!document.getElementById('b-offsave')&&!!document.querySelector('[data-rc=offAuto]')")
