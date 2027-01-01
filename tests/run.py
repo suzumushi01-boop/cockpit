@@ -83,6 +83,7 @@ CASES = [
  ('laykey_0101', 'マークの位置と表示・非表示を、縦1・縦2・横1・横2画面ごとに別々に覚えて入れ替える', [r"OK swap", r"OK trainHide", r"OK icoDev", r"ERR \[\]"]),
  ('offline_0101', '圏外対応：ルートのまわりの地図の枚数・圏外で淡色の地図と札・戻ったら元に・保存した範囲の外で知らせる', [r"OK tiles", r"OK offMode", r"OK outSay", r"OK ui", r"OK multi", r"ERR \[\]"]),
  ('lane_0101', '車線の案内：右折専用レーンは片側2車線以上だけ・車線減少は進む線の上だけ・片側1車線で右折レーンのない信号は右折待ちに注意', [r"OK rightOnly2", r"OK dropAhead", r"OK noRightLane", r"ERR \[\]"]),
+ ('lnu_0101', '🛣 車線の記録：声で4種類と消す・記録どおりに案内（向きが逆なら言わない）・右折レーンありとここは言わないで注意を消す', [r"OK voice", r"OK record", r"OK muteRl", r"OK ui", r"ERR \[\]"]),
  ('sky_1229', '空と路面：雲の高さ・雲底・霧・凍結・雷・突風（声で知らせる）・案内中のルートの天気（6か所）', [r"OK skyNow", r"OK routeWx", r"ERR \[\]"]),
  ('devmode_1229', '開発モード：ガイド・中身を章ごとに整形して見る/探す・設定をJSONで見る（キーは出さない）・ボタン位置を数字で', [r"OK guide", r"OK srcView", r"OK cfgView", r"OK posEdit", r"OK fmt", r"ERR \[\]"]),
  ('mvalign_1229', 'マークを動かすと近い端へ吸い付く・重なるとお団子に並ぶ・整列で全部を端へ等間隔に・置かない場所を避ける', [r"OK snapEdge", r"OK alignAll", r"OK nogo", r"ERR \[\]"]),
