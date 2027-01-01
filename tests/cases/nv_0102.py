@@ -39,6 +39,8 @@ async def main():
       print(('OK mode '+nm) if all(m) and '徒歩' in t else 'NG mode %s %s %s'%(nm,m,t))
       c=await E("""(()=>{document.querySelector('#nvbar [data-nv=all]').click();document.querySelector('[data-nvc=classic]').click();return[!document.body.classList.contains('nv'),__qa.pref().nv===false]})()""")
       print(('OK classic '+nm) if all(c) else 'NG classic %s %s'%(nm,c))
+      sw=await E("(()=>{document.getElementById('b-nvsw').click();const a=document.body.classList.contains('nv');const inMenu=[...document.querySelectorAll('.bsc [data-mk]')].some(b=>b.dataset.mk==='#b-nvsw');return[a,inMenu]})()")
+      print(('OK switch '+nm) if all(sw) else 'NG switch %s %s'%(nm,sw))
       print('ERR',errs[:2])
     await b.close()
 asyncio.run(main())
