@@ -1,3 +1,4 @@
+# 無料枠の月は太平洋時間（アプリの ptMonth と同じ。日本の1日の夕方まではまだ前の月）
 import os,asyncio,json
 # 2026-12-24 総司令「Esri をやる。Google のも試したい。無料枠内しか見れないようにして、いざという時は切り替えたい」
 from playwright.async_api import async_playwright
@@ -26,7 +27,7 @@ async def run(p,pref,mode,used=0):
         return await r.fulfill(body=PNG,content_type='image/png',headers=h)
       if '/gquota' in u:
         A={k:{'used':0,'limit':v,'month':'2026-12'} for k,v in {'gplace':1000,'gtile':100000,'etile':2000000}.items()};A['etile']['used']=S['used']
-        import time;mo=time.strftime('%Y-%m');[A[k].update(month=mo) for k in A]
+        import time;mo=__import__('datetime').datetime.now(__import__('zoneinfo').ZoneInfo('America/Los_Angeles')).strftime('%Y-%m');[A[k].update(month=mo) for k in A]
         return await r.fulfill(body=json.dumps({**A['gplace'],'all':A,'needAuth':False}),content_type='application/json',headers=h)
       if u.startswith('https://tiles.test/') or 'seamlessphoto' in u:return await r.fulfill(status=204,body='',headers=h)
       return await r.abort()

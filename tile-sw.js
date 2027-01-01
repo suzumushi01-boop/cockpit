@@ -7,6 +7,7 @@ const C='cn-tiles-v1',MAX=12000;   // 中身の見えない画像は時刻の分
 const rule=u=>{
   if(u.hostname==='cyberjapandata.gsi.go.jp'&&/^\/xyz\//.test(u.pathname))return 30*864e5;
   if(u.hostname==='tiles.openfreemap.org'&&/\.(pbf|mvt|png|jpg|webp)$/.test(u.pathname))return 30*864e5;
+  if(u.hostname==='tiles.openfreemap.org'&&(/^\/(styles|planet)(\/|$)/.test(u.pathname)||/\.json$/.test(u.pathname)))return 6*36e5;   // 2027-01-01 地図の決まり・記号の表：6時間（圏外では古くても使う）
   if(/\.workers\.dev$/.test(u.hostname)&&/^\/(etile|gtile)\//.test(u.pathname))return 864e5;
   return 0};
 self.addEventListener('install',e=>self.skipWaiting());

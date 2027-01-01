@@ -16,5 +16,7 @@ async def main():
     a,b2,c,tt,c2,t2=r
     print('OK swap' if a[0]=='l1' and b2==['p2',0.1,'favq'] and c==['l1',0.7,'b-sat'] else 'NG swap %s'%r)
     print('OK trainHide' if tt==[True,True,True] and c2 is False and t2 is False else 'NG trainHide %s'%r)
+    d=await pg.evaluate("__qa.icoDevQ()")
+    print('OK icoDev' if d[0]>=1 and 'いまは' in d[1] and d[2] else 'NG icoDev %s'%d)
     print('ERR',errs[:3]);await b.close()
 asyncio.run(main())
