@@ -33,6 +33,16 @@ async def main():
       a=await E("""(()=>{document.querySelector('#nvbar [data-nv=all]').click();const n=document.querySelectorAll('#nv-allb [data-nva]').length;const sh=!document.getElementById('nv-all').hidden;
         document.querySelector('#nv-allb [data-nva="#b-dest"]').click();const dest=!document.getElementById('sh-dest').hidden;document.getElementById('sh-dest').hidden=true;return[n,sh,dest]})()""")
       print(('OK all '+nm) if a[0]>60 and a[1] and a[2] else 'NG all %s %s'%(nm,a))
+      d=await E("""(()=>{document.getElementById('nv-lay').click();const o=!document.getElementById('nv-disp').hidden;const nc=document.querySelectorAll('#nv-dispb [data-nvps]').length;
+        document.querySelector('#nv-dispb [data-nvps=cvs]').click();const p1=__qa.pref().poi.on&&__qa.pref().poi.sub.cvs;
+        document.querySelector('#nv-dispb [data-nvtr="3"]').click();
+        const b=[...document.querySelectorAll('#nv-dispb [data-nvbs]')].map(x=>x.dataset.nvbs).find(n=>n==='淡色');document.querySelector('#nv-dispb [data-nvbs="'+b+'"]').click();
+        document.querySelector('#nv-dispb [data-nvcm="夜"]').click();const ac=document.querySelector('#nv-dispb [data-nvmo]');const nmo=document.querySelectorAll('#nv-dispb [data-nvmo]').length;
+        return[o,nc>20,p1,nmo>=10]})()""")
+      await pg.wait_for_timeout(300)
+      d2=await E("""(()=>{const c=__qa.pref();return[!!document.querySelector('#nv-dispb [data-nvtr="3"].on'),!!document.querySelector('#nv-dispb [data-nvbs="淡色"].on'),!!document.querySelector('#nv-dispb [data-nvcm="夜"].on'),!!document.querySelector('#nv-dispb [data-nvps=cvs].on')]})()""")
+      await E("document.querySelector('#nv-disp [data-nvx]').click()")
+      print(('OK disp '+nm) if all(d) and all(d2) else 'NG disp %s %s %s'%(nm,d,d2))
       m=await E("""(()=>{document.getElementById('nvmode').click();const o=!document.getElementById('nv-mode').hidden;document.querySelector('[data-nvm=walk]').click();return[o,document.body.classList.contains('m-walk')]})()""")
       await pg.wait_for_timeout(200)
       t=await E("document.getElementById('nvmode').textContent")
