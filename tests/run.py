@@ -87,6 +87,7 @@ CASES = [
  ('review_0102', '日別の振り返り：前の回の予報で答え合わせを補う・その日の流れ／理由／予報／洗車メモの文章・OneDrive の review に md と json', [r"OK prevRuns", r"OK story", r"OK why", r"OK odReview", r"ERR \[\]"]),
  ('nv_0102', 'かんたん画面：右／下のバー・道の記録（横断歩道・一時停止・右折レーン）・モード・すべての機能・前の画面に戻す', [r"OK shell land", r"OK rec land", r"OK all land", r"OK disp land", r"OK btn land", r"OK voice land", r"OK mode land", r"OK classic land", r"OK switch land", r"OK shell port", r"OK noOverlap", r"OK rec port", r"OK all port", r"OK disp port", r"OK btn port", r"OK voice port", r"OK mode port", r"OK classic port", r"OK switch port", r"ERR \[\]"]),
  ('nvroute_0102', 'ルート検索（かんたん画面）：経由地（お気に入り・地図の真ん中・並べ替え）・使いたい道・経由地を通って案内・声で経由地を追加', [r"OK picker", r"OK via4", r"OK voice", r"ERR \[\]"]),
+ ('store_0102', '大きな保存場所（IndexedDB）：大きな記録を写す（元は消さない）・以後はそちらへ・元が変わったら写し直す・片付けは2回押し', [r"OK copy", r"OK persist", r"OK recopy", r"OK clean", r"ERR \[\]"]),
  ('sky_1229', '空と路面：雲の高さ・雲底・霧・凍結・雷・突風（声で知らせる）・案内中のルートの天気（6か所）', [r"OK skyNow", r"OK routeWx", r"ERR \[\]"]),
  ('devmode_1229', '開発モード：ガイド・中身を章ごとに整形して見る/探す・設定をJSONで見る（キーは出さない）・ボタン位置を数字で', [r"OK guide", r"OK srcView", r"OK cfgView", r"OK posEdit", r"OK fmt", r"ERR \[\]"]),
  ('mvalign_1229', 'マークを動かすと近い端へ吸い付く・重なるとお団子に並ぶ・整列で全部を端へ等間隔に・置かない場所を避ける', [r"OK snapEdge", r"OK alignAll", r"OK nogo", r"ERR \[\]"]),
@@ -230,7 +231,7 @@ def swallowed():
 
 def syntax():
     s = open(INDEX, encoding='utf-8').read()
-    js = re.findall(r'<script>([\s\S]*?)</script>', s)
+    js = re.findall(r'<script(?: type="text/x-cnmain" id="cnmain")?>([\s\S]*?)</script>', s)
     src = 'let B="";process.stdin.on("data",d=>B+=d).on("end",()=>{const J=JSON.parse(B),bad=[];J.forEach((x,i)=>{try{new Function(x)}catch(e){bad.push(i+": "+e.message)}});console.log(JSON.stringify(bad))})'
     r = subprocess.run(['node', '-e', src], input=json.dumps(js), capture_output=True, text=True)
     bad = json.loads(r.stdout or '["node failed"]')
@@ -266,7 +267,7 @@ def strip_check():
     s = open(out, encoding='utf-8').read()
     bad = [w for w in ('window.__qa', 'window.__odTest', 'QA:BEGIN') if w in s]
     if "COMMIT='" + '0' * 40 + "'" not in s: bad.append('COMMIT を埋め込めない')
-    js = re.findall(r'<script>([\s\S]*?)</script>', s)
+    js = re.findall(r'<script(?: type="text/x-cnmain" id="cnmain")?>([\s\S]*?)</script>', s)
     src = 'let B="";process.stdin.on("data",d=>B+=d).on("end",()=>{const J=JSON.parse(B),bad=[];J.forEach((x,i)=>{try{new Function(x)}catch(e){bad.push(i+": "+e.message)}});console.log(JSON.stringify(bad))})'
     q = subprocess.run(['node', '-e', src], input=json.dumps(js), capture_output=True, text=True)
     bad += json.loads(q.stdout or '["node failed"]')
