@@ -85,7 +85,7 @@ CASES = [
  ('lane_0101', '車線の案内：右折専用レーンは片側2車線以上だけ・車線減少は進む線の上だけ・片側1車線で右折レーンのない信号は右折待ちに注意', [r"OK rightOnly2", r"OK dropAhead", r"OK noRightLane", r"ERR \[\]"]),
  ('lnu_0101', '🛣 車線の記録：声で4種類と消す・記録どおりに案内（向きが逆なら言わない）・右折レーンありとここは言わないで注意を消す', [r"OK voice", r"OK record", r"OK muteRl", r"OK ui", r"OK sync", r"OK merge", r"ERR \[\]"]),
  ('review_0102', '日別の振り返り：前の回の予報で答え合わせを補う・その日の流れ／理由／予報／洗車メモの文章・OneDrive の review に md と json', [r"OK prevRuns", r"OK story", r"OK why", r"OK odReview", r"ERR \[\]"]),
- ('nv_0102', 'かんたん画面：右／下のバー・道の記録（横断歩道・一時停止・右折レーン）・モード・すべての機能・前の画面に戻す', [r"OK shell land", r"OK rec land", r"OK all land", r"OK disp land", r"OK mode land", r"OK classic land", r"OK switch land", r"OK shell port", r"OK noOverlap", r"OK rec port", r"OK all port", r"OK disp port", r"OK mode port", r"OK classic port", r"OK switch port", r"ERR \[\]"]),
+ ('nv_0102', 'かんたん画面：右／下のバー・道の記録（横断歩道・一時停止・右折レーン）・モード・すべての機能・前の画面に戻す', [r"OK shell land", r"OK rec land", r"OK all land", r"OK disp land", r"OK btn land", r"OK mode land", r"OK classic land", r"OK switch land", r"OK shell port", r"OK noOverlap", r"OK rec port", r"OK all port", r"OK disp port", r"OK btn port", r"OK mode port", r"OK classic port", r"OK switch port", r"ERR \[\]"]),
  ('sky_1229', '空と路面：雲の高さ・雲底・霧・凍結・雷・突風（声で知らせる）・案内中のルートの天気（6か所）', [r"OK skyNow", r"OK routeWx", r"ERR \[\]"]),
  ('devmode_1229', '開発モード：ガイド・中身を章ごとに整形して見る/探す・設定をJSONで見る（キーは出さない）・ボタン位置を数字で', [r"OK guide", r"OK srcView", r"OK cfgView", r"OK posEdit", r"OK fmt", r"ERR \[\]"]),
  ('mvalign_1229', 'マークを動かすと近い端へ吸い付く・重なるとお団子に並ぶ・整列で全部を端へ等間隔に・置かない場所を避ける', [r"OK snapEdge", r"OK alignAll", r"OK nogo", r"ERR \[\]"]),
