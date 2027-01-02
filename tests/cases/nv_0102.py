@@ -43,6 +43,16 @@ async def main():
       d2=await E("""(()=>{const c=__qa.pref();return[!!document.querySelector('#nv-dispb [data-nvtr="3"].on'),!!document.querySelector('#nv-dispb [data-nvbs="淡色"].on'),!!document.querySelector('#nv-dispb [data-nvcm="夜"].on'),!!document.querySelector('#nv-dispb [data-nvps=cvs].on')]})()""")
       await E("document.querySelector('#nv-disp [data-nvx]').click()")
       print(('OK disp '+nm) if all(d) and all(d2) else 'NG disp %s %s %s'%(nm,d,d2))
+      bt=await E("""(()=>{document.querySelector('#nvbar [data-nv=all]').click();document.querySelector('[data-nvc=btn]').click();const o=!document.getElementById('nv-btn').hidden;
+        const vis=id=>{const e=document.getElementById(id);return !!e&&e.getClientRects().length>0&&getComputedStyle(e).display!=='none'};
+        document.querySelector('[data-nvbt=nv-srch]').click();const h1=!vis('nv-srch');document.querySelector('[data-nvbt=b-xwq]').click();const x1=vis('b-xwq');
+        document.querySelector('[data-nvbt=nv-srch]').click();const h2=vis('nv-srch');document.querySelector('[data-nvbt=b-xwq]').click();
+        document.querySelector('[data-nvbm]').click();const mv=document.body.classList.contains('nvmv');return[o,h1,x1,h2,mv]})()""")
+      bb=await pg.evaluate("(()=>{const r=document.getElementById('nv-loc').getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()")
+      await pg.mouse.move(bb[0],bb[1]);await pg.mouse.down();await pg.mouse.move(bb[0]-60,bb[1]-80,steps=5);await pg.mouse.up()
+      await E("document.getElementById('nvmv-ok').click()")
+      mv2=await E("(()=>{const P=(__qa.pref().nvPos||{});const k=Object.keys(P)[0];return [!!k&&!!P[k]['nv-loc'],document.getElementById('nv-loc').style.left!=='' ,!document.body.classList.contains('nvmv')]})()")
+      print(('OK btn '+nm) if all(bt) and all(mv2) else 'NG btn %s %s %s'%(nm,bt,mv2))
       m=await E("""(()=>{document.getElementById('nvmode').click();const o=!document.getElementById('nv-mode').hidden;document.querySelector('[data-nvm=walk]').click();return[o,document.body.classList.contains('m-walk')]})()""")
       await pg.wait_for_timeout(200)
       t=await E("document.getElementById('nvmode').textContent")
