@@ -81,6 +81,8 @@ async def main():
       print(('OK classic '+nm) if all(c) else 'NG classic %s %s'%(nm,c))
       sw=await E("(()=>{document.getElementById('b-nvsw').click();const a=document.body.classList.contains('nv');const inMenu=[...document.querySelectorAll('.bsc [data-mk]')].some(b=>b.dataset.mk==='#b-nvsw');return[a,inMenu]})()")
       print(('OK switch '+nm) if all(sw) else 'NG switch %s %s'%(nm,sw))
+      s1=await E("(()=>{document.querySelector('#nvbar [data-nv=classic]').click();const a=!document.body.classList.contains('nv');const vis=getComputedStyle(document.getElementById('b-nvgo')).display!=='none';document.getElementById('b-nvgo').click();return[a,vis,document.body.classList.contains('nv')]})()")
+      print(('OK onetap '+nm) if all(s1) else 'NG onetap %s %s'%(nm,s1))
       print('ERR',errs[:2])
     await b.close()
 asyncio.run(main())

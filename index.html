@@ -426,6 +426,10 @@ body.nvmv #nv-srch,body.nvmv #nv-lay,body.nvmv #nv-zm,body.nvmv #nv-loc,body.nvm
 .nvpin{right:14px;width:62px;height:62px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.nvpin b{font-size:24px;line-height:1}.nvpin small{font:700 9px/1.1 system-ui,'Hiragino Sans',sans-serif;max-width:58px;overflow:hidden;white-space:nowrap}.nvpin.on{outline:3px solid #2fbf4a}
 body.nvbare .nvf:not(#nv-eye),body.nvbare #nvmode,body.nvbare #mic,body.nvbare #b-mute,body.nvbare #nd>.ndc.tl,body.nvbare #wx,body.nvbare #rinfo,body.nvbare #trchip,body.nvbare #wxtab,body.nvbare #b-xwq,body.nvbare #b-stq,body.nvbare #favq,body.nvbare #b-rmenu,body.nvbare #mwrap>.mlab,body.nvbare #mback,body.nvbare #zbx-mini{display:none!important}
 body.nvmv #nv-eye,body.nvmv .nvpin{outline:3px dashed #2fbf4a;outline-offset:3px;touch-action:none}body.nvmv .nvsel{outline:4px solid #ffb02e!important}
+/* 2027-01-02 総司令「もっとかんたんに切り替え・戻れるように」：前の画面は下の段の左端に「✨ かんたん」、かんたん画面はバーに「計器画面」。どちらも1回押しで切り替え */
+#b-nvgo{background:#1c3b2a!important;border-color:#2fbf4a!important;color:#b9ffcb!important;font-weight:800;white-space:nowrap}body.nv #b-nvgo{display:none}
+#b-nvgo2{display:none}body.nomenu:not(.nv) #b-nvgo2{display:block;position:absolute;z-index:656;left:50%;top:8px;transform:translateX(-50%);min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #2fbf4a;background:#1c3b2acc;color:#b9ffcb;font:800 14px system-ui,'Hiragino Sans',sans-serif}
+@media (max-aspect-ratio:1/1){#nvbar button{width:58px}#nvbar button span{font-size:11px}}
 </style>
 </head>
 <body><div id="atc-l" style="display:none;flex-wrap:wrap;position:fixed;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:max(90px,calc(env(safe-area-inset-bottom) + 80px));z-index:2600;background:#0b1016f2;border:2px solid var(--c);border-radius:14px;padding:10px 10px 8px;box-shadow:0 0 18px #000c"><b style="display:block;width:100%;margin-bottom:4px">🎧 管制の無線 <button id="atc-x" style="float:right;min-height:36px;padding:0 12px">✕ 閉じる</button></b><a href="https://www.liveatc.net/search/?icao=RJTT" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 12px;margin:3px;border:1px solid #567;border-radius:16px;color:inherit;text-decoration:none">羽田</a><a href="https://www.liveatc.net/search/?icao=RJAA" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 12px;margin:3px;border:1px solid #567;border-radius:16px;color:inherit;text-decoration:none">成田</a><a href="https://www.liveatc.net/search/?icao=RJOO" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 12px;margin:3px;border:1px solid #567;border-radius:16px;color:inherit;text-decoration:none">伊丹</a><a href="https://www.liveatc.net/search/?icao=RJBB" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 12px;margin:3px;border:1px solid #567;border-radius:16px;color:inherit;text-decoration:none">関空</a><a href="https://www.liveatc.net/search/?icao=RJGG" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 12px;margin:3px;border:1px solid #567;border-radius:16px;color:inherit;text-decoration:none">セントレア</a><a href="https://www.liveatc.net/search/?icao=RJCC" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 12px;margin:3px;border:1px solid #567;border-radius:16px;color:inherit;text-decoration:none">新千歳</a><a href="https://www.liveatc.net/search/?icao=KLAX" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 12px;margin:3px;border:1px solid #567;border-radius:16px;color:inherit;text-decoration:none">ロサンゼルス</a><a href="https://www.liveatc.net/search/?icao=KJFK" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 12px;margin:3px;border:1px solid #567;border-radius:16px;color:inherit;text-decoration:none">ケネディ</a><small style="display:block;width:100%;opacity:.8">LiveATC（外のサイト）が開きます。アプローチ・デパーチャー・グランド（タキシング）・カンパニーは、開いた先で選びます。止まっている無線もあります。</small></div><div id="ultra" hidden><div class="ul-t" id="ul-clk">--:--</div><div class="ul-i" id="ul-info"></div><div class="ul-b"><button id="ul-fix">📍 いまの位置（1回だけ）</button><button id="ul-map">🗺 地図を30秒見る</button><button id="ul-off">🔋 究極をやめる</button></div><p class="ul-n">究極節約中：GPS・通信・地図の動き・声は止めています。画面が消えても大丈夫（横のボタンで点ければ、ここが出ます）</p></div><button id="sh-fab" hidden aria-label="いま開いている画面を閉じる">✕ 閉じる</button>
@@ -484,7 +488,7 @@ body.nvmv #nv-eye,body.nvmv .nvpin{outline:3px dashed #2fbf4a;outline-offset:3px
   <div class="attr">国土地理院 / ハザードマップポータルサイト</div>
  </section>
  <nav class="bar" aria-label="操作">
-  <div class="bfix"><button class="bsa" id="bfl" aria-label="上の段を左へ">◀</button><button class="bsa" id="bfr" aria-label="上の段を右へ">▶</button><div class="bfs"><span class="tabs"><button data-pg="nav">クルマ</button><button data-pg="walk">徒歩</button><button data-pg="train">電車</button><button data-pg="sky">空</button><button data-pg="lay">重ねる</button><button data-pg="map">地図</button><button data-pg="wx">天気</button><button data-pg="run">走行</button><button data-pg="sys">設定</button></span>
+  <div class="bfix"><button id="b-nvgo" aria-label="かんたん画面へ切り替え">✨ かんたん</button><button class="bsa" id="bfl" aria-label="上の段を左へ">◀</button><button class="bsa" id="bfr" aria-label="上の段を右へ">▶</button><div class="bfs"><span class="tabs"><button data-pg="nav">クルマ</button><button data-pg="walk">徒歩</button><button data-pg="train">電車</button><button data-pg="sky">空</button><button data-pg="lay">重ねる</button><button data-pg="map">地図</button><button data-pg="wx">天気</button><button data-pg="run">走行</button><button data-pg="sys">設定</button></span>
   <span class="seg" id="segw"><button id="t-big">右 大地図</button><button id="t-mini">左下 小地図</button></span></div></div>
   <div class="bgw" id="bgw"><button class="bsa" id="bgl" aria-label="見出しを左へ">◀</button><button class="bsa" id="bgr" aria-label="見出しを右へ">▶</button><div class="bgs" id="bgs"></div></div>
   <div class="bscw"><button class="bsa" id="bsl" aria-label="メニューを左へ">◀</button><button class="bsa" id="bsr" aria-label="メニューを右へ">▶</button><div class="bsc">
@@ -504,6 +508,7 @@ body.nvmv #nv-eye,body.nvmv .nvpin{outline:3px dashed #2fbf4a;outline-offset:3px
  <button type="button" data-nv="route" aria-label="ルート"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v6a4 4 0 0 0 8 0V9a4 4 0 0 1 4-4v12"/></svg><span>ルート</span></button>
  <button type="button" data-nv="rec" aria-label="記録"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><path d="M12 7v6M9 10h6"/></svg><span>記録</span></button>
  <button type="button" data-nv="tfc" aria-label="交通情報"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 17V11l2-5h10l2 5v6zM5 17v2M19 17v2M5 11h14"/><circle cx="8.5" cy="14" r="1"/><circle cx="15.5" cy="14" r="1"/></svg><span>交通情報</span></button>
+ <button type="button" data-nv="classic" aria-label="前の計器画面へ切り替え"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M7 17h10"/></svg><span>計器画面</span></button>
  <button type="button" data-nv="all" aria-label="そのほか（すべての機能）"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>そのほか</span></button>
 </nav>
 <div class="nvsh" id="nv-rec" hidden role="dialog" aria-label="道の記録"><div class="nvin"><header><b>道の記録</b><button type="button" class="nvx" data-nvx>閉じる</button></header>
@@ -4498,7 +4503,8 @@ $('nvbar').addEventListener('click',e=>{const b=e.target.closest('[data-nv]');if
  if(k==='route'){nvRoute();return}
  if(k==='rec'){nvSh('nv-rec');return}
  if(k==='tfc'){nvSh(null);const t=$('b-trlv');if(t){t.click();setTimeout(()=>{let on=false;try{on=lqOn(t)}catch(_){}msg(on?'🚗 渋滞を地図に出しました（もう一度押すと消します）':'🚗 渋滞の表示を消しました')},80)}return}
- if(k==='all'){nvAll();nvSh('nv-all')}});
+ if(k==='all'){nvAll();nvSh('nv-all');return}
+ if(k==='classic'){nvSh(null);pref.nv=false;save();nvApply();msg('🛩 計器画面にしました（下の「✨ かんたん」でいつでも戻れます）')}});
 document.querySelectorAll('.nvsh').forEach(s=>s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-nvx]'))nvSh(null)}));
 function nvPos(){if(!st.gps||!isFinite(st.lat)){say('現在地が分かりません');msg('現在地が分かりません');return null}return{la:st.lat,lo:st.lon,h:st.trk??st.hdg}}
 $('nv-rec').addEventListener('click',e=>{const r=e.target.closest('[data-nvr]'),d=e.target.closest('[data-nvd]'),o=e.target.closest('[data-nvo]');
@@ -4717,6 +4723,10 @@ setInterval(()=>{nvUi();try{if(nvOn())nvBtnApply()}catch(e){}},1500);
   const st=B.stale(),z=st.reduce((a,x)=>a+x[1],0);e.textContent=`💾 大きな保存場所：使用中（記録 ${B.on.size}件・${kb(B.size())}）。元の場所に残っている写す前のコピー：${st.length?st.length+'件・'+kb(z):'なし'}`;b.hidden=!st.length;if(!b.dataset.arm)b.textContent='🧹 元の場所のコピーを片付ける（'+kb(z)+'空く）'};
  $('big-clean').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='本当に片付ける（大きな保存場所の記録はそのまま）';setTimeout(()=>{delete b.dataset.arm;bigUi()},6000);return}delete b.dataset.arm;try{cnBig.flush()}catch(_){}const n=cnBig.clean();msg('🧹 元の場所のコピーを片付けました（'+kb(n)+'空きました）');bigUi()});
  $('b-set').addEventListener('click',()=>setTimeout(bigUi,50));setTimeout(bigUi,500)}}
+/* 1回押しで切り替え（前の画面 → かんたん画面） */
+{const f=document.createElement('button');f.type='button';f.id='b-nvgo2';f.textContent='✨ かんたん画面';$('nd').appendChild(f);
+ const go=e=>{e.stopPropagation();pref.nv=true;save();document.querySelectorAll('.sheet:not([hidden])').forEach(x=>{x.hidden=true});nvApply();nvUi();msg('✨ かんたん画面にしました（バーの「計器画面」でいつでも戻れます）')};
+ $('b-nvgo').addEventListener('click',go);f.addEventListener('click',go)}
 /* 前の計器画面からも切り替えられるように：メニュー（設定の見出し）と設定画面にボタン */
 $('b-nvsw').addEventListener('click',()=>{pref.nv=true;save();document.querySelectorAll('.sheet:not([hidden])').forEach(x=>{x.hidden=true});nvApply();nvUi();msg('かんたん画面にしました（そのほか →「前の計器画面に戻す」でいつでも戻せます）')});
 {const s=document.querySelector('#sh-set .shin');if(s){const d=document.createElement('div');d.className='rrow';d.innerHTML='<button type="button" id="b-nv">✨ かんたん画面にする（ナビタイム風の大きなボタン）</button>';s.insertBefore(d,s.children[1]||null);
@@ -7223,7 +7233,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202701021430',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202701021700',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
