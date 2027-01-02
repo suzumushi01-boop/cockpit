@@ -836,12 +836,14 @@ body.nvmv #nv-srch,body.nvmv #nv-lay,body.nvmv #nv-zm,body.nvmv #nv-loc,body.nvm
    ・元の場所の中身が後から変わっていたら（前の版で書いた等）、そちらを新しいとみなして写し直す
    ・大きな保存場所が使えない・遅いとき（2.5秒）は、今までどおり localStorage だけで動く */
 (()=>{const BIGX=/^(cockpitnav-trips|cockpitnav-routes|cockpitnav-dlog|cockpitnav-sig|wxLog|dewLog|fcvSnap|fcvRun|walks|parkLog|lgSum|hondaD|rangeTrk|cnsig|cnsig2|cnreg1|cnxw3|wxdM:.+)$/;
- const S=Storage.prototype,g0=S.getItem,s0=S.setItem,r0=S.removeItem,L=localStorage,NS=window.CN_GUEST?'guest:':'',HK='\u0000h:';
+ const S=Storage.prototype,g0=S.getItem,s0=S.setItem,r0=S.removeItem,L=localStorage,NS=window.CN_GUEST?'guest:':'',HK='\u0000h:',PK='\u0000p:',DEL='\u0000DEL';
  const B=window.cnBig={mem:new Map(),on:new Set(),ok:false,off:false,err:'',moved:[],big:k=>BIGX.test(String(k)),db:null};
  const fnv=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+':'+t.length};
+ /* 書き込み：すぐ大きな保存場所へ。書き終わるまでは元の場所にも「書きかけ」として控えを置き、閉じる直前に書いた物も次に開いたとき取り戻す（入らないときは控えなし） */
  const pend=new Map();let tm=0;
- const flush=()=>{tm=0;if(!B.db||!pend.size)return;try{const t=B.db.transaction('kv','readwrite'),o=t.objectStore('kv');for(const[k,v]of pend){if(v===null)o.delete(NS+k);else o.put(v,NS+k)}pend.clear()}catch(e){B.err='write:'+e.name}};
- const q=(k,v)=>{pend.set(k,v);if(!tm)tm=setTimeout(flush,400)};B.flush=()=>{if(tm){clearTimeout(tm)}flush()};
+ const flush=()=>{tm=0;if(!B.db||!pend.size)return;const W=new Map(pend);pend.clear();try{const t=B.db.transaction('kv','readwrite'),o=t.objectStore('kv');for(const[k,v]of W){if(v===null)o.delete(NS+k);else o.put(v,NS+k)}
+   t.oncomplete=()=>{for(const[k,v]of W){try{if(g0.call(L,PK+k)===(v===null?DEL:v))r0.call(L,PK+k)}catch(e){}}};t.onerror=()=>{B.err='write'};try{t.commit&&t.commit()}catch(e){}}catch(e){B.err='write:'+e.name}};
+ const q=(k,v)=>{pend.set(k,v);try{s0.call(L,PK+k,v===null?DEL:v)}catch(e){}if(!tm)tm=setTimeout(flush,0)};B.flush=()=>{if(tm){clearTimeout(tm)}flush()};
  addEventListener('pagehide',B.flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)B.flush()});
  S.getItem=function(k){k=String(k);if(this===L&&B.ok&&B.on.has(k))return B.mem.has(k)?B.mem.get(k):null;return g0.call(this,k)};
  S.setItem=function(k,v){k=String(k);if(this===L&&B.ok&&B.big(k)){v=String(v);B.mem.set(k,v);B.on.add(k);q(k,v);return}return s0.call(this,k,v)};
@@ -850,15 +852,17 @@ body.nvmv #nv-srch,body.nvmv #nv-lay,body.nvmv #nv-zm,body.nvmv #nv-loc,body.nvm
  B.stale=()=>{const a=[];try{for(let i=0;i<L.length;i++){const rk=L.key(i)||'';const k=NS?(rk.startsWith(NS)?rk.slice(NS.length):null):(rk.startsWith('guest:')?null:rk);if(k&&B.big(k)&&B.on.has(k))a.push([k,(window.cnRaw.get(rk)||'').length])}}catch(e){}return a};
  B.clean=()=>{let n=0;for(const[k,z]of B.stale()){window.cnRaw.del(NS+k);n+=z}return n};
  B.size=()=>{let n=0;for(const v of B.mem.values())n+=(v||'').length;return n};
- B.ready=new Promise(res=>{let done=0;const fin=()=>{if(done)return;done=1;if(B.off){B.ok=false}res()};
+ B.ready=new Promise(res=>{let done=0;const fin=()=>{if(done)return;done=1;if(B.off){B.ok=false}if(B.ok&&pend.size)setTimeout(flush,0);res()};
   try{if(!window.indexedDB){B.err='none';return fin()}const rq=indexedDB.open('cockpitnav-big',1);
    rq.onupgradeneeded=()=>{try{rq.result.createObjectStore('kv')}catch(e){}};rq.onerror=()=>{B.err='open';fin()};rq.onblocked=()=>{B.err='blocked';fin()};
    rq.onsuccess=()=>{const db=rq.result;B.db=db;const H={};let cur;try{cur=db.transaction('kv','readonly').objectStore('kv').openCursor()}catch(e){B.err='read';return fin()}
     cur.onerror=()=>{B.err='read';fin()};
     cur.onsuccess=()=>{const c=cur.result;if(c){const key=String(c.key);if(key.startsWith(HK)){const kk=key.slice(HK.length);if(kk.startsWith(NS)&&(NS||!kk.startsWith('guest:')))H[kk.slice(NS.length)]=c.value}
       else if(key.startsWith(NS)&&(NS||!key.startsWith('guest:'))){const kk=key.slice(NS.length);B.mem.set(kk,c.value);B.on.add(kk)}c.continue();return}
+     /* 書きかけの控え（前に閉じる直前に書いた物）を取り戻す */
+     try{for(let i=0;i<L.length;i++){const rk=L.key(i)||'';const k0=NS?(rk.startsWith(NS)?rk.slice(NS.length):null):(rk.startsWith('guest:')?null:rk);if(!k0||!k0.startsWith(PK))continue;const k=k0.slice(PK.length);if(!B.big(k))continue;const v=window.cnRaw.get(rk);if(v==null)continue;if(v===DEL){B.mem.delete(k)}else{B.mem.set(k,v)}B.on.add(k);pend.set(k,v===DEL?null:v)}}catch(e){}
      /* 写す：元の場所にあって、まだ写していない／写したあとで元の場所が変わった記録 */
-     const mv=[];try{for(let i=0;i<L.length;i++){const rk=L.key(i)||'';const k=NS?(rk.startsWith(NS)?rk.slice(NS.length):null):(rk.startsWith('guest:')?null:rk);if(!k||!B.big(k))continue;const v=window.cnRaw.get(rk);if(v==null)continue;const h=fnv(v);if(!B.on.has(k)||H[k]!==h)mv.push([k,v,h])}}catch(e){}
+     const mv=[];try{for(let i=0;i<L.length;i++){const rk=L.key(i)||'';const k=NS?(rk.startsWith(NS)?rk.slice(NS.length):null):(rk.startsWith('guest:')?null:rk);if(!k||!B.big(k))continue;const v=window.cnRaw.get(rk);if(v==null)continue;const h=fnv(v);if(pend.has(k))continue;if(!B.on.has(k)||H[k]!==h)mv.push([k,v,h])}}catch(e){}
      if(!mv.length){B.ok=true;return fin()}
      try{const t=db.transaction('kv','readwrite'),o=t.objectStore('kv');for(const[k,v,h]of mv){o.put(v,NS+k);o.put(h,HK+NS+k)}
       t.oncomplete=()=>{/* 読み戻して同じか確かめてから使い始める */const t2=db.transaction('kv','readonly'),o2=t2.objectStore('kv');let left=mv.length;
@@ -4455,7 +4459,7 @@ $('sh-menu').addEventListener('click',e=>{const b=e.target.closest('button');if(
    const j=up?i-1:i+1;mnMoved=k;if(mnSort.k==='name')mnSort={k:'place',d:1};
    if(j>=0&&j<o.g.i.length){sw(o.g.i,i,j);menuSave(c);return msg(`${mLab(k)}：${o.n} の ${j+1}番目へ`)}
    const N=G[up?x-1:x+1];if(!N)return msg(up?'いちばん上です':'いちばん下です');o.g.i.splice(i,1);if(up)N.g.i.push(k);else N.g.i.unshift(k);menuSave(c);return msg(`${mLab(k)}：${N.n} へ移しました`)}}});
-menuBuild();
+menuBuild();setTimeout(()=>{try{menuSync()}catch(e){}},400);
 /* ---------- 2027-01-02 かんたん画面（body.nv）。総司令「ナビタイムのような分かりやすさ。今の機能はそのまま。丸いメニューから全機能へ」
    右（縦向きは下）のバー：地図／ルート／記録／交通情報／そのほか。地図の上：検索・レイヤー・拡大縮小と方位・現在地・モード。
    元のボタンは消さずに隠すだけで、押すと元のボタンを押したのと同じ動きにする（機能は1つも減らない） ---------- */
@@ -7161,7 +7165,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202701021300',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202701021330',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
