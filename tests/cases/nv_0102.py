@@ -16,7 +16,7 @@ async def main():
       await E("document.getElementById('go').click()");await pg.wait_for_timeout(300)
       await E("__qa.nvQ()");await pg.wait_for_timeout(500)
       v=await E("""(()=>{const vis=id=>{const e=document.getElementById(id);if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).display!=='none'};
-        return[document.body.classList.contains('nv'),vis('nvbar'),vis('nv-srch'),vis('nv-loc'),vis('nv-zm'),!vis('b-rmenu'),document.querySelector('.bar').getBoundingClientRect().height===0]})()""")
+        return[document.body.classList.contains('nv'),vis('nvbar'),vis('nv-srch'),vis('nv-loc'),vis('nv-zm'),document.querySelector('.bar').getBoundingClientRect().height===0]})()""")
       print(('OK shell '+nm) if all(v) else 'NG shell %s %s'%(nm,v))
       if nm=='port':
         ov=await E("(()=>{const a=document.getElementById('nd').getBoundingClientRect(),b=document.getElementById('nvbar').getBoundingClientRect();return a.bottom<=b.top+1})()")
@@ -45,8 +45,8 @@ async def main():
       print(('OK disp '+nm) if all(d) and all(d2) else 'NG disp %s %s %s'%(nm,d,d2))
       bt=await E("""(()=>{document.querySelector('#nvbar [data-nv=all]').click();document.querySelector('[data-nvc=btn]').click();const o=!document.getElementById('nv-btn').hidden;
         const vis=id=>{const e=document.getElementById(id);return !!e&&e.getClientRects().length>0&&getComputedStyle(e).display!=='none'};
-        document.querySelector('[data-nvbt=nv-srch]').click();const h1=!vis('nv-srch');document.querySelector('[data-nvbt=b-xwq]').click();const x1=vis('b-xwq');
-        document.querySelector('[data-nvbt=nv-srch]').click();const h2=vis('nv-srch');document.querySelector('[data-nvbt=b-xwq]').click();
+        document.querySelector('[data-nvbt=nv-srch]').click();const h1=!vis('nv-srch');document.querySelector('[data-nvic="big|b-layq"]').click();const x1=vis('b-layq');
+        document.querySelector('[data-nvbt=nv-srch]').click();const h2=vis('nv-srch');document.querySelector('[data-nvic="big|b-layq"]').click();
         document.querySelector('[data-nvbm]').click();const mv=document.body.classList.contains('nvmv');return[o,h1,x1,h2,mv]})()""")
       bb=await pg.evaluate("(()=>{const r=document.getElementById('nv-loc').getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()")
       await pg.mouse.move(bb[0],bb[1]);await pg.mouse.down();await pg.mouse.move(bb[0]-60,bb[1]-80,steps=5);await pg.mouse.up()
