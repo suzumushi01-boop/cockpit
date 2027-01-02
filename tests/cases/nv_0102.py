@@ -53,6 +53,14 @@ async def main():
       await E("document.getElementById('nvmv-ok').click()")
       mv2=await E("(()=>{const P=(__qa.pref().nvPos||{});const k=Object.keys(P)[0];return [!!k&&!!P[k]['nv-loc'],document.getElementById('nv-loc').style.left!=='' ,!document.body.classList.contains('nvmv')]})()")
       print(('OK btn '+nm) if all(bt) and all(mv2) else 'NG btn %s %s %s'%(nm,bt,mv2))
+      vo=await E("""(()=>{const r=[];const V=x=>__qa.nvVoiceQ(x);
+        r.push(V('地図の表示を開いて')&&!document.getElementById('nv-disp').hidden);r.push(V('閉じて')&&document.getElementById('nv-disp').hidden);
+        r.push(V('道の記録')&&!document.getElementById('nv-rec').hidden);V('閉じて');
+        r.push(V('検索ボタンを隠して')&&__qa.pref().nvHide['nv-srch']===true);r.push(V('検索ボタンを出して')&&__qa.pref().nvHide['nv-srch']===false);
+        r.push(V('住所を隠して')&&document.getElementById('rinfo').classList.contains('nvhid'));V('住所を出して');
+        r.push(V('電車モードにして')&&document.body.classList.contains('m-train'));V('クルマモード');
+        r.push(V('そのほか')&&!document.getElementById('nv-all').hidden);V('閉じて');return r})()""")
+      print(('OK voice '+nm) if all(vo) else 'NG voice %s %s'%(nm,vo))
       m=await E("""(()=>{document.getElementById('nvmode').click();const o=!document.getElementById('nv-mode').hidden;document.querySelector('[data-nvm=walk]').click();return[o,document.body.classList.contains('m-walk')]})()""")
       await pg.wait_for_timeout(200)
       t=await E("document.getElementById('nvmode').textContent")
