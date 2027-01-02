@@ -61,6 +61,15 @@ async def main():
         r.push(V('電車モードにして')&&document.body.classList.contains('m-train'));V('クルマモード');
         r.push(V('そのほか')&&!document.getElementById('nv-all').hidden);V('閉じて');return r})()""")
       print(('OK voice '+nm) if all(vo) else 'NG voice %s %s'%(nm,vo))
+      cu=await E("""(()=>{document.querySelector('#nvbar [data-nv=all]').click();document.querySelector('[data-nvc=btn]').click();
+        document.querySelector('[data-nvth=dark]').click();const dk=getComputedStyle(document.body).getPropertyValue('--nvbg').trim();
+        document.querySelector('[data-nvth=light]').click();const lt=getComputedStyle(document.body).getPropertyValue('--nvbg').trim();
+        document.getElementById('nv-eye').click();const bare=document.body.classList.contains('nvbare')&&getComputedStyle(document.getElementById('nv-srch')).display==='none'&&getComputedStyle(document.getElementById('nv-eye')).display!=='none';document.getElementById('nv-eye').click();
+        document.querySelector('#nvbar [data-nv=all]').click();document.querySelector('[data-nvpm]').click();document.querySelector('#nv-allb [data-nva="#b-sig"]').click();const pinned=(__qa.pref().nvPins||[]).includes('#b-sig')&&!!document.querySelector('.nvpin[data-k="#b-sig"]');
+        document.querySelector('#nv-all [data-nvx]').click();
+        document.body.classList.add('nvmv');nvSel(document.querySelector('.nvpin').id);document.getElementById('nvmv-zi').click();const z=document.querySelector('.nvpin').style.zoom;document.getElementById('nvmv-r').click();document.body.classList.remove('nvmv');
+        return[dk==='#1d2127',lt==='#f5f6f9',bare,pinned,z==='1.15']})()""")
+      print(('OK custom '+nm) if all(cu) else 'NG custom %s %s'%(nm,cu))
       m=await E("""(()=>{document.getElementById('nvmode').click();const o=!document.getElementById('nv-mode').hidden;document.querySelector('[data-nvm=walk]').click();return[o,document.body.classList.contains('m-walk')]})()""")
       await pg.wait_for_timeout(200)
       t=await E("document.getElementById('nvmode').textContent")

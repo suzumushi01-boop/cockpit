@@ -355,6 +355,7 @@ body.trnon #nd>.tgtb{bottom:96px!important}
 .acspr{display:block;width:100%;text-align:left;margin:4px 0;min-height:40px;padding:6px 10px;border-radius:8px;background:#13202b;color:#eef3f6;border:1px solid #2d4a60;font-size:13px}
 .acspn span{display:inline-block;transform:translate(-50%,-130%);background:#2a1740e6;color:#f0d9ff;border:1px solid #c58bff;border-radius:10px;padding:2px 8px;font:700 12px 'B612',sans-serif;white-space:nowrap}
 #rinfo{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);z-index:645;max-width:min(92%,520px);padding:3px 10px;border-radius:9px;background:#0b1016b3;color:#eef3f6;font:700 13px/1.45 'B612',sans-serif;text-align:center;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (min-aspect-ratio:1/1){#rinfo{bottom:6px;left:44%;max-width:min(70%,460px)}}   /* 2026-12-13 総司令「文字が真ん中にくるのは良くない、下にずらして」：横向きは地図の下端・設定中ボタンにかからない位置 */#rinfo[hidden]{display:none}#rinfo .ln{color:#ffd23a}
+body{--nvbg:#f5f6f9;--nvfg:#1c1f24;--nvbtn:#fff;--nvdk:#1c1f24;--nvdkfg:#fff;--nvsub:#5b6470;--nvline:#dde1e7;--nvchip:#e3e6ea}
 /* 2027-01-02 総司令「ナビタイムのように。丸いメニューから全機能、地図の上はわかりやすく」：かんたん画面（body.nv）。
    元のボタンと機能はそのまま残し、よく使うものだけを大きな日本語のボタンで出す。pref.nv===false で前の計器画面に戻る */
 body.nv #ck>.ann,body.nv #ck>.bar{display:none!important}
@@ -363,64 +364,68 @@ body.nv.one #ck{grid-template:"nd" minmax(0,1fr)/minmax(0,1fr)!important}
 @media (max-aspect-ratio:1/1){body.nv #ck{grid-template:"nd" minmax(0,var(--rN,1.25fr)) "pfd" minmax(0,var(--rP,1fr))/minmax(0,1fr)!important;padding-right:max(6px,env(safe-area-inset-right))!important;padding-bottom:calc(env(safe-area-inset-bottom) + 72px)!important}}
 body.nv .pfd .pfdrow,body.nv #pi-hdgt{display:none!important}body.nv .pfd{display:flex!important;flex-direction:column}body.nv.one .pfd{display:none!important}body.nv #mwrap{flex:1 1 auto;height:auto!important;min-height:0;width:100%!important;position:relative!important;inset:auto!important}
 body.nv #nd>.ndc.tr,body.nv #rose,body.nv #b-layq,body.nv #mv-big,body.nv #zbx-big,body.nv #back,body.nv #b-ori,body.nv #b-sat,body.nv #b-earth,body.nv #b-hwsw,body.nv #b-out,body.nv #b-hideall,body.nv #b-aqua,body.nv #nd>.tgtb,body.nv #mwrap>.tgtb,body.nv #b-rmenum,body.nv #b-orim,body.nv #b-satm,body.nv #b-earthm,body.nv #mv-mini,body.nv #mwrap>[id$="-m"],body.nv #m-up,body.nv #mrose{display:none!important}
-body.nv #mic{bottom:104px;right:18px;width:56px;height:56px;background:#fffffff2;color:#1c1f24;border:0;box-shadow:0 2px 10px #0004}
+body.nv #mic{bottom:104px;right:18px;width:56px;height:56px;background:var(--nvbtn);color:var(--nvfg);border:0;box-shadow:0 2px 10px #0004}
 body.nv #nd.guiding #mic{bottom:calc(var(--gdh,60px) + 96px)}
-#nvbar{display:none}body.nv #nvbar{display:flex;position:fixed;z-index:1250;top:0;right:0;bottom:0;width:max(90px,calc(env(safe-area-inset-right) + 84px));padding:max(10px,env(safe-area-inset-top)) env(safe-area-inset-right) max(10px,env(safe-area-inset-bottom)) 0;flex-direction:column;justify-content:space-around;align-items:center;background:#f5f6f9;border-left:1px solid #dde1e7}
-#nvbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:74px;min-height:66px;padding:0;border:0;border-radius:18px;background:none;color:#1c1f24;font:700 13px/1.1 system-ui,-apple-system,'Hiragino Sans',sans-serif;cursor:pointer}
-#nvbar button svg{width:28px;height:28px}#nvbar button.on{background:#1c1f24;color:#fff;border-radius:50%;width:66px}#nvbar button.on span{display:none}
-@media (max-aspect-ratio:1/1){body.nv #nvbar{top:auto;left:0;width:auto;height:calc(env(safe-area-inset-bottom) + 70px);flex-direction:row;padding:4px max(6px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px,env(safe-area-inset-left));border-left:0;border-top:1px solid #dde1e7}#nvbar button{width:64px;min-height:60px}#nvbar button.on{width:60px;height:60px}}
-.nvf{position:absolute;z-index:655;border:0;background:#fff;color:#1c1f24;box-shadow:0 2px 10px #0004;display:grid;place-items:center;cursor:pointer;padding:0;min-width:0;min-height:0}
+#nvbar{display:none}body.nv #nvbar{display:flex;position:fixed;z-index:1250;top:0;right:0;bottom:0;width:max(90px,calc(env(safe-area-inset-right) + 84px));padding:max(10px,env(safe-area-inset-top)) env(safe-area-inset-right) max(10px,env(safe-area-inset-bottom)) 0;flex-direction:column;justify-content:space-around;align-items:center;background:var(--nvbg);border-left:1px solid var(--nvline)}
+#nvbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:74px;min-height:66px;padding:0;border:0;border-radius:18px;background:none;color:var(--nvfg);font:700 13px/1.1 system-ui,-apple-system,'Hiragino Sans',sans-serif;cursor:pointer}
+#nvbar button svg{width:28px;height:28px}#nvbar button.on{background:var(--nvdk);color:var(--nvdkfg);border-radius:50%;width:66px}#nvbar button.on span{display:none}
+@media (max-aspect-ratio:1/1){body.nv #nvbar{top:auto;left:0;width:auto;height:calc(env(safe-area-inset-bottom) + 70px);flex-direction:row;padding:4px max(6px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px,env(safe-area-inset-left));border-left:0;border-top:1px solid var(--nvline)}#nvbar button{width:64px;min-height:60px}#nvbar button.on{width:60px;height:60px}}
+.nvf{position:absolute;z-index:655;border:0;background:var(--nvbtn);color:var(--nvfg);box-shadow:0 2px 10px #0004;display:grid;place-items:center;cursor:pointer;padding:0;min-width:0;min-height:0}
 body:not(.nv) .nvf,body:not(.nv) #nvmode{display:none!important}
 .nvf svg{width:30px;height:30px}
-#nv-srch{left:14px;bottom:18px;width:66px;height:66px;border-radius:20px;background:#1c1f24;color:#fff}
+#nv-srch{left:14px;bottom:18px;width:66px;height:66px;border-radius:20px;background:var(--nvdk);color:var(--nvdkfg)}
 #nv-lay{left:92px;bottom:18px;width:66px;height:66px;border-radius:20px}
-#nv-loc{right:14px;bottom:18px;width:72px;height:72px;border-radius:22px;color:#137a2a}#nv-loc.free{color:#1c1f24}
+#nv-loc{right:14px;bottom:18px;width:72px;height:72px;border-radius:22px;color:#137a2a}#nv-loc.free{color:var(--nvfg)}
 #nv-zm{left:14px;top:50%;transform:translateY(-50%);width:56px;border-radius:28px;display:flex;flex-direction:column;overflow:hidden}
-#nv-zm button{width:56px;height:56px;border:0;background:none;color:#1c1f24;font:400 34px/1 system-ui,sans-serif;padding:0;min-width:0;min-height:0;cursor:pointer;border-bottom:1px solid #e3e6ea}#nv-zm button:last-child{border-bottom:0}
-#nv-zm #nv-n{font:800 15px/1 system-ui,sans-serif;color:#d2321e;display:flex;flex-direction:column;align-items:center;justify-content:center}#nv-n i{display:block;width:0;height:0;border:7px solid transparent;border-bottom:14px solid #d2321e;border-top:0;margin-top:2px;transition:transform .2s}#nv-n small{font-size:10px;color:#5b6470;margin-top:2px}
+#nv-zm button{width:56px;height:56px;border:0;background:none;color:var(--nvfg);font:400 34px/1 system-ui,sans-serif;padding:0;min-width:0;min-height:0;cursor:pointer;border-bottom:1px solid var(--nvchip)}#nv-zm button:last-child{border-bottom:0}
+#nv-zm #nv-n{font:800 15px/1 system-ui,sans-serif;color:#d2321e;display:flex;flex-direction:column;align-items:center;justify-content:center}#nv-n i{display:block;width:0;height:0;border:7px solid transparent;border-bottom:14px solid #d2321e;border-top:0;margin-top:2px;transition:transform .2s}#nv-n small{font-size:10px;color:var(--nvsub);margin-top:2px}
 #nd.guiding #nv-srch,#nd.guiding #nv-lay,#nd.guiding #nv-loc{bottom:calc(var(--gdh,60px) + 14px)}
-#nvmode{position:absolute;z-index:656;right:14px;top:10px;min-height:40px;padding:0 16px;border:0;border-radius:20px;background:#fffffff2;color:#1c1f24;font:700 15px system-ui,'Hiragino Sans',sans-serif;box-shadow:0 2px 10px #0004;cursor:pointer}
+#nvmode{position:absolute;z-index:656;right:14px;top:10px;min-height:40px;padding:0 16px;border:0;border-radius:20px;background:var(--nvbtn);color:var(--nvfg);font:700 15px system-ui,'Hiragino Sans',sans-serif;box-shadow:0 2px 10px #0004;cursor:pointer}
 body.nv #nd.guiding #nvmode{display:none!important}
 .nvsh{position:fixed;inset:0;z-index:1400;background:#0006;display:flex;align-items:flex-end;justify-content:center}.nvsh[hidden]{display:none}
-.nvsh .nvin{width:min(720px,100%);max-height:92dvh;overflow:auto;background:#f5f6f9;color:#1c1f24;border-radius:22px 22px 0 0;padding:16px max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 20px) max(16px,env(safe-area-inset-left));font-family:system-ui,-apple-system,'Hiragino Sans',sans-serif;-webkit-user-select:none;user-select:none}
+.nvsh .nvin{width:min(720px,100%);max-height:92dvh;overflow:auto;background:var(--nvbg);color:var(--nvfg);border-radius:22px 22px 0 0;padding:16px max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 20px) max(16px,env(safe-area-inset-left));font-family:system-ui,-apple-system,'Hiragino Sans',sans-serif;-webkit-user-select:none;user-select:none}
 .nvsh header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.nvsh header b{font-size:22px}
-.nvsh header button,.nvsh .nvx{min-height:48px;min-width:48px;border-radius:24px;border:0;background:#e3e6ea;color:#1c1f24;font:700 16px system-ui,sans-serif;padding:0 16px;cursor:pointer}
-.nvsh h3{margin:18px 4px 6px;font-size:14px;color:#5b6470}
-.nvsh .nvl{background:#fff;border-radius:16px;overflow:hidden}
-.nvsh .nvl button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:0 16px;border:0;border-bottom:1px solid #eceef1;background:none;color:#1c1f24;font:500 17px system-ui,'Hiragino Sans',sans-serif;text-align:left;cursor:pointer}.nvsh .nvl button:last-child{border-bottom:0}.nvsh .nvl button.on::after{content:'ON';margin-left:auto;font-size:13px;font-weight:800;color:#fff;background:#137a2a;border-radius:10px;padding:3px 8px}
+.nvsh header button,.nvsh .nvx{min-height:48px;min-width:48px;border-radius:24px;border:0;background:var(--nvchip);color:var(--nvfg);font:700 16px system-ui,sans-serif;padding:0 16px;cursor:pointer}
+.nvsh h3{margin:18px 4px 6px;font-size:14px;color:var(--nvsub)}
+.nvsh .nvl{background:var(--nvbtn);border-radius:16px;overflow:hidden}
+.nvsh .nvl button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:0 16px;border:0;border-bottom:1px solid var(--nvline);background:none;color:var(--nvfg);font:500 17px system-ui,'Hiragino Sans',sans-serif;text-align:left;cursor:pointer}.nvsh .nvl button:last-child{border-bottom:0}.nvsh .nvl button.on::after{content:'ON';margin-left:auto;font-size:13px;font-weight:800;color:#fff;background:#137a2a;border-radius:10px;padding:3px 8px}
 .nvsh .nvl button:active{background:#eef1f5}
 .nvrc{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch;margin:8px 0}
-.nvrc .go{min-height:74px;border:0;border-radius:16px;background:#fff;color:#1c1f24;font:700 18px/1.25 system-ui,'Hiragino Sans',sans-serif;text-align:left;padding:8px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 3px #0002;cursor:pointer}.nvrc .go b{font-size:30px}.nvrc .go small{display:block;font-weight:500;font-size:13px;color:#5b6470}
+.nvrc .go{min-height:74px;border:0;border-radius:16px;background:var(--nvbtn);color:var(--nvfg);font:700 18px/1.25 system-ui,'Hiragino Sans',sans-serif;text-align:left;padding:8px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 3px #0002;cursor:pointer}.nvrc .go b{font-size:30px}.nvrc .go small{display:block;font-weight:500;font-size:13px;color:var(--nvsub)}
 .nvrc .del{min-width:84px;border:0;border-radius:16px;background:#fde8e6;color:#b3261e;font:700 16px system-ui,sans-serif;cursor:pointer}
-.nvmd{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.nvmd button{min-height:90px;border:0;border-radius:18px;background:#fff;color:#1c1f24;font:700 17px system-ui,'Hiragino Sans',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 1px 3px #0002;cursor:pointer}.nvmd button b{font-size:30px}.nvmd button.on{background:#1c1f24;color:#fff}
-.nvsh .note{color:#5b6470;font-size:13px;margin:10px 4px}
+.nvmd{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.nvmd button{min-height:90px;border:0;border-radius:18px;background:var(--nvbtn);color:var(--nvfg);font:700 17px system-ui,'Hiragino Sans',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 1px 3px #0002;cursor:pointer}.nvmd button b{font-size:30px}.nvmd button.on{background:var(--nvdk);color:var(--nvdkfg)}
+.nvsh .note{color:var(--nvsub);font-size:13px;margin:10px 4px}
 /* 2027-01-02 地図の表示（かんたん画面のレイヤー）：施設の絵・渋滞・地図の種類・明るさ・追加の情報・詳しい情報を1枚に */
 .nvsh .nvhd{display:flex;align-items:center;justify-content:space-between;margin:20px 4px 8px}.nvsh .nvhd b{font-size:17px}.nvsh .nvhd button{border:0;background:none;color:#137a2a;font:700 15px system-ui,'Hiragino Sans',sans-serif;min-height:40px;padding:0 4px;cursor:pointer}
 .nvchips{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}.nvchips::-webkit-scrollbar{display:none}
-.nvchips button{flex:0 0 auto;width:78px;border:0;background:none;color:#1c1f24;font:600 12px/1.2 system-ui,'Hiragino Sans',sans-serif;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;cursor:pointer}
-.nvchips button i{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#fff;font-style:normal;font-size:28px;box-shadow:0 1px 3px #0003;border:4px solid transparent}
+.nvchips button{flex:0 0 auto;width:78px;border:0;background:none;color:var(--nvfg);font:600 12px/1.2 system-ui,'Hiragino Sans',sans-serif;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;cursor:pointer}
+.nvchips button i{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--nvbtn);font-style:normal;font-size:28px;box-shadow:0 1px 3px #0003;border:4px solid transparent}
 .nvchips button.on i{border-color:#2fbf4a}
 .nvopt{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
-.nvopt button{border:0;background:none;color:#1c1f24;font:600 13px/1.2 system-ui,'Hiragino Sans',sans-serif;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;cursor:pointer}
-.nvopt button i{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:14px;background:#fff;font-style:normal;font-size:24px;letter-spacing:-4px;white-space:nowrap;overflow:hidden;box-shadow:0 1px 3px #0003;border:4px solid transparent}
+.nvopt button{border:0;background:none;color:var(--nvfg);font:600 13px/1.2 system-ui,'Hiragino Sans',sans-serif;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;cursor:pointer}
+.nvopt button i{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:14px;background:var(--nvbtn);font-style:normal;font-size:24px;letter-spacing:-4px;white-space:nowrap;overflow:hidden;box-shadow:0 1px 3px #0003;border:4px solid transparent}
 .nvopt button.on i{border-color:#2fbf4a}.nvopt button.on{font-weight:800}
 body.nv .nvhid{display:none!important}body.nv #favq.nvshow,body.nv #b-rmenu.nvshow{display:block!important}body.nv #b-xwq.nvshow,body.nv #b-stq.nvshow{display:flex!important}
-body.nv #b-mute{right:20px;bottom:176px;background:#fffffff2;color:#1c1f24;border:0;box-shadow:0 2px 10px #0004}body.nv #b-mute.on{background:#d41c1c;color:#fff}body.nv #nd.guiding #b-mute{bottom:calc(var(--gdh,60px) + 168px)}
-#nvmvbar{display:none}body.nvmv #nvmvbar{display:flex;position:fixed;z-index:1500;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);gap:8px;align-items:center;padding:6px 8px 6px 16px;border-radius:26px;background:#1c1f24;color:#fff;font:700 15px system-ui,'Hiragino Sans',sans-serif;box-shadow:0 4px 16px #0006}
+body.nv #b-mute{right:20px;bottom:176px;background:var(--nvbtn);color:var(--nvfg);border:0;box-shadow:0 2px 10px #0004}body.nv #b-mute.on{background:#d41c1c;color:#fff}body.nv #nd.guiding #b-mute{bottom:calc(var(--gdh,60px) + 168px)}
+#nvmvbar{display:none}body.nvmv #nvmvbar{display:flex;position:fixed;z-index:1500;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);gap:8px;align-items:center;padding:6px 8px 6px 16px;border-radius:26px;background:var(--nvdk);color:var(--nvdkfg);font:700 15px system-ui,'Hiragino Sans',sans-serif;box-shadow:0 4px 16px #0006}
 #nvmvbar button{min-height:42px;border:0;border-radius:21px;padding:0 16px;font:700 15px system-ui,sans-serif;background:#3a3f47;color:#fff;cursor:pointer}#nvmvbar #nvmv-ok{background:#2fbf4a}
 body.nvmv #nv-srch,body.nvmv #nv-lay,body.nvmv #nv-zm,body.nvmv #nv-loc,body.nvmv #nvmode,body.nvmv #mic,body.nvmv #b-mute{outline:3px dashed #2fbf4a;outline-offset:3px;touch-action:none;animation:nvwig .5s ease-in-out infinite alternate}
 @keyframes nvwig{from{filter:brightness(1)}to{filter:brightness(.85)}}
 /* 2027-01-02 ルート検索（かんたん画面）：出発地・経由地・目的地・道の好み。経由地はお気に入り・最近・住所やフリーワードから */
-.nvrt{background:#fff;border-radius:16px;padding:6px 10px}
-.nvrt .pt{display:flex;align-items:center;gap:10px;min-height:56px;border-bottom:1px solid #eceef1}.nvrt .pt:last-child{border-bottom:0}
+.nvrt{background:var(--nvbtn);border-radius:16px;padding:6px 10px}
+.nvrt .pt{display:flex;align-items:center;gap:10px;min-height:56px;border-bottom:1px solid var(--nvline)}.nvrt .pt:last-child{border-bottom:0}
 .nvrt .pt i{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 14px system-ui,sans-serif;font-style:normal;color:#fff;background:#4f8bff}.nvrt .pt.v i{background:#f0a400}.nvrt .pt.g i{background:#e0457b}
-.nvrt .pt button.nm{flex:1;min-height:52px;border:0;background:none;text-align:left;font:600 17px system-ui,'Hiragino Sans',sans-serif;color:#1c1f24;padding:0;cursor:pointer}.nvrt .pt button.nm.ph{color:#8a929c}
-.nvrt .pt .sm{min-width:44px;min-height:44px;border:0;border-radius:22px;background:#eef1f5;color:#1c1f24;font:700 16px system-ui,sans-serif;cursor:pointer}
+.nvrt .pt button.nm{flex:1;min-height:52px;border:0;background:none;text-align:left;font:600 17px system-ui,'Hiragino Sans',sans-serif;color:var(--nvfg);padding:0;cursor:pointer}.nvrt .pt button.nm.ph{color:#8a929c}
+.nvrt .pt .sm{min-width:44px;min-height:44px;border:0;border-radius:22px;background:#eef1f5;color:var(--nvfg);font:700 16px system-ui,sans-serif;cursor:pointer}
 .nvadd{display:block;margin:10px auto;min-height:48px;padding:0 22px;border:0;border-radius:24px;background:#dfe7f5;color:#3b4a66;font:700 16px system-ui,'Hiragino Sans',sans-serif;cursor:pointer}
-.nvq{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.nvq button{min-height:72px;border:0;border-radius:16px;background:#dfe3ea;color:#1c1f24;font:700 14px system-ui,'Hiragino Sans',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}.nvq button b{font-size:24px}
-.nvgo{display:block;width:100%;margin:18px 0 6px;min-height:60px;border:0;border-radius:18px;background:#1c1f24;color:#fff;font:800 19px system-ui,'Hiragino Sans',sans-serif;cursor:pointer}.nvgo:disabled{opacity:.35}
-.nvsf{display:flex;gap:8px;margin:4px 0 8px}.nvsf input{flex:1;min-width:0;min-height:52px;border:0;border-radius:26px;background:#fff;padding:0 18px;font:16px system-ui,'Hiragino Sans',sans-serif;color:#1c1f24;box-shadow:0 1px 3px #0002;-webkit-user-select:text;user-select:text}.nvsf button{min-height:52px;border:0;border-radius:26px;padding:0 18px;background:#1c1f24;color:#fff;font:700 16px system-ui,sans-serif;cursor:pointer}
+.nvq{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.nvq button{min-height:72px;border:0;border-radius:16px;background:var(--nvchip);color:var(--nvfg);font:700 14px system-ui,'Hiragino Sans',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}.nvq button b{font-size:24px}
+.nvgo{display:block;width:100%;margin:18px 0 6px;min-height:60px;border:0;border-radius:18px;background:var(--nvdk);color:var(--nvdkfg);font:800 19px system-ui,'Hiragino Sans',sans-serif;cursor:pointer}.nvgo:disabled{opacity:.35}
+.nvsf{display:flex;gap:8px;margin:4px 0 8px}.nvsf input{flex:1;min-width:0;min-height:52px;border:0;border-radius:26px;background:var(--nvbtn);padding:0 18px;font:16px system-ui,'Hiragino Sans',sans-serif;color:var(--nvfg);box-shadow:0 1px 3px #0002;-webkit-user-select:text;user-select:text}.nvsf button{min-height:52px;border:0;border-radius:26px;padding:0 18px;background:var(--nvdk);color:var(--nvdkfg);font:700 16px system-ui,sans-serif;cursor:pointer}
 .nvsh .nvl button small{display:block;color:#8a929c;font-size:12px;font-weight:400;margin-top:2px}.nvsh .nvl button span{flex:1;min-width:0}
+#nv-eye{right:150px;top:10px;width:44px;height:44px;border-radius:22px}#nv-eye svg{width:24px;height:24px}body.nvbare #nv-eye{background:var(--nvdk);color:var(--nvdkfg)}
+.nvpin{right:14px;width:62px;height:62px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.nvpin b{font-size:24px;line-height:1}.nvpin small{font:700 9px/1.1 system-ui,'Hiragino Sans',sans-serif;max-width:58px;overflow:hidden;white-space:nowrap}.nvpin.on{outline:3px solid #2fbf4a}
+body.nvbare .nvf:not(#nv-eye),body.nvbare #nvmode,body.nvbare #mic,body.nvbare #b-mute,body.nvbare #nd>.ndc.tl,body.nvbare #wx,body.nvbare #rinfo,body.nvbare #trchip,body.nvbare #wxtab,body.nvbare #b-xwq,body.nvbare #b-stq,body.nvbare #favq,body.nvbare #b-rmenu,body.nvbare #mwrap>.mlab,body.nvbare #mback,body.nvbare #zbx-mini{display:none!important}
+body.nvmv #nv-eye,body.nvmv .nvpin{outline:3px dashed #2fbf4a;outline-offset:3px;touch-action:none}body.nvmv .nvsel{outline:4px solid #ffb02e!important}
 </style>
 </head>
 <body><div id="atc-l" style="display:none;flex-wrap:wrap;position:fixed;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:max(90px,calc(env(safe-area-inset-bottom) + 80px));z-index:2600;background:#0b1016f2;border:2px solid var(--c);border-radius:14px;padding:10px 10px 8px;box-shadow:0 0 18px #000c"><b style="display:block;width:100%;margin-bottom:4px">🎧 管制の無線 <button id="atc-x" style="float:right;min-height:36px;padding:0 12px">✕ 閉じる</button></b><a href="https://www.liveatc.net/search/?icao=RJTT" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 12px;margin:3px;border:1px solid #567;border-radius:16px;color:inherit;text-decoration:none">羽田</a><a href="https://www.liveatc.net/search/?icao=RJAA" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 12px;margin:3px;border:1px solid #567;border-radius:16px;color:inherit;text-decoration:none">成田</a><a href="https://www.liveatc.net/search/?icao=RJOO" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 12px;margin:3px;border:1px solid #567;border-radius:16px;color:inherit;text-decoration:none">伊丹</a><a href="https://www.liveatc.net/search/?icao=RJBB" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 12px;margin:3px;border:1px solid #567;border-radius:16px;color:inherit;text-decoration:none">関空</a><a href="https://www.liveatc.net/search/?icao=RJGG" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 12px;margin:3px;border:1px solid #567;border-radius:16px;color:inherit;text-decoration:none">セントレア</a><a href="https://www.liveatc.net/search/?icao=RJCC" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 12px;margin:3px;border:1px solid #567;border-radius:16px;color:inherit;text-decoration:none">新千歳</a><a href="https://www.liveatc.net/search/?icao=KLAX" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 12px;margin:3px;border:1px solid #567;border-radius:16px;color:inherit;text-decoration:none">ロサンゼルス</a><a href="https://www.liveatc.net/search/?icao=KJFK" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 12px;margin:3px;border:1px solid #567;border-radius:16px;color:inherit;text-decoration:none">ケネディ</a><small style="display:block;width:100%;opacity:.8">LiveATC（外のサイト）が開きます。アプローチ・デパーチャー・グランド（タキシング）・カンパニーは、開いた先で選びます。止まっている無線もあります。</small></div><div id="ultra" hidden><div class="ul-t" id="ul-clk">--:--</div><div class="ul-i" id="ul-info"></div><div class="ul-b"><button id="ul-fix">📍 いまの位置（1回だけ）</button><button id="ul-map">🗺 地図を30秒見る</button><button id="ul-off">🔋 究極をやめる</button></div><p class="ul-n">究極節約中：GPS・通信・地図の動き・声は止めています。画面が消えても大丈夫（横のボタンで点ければ、ここが出ます）</p></div><button id="sh-fab" hidden aria-label="いま開いている画面を閉じる">✕ 閉じる</button>
@@ -513,7 +518,7 @@ body.nvmv #nv-srch,body.nvmv #nv-lay,body.nvmv #nv-zm,body.nvmv #nv-loc,body.nvm
  <div class="nvmd"><button type="button" data-nvm="car"><b>🚗</b>クルマ</button><button type="button" data-nvm="walk"><b>🚶</b>徒歩</button><button type="button" data-nvm="train"><b>🚃</b>鉄道</button><button type="button" data-nvm="radio"><b>📻</b>ラジオ</button><button type="button" data-nvm="fish"><b>🎣</b>釣り</button><button type="button" data-nvm="mtn"><b>⛰</b>登山</button></div>
 </div></div>
 <div class="nvsh" id="nv-disp" hidden role="dialog" aria-label="地図の表示"><div class="nvin"><header><b>地図の表示</b><button type="button" class="nvx" data-nvx>閉じる</button></header><div id="nv-dispb"></div></div></div>
-<div class="nvsh" id="nv-btn" hidden role="dialog" aria-label="地図の上のボタン"><div class="nvin"><header><b>地図の上のボタン</b><button type="button" class="nvx" data-nvx>閉じる</button></header><div id="nv-btnb"></div></div></div>
+<div class="nvsh" id="nv-btn" hidden role="dialog" aria-label="画面のカスタマイズ"><div class="nvin"><header><b>画面のカスタマイズ</b><button type="button" class="nvx" data-nvx>閉じる</button></header><div id="nv-btnb"></div></div></div>
 <div class="nvsh" id="nv-route" hidden role="dialog" aria-label="ルート検索"><div class="nvin"><header><b id="nvr-h">ルート検索</b><button type="button" class="nvx" data-nvx>閉じる</button></header><div id="nv-routeb"></div></div></div>
 <div class="nvsh" id="nv-all" hidden role="dialog" aria-label="すべての機能"><div class="nvin"><header><b>すべての機能</b><button type="button" class="nvx" data-nvx>閉じる</button></header><div id="nv-allb"></div></div></div>
 <div class="sheet" id="sh-wx" hidden><div class="shin"><header><b>気象</b><button data-close>閉じる</button></header><div id="wxbody"><p class="note">データを取得中…（GitHub Pages で開いたときに表示されます）</p></div>
@@ -4465,7 +4470,7 @@ menuBuild();setTimeout(()=>{try{menuSync()}catch(e){}},400);
    元のボタンは消さずに隠すだけで、押すと元のボタンを押したのと同じ動きにする（機能は1つも減らない） ---------- */
 const NVMN={car:'🚗 クルマ',walk:'🚶 徒歩',train:'🚃 鉄道',radio:'📻 ラジオ',fish:'🎣 釣り',mtn:'⛰ 登山'};
 const nvOn=()=>pref.nv===true||(pref.nv!==false&&!navigator.webdriver);   /* 自動検査（ブラウザを機械で動かすとき）は前の画面のまま。かんたん画面の検査は pref.nv=true で */
-function nvApply(){const on=nvOn();document.body.classList.toggle('nv',on);if(!on)document.body.classList.remove('nvmv');try{nvBtnApply()}catch(e){}setTimeout(()=>{try{size()}catch(e){}try{splitPos()}catch(e){}},60);setTimeout(()=>{try{size()}catch(e){}},400)}
+function nvApply(){const on=nvOn();document.body.classList.toggle('nv',on);if(!on)document.body.classList.remove('nvmv','nvbare');try{nvThemeApply()}catch(e){}try{nvPinsDraw()}catch(e){}try{nvBtnApply()}catch(e){}setTimeout(()=>{try{size()}catch(e){}try{splitPos()}catch(e){}},60);setTimeout(()=>{try{size()}catch(e){}},400)}
 {const nd=$('nd'),mk=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();const e=t.content.firstChild;nd.appendChild(e);return e};
  const I={srch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>',
   lay:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
@@ -4479,7 +4484,7 @@ function nvApply(){const on=nvOn();document.body.classList.toggle('nv',on);if(!o
 const nvBig=()=>{try{if(sel!=='big'){sel='big';syncBar()}}catch(e){}};
 const nvZ=d=>{nvBig();const b=$('zbx-big')&&$('zbx-big').querySelector(`[data-zd="${d}"]`);if(b)b.click()};
 function nvDest(focus){try{renderDest()}catch(e){}$('sh-dest').hidden=false;if(focus)setTimeout(()=>{try{$('d-q').focus()}catch(e){}},80)}
-function nvSh(id){['nv-rec','nv-mode','nv-all','nv-disp','nv-btn','nv-route'].forEach(x=>{$(x).hidden=x!==id});nvTab()}
+function nvSh(id){if(id!=='nv-all')nvAllPin=false;['nv-rec','nv-mode','nv-all','nv-disp','nv-btn','nv-route'].forEach(x=>{$(x).hidden=x!==id});nvTab()}
 function nvTab(){const open=['nv-rec','nv-all','nv-route'].find(x=>!$(x).hidden);const k=open==='nv-rec'?'rec':open==='nv-all'?'all':open==='nv-route'||!$('sh-dest').hidden?'route':'map';document.querySelectorAll('#nvbar [data-nv]').forEach(b=>b.classList.toggle('on',b.dataset.nv===k))}
 $('nv-srch').addEventListener('click',e=>{e.stopPropagation();NVR.pk={k:'g',focus:1};NVR.res=null;NVR.q='';nvPDraw();nvSh('nv-route')});
 $('nv-lay').addEventListener('click',e=>{e.stopPropagation();$('layq-pop').hidden=true;nvDisp();nvSh('nv-disp')});
@@ -4505,10 +4510,14 @@ $('nv-rec').addEventListener('click',e=>{const r=e.target.closest('[data-nvr]'),
   if(!c){say('近くにその記録はありません');msg('近くに「'+(LNUN[k]||k)+'」の記録はありません');return}lnuDel(c.u);vqLast={lnd:c.u,t:Date.now()};say(LNUN[k]+'の記録を消しました');msg('🛣 消しました（10秒以内の「取り消し」で戻す）');nvSh(null)}});
 $('nv-mode').addEventListener('click',e=>{const b=e.target.closest('[data-nvm]');if(!b)return;const m=b.dataset.nvm;
  if(m==='radio'){if(curMode()!=='radio'){try{setMode('radio')}catch(_){}}}else{try{setMode(m)}catch(_){}}nvSh(null);setTimeout(nvUi,80);msg(NVMN[m]+' にしました')});
-function nvAll(){const c=(()=>{try{return mCfg()}catch(e){return null}})()||MENU0;const it=k=>{const r=MREG[k];if(!r||!r.el||k==='#b-nvsw')return'';return`<button type="button" data-nva="${esc(k)}" class="${r.el.classList.contains('on')?'on':''}">${esc(mLab(k))}</button>`};
- const top=`<h3>よく使う</h3><div class="nvl"><button type="button" data-nvb="b-set">⚙ 設定</button><button type="button" data-nvb="b-lay2">◫ 1画面／2画面（2画面は真ん中のつまみで大きさを変えられます）</button><button type="button" data-nvc="btn">🧩 地図の上のボタン（出す・隠す・動かす）</button><button type="button" data-nvb="b-rmenu">◉ 丸いメニュー</button><button type="button" data-nvb="b-menued">🧩 メニューの並べ替え</button><button type="button" data-nvc="classic">🛩 前の計器画面に戻す</button></div>`;
- $('nv-allb').innerHTML=top+c.tabs.map(t=>t.g.map(g=>{const h=g.i.map(it).join('');return h?`<h3>${esc(t.n)} ▸ ${esc(g.n)}</h3><div class="nvl">${h}</div>`:''}).join('')).join('')+'<p class="note">ここにある機能は、前の画面のメニューと同じものです。長押しで地図の上のボタンを動かせます。</p>'}
+let nvAllPin=false;
+function nvAll(){const c=(()=>{try{return mCfg()}catch(e){return null}})()||MENU0;const PN=pref.nvPins||[];const it=k=>{const r=MREG[k];if(!r||!r.el||k==='#b-nvsw')return'';return`<button type="button" data-nva="${esc(k)}" class="${!nvAllPin&&r.el.classList.contains('on')?'on':''}">${nvAllPin?(PN.includes(k)?'📌 ':'　 '):''}${esc(mLab(k))}</button>`};
+ const top=`<h3>よく使う</h3><div class="nvl"><button type="button" data-nvb="b-set">⚙ 設定</button><button type="button" data-nvb="b-lay2">◫ 1画面／2画面（2画面は真ん中のつまみで大きさを変えられます）</button><button type="button" data-nvc="btn">🎨 画面のカスタマイズ（色・ボタン・表示・動かす・大きさ・地図に置く機能）</button><button type="button" data-nvb="b-rmenu">◉ 丸いメニュー</button><button type="button" data-nvb="b-menued">🧩 メニューの並べ替え</button><button type="button" data-nvc="classic">🛩 前の計器画面に戻す</button></div>`;
+ const pinTop=`<div class="nvl" style="margin-top:6px"><button type="button" data-nvpm="1" class="${nvAllPin?'on':''}">📌 <span>地図に置く機能を選ぶ<small>${nvAllPin?'押した機能が地図のボタンになります（もう一度で外す）。終わったらここを押す':'ここを押してから機能を押すと、地図の上のボタンになります'}</small></span></button></div>`;
+ $('nv-allb').innerHTML=pinTop+top+c.tabs.map(t=>t.g.map(g=>{const h=g.i.map(it).join('');return h?`<h3>${esc(t.n)} ▸ ${esc(g.n)}</h3><div class="nvl">${h}</div>`:''}).join('')).join('')+'<p class="note">ここにある機能は、前の画面のメニューと同じものです。長押しで地図の上のボタンを動かせます。</p>'}
 $('nv-all').addEventListener('click',e=>{const a=e.target.closest('[data-nva]'),b=e.target.closest('[data-nvb]'),c=e.target.closest('[data-nvc]');
+ const pm=e.target.closest('[data-nvpm]');if(pm){nvAllPin=!nvAllPin;nvAll();return}
+ if(a&&nvAllPin){const k=a.dataset.nva,L2=pref.nvPins||[];pref.nvPins=L2.includes(k)?L2.filter(x=>x!==k):L2.concat([k]).slice(0,12);save();nvPinsDraw();nvAll();msg(pref.nvPins.includes(k)?'📌 '+mLab(k)+' を地図に置きました（長押しではなく「動かす」で場所を変えられます）':'📌 地図から外しました');return}
  if(a){const r=MREG[a.dataset.nva];nvSh(null);if(r&&r.el)r.el.click();return}
  if(b){nvSh(null);if(b.dataset.nvb==='b-rmenu'){try{rmOpen()}catch(_){}return}const x=$(b.dataset.nvb);if(x)x.click();return}
  if(c&&c.dataset.nvc==='btn'){nvBtnDraw();nvSh('nv-btn');return}
@@ -4545,7 +4554,7 @@ $('nv-disp').addEventListener('click',e=>{const b=e.target.closest('button');if(
    置き場所は画面の形（縦・横×1画面・2画面）ごとに pref.nvPos、出す・隠すは pref.nvHide（どちらも「送り合い」の対象） ---------- */
 const NVB=[['nv-srch','🔎','検索',1,'b'],['nv-lay','🗂','地図の表示（レイヤー）',1,'b'],['nv-zm','±','向きと拡大・縮小',1,'b'],['nv-loc','➤','現在地',1,'b'],['nvmode','🚗','モード',1,'b'],['mic','🎤','声で操作',1,'b'],['b-mute','🔇','音を全部止める',1,'b'],
  ['b-xwq','🚸','横断歩道の登録（1回押し）',0,'b'],['b-stq','🔻','一時停止の登録（1回押し）',0,'b'],['favq','🈁','お気に入り',0,'b'],['b-rmenu','◉','丸いメニュー',0,'b'],['b-rr','🔄','リルート（案内中）',1,'b'],
- ['nv-spd','⏱','速度・海抜',1,'d'],['nv-wx','🌤','天気',1,'d'],['rinfo','📍','住所・車線・海抜の帯',1,'d'],['trchip','🚗','渋滞のお知らせ',1,'d'],['wxtab','📈','気象のつまみ（右端）',1,'d'],['gd','↱','曲がり角の案内（案内中）',1,'d'],['navc','🏁','残りの距離・到着（案内中）',1,'d'],
+ ['nv-eye','👁','まとめて隠すボタン',1,'b'],['nv-spd','⏱','速度・海抜',1,'d'],['nv-wx','🌤','天気',1,'d'],['rinfo','📍','住所・車線・海抜の帯',1,'d'],['trchip','🚗','渋滞のお知らせ',1,'d'],['wxtab','📈','気象のつまみ（右端）',1,'d'],['gd','↱','曲がり角の案内（案内中）',1,'d'],['navc','🏁','残りの距離・到着（案内中）',1,'d'],
  ['nv-mlab','📏','小地図の幅の表示',1,'m'],['mback','◎','小地図の現在地',1,'m'],['zbx-mini','±','小地図の拡大・縮小',1,'m'],['splitbar','↕','2画面のつまみ',1,'m']];
 const NVBG={b:'地図の上のボタン',d:'画面の表示',m:'小地図（2画面のとき）'};
 const NVMV=['nv-srch','nv-lay','nv-zm','nv-loc','nvmode','mic','b-mute'];
@@ -4553,33 +4562,43 @@ const nvEl=id=>id==='nv-spd'?document.querySelector('#nd>.ndc.tl'):id==='nv-wx'?
 const nvLK=()=>(layMQ.matches?'p':'l')+(document.body.classList.contains('one')?'1':'2');
 function nvShown(id){const H=pref.nvHide||{},d=NVB.find(b=>b[0]===id);return id in H?!H[id]:!!(d&&d[3])}
 function nvBtnApply(){for(const[id]of NVB){const e=nvEl(id);if(!e)continue;const show=nvShown(id);e.classList.toggle('nvhid',!show);e.classList.toggle('nvshow',show)}
- const P=((pref.nvPos||{})[nvLK()])||{};for(const id of NVMV){const e=$(id);if(!e)continue;const q=P[id];
+ const P=((pref.nvPos||{})[nvLK()])||{},Z=((pref.nvSz||{})[nvLK()])||{};for(const id of nvMovIds()){const e=$(id);if(!e)continue;const q=P[id];const z=+Z[id];if(z&&z!==1)e.style.setProperty('zoom',String(z));else e.style.removeProperty('zoom');
   if(q){e.style.setProperty('left',(q.x*100).toFixed(2)+'%','important');e.style.setProperty('top',(q.y*100).toFixed(2)+'%','important');['right','bottom'].forEach(k=>e.style.setProperty(k,'auto','important'));e.style.setProperty('transform','none','important')}
   else if(e.dataset.nvp)['left','top','right','bottom','transform'].forEach(k=>e.style.removeProperty(k));if(q)e.dataset.nvp=1;else delete e.dataset.nvp}}
-function nvBtnDraw(){$('nv-btnb').innerHTML=Object.keys(NVBG).map(g=>`<h3>${NVBG[g]}</h3><div class="nvl">`+NVB.filter(b=>b[4]===g).map(([id,i,n])=>nvEl(id)?`<button type="button" data-nvbt="${id}" class="${nvShown(id)?'on':''}">${i} ${esc(n)}</button>`:'').join('')+'</div>').join('')
- +'<div class="nvrc" style="grid-template-columns:1fr 1fr"><button type="button" class="go" data-nvbm="1"><b>✋</b><span>指で動かす<small>終わったら「できた」</small></span></button><button type="button" class="go" data-nvbr="1"><b>↺</b><span>置き場所を元に戻す<small>今の画面の形だけ</small></span></button></div>'
+function nvSel(id){window.__nvSel=id;document.querySelectorAll('.nvsel').forEach(x=>x.classList.remove('nvsel'));const e=$(id);if(e)e.classList.add('nvsel');const z=+(((pref.nvSz||{})[nvLK()]||{})[id])||1;const t=$('nvmv-t');if(t)t.textContent='選んだボタン：大きさ '+Math.round(z*100)+'%'}
+function nvBtnDraw(){const T=pref.nvTheme||{p:'light'},C=Object.assign({bg:'#f5f6f9',fg:'#1c1f24',btn:'#ffffff',dk:'#1c1f24'},T.c||{});const P=(pref.nvPins||[]).filter(k=>MREG[k]);
+ $('nv-btnb').innerHTML='<h3>色</h3><div class="nvopt">'+Object.keys(NVTH).concat(['auto','custom']).map(p=>{const n=p==='auto'?'自動（夜は暗く）':p==='custom'?'自分で選ぶ':NVTH[p][0],v=p==='auto'||p==='custom'?null:Object.assign({},NVTH.light[1],{bg:'#f5f6f9',fg:'#1c1f24',btn:'#fff',dk:'#1c1f24'},NVTH[p][1]);return`<button type="button" data-nvth="${p}" class="${(T.p||'light')===p?'on':''}"><i style="${v?`background:${v.bg};color:${v.fg}`:''}">${v?`<span style="display:inline-block;width:46%;height:42%;border-radius:8px;background:${v.btn};border:2px solid ${v.dk}"></span>`:(p==='auto'?'🌗':'🎨')}</i>${n}</button>`}).join('')+'</div>'
+ +((T.p==='custom')?'<div class="nvl">'+[['bg','背景（バー・画面）'],['fg','文字'],['btn','ボタン'],['dk','強調（選んだ所・検索ボタン）']].map(([k,n])=>`<label style="display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border-bottom:1px solid var(--nvline)"><input type="color" data-nvcc="${k}" value="${/^#[0-9a-f]{6}$/i.test(C[k])?C[k]:'#888888'}" style="width:44px;height:36px;border:0;background:none">${n}</label>`).join('')+'</div>':'')
+ +'<h3>地図に置いた機能</h3>'+(P.length?'<div class="nvl">'+P.map(k=>`<button type="button" data-nvpx="${esc(k)}">📌 <span>${esc(mLab(k))}<small>押すと地図から外す</small></span></button>`).join('')+'</div>':'<p class="note">まだありません</p>')+'<div class="nvl"><button type="button" data-nvpa="1">＋ すべての機能から選んで地図に置く</button></div>'
+ +Object.keys(NVBG).map(g=>`<h3>${NVBG[g]}</h3><div class="nvl">`+NVB.filter(b=>b[4]===g).map(([id,i,n])=>nvEl(id)?`<button type="button" data-nvbt="${id}" class="${nvShown(id)?'on':''}">${i} ${esc(n)}</button>`:'').join('')+'</div>').join('')
+ +'<div class="nvrc" style="grid-template-columns:1fr 1fr"><button type="button" class="go" data-nvbm="1"><b>✋</b><span>動かす・大きさ<small>ボタンを押して －／＋、終わったら「できた」</small></span></button><button type="button" class="go" data-nvbr="1"><b>↺</b><span>置き場所と大きさを元に戻す<small>今の画面の形だけ</small></span></button></div>'
  +'<p class="note">置き場所は、縦・横と1画面・2画面ごとに覚えます。ほかの端末へは、設定の「端末どうしで送り合い」の「マークの位置」「ボタンの表示」で送れます。前の画面のアイコンは、前の画面の「🧩 地図のアイコン」で変えられます。</p>'}
+$('nv-btn').addEventListener('input',e=>{const k=e.target.dataset.nvcc;if(!k)return;const T=pref.nvTheme||{p:'custom'};T.p='custom';T.c=Object.assign({},T.c||{},{[k]:e.target.value});if(k==='dk')delete T.c.dkfg;pref.nvTheme=T;save();nvThemeApply()});
 $('nv-btn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.hasAttribute('data-nvx'))return;const d=b.dataset;
  if(d.nvbt){pref.nvHide=pref.nvHide||{};pref.nvHide[d.nvbt]=nvShown(d.nvbt);save();nvBtnApply();nvBtnDraw();return}
- if(d.nvbr){const P=pref.nvPos||{};delete P[nvLK()];pref.nvPos=P;save();nvBtnApply();msg('置き場所を元に戻しました');return}
+ if(d.nvbr){const P=pref.nvPos||{},Z=pref.nvSz||{};delete P[nvLK()];delete Z[nvLK()];pref.nvPos=P;pref.nvSz=Z;save();nvBtnApply();msg('置き場所と大きさを元に戻しました');return}
+ if(d.nvth){pref.nvTheme=Object.assign({},pref.nvTheme||{},{p:d.nvth});save();nvThemeApply();nvBtnDraw();return}
+ if(d.nvpx!=null){pref.nvPins=(pref.nvPins||[]).filter(k=>k!==d.nvpx);save();nvPinsDraw();nvBtnDraw();return}
+ if(d.nvpa){nvAllPin=true;nvAll();nvSh('nv-all');return}
  if(d.nvbm){nvSh(null);document.body.classList.add('nvmv');msg('✋ ボタンを指で動かしてね。終わったら上の「できた」')}});
-{const bar=document.createElement('div');bar.id='nvmvbar';bar.innerHTML='<span>✋ ボタンを指で動かしてね</span><button type="button" id="nvmv-r">元に戻す</button><button type="button" id="nvmv-ok">できた</button>';document.body.appendChild(bar);
+{const bar=document.createElement('div');bar.id='nvmvbar';bar.innerHTML='<span id="nvmv-t">✋ ボタンを指で動かしてね</span><button type="button" id="nvmv-zo" aria-label="小さく">－</button><button type="button" id="nvmv-zi" aria-label="大きく">＋</button><button type="button" id="nvmv-r">元に戻す</button><button type="button" id="nvmv-ok">できた</button>';document.body.appendChild(bar);
  $('nvmv-ok').addEventListener('click',()=>{document.body.classList.remove('nvmv');msg('置き場所を覚えました')});
- $('nvmv-r').addEventListener('click',()=>{const P=pref.nvPos||{};delete P[nvLK()];pref.nvPos=P;save();nvBtnApply()});
+ $('nvmv-r').addEventListener('click',()=>{const P=pref.nvPos||{},Z=pref.nvSz||{};delete P[nvLK()];delete Z[nvLK()];pref.nvPos=P;pref.nvSz=Z;save();nvBtnApply()});
+ ['nvmv-zo','nvmv-zi'].forEach(id=>$(id).addEventListener('click',()=>{const t=window.__nvSel;if(!t||!$(t)){msg('先に大きさを変えたいボタンを押してね');return}const Z=pref.nvSz||{},k=nvLK();Z[k]=Z[k]||{};let z=+Z[k][t]||1;z=Math.round(Math.max(.6,Math.min(2.2,z+(id==='nvmv-zi'?.15:-.15)))*100)/100;Z[k][t]=z;pref.nvSz=Z;save();nvBtnApply();$('nvmv-t').textContent='大きさ '+Math.round(z*100)+'%'}));
  let dr=null;const nd=$('nd');
- document.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('nvmv'))return;const el=NVMV.map(id=>$(id)).find(x=>x&&x.contains(e.target));if(!el)return;e.preventDefault();e.stopPropagation();
+ document.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('nvmv'))return;const el=nvMovIds().map(id=>$(id)).find(x=>x&&x.contains(e.target));if(!el)return;e.preventDefault();e.stopPropagation();nvSel(el.id);
   const r=el.getBoundingClientRect();dr={el,dx:e.clientX-r.left,dy:e.clientY-r.top,id:el.id};try{el.setPointerCapture(e.pointerId)}catch(_){}},true);
- document.addEventListener('pointermove',e=>{if(!dr)return;e.preventDefault();const a=nd.getBoundingClientRect(),w=dr.el.offsetWidth,h=dr.el.offsetHeight;
+ document.addEventListener('pointermove',e=>{if(!dr)return;e.preventDefault();const a=nd.getBoundingClientRect(),z=+(dr.el.style.zoom||1)||1,w=dr.el.offsetWidth*z,h=dr.el.offsetHeight*z;
   const x=Math.max(0,Math.min(a.width-w,e.clientX-a.left-dr.dx)),y=Math.max(0,Math.min(a.height-h,e.clientY-a.top-dr.dy));
-  dr.q={x:x/a.width,y:y/a.height};const s=dr.el.style;s.setProperty('left',x+'px','important');s.setProperty('top',y+'px','important');['right','bottom'].forEach(k=>s.setProperty(k,'auto','important'));s.setProperty('transform','none','important')},true);
- const end=()=>{if(!dr)return;if(dr.q){const P=pref.nvPos||{},k=nvLK();P[k]=P[k]||{};P[k][dr.id]=dr.q;pref.nvPos=P;save()}dr=null;nvBtnApply()};
+  dr.q={x:x/a.width,y:y/a.height};const s=dr.el.style;s.setProperty('left',(x/z)+'px','important');s.setProperty('top',(y/z)+'px','important');['right','bottom'].forEach(k=>s.setProperty(k,'auto','important'));s.setProperty('transform','none','important')},true);
+ const end=()=>{if(!dr)return;if(dr.q){const P=pref.nvPos||{},k=nvLK(),zz=+(dr.el.style.zoom||1)||1;P[k]=P[k]||{};P[k][dr.id]={x:dr.q.x/zz,y:dr.q.y/zz};pref.nvPos=P;save()}dr=null;nvBtnApply()};
  document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
- document.addEventListener('click',e=>{if(document.body.classList.contains('nvmv')&&NVMV.some(id=>{const x=$(id);return x&&x.contains(e.target)})){e.preventDefault();e.stopPropagation()}},true);
+ document.addEventListener('click',e=>{if(document.body.classList.contains('nvmv')&&nvMovIds().some(id=>{const x=$(id);return x&&x.contains(e.target)})){e.preventDefault();e.stopPropagation()}},true);
  ['resize','orientationchange'].forEach(n=>addEventListener(n,()=>setTimeout(nvBtnApply,120)))}
 /* 2027-01-02 総司令「音声認識、操作対応も」：かんたん画面を声で操作する。切り替え・画面を開く・モード・ボタンや表示を出す／隠す */
 const NVVA={'nv-srch':['検索ボタン'],'nv-lay':['レイヤーボタン','地図の表示ボタン'],'nv-zm':['拡大縮小','拡大縮小ボタン','ズーム','向きのボタン'],'nv-loc':['現在地ボタン'],'nvmode':['モードボタン','モードの表示'],'mic':['マイク','マイクボタン'],'b-mute':['ミュート','ミュートボタン','音を止めるボタン'],
  'b-xwq':['横断歩道ボタン','横断歩道の登録ボタン'],'b-stq':['一時停止ボタン','一時停止の登録ボタン'],'favq':['お気に入りボタン'],'b-rmenu':['丸いメニュー','丸いメニューボタン'],'b-rr':['リルートボタン'],
- 'nv-spd':['速度','速度の表示','スピード'],'nv-wx':['天気の表示','天気の欄'],'rinfo':['住所','住所の表示','住所の帯'],'trchip':['渋滞のお知らせ'],'wxtab':['気象のつまみ','気象ボタン'],'gd':['曲がり角の案内','曲がり角'],'navc':['残りの距離','到着の表示'],
+ 'nv-eye':['まとめて隠すボタン','目のボタン'],'nv-spd':['速度','速度の表示','スピード'],'nv-wx':['天気の表示','天気の欄'],'rinfo':['住所','住所の表示','住所の帯'],'trchip':['渋滞のお知らせ'],'wxtab':['気象のつまみ','気象ボタン'],'gd':['曲がり角の案内','曲がり角'],'navc':['残りの距離','到着の表示'],
  'nv-mlab':['小地図の幅'],'mback':['小地図の現在地'],'zbx-mini':['小地図の拡大縮小'],'splitbar':['つまみ','2画面のつまみ']};
 const NVVM={'クルマ':'car','車':'car','くるま':'car','徒歩':'walk','とほ':'walk','歩き':'walk','鉄道':'train','電車':'train','でんしゃ':'train','ラジオ':'radio','らじお':'radio','釣り':'fish','つり':'fish','登山':'mtn','とざん':'mtn','山':'mtn'};
 function nvVoice(t){
@@ -4594,6 +4613,9 @@ function nvVoice(t){
  if(is('ルート検索|るーとけんさく|ルートの画面')){nvRoute();say('ルート検索です');return 1}
  if(/^経由地(?:を)?(?:追加|足して|たして|入れて)/.test(t)){NVR.pk={k:'v',focus:1};NVR.res=null;NVR.q='';nvPDraw();nvSh('nv-route');say('経由地を選んでください');return 1}
  if(is('ボタンの設定|地図の上のボタン|ボタンの表示')){nvBtnDraw();nvSh('nv-btn');say('地図の上のボタンです');return 1}
+ if(/^(?:表示を?)?(?:全部|ぜんぶ|まとめて)(?:隠して|かくして|消して|けして)$/.test(t)){document.body.classList.add('nvbare');say('表示をまとめて隠しました');return 1}
+ if(/^(?:表示を?)?(?:全部|ぜんぶ)(?:出して|だして|戻して|もどして|表示して)$/.test(t)){document.body.classList.remove('nvbare');say('表示を戻しました');return 1}
+ {const m=t.match(/^(?:色|いろ)を?(ライト|グレー|ダーク|ネイビー|半透明|コックピット|自動|明るく|暗く)(?:に|へ)?(?:して|変えて)?$/);if(m){const P={'ライト':'light','明るく':'light','グレー':'gray','ダーク':'dark','暗く':'dark','ネイビー':'navy','半透明':'glass','コックピット':'cockpit','自動':'auto'}[m[1]];pref.nvTheme=Object.assign({},pref.nvTheme||{},{p:P});save();nvThemeApply();say('色を'+m[1]+'にしました');return 1}}
  if(/^ボタンを?(?:動かす|動かして|うごかす|うごかして|並べ替え|ならべかえ)/.test(t)){nvSh(null);document.body.classList.add('nvmv');say('ボタンを指で動かしてください。終わったら、できた、を押してね');return 1}
  if(/^(?:閉じて|とじて|地図に戻って|地図にもどって|地図に戻して|地図にもどして|地図を見せて)$/.test(t)){nvSh(null);document.querySelectorAll('.sheet:not([hidden])').forEach(s=>{s.hidden=true});say('地図に戻りました');return 1}
  {const m=t.match(/^(.+?)モード(?:に|へ)?(?:して|切り替えて|きりかえて|変えて)?$/);if(m&&NVVM[m[1]]){const k=NVVM[m[1]];try{setMode(k)}catch(_){}setTimeout(nvUi,80);say(NVMN[k].replace(/^\S+ /,'')+'モードにしました');return 1}}
@@ -4648,6 +4670,32 @@ $('nv-route').addEventListener('click',e=>{const b=e.target.closest('button');if
   const H=favs.filter(f=>f.cat===+q);if(!H.length){msg((q==='0'?'自宅':'職場')+'がまだ登録されていません（お気に入りの「'+(q==='0'?'自宅':'職場')+'」に入れてね）');return}const me=[st.lat,st.lon];H.sort((a,b)=>map.distance(me,[a.lat,a.lon])-map.distance(me,[b.lat,b.lon]));NVR.dest={name:H[0].name,lat:H[0].lat,lon:H[0].lon};nvRDraw();return}
  if(s.nvrc){const k=s.nvrc;if(k==='preferUra')pref.preferUra=!nvRcOn(k);else{pref[k]=!pref[k];if(k==='rcWide'&&pref[k])pref.rcShort=false;if(k==='rcShort'&&pref[k])pref.rcWide=false}save();document.querySelectorAll('[data-rc]').forEach(c=>{if(c.dataset.rc in pref)c.checked=!!pref[c.dataset.rc]});try{$('d-ura').checked=pref.preferUra!==false}catch(_){}nvRDraw();return}
  if(s.nvrgo){nvRGo()}});
+/* ---------- 2027-01-02 総司令「表示を非表示にするボタン」「白地が目立ちすぎるから色は自由に」「場所や大きさも変えられるように」「全ての機能から何をアイコンにするかも自由に」「機体ごとに記憶して送り合い」
+   ・👁ボタン：地図の上の表示をまとめて隠す⇄戻す（曲がり角の案内は残す）
+   ・色：ライト／グレー／ダーク／ネイビー／半透明／コックピット／自動（夜はダーク）／自分で選ぶ。pref.nvTheme
+   ・大きさ：「指で動かす」のとき、選んだボタンを －／＋（画面の形ごと）。pref.nvSz
+   ・地図に置く機能：すべての機能から選んで、地図の上のボタンにする。pref.nvPins（置き場所・大きさは画面の形ごと）
+   どれも端末ごとに覚え、「端末どうしで送り合い」の「ボタンの表示」「マークの位置」「地図のアイコン」で送れる ---------- */
+const NVTH={light:['ライト',{}],gray:['グレー',{bg:'#e4e7ec',btn:'#f3f4f6',chip:'#d5d9e0'}],dark:['ダーク',{bg:'#1d2127',fg:'#eef1f5',btn:'#2b3038',dk:'#eef1f5',dkfg:'#1d2127',sub:'#9aa3ad',line:'#3a4049',chip:'#353b44'}],
+ navy:['ネイビー',{bg:'#0f1b2d',fg:'#e6eef8',btn:'#1b2a40',dk:'#39d0ff',dkfg:'#04121f',sub:'#8fa3bd',line:'#22344f',chip:'#24385a'}],glass:['半透明',{bg:'rgba(245,246,249,.72)',btn:'rgba(255,255,255,.78)',chip:'rgba(227,230,234,.8)'}],
+ cockpit:['コックピット',{bg:'#05080b',fg:'#39d0ff',btn:'#0b1016',dk:'#39d0ff',dkfg:'#000',sub:'#7d8995',line:'#1d2a35',chip:'#121a22'}]};
+const NVTV=['bg','fg','btn','dk','dkfg','sub','line','chip'];
+function nvThemeApply(){const T=pref.nvTheme||{p:'light'};let p=T.p||'light';if(p==='auto')p=document.body.classList.contains('night')?'dark':'light';const v=p==='custom'?Object.assign({},NVTH.light[1],T.c||{}):(NVTH[p]||NVTH.light)[1];
+ const st=document.body.style;for(const k of NVTV){if(v[k])st.setProperty('--nv'+k,v[k]);else st.removeProperty('--nv'+k)}
+ if(p==='custom'&&T.c){if(T.c.dk&&!T.c.dkfg){const h=T.c.dk.replace('#','');const L=h.length===6?(parseInt(h.slice(0,2),16)*299+parseInt(h.slice(2,4),16)*587+parseInt(h.slice(4,6),16)*114)/1000:0;st.setProperty('--nvdkfg',L>150?'#1c1f24':'#fff')}
+  if(T.c.bg&&!T.c.chip)st.setProperty('--nvchip','color-mix(in srgb,'+T.c.bg+' 80%,#888)')}}
+setInterval(()=>{try{if(nvOn()&&(pref.nvTheme||{}).p==='auto')nvThemeApply()}catch(e){}},5000);
+/* 👁 まとめて隠す */
+{const e=document.createElement('button');e.type='button';e.id='nv-eye';e.className='nvf';e.setAttribute('aria-label','地図の上の表示をまとめて隠す／戻す');e.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';$('nd').appendChild(e);
+ ['pointerdown','touchstart','mousedown','dblclick'].forEach(n=>e.addEventListener(n,x=>x.stopPropagation()));
+ e.addEventListener('click',x=>{x.stopPropagation();if(document.body.classList.contains('nvmv'))return;const on=!document.body.classList.contains('nvbare');document.body.classList.toggle('nvbare',on);msg(on?'👁 表示をまとめて隠しました（もう一度で戻す）':'👁 表示を戻しました')})}
+/* 地図に置いた機能のボタン */
+function nvPinsDraw(){const nd=$('nd');nd.querySelectorAll('.nvpin').forEach(x=>x.remove());const P=(pref.nvPins||[]).filter(k=>MREG[k]&&MREG[k].el);
+ P.forEach((k,i)=>{const b=document.createElement('button');b.type='button';b.className='nvf nvpin';b.id='nvpin-'+i;b.dataset.k=k;const t=mLab(k),m=t.match(/^\p{Extended_Pictographic}\uFE0F?|^[\u2190-\u2BFF]\uFE0F?/u),txt=t.replace(m?m[0]:'','').trim();const lb=txt.replace(/\s*(?:ON|OFF)\b.*$/,'').trim()||txt;b.innerHTML=m?`<b>${esc(m[0])}</b><small>${esc(lb.slice(0,6))}</small>`:`<b style="font-size:15px">${esc(lb.slice(0,3))}</b><small>${esc(lb.slice(3,9))}</small>`;b.setAttribute('aria-label',t);b.style.top=(18+i*13)+'%';
+  ['pointerdown','touchstart','mousedown','dblclick'].forEach(n=>b.addEventListener(n,x=>x.stopPropagation()));b.addEventListener('click',x=>{x.stopPropagation();if(document.body.classList.contains('nvmv'))return;const r=MREG[k];if(r&&r.el)r.el.click();setTimeout(nvPinsSync,120)});nd.appendChild(b)});nvPinsSync();try{nvBtnApply()}catch(e){}}
+function nvPinsSync(){document.querySelectorAll('.nvpin').forEach(b=>{const r=MREG[b.dataset.k];if(r&&r.el)b.classList.toggle('on',r.el.classList.contains('on'))})}
+setInterval(()=>{try{nvPinsSync()}catch(e){}},2000);
+const nvMovIds=()=>NVMV.concat(['nv-eye'],[...document.querySelectorAll('.nvpin')].map(b=>b.id));
 function nvUi(){if(!nvOn())return;let m='car';try{m=curMode()}catch(e){}const t=(NVMN[m]||NVMN.car)+' ▾';if($('nvmode').textContent!==t)$('nvmode').textContent=t;
  document.querySelectorAll('#nv-mode [data-nvm]').forEach(b=>b.classList.toggle('on',b.dataset.nvm===m));
  let hup=false;try{hup=!!V.big.cfg.hup}catch(e){}const n=$('nv-n');n.querySelector('small').textContent=hup?'進行方向':'北が上';n.querySelector('span').textContent=hup?'▲':'N';nvTab()}
@@ -5955,7 +6003,7 @@ const DKIND={ph:'iPhone',pad:'iPad',pc:'パソコン'},DINST={app:'インスト�
 const devList=()=>{let D={};try{D=JSON.parse(localStorage.getItem(DEVK)||'{}')||{}}catch(e){}return DEV3.concat(DEVK10.map(d=>{const x=d.id===pref.devSlot?{name:pref.devName,kind:pref.devKind,inst:pref.devInst}:D[d.id];return x&&x.name?{...d,name:String(x.name),kind:x.kind,inst:x.inst}:d}))};
 const DEVX=/key|Key|token|^od|dests|favs|cats|tomb|Log$|^sync|At$|devId|devName|devSlot|devKind|devInst|pbRoot|pbOsm|quakeSeen|mntSaid|bgAuthMsg|wxHome|trRoute|trPat|^page$|setRoom|^mute$|course|^light$|^aqua$|seat|walkTxt|trainTxt|lgBoxHide|acSpots|^fbF$|^ck$|^tt429$|^ttCnt/;
 const DEVCAT=[{k:'menu',l:'メニュー',re:/^menu/},{k:'scr',l:'画面の大きさ',re:/^(__adj|layCfg|layCur|layoutL|layoutP|edge|splitP|splitL)$/},{k:'ac',l:'飛行機の案内',re:/^(ac|radio$)/},
- {k:'voice',l:'声',re:/^(voice|amode|amodeN|v|vAc|vEn|vJa|vPac|vPja|vRac|vRate|vVol|vc|preChime|wkVoice|dewMute|fctMute)$/},{k:'pos',l:'マークの位置',re:/^(mvpos|mvposO|mvposK|nogo|nvPos)$/},{k:'btn',l:'ボタンの表示',re:/^(btnOff|btnOffP|btnProf|btnAllOff|icoOff|icoOffO|icoOffK|nvHide)$/},{k:'ico',l:'地図のアイコン（位置と表示）',re:/^(mvpos|mvposO|mvposK|nogo|icoOff|icoOffO|icoOffK|nvPos|nvHide)$/},{k:'all',l:'全部',re:/./}];
+ {k:'voice',l:'声',re:/^(voice|amode|amodeN|v|vAc|vEn|vJa|vPac|vPja|vRac|vRate|vVol|vc|preChime|wkVoice|dewMute|fctMute)$/},{k:'pos',l:'マークの位置',re:/^(mvpos|mvposO|mvposK|nogo|nvPos|nvSz)$/},{k:'btn',l:'ボタンの表示',re:/^(btnOff|btnOffP|btnProf|btnAllOff|icoOff|icoOffO|icoOffK|nvHide|nvTheme|nvPins)$/},{k:'ico',l:'地図のアイコン（位置と表示）',re:/^(mvpos|mvposO|mvposK|nogo|icoOff|icoOffO|icoOffK|nvPos|nvHide|nvSz|nvTheme|nvPins)$/},{k:'all',l:'全部',re:/./}];
 function devSnap(){const o={};for(const k of Object.keys(pref))if(!DEVX.test(k)&&pref[k]!==undefined)o[k]=JSON.parse(JSON.stringify(pref[k]));
  try{const a=JSON.parse(localStorage.getItem('cnAdj')||'{}');if(a&&Object.keys(a).length)o.__adj=a}catch(e){}return o}
 function devApply(p,cat){const C=DEVCAT.find(c=>c.k===cat)||DEVCAT[DEVCAT.length-1],re=C.re;
@@ -7165,7 +7213,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202701021330',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202701021400',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
