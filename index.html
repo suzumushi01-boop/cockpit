@@ -1541,8 +1541,9 @@ $('go').addEventListener('click',()=>{
 });
 /* 2026-12-27 総司令（iPhone16黒）「メニューを非表示にすると上下に黒いエリアが広がる」：全画面が外れると、iPhoneアプリでは上下に黒い帯が出る。
    iPhoneでは、全画面が外れていたら次に画面を触ったときに全画面へ戻す（全画面は触ったときにしか頼めないため）。✕で外しても次のタップで戻る */
-const fsIP=()=>/iPhone/.test(navigator.userAgent)&&!!document.documentElement.requestFullscreen&&document.fullscreenEnabled!==false;
-function fsGo(){try{const f=document.documentElement.requestFullscreen;f&&f.call(document.documentElement).catch(()=>{})}catch(e){}}
+const fsIP=()=>!pref.fsOff&&/iPhone/.test(navigator.userAgent)&&!!document.documentElement.requestFullscreen&&document.fullscreenEnabled!==false;
+/* 2027-01-03 総司令「×を押しても何も起きない」：左上の✕は全画面のときにiPhone（Safari）が出す印で、アプリからは消せない。全画面を使わない設定（pref.fsOff）を足す */
+function fsGo(){if(pref.fsOff)return;try{const f=document.documentElement.requestFullscreen;f&&f.call(document.documentElement).catch(()=>{})}catch(e){}}
 document.addEventListener('fullscreenchange',()=>{document.documentElement.classList.toggle('fsx',!!document.fullscreenElement&&/iPhone/.test(navigator.userAgent));setTimeout(()=>{try{size();annFit()}catch(e){}},120)});
 document.addEventListener('pointerup',()=>{if(fsIP()&&!document.fullscreenElement&&$('start').hidden)fsGo()},true);
 
@@ -4519,7 +4520,7 @@ $('nv-mode').addEventListener('click',e=>{const b=e.target.closest('[data-nvm]')
  if(m==='radio'){if(curMode()!=='radio'){try{setMode('radio')}catch(_){}}}else{try{setMode(m)}catch(_){}}nvSh(null);setTimeout(nvUi,80);msg(NVMN[m]+' にしました')});
 let nvAllPin=false;
 function nvAll(){const c=(()=>{try{return mCfg()}catch(e){return null}})()||MENU0;const PN=pref.nvPins||[];const it=k=>{const r=MREG[k];if(!r||!r.el||k==='#b-nvsw')return'';return`<button type="button" data-nva="${esc(k)}" class="${!nvAllPin&&r.el.classList.contains('on')?'on':''}">${nvAllPin?(PN.includes(k)?'📌 ':'　 '):''}${esc(mLab(k))}</button>`};
- const top=`<h3>よく使う</h3><div class="nvl"><button type="button" data-nvb="b-set">⚙ 設定</button><button type="button" data-nvb="b-lay2">◫ 1画面／2画面（2画面は真ん中のつまみで大きさを変えられます）</button><button type="button" data-nvc="btn">🎨 画面のカスタマイズ（色・ボタン・表示・動かす・大きさ・地図に置く機能）</button><button type="button" data-nvb="b-rmenu">◉ 丸いメニュー</button><button type="button" data-nvb="b-menued">🧩 メニューの並べ替え</button><button type="button" data-nvc="classic">🛩 前の計器画面に戻す</button></div>`;
+ const top=`<h3>よく使う</h3><div class="nvl"><button type="button" data-nvb="b-set">⚙ 設定</button><button type="button" data-nvb="b-lay2">◫ 1画面／2画面（2画面は真ん中のつまみで大きさを変えられます）</button><button type="button" data-nvc="fs">⛶ 全画面を使う／使わない（左上の✕）</button><button type="button" data-nvc="btn">🎨 画面のカスタマイズ（色・ボタン・表示・動かす・大きさ・地図に置く機能）</button><button type="button" data-nvb="b-rmenu">◉ 丸いメニュー</button><button type="button" data-nvb="b-menued">🧩 メニューの並べ替え</button><button type="button" data-nvc="classic">🛩 前の計器画面に戻す</button></div>`;
  const pinTop=`<div class="nvl" style="margin-top:6px"><button type="button" data-nvpm="1" class="${nvAllPin?'on':''}">📌 <span>地図に置く機能を選ぶ<small>${nvAllPin?'押した機能が地図のボタンになります（もう一度で外す）。終わったらここを押す':'ここを押してから機能を押すと、地図の上のボタンになります'}</small></span></button></div>`;
  $('nv-allb').innerHTML=pinTop+top+c.tabs.map(t=>t.g.map(g=>{const h=g.i.map(it).join('');return h?`<h3>${esc(t.n)} ▸ ${esc(g.n)}</h3><div class="nvl">${h}</div>`:''}).join('')).join('')+'<p class="note">ここにある機能は、前の画面のメニューと同じものです。長押しで地図の上のボタンを動かせます。</p>'}
 $('nv-all').addEventListener('click',e=>{const a=e.target.closest('[data-nva]'),b=e.target.closest('[data-nvb]'),c=e.target.closest('[data-nvc]');
@@ -4527,6 +4528,7 @@ $('nv-all').addEventListener('click',e=>{const a=e.target.closest('[data-nva]'),
  if(a&&nvAllPin){const k=a.dataset.nva,L2=pref.nvPins||[];pref.nvPins=L2.includes(k)?L2.filter(x=>x!==k):L2.concat([k]).slice(0,12);save();nvPinsDraw();nvAll();msg(pref.nvPins.includes(k)?'📌 '+mLab(k)+' を地図に置きました（長押しではなく「動かす」で場所を変えられます）':'📌 地図から外しました');return}
  if(a){const r=MREG[a.dataset.nva];nvSh(null);if(r&&r.el)r.el.click();return}
  if(b){nvSh(null);if(b.dataset.nvb==='b-rmenu'){try{rmOpen()}catch(_){}return}const x=$(b.dataset.nvb);if(x)x.click();return}
+ if(c&&c.dataset.nvc==='fs'){nvSh(null);fsToggle();return}
  if(c&&c.dataset.nvc==='btn'){nvBtnDraw();nvSh('nv-btn');return}
  if(c){pref.nv=false;save();nvSh(null);nvApply();msg('前の計器画面に戻しました（設定の「かんたん画面」で戻せます）')}});
 /* ---------- 2027-01-02 総司令「地図の表示の画面から」：見本のように1枚にまとめる。押すと元のボタンや設定と同じ動き（機能は減らさない） ---------- */
@@ -4732,6 +4734,11 @@ setInterval(()=>{nvUi();try{if(nvOn())nvBtnApply()}catch(e){}},1500);
  $('b-nvgo').addEventListener('click',go);f.addEventListener('click',go)}
 /* かんたん画面では、前の画面の「地図の上のボタン」「地図のアイコン」を押したら、かんたん画面のカスタマイズ（大地図・小地図のアイコン）を開く */
 ['b-mbtn','b-ico'].forEach(id=>{const b=$(id);if(b)b.addEventListener('click',e=>{if(!nvOn())return;e.stopImmediatePropagation();document.querySelectorAll('.sheet:not([hidden])').forEach(x=>{x.hidden=true});nvBtnDraw();nvSh('nv-btn');setTimeout(()=>{const h=$('nvic-big');if(h)h.scrollIntoView({block:'start'})},60)},true)});
+/* 全画面を使う／使わない（使わないと左上の✕は出ないが、上下にSafariの帯が出る） */
+{const s=document.querySelector('#sh-set .shin');if(s){const d=document.createElement('div');d.className='rrow';d.innerHTML='<button type="button" id="b-fs"></button>';s.insertBefore(d,s.children[1]||null)}
+ window.fsUi=()=>{const b=$('b-fs');if(b)b.textContent=pref.fsOff?'⛶ 全画面：使わない（左上の✕は出ない）':'⛶ 全画面：使う（左上に✕が出る。✕はiPhoneの印）'};fsUi();
+ const t=()=>{pref.fsOff=!pref.fsOff;save();fsUi();if(pref.fsOff){try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}msg('全画面を使わないようにしました（左上の✕は出ません）')}else{fsGo();msg('全画面を使うようにしました')}};
+ if($('b-fs'))$('b-fs').addEventListener('click',t);window.fsToggle=t}
 /* 前の計器画面からも切り替えられるように：メニュー（設定の見出し）と設定画面にボタン */
 $('b-nvsw').addEventListener('click',()=>{pref.nv=true;save();document.querySelectorAll('.sheet:not([hidden])').forEach(x=>{x.hidden=true});nvApply();nvUi();msg('かんたん画面にしました（そのほか →「前の計器画面に戻す」でいつでも戻せます）')});
 {const s=document.querySelector('#sh-set .shin');if(s){const d=document.createElement('div');d.className='rrow';d.innerHTML='<button type="button" id="b-nv">✨ かんたん画面にする（ナビタイム風の大きなボタン）</button>';s.insertBefore(d,s.children[1]||null);
@@ -7238,7 +7245,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202701021730',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202701030140',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
