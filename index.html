@@ -4696,6 +4696,16 @@ function nvPinsDraw(){const nd=$('nd');nd.querySelectorAll('.nvpin').forEach(x=>
 function nvPinsSync(){document.querySelectorAll('.nvpin').forEach(b=>{const r=MREG[b.dataset.k];if(r&&r.el)b.classList.toggle('on',r.el.classList.contains('on'))})}
 setInterval(()=>{try{nvPinsSync()}catch(e){}},2000);
 const nvMovIds=()=>NVMV.concat(['nv-eye'],[...document.querySelectorAll('.nvpin')].map(b=>b.id));
+/* 2027-01-02 総司令「開発ボタンで場所や大きさも変えられるように」：🛠 開発 → 位置 に、かんたん画面のボタンの位置（％）と大きさ（％）を数字で出す（今の画面の形の分） */
+function nvDvPos(){const B=$('dv-body');if(!B)return;const k=nvLK(),P=(pref.nvPos||{})[k]||{},Z=(pref.nvSz||{})[k]||{},v=x=>x==null?'':(x*100).toFixed(1);const d=document.createElement('div');
+ d.innerHTML=`<h3 style="margin:16px 0 6px">かんたん画面のボタン（${{p1:'縦・1画面',p2:'縦・2画面',l1:'横・1画面',l2:'横・2画面'}[k]||k}）</h3><p class="note">位置は大地図の左上からの％、大きさは％（100が元の大きさ）。空欄は元のまま。</p><table class="dvp">`+nvMovIds().filter(id=>$(id)).map(id=>{const q=P[id]||{},lb=(NVB.find(b=>b[0]===id)||[])[2]||($(id).getAttribute('aria-label')||id).slice(0,16);
+  return`<tr><td><b>${esc(lb)}</b><br><small>${id}</small></td><td>x <input data-dvn="${id}" data-k="x" inputmode="decimal" value="${v(q.x)}"></td><td>y <input data-dvn="${id}" data-k="y" inputmode="decimal" value="${v(q.y)}"></td><td>大きさ <input data-dvn="${id}" data-k="z" inputmode="decimal" value="${Z[id]?Math.round(Z[id]*100):''}"></td><td></td><td><button data-dvnr="${id}">元へ</button></td></tr>`}).join('')+'</table>';B.appendChild(d)}
+{const D0=dvDraw;dvDraw=function(){D0.apply(this,arguments);try{if(dvTab==='pos'&&nvOn())nvDvPos()}catch(e){}}}
+$('dv-body').addEventListener('change',e=>{const i=e.target.closest('[data-dvn]');if(!i)return;e.stopImmediatePropagation();const id=i.dataset.dvn,k=i.dataset.k,L=nvLK(),v=i.value.trim(),n=parseFloat(v);
+ if(k==='z'){const Z=pref.nvSz||{};Z[L]=Z[L]||{};if(v===''||!isFinite(n))delete Z[L][id];else Z[L][id]=Math.max(.5,Math.min(2.5,n/100));pref.nvSz=Z}
+ else{const P=pref.nvPos||{};P[L]=P[L]||{};const o=P[L][id]||{};if(v===''||!isFinite(n))delete o[k];else o[k]=Math.max(0,Math.min(100,n))/100;if(o.x==null&&o.y==null)delete P[L][id];else{if(o.x==null)o.x=0;if(o.y==null)o.y=0;P[L][id]=o}pref.nvPos=P}
+ save();nvBtnApply()},true);
+$('dv-body').addEventListener('click',e=>{const b=e.target.closest('[data-dvnr]');if(!b)return;const id=b.dataset.dvnr,L=nvLK();[pref.nvPos,pref.nvSz].forEach(O=>{if(O&&O[L])delete O[L][id]});save();nvBtnApply();dvDraw()});
 function nvUi(){if(!nvOn())return;let m='car';try{m=curMode()}catch(e){}const t=(NVMN[m]||NVMN.car)+' ▾';if($('nvmode').textContent!==t)$('nvmode').textContent=t;
  document.querySelectorAll('#nv-mode [data-nvm]').forEach(b=>b.classList.toggle('on',b.dataset.nvm===m));
  let hup=false;try{hup=!!V.big.cfg.hup}catch(e){}const n=$('nv-n');n.querySelector('small').textContent=hup?'進行方向':'北が上';n.querySelector('span').textContent=hup?'▲':'N';nvTab()}
@@ -7213,7 +7223,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202701021400',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202701021430',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}

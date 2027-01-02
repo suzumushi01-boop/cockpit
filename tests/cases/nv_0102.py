@@ -70,6 +70,9 @@ async def main():
         document.body.classList.add('nvmv');nvSel(document.querySelector('.nvpin').id);document.getElementById('nvmv-zi').click();const z=document.querySelector('.nvpin').style.zoom;document.getElementById('nvmv-r').click();document.body.classList.remove('nvmv');
         return[dk==='#1d2127',lt==='#f5f6f9',bare,pinned,z==='1.15']})()""")
       print(('OK custom '+nm) if all(cu) else 'NG custom %s %s'%(nm,cu))
+      dv=await E("""(()=>{document.getElementById('b-dev').click();document.querySelector('[data-dvt=pos]').click();const i=document.querySelector('[data-dvn="nv-loc"][data-k="z"]');if(!i)return[false];i.value='150';i.dispatchEvent(new Event('change',{bubbles:true}));const z=document.getElementById('nv-loc').style.zoom;
+        document.querySelector('[data-dvnr="nv-loc"]').click();const z2=document.getElementById('nv-loc').style.zoom;document.getElementById('sh-dev').hidden=true;return[true,z==='1.5',z2==='']})()""")
+      print(('OK dev '+nm) if all(dv) else 'NG dev %s %s'%(nm,dv))
       m=await E("""(()=>{document.getElementById('nvmode').click();const o=!document.getElementById('nv-mode').hidden;document.querySelector('[data-nvm=walk]').click();return[o,document.body.classList.contains('m-walk')]})()""")
       await pg.wait_for_timeout(200)
       t=await E("document.getElementById('nvmode').textContent")
