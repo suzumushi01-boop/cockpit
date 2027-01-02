@@ -363,7 +363,8 @@ body.nv #ck{grid-template:"pfd nd" minmax(0,1fr)/minmax(160px,var(--cP,40%)) min
 body.nv.one #ck{grid-template:"nd" minmax(0,1fr)/minmax(0,1fr)!important}
 @media (max-aspect-ratio:1/1){body.nv #ck{grid-template:"nd" minmax(0,var(--rN,1.25fr)) "pfd" minmax(0,var(--rP,1fr))/minmax(0,1fr)!important;padding-right:max(6px,env(safe-area-inset-right))!important;padding-bottom:calc(env(safe-area-inset-bottom) + 72px)!important}}
 body.nv .pfd .pfdrow,body.nv #pi-hdgt{display:none!important}body.nv .pfd{display:flex!important;flex-direction:column}body.nv.one .pfd{display:none!important}body.nv #mwrap{flex:1 1 auto;height:auto!important;min-height:0;width:100%!important;position:relative!important;inset:auto!important}
-body.nv #nd>.ndc.tr,body.nv #rose,body.nv #b-layq,body.nv #mv-big,body.nv #zbx-big,body.nv #back,body.nv #b-ori,body.nv #b-sat,body.nv #b-earth,body.nv #b-hwsw,body.nv #b-out,body.nv #b-hideall,body.nv #b-aqua,body.nv #nd>.tgtb,body.nv #mwrap>.tgtb,body.nv #b-rmenum,body.nv #b-orim,body.nv #b-satm,body.nv #b-earthm,body.nv #mv-mini,body.nv #mwrap>[id$="-m"],body.nv #m-up,body.nv #mrose{display:none!important}
+body.nv #nd>.ndc.tr,body.nv #rose,body.nv #nd>.tgtb,body.nv #mwrap>.tgtb,body.nv #m-up,body.nv #mrose{display:none!important}   /* 2027-01-02 総司令「アイコンが出てない」「大小それぞれに個別設定」：前の画面のアイコンは、かんたん画面では大地図・小地図ごとに選んだ物だけ出す（pref.nvIco・既定は小地図の現在地と拡大縮小） */
+body.nv #nd>.mvok:not(.nvicon),body.nv #mwrap .mvok:not(.nvicon){display:none!important}
 body.nv #mic{bottom:104px;right:18px;width:56px;height:56px;background:var(--nvbtn);color:var(--nvfg);border:0;box-shadow:0 2px 10px #0004}
 body.nv #nd.guiding #mic{bottom:calc(var(--gdh,60px) + 96px)}
 #nvbar{display:none}body.nv #nvbar{display:flex;position:fixed;z-index:1250;top:0;right:0;bottom:0;width:max(90px,calc(env(safe-area-inset-right) + 84px));padding:max(10px,env(safe-area-inset-top)) env(safe-area-inset-right) max(10px,env(safe-area-inset-bottom)) 0;flex-direction:column;justify-content:space-around;align-items:center;background:var(--nvbg);border-left:1px solid var(--nvline)}
@@ -405,7 +406,7 @@ body.nv #nd.guiding #nvmode{display:none!important}
 .nvopt button{border:0;background:none;color:var(--nvfg);font:600 13px/1.2 system-ui,'Hiragino Sans',sans-serif;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;cursor:pointer}
 .nvopt button i{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:14px;background:var(--nvbtn);font-style:normal;font-size:24px;letter-spacing:-4px;white-space:nowrap;overflow:hidden;box-shadow:0 1px 3px #0003;border:4px solid transparent}
 .nvopt button.on i{border-color:#2fbf4a}.nvopt button.on{font-weight:800}
-body.nv .nvhid{display:none!important}body.nv #favq.nvshow,body.nv #b-rmenu.nvshow{display:block!important}body.nv #b-xwq.nvshow,body.nv #b-stq.nvshow{display:flex!important}
+body.nv .nvhid{display:none!important}
 body.nv #b-mute{right:20px;bottom:176px;background:var(--nvbtn);color:var(--nvfg);border:0;box-shadow:0 2px 10px #0004}body.nv #b-mute.on{background:#d41c1c;color:#fff}body.nv #nd.guiding #b-mute{bottom:calc(var(--gdh,60px) + 168px)}
 #nvmvbar{display:none}body.nvmv #nvmvbar{display:flex;position:fixed;z-index:1500;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);gap:8px;align-items:center;padding:6px 8px 6px 16px;border-radius:26px;background:var(--nvdk);color:var(--nvdkfg);font:700 15px system-ui,'Hiragino Sans',sans-serif;box-shadow:0 4px 16px #0006}
 #nvmvbar button{min-height:42px;border:0;border-radius:21px;padding:0 16px;font:700 15px system-ui,sans-serif;background:#3a3f47;color:#fff;cursor:pointer}#nvmvbar #nvmv-ok{background:#2fbf4a}
@@ -424,7 +425,7 @@ body.nvmv #nv-srch,body.nvmv #nv-lay,body.nvmv #nv-zm,body.nvmv #nv-loc,body.nvm
 .nvsh .nvl button small{display:block;color:#8a929c;font-size:12px;font-weight:400;margin-top:2px}.nvsh .nvl button span{flex:1;min-width:0}
 #nv-eye{right:150px;top:10px;width:44px;height:44px;border-radius:22px}#nv-eye svg{width:24px;height:24px}body.nvbare #nv-eye{background:var(--nvdk);color:var(--nvdkfg)}
 .nvpin{right:14px;width:62px;height:62px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.nvpin b{font-size:24px;line-height:1}.nvpin small{font:700 9px/1.1 system-ui,'Hiragino Sans',sans-serif;max-width:58px;overflow:hidden;white-space:nowrap}.nvpin.on{outline:3px solid #2fbf4a}
-body.nvbare .nvf:not(#nv-eye),body.nvbare #nvmode,body.nvbare #mic,body.nvbare #b-mute,body.nvbare #nd>.ndc.tl,body.nvbare #wx,body.nvbare #rinfo,body.nvbare #trchip,body.nvbare #wxtab,body.nvbare #b-xwq,body.nvbare #b-stq,body.nvbare #favq,body.nvbare #b-rmenu,body.nvbare #mwrap>.mlab,body.nvbare #mback,body.nvbare #zbx-mini{display:none!important}
+body.nvbare #nd>.mvok,body.nvbare #mwrap>.mvok,body.nvbare .nvf:not(#nv-eye),body.nvbare #nvmode,body.nvbare #mic,body.nvbare #b-mute,body.nvbare #nd>.ndc.tl,body.nvbare #wx,body.nvbare #rinfo,body.nvbare #trchip,body.nvbare #wxtab,body.nvbare #b-xwq,body.nvbare #b-stq,body.nvbare #favq,body.nvbare #b-rmenu,body.nvbare #mwrap>.mlab,body.nvbare #mback,body.nvbare #zbx-mini{display:none!important}
 body.nvmv #nv-eye,body.nvmv .nvpin{outline:3px dashed #2fbf4a;outline-offset:3px;touch-action:none}body.nvmv .nvsel{outline:4px solid #ffb02e!important}
 /* 2027-01-02 総司令「もっとかんたんに切り替え・戻れるように」：前の画面は下の段の左端に「✨ かんたん」、かんたん画面はバーに「計器画面」。どちらも1回押しで切り替え */
 #b-nvgo{background:#1c3b2a!important;border-color:#2fbf4a!important;color:#b9ffcb!important;font-weight:800;white-space:nowrap}body.nv #b-nvgo{display:none}
@@ -4559,15 +4560,15 @@ $('nv-disp').addEventListener('click',e=>{const b=e.target.closest('button');if(
 /* ---------- 2027-01-02 総司令「カスタマイズ可能な地図上アイコン」：かんたん画面の地図の上のボタンを、出す・隠す・指で動かす。
    置き場所は画面の形（縦・横×1画面・2画面）ごとに pref.nvPos、出す・隠すは pref.nvHide（どちらも「送り合い」の対象） ---------- */
 const NVB=[['nv-srch','🔎','検索',1,'b'],['nv-lay','🗂','地図の表示（レイヤー）',1,'b'],['nv-zm','±','向きと拡大・縮小',1,'b'],['nv-loc','➤','現在地',1,'b'],['nvmode','🚗','モード',1,'b'],['mic','🎤','声で操作',1,'b'],['b-mute','🔇','音を全部止める',1,'b'],
- ['b-xwq','🚸','横断歩道の登録（1回押し）',0,'b'],['b-stq','🔻','一時停止の登録（1回押し）',0,'b'],['favq','🈁','お気に入り',0,'b'],['b-rmenu','◉','丸いメニュー',0,'b'],['b-rr','🔄','リルート（案内中）',1,'b'],
  ['nv-eye','👁','まとめて隠すボタン',1,'b'],['nv-spd','⏱','速度・海抜',1,'d'],['nv-wx','🌤','天気',1,'d'],['rinfo','📍','住所・車線・海抜の帯',1,'d'],['trchip','🚗','渋滞のお知らせ',1,'d'],['wxtab','📈','気象のつまみ（右端）',1,'d'],['gd','↱','曲がり角の案内（案内中）',1,'d'],['navc','🏁','残りの距離・到着（案内中）',1,'d'],
  ['nv-mlab','📏','小地図の幅の表示',1,'m'],['mback','◎','小地図の現在地',1,'m'],['zbx-mini','±','小地図の拡大・縮小',1,'m'],['splitbar','↕','2画面のつまみ',1,'m']];
-const NVBG={b:'地図の上のボタン',d:'画面の表示',m:'小地図（2画面のとき）'};
+const NVBG={b:'かんたん画面のボタン',d:'画面の表示',m:'小地図の表示（2画面のとき）'};
 const NVMV=['nv-srch','nv-lay','nv-zm','nv-loc','nvmode','mic','b-mute'];
 const nvEl=id=>id==='nv-spd'?document.querySelector('#nd>.ndc.tl'):id==='nv-wx'?$('wx'):id==='nv-mlab'?document.querySelector('#mwrap>.mlab'):$(id);
 const nvLK=()=>(layMQ.matches?'p':'l')+(document.body.classList.contains('one')?'1':'2');
 function nvShown(id){const H=pref.nvHide||{},d=NVB.find(b=>b[0]===id);return id in H?!H[id]:!!(d&&d[3])}
-function nvBtnApply(){for(const[id]of NVB){const e=nvEl(id);if(!e)continue;const show=nvShown(id);e.classList.toggle('nvhid',!show);e.classList.toggle('nvshow',show)}
+const nvIcoOn=(k,id)=>{const I=pref.nvIco||{big:{},mini:{mback:1,'zbx-mini':1}};return!!(I[k]&&I[k][id])};
+function nvBtnApply(){try{for(const k of['big','mini'])for(const[id]of ICOL[k]){const e=$(id);if(e)e.classList.toggle('nvicon',nvIcoOn(k,id))}}catch(_){}for(const[id]of NVB){const e=nvEl(id);if(!e)continue;const show=nvShown(id);e.classList.toggle('nvhid',!show);e.classList.toggle('nvshow',show)}
  const P=((pref.nvPos||{})[nvLK()])||{},Z=((pref.nvSz||{})[nvLK()])||{};for(const id of nvMovIds()){const e=$(id);if(!e)continue;const q=P[id];const z=+Z[id];if(z&&z!==1)e.style.setProperty('zoom',String(z));else e.style.removeProperty('zoom');
   if(q){e.style.setProperty('left',(q.x*100).toFixed(2)+'%','important');e.style.setProperty('top',(q.y*100).toFixed(2)+'%','important');['right','bottom'].forEach(k=>e.style.setProperty(k,'auto','important'));e.style.setProperty('transform','none','important')}
   else if(e.dataset.nvp)['left','top','right','bottom','transform'].forEach(k=>e.style.removeProperty(k));if(q)e.dataset.nvp=1;else delete e.dataset.nvp}}
@@ -4577,10 +4578,12 @@ function nvBtnDraw(){const T=pref.nvTheme||{p:'light'},C=Object.assign({bg:'#f5f
  +((T.p==='custom')?'<div class="nvl">'+[['bg','背景（バー・画面）'],['fg','文字'],['btn','ボタン'],['dk','強調（選んだ所・検索ボタン）']].map(([k,n])=>`<label style="display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border-bottom:1px solid var(--nvline)"><input type="color" data-nvcc="${k}" value="${/^#[0-9a-f]{6}$/i.test(C[k])?C[k]:'#888888'}" style="width:44px;height:36px;border:0;background:none">${n}</label>`).join('')+'</div>':'')
  +'<h3>地図に置いた機能</h3>'+(P.length?'<div class="nvl">'+P.map(k=>`<button type="button" data-nvpx="${esc(k)}">📌 <span>${esc(mLab(k))}<small>押すと地図から外す</small></span></button>`).join('')+'</div>':'<p class="note">まだありません</p>')+'<div class="nvl"><button type="button" data-nvpa="1">＋ すべての機能から選んで地図に置く</button></div>'
  +Object.keys(NVBG).map(g=>`<h3>${NVBG[g]}</h3><div class="nvl">`+NVB.filter(b=>b[4]===g).map(([id,i,n])=>nvEl(id)?`<button type="button" data-nvbt="${id}" class="${nvShown(id)?'on':''}">${i} ${esc(n)}</button>`:'').join('')+'</div>').join('')
+ +(()=>{let h='';try{for(const[k,n]of[['big','大地図に出す前の画面のアイコン'],['mini','小地図に出すアイコン']]){h+=`<h3 id="nvic-${k}">${n}</h3><div class="nvl">`+ICOL[k].map(([id,e,nm])=>`<button type="button" data-nvic="${k}|${id}" class="${nvIcoOn(k,id)?'on':''}">${e} ${esc(nm)}</button>`).join('')+'</div>'}}catch(_){}return h})()
  +'<div class="nvrc" style="grid-template-columns:1fr 1fr"><button type="button" class="go" data-nvbm="1"><b>✋</b><span>動かす・大きさ<small>ボタンを押して －／＋、終わったら「できた」</small></span></button><button type="button" class="go" data-nvbr="1"><b>↺</b><span>置き場所と大きさを元に戻す<small>今の画面の形だけ</small></span></button></div>'
  +'<p class="note">置き場所は、縦・横と1画面・2画面ごとに覚えます。ほかの端末へは、設定の「端末どうしで送り合い」の「マークの位置」「ボタンの表示」で送れます。前の画面のアイコンは、前の画面の「🧩 地図のアイコン」で変えられます。</p>'}
 $('nv-btn').addEventListener('input',e=>{const k=e.target.dataset.nvcc;if(!k)return;const T=pref.nvTheme||{p:'custom'};T.p='custom';T.c=Object.assign({},T.c||{},{[k]:e.target.value});if(k==='dk')delete T.c.dkfg;pref.nvTheme=T;save();nvThemeApply()});
 $('nv-btn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.hasAttribute('data-nvx'))return;const d=b.dataset;
+ if(d.nvic){const[k,id]=d.nvic.split('|');const I=pref.nvIco||{big:{},mini:{mback:1,'zbx-mini':1}};I[k]=I[k]||{};if(nvIcoOn(k,id))delete I[k][id];else I[k][id]=1;pref.nvIco=I;save();nvBtnApply();nvBtnDraw();return}
  if(d.nvbt){pref.nvHide=pref.nvHide||{};pref.nvHide[d.nvbt]=nvShown(d.nvbt);save();nvBtnApply();nvBtnDraw();return}
  if(d.nvbr){const P=pref.nvPos||{},Z=pref.nvSz||{};delete P[nvLK()];delete Z[nvLK()];pref.nvPos=P;pref.nvSz=Z;save();nvBtnApply();msg('置き場所と大きさを元に戻しました');return}
  if(d.nvth){pref.nvTheme=Object.assign({},pref.nvTheme||{},{p:d.nvth});save();nvThemeApply();nvBtnDraw();return}
@@ -4626,7 +4629,7 @@ function nvVoice(t){
  if(/^(?:閉じて|とじて|地図に戻って|地図にもどって|地図に戻して|地図にもどして|地図を見せて)$/.test(t)){nvSh(null);document.querySelectorAll('.sheet:not([hidden])').forEach(s=>{s.hidden=true});say('地図に戻りました');return 1}
  {const m=t.match(/^(.+?)モード(?:に|へ)?(?:して|切り替えて|きりかえて|変えて)?$/);if(m&&NVVM[m[1]]){const k=NVVM[m[1]];try{setMode(k)}catch(_){}setTimeout(nvUi,80);say(NVMN[k].replace(/^\S+ /,'')+'モードにしました');return 1}}
  {const m=t.match(/^(.+?)を?(?:隠して|かくして|非表示にして|非表示|消して|けして|出して|だして|表示して|ひょうじして)$/);if(m){const w=m[1].replace(/を$/,''),hide=/隠|かく|非表示|消|けし/.test(t);
-   const id=Object.keys(NVVA).find(k=>NVVA[k].includes(w));if(id){pref.nvHide=pref.nvHide||{};pref.nvHide[id]=hide;save();nvBtnApply();if(!$('nv-btn').hidden)nvBtnDraw();say(NVVA[id][0]+(hide?'を隠しました':'を出しました'));return 1}}}
+   const id=Object.keys(NVVA).find(k=>NVVA[k].includes(w));if(id){if(!NVB.some(b=>b[0]===id)){const I=pref.nvIco||{big:{},mini:{mback:1,'zbx-mini':1}};I.big=I.big||{};if(hide)delete I.big[id];else I.big[id]=1;pref.nvIco=I;save();nvBtnApply()}else{pref.nvHide=pref.nvHide||{};pref.nvHide[id]=hide;save();nvBtnApply()}if(!$('nv-btn').hidden)nvBtnDraw();say(NVVA[id][0]+(hide?'を隠しました':'を出しました'));return 1}}}
  return 0}
 /* ---------- 2027-01-02 総司令「目的地を設定する際に、経由地や使いたい道を選べるように。経由地はお気に入りからも。住所やフリーワード検索にも」
    ルート検索の画面：出発地（今いる場所）→ 経由地（5か所まで・並べ替え）→ 目的地。道の好み（有料・高速・広い道・短い道・裏道）は設定と同じ値を使う。
@@ -4727,6 +4730,8 @@ setInterval(()=>{nvUi();try{if(nvOn())nvBtnApply()}catch(e){}},1500);
 {const f=document.createElement('button');f.type='button';f.id='b-nvgo2';f.textContent='✨ かんたん画面';$('nd').appendChild(f);
  const go=e=>{e.stopPropagation();pref.nv=true;save();document.querySelectorAll('.sheet:not([hidden])').forEach(x=>{x.hidden=true});nvApply();nvUi();msg('✨ かんたん画面にしました（バーの「計器画面」でいつでも戻れます）')};
  $('b-nvgo').addEventListener('click',go);f.addEventListener('click',go)}
+/* かんたん画面では、前の画面の「地図の上のボタン」「地図のアイコン」を押したら、かんたん画面のカスタマイズ（大地図・小地図のアイコン）を開く */
+['b-mbtn','b-ico'].forEach(id=>{const b=$(id);if(b)b.addEventListener('click',e=>{if(!nvOn())return;e.stopImmediatePropagation();document.querySelectorAll('.sheet:not([hidden])').forEach(x=>{x.hidden=true});nvBtnDraw();nvSh('nv-btn');setTimeout(()=>{const h=$('nvic-big');if(h)h.scrollIntoView({block:'start'})},60)},true)});
 /* 前の計器画面からも切り替えられるように：メニュー（設定の見出し）と設定画面にボタン */
 $('b-nvsw').addEventListener('click',()=>{pref.nv=true;save();document.querySelectorAll('.sheet:not([hidden])').forEach(x=>{x.hidden=true});nvApply();nvUi();msg('かんたん画面にしました（そのほか →「前の計器画面に戻す」でいつでも戻せます）')});
 {const s=document.querySelector('#sh-set .shin');if(s){const d=document.createElement('div');d.className='rrow';d.innerHTML='<button type="button" id="b-nv">✨ かんたん画面にする（ナビタイム風の大きなボタン）</button>';s.insertBefore(d,s.children[1]||null);
@@ -6023,7 +6028,7 @@ const DKIND={ph:'iPhone',pad:'iPad',pc:'パソコン'},DINST={app:'インスト�
 const devList=()=>{let D={};try{D=JSON.parse(localStorage.getItem(DEVK)||'{}')||{}}catch(e){}return DEV3.concat(DEVK10.map(d=>{const x=d.id===pref.devSlot?{name:pref.devName,kind:pref.devKind,inst:pref.devInst}:D[d.id];return x&&x.name?{...d,name:String(x.name),kind:x.kind,inst:x.inst}:d}))};
 const DEVX=/key|Key|token|^od|dests|favs|cats|tomb|Log$|^sync|At$|devId|devName|devSlot|devKind|devInst|pbRoot|pbOsm|quakeSeen|mntSaid|bgAuthMsg|wxHome|trRoute|trPat|^page$|setRoom|^mute$|course|^light$|^aqua$|seat|walkTxt|trainTxt|lgBoxHide|acSpots|^fbF$|^ck$|^tt429$|^ttCnt/;
 const DEVCAT=[{k:'menu',l:'メニュー',re:/^menu/},{k:'scr',l:'画面の大きさ',re:/^(__adj|layCfg|layCur|layoutL|layoutP|edge|splitP|splitL)$/},{k:'ac',l:'飛行機の案内',re:/^(ac|radio$)/},
- {k:'voice',l:'声',re:/^(voice|amode|amodeN|v|vAc|vEn|vJa|vPac|vPja|vRac|vRate|vVol|vc|preChime|wkVoice|dewMute|fctMute)$/},{k:'pos',l:'マークの位置',re:/^(mvpos|mvposO|mvposK|nogo|nvPos|nvSz)$/},{k:'btn',l:'ボタンの表示',re:/^(btnOff|btnOffP|btnProf|btnAllOff|icoOff|icoOffO|icoOffK|nvHide|nvTheme|nvPins)$/},{k:'ico',l:'地図のアイコン（位置と表示）',re:/^(mvpos|mvposO|mvposK|nogo|icoOff|icoOffO|icoOffK|nvPos|nvHide|nvSz|nvTheme|nvPins)$/},{k:'all',l:'全部',re:/./}];
+ {k:'voice',l:'声',re:/^(voice|amode|amodeN|v|vAc|vEn|vJa|vPac|vPja|vRac|vRate|vVol|vc|preChime|wkVoice|dewMute|fctMute)$/},{k:'pos',l:'マークの位置',re:/^(mvpos|mvposO|mvposK|nogo|nvPos|nvSz)$/},{k:'btn',l:'ボタンの表示',re:/^(btnOff|btnOffP|btnProf|btnAllOff|icoOff|icoOffO|icoOffK|nvHide|nvTheme|nvPins|nvIco)$/},{k:'ico',l:'地図のアイコン（位置と表示）',re:/^(mvpos|mvposO|mvposK|nogo|icoOff|icoOffO|icoOffK|nvPos|nvHide|nvSz|nvTheme|nvPins|nvIco)$/},{k:'all',l:'全部',re:/./}];
 function devSnap(){const o={};for(const k of Object.keys(pref))if(!DEVX.test(k)&&pref[k]!==undefined)o[k]=JSON.parse(JSON.stringify(pref[k]));
  try{const a=JSON.parse(localStorage.getItem('cnAdj')||'{}');if(a&&Object.keys(a).length)o.__adj=a}catch(e){}return o}
 function devApply(p,cat){const C=DEVCAT.find(c=>c.k===cat)||DEVCAT[DEVCAT.length-1],re=C.re;
@@ -7233,7 +7238,7 @@ function dewWarn(){if(!fc||!fc.hourly)return;const h=fc.hourly,k=new Date().toIS
 setInterval(()=>{dewWarn()},60000);
 
 /* ---------- 新しい版の確認（GitHub Pagesは10分ほど古い版を覚えていることがあるため） ---------- */
-const BUILD='202701021700',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
+const BUILD='202701021730',COMMIT='';   // COMMIT は Actions で配備するときに埋め込む
 window.__booted=1;{const sv=$('startv');if(sv)sv.textContent='Ver. '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3 $4:$5');}
 async function verCheck(){try{const t=await(await fetch('./?vc='+Date.now(),{cache:'no-store'})).text(),m=t.match(new RegExp('const BUI'+"LD='(\\d+)'"));
  if(m&&m[1]!==BUILD&&+m[1]>+BUILD){const b=$('newver');b.hidden=false}}catch(e){}}
